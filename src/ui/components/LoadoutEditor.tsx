@@ -1,12 +1,10 @@
-import { ArrowsLeftRight, Check } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react";
 import { useState } from "react";
 import { airframe } from "../../sim/airframes";
-import { DEFAULT_MISSION, PAYLOADS, type MissionLoadout, type Payload } from "../../sim/loadout";
+import { DEFAULT_MISSION, type MissionLoadout } from "../../sim/loadout";
+import { describeLoad, preset, presets } from "../../sim/weapons/loadouts";
 import { LOADOUTS, MODES, runwayMode, type Setup } from "../setup";
 import { fuelPercent } from "../loadoutSummary";
-
-const PAYLOAD_CHOICES: Payload[] = ["rockets", "bomb", "beacon", "empty"];
-const sides = ["left", "right"] as const;
 
 export function LoadoutEditor({initial, apply, cancel, actionText = "Apply loadout"}: {
   initial: Setup;
@@ -20,26 +18,23 @@ export function LoadoutEditor({initial, apply, cancel, actionText = "Apply loado
   const solo = runwayMode(mode);
   const fuel = fuelPercent(setup);
   const update = (patch: Partial<MissionLoadout>) => setSetup({ ...setup, mission: {...mission, ...patch} });
+  const groundPresets = presets(aircraft, "ground");
+  const chosen = preset(aircraft, mission.preset, "ground");
   return <>
     <div className="loadout-heading">
       <b>{frame.name}</b>
       <span>Gun · {frame.gun.ammunition}</span>
     </div>
     {solo ? <>
+      <fieldset className="duel-load">
+        <legend className="visually-hidden">Ground loadout</legend>
+        {groundPresets.map(choice => <label key={choice.id}>
+          <input type="radio" name="preset" value={choice.id} checked={chosen.id === choice.id}
+            onChange={() => update({preset:choice.id})}/>
+          <span>{choice.name}<small>{describeLoad(choice.load)}</small><Check size={15} weight="bold" /></span>
+        </label>)}
+      </fieldset>
       <div className="station-editor">
-        <div className="station-pair">
-          {sides.map(side => <label key={side}>
-            <span>{side === "left" ? "Left" : "Right"} station</span>
-            <select value={mission[side]} onChange={event => update({[side]:event.target.value})}>
-              {PAYLOAD_CHOICES.map(value => {
-                const {name, quantity} = PAYLOADS[value];
-                return <option value={value} key={value}>{name}{quantity ? " ×" + quantity : ""}</option>;
-              })}
-            </select>
-          </label>)}
-          <button type="button" className="swap" aria-label="Swap stations" disabled={mission.left === mission.right}
-            onClick={() => update({left:mission.right, right:mission.left})}><ArrowsLeftRight size={18} /></button>
-        </div>
         <label className="flight-setting fuel-setting">
           Fuel
           <input type="range" aria-label="Starting fuel" min={20} max={100} step={1} value={fuel}

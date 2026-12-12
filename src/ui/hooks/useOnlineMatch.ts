@@ -1,3 +1,4 @@
+import { missileTypes } from "../../sim/weapons/inventory";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { OnlineClient, type LobbyMessage } from "../../net/client";
 import type { Seat } from "../../net/protocol";
@@ -154,7 +155,7 @@ export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
         }
         online.frame(now, dt => {
           const own = online.state?.aircraft.find(jet => jet.id === online.seat);
-          return input.current.sample(dt, own?.stores.missiles ?? 0);
+          return input.current.sample(dt, own?.stores.missiles ?? 0, missileTypes(own?.stores.inventory ?? []).length);
         });
         const shown = online.displayState();
         if (shown && (!online.finished || finalSnapshot !== online.latest)) {

@@ -7,7 +7,7 @@ import { stepCourseHazards, type CourseParticle } from "./course-hazards";
 import { stepFlightItems, type FlightItem } from "./flight-items";
 import { airframe, type AirframeId } from "./airframes";
 import {
-  DEFAULT_MISSION, equip, selectStore, type MissionLoadout, type MissionStores, type StoreChoice,
+  DEFAULT_MISSION, equip, selectStore, toggleMode, type MissionLoadout, type MissionStores, type StoreChoice,
 } from "./loadout";
 import { BASE, groundAt, onRunway, RAMP, roadX, runwayPoint } from "./airfield";
 import { GEAR_LAYOUT } from "./gear-geometry";
@@ -44,6 +44,7 @@ export interface Sortie extends Undercarriage {
   focus: number;
   items: FlightItem[];
   stores: MissionStores;
+  loadout: MissionLoadout;
   lastClear?: { count: number; time: number; ring?: boolean };
   particles: CourseParticle[];
   hitAt: number;
@@ -53,6 +54,8 @@ export interface SortieSwitches {
   gear: boolean;
   brake: boolean;
   selection?: StoreChoice;
+  /** Switches the bombing mode between CCIP and CCRP on the press. */
+  aimMode?: boolean;
 }
 
 export type SortieState = MatchState & { sortie: Sortie };
@@ -92,7 +95,7 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
     sortie: {
       ...createUndercarriage(), vehicles, phase: "departure", brake: false,
       log: {landings:0, airborne:false}, shotSequence:0, randomState:0xd06f16,
-      focus: 0, items: [], stores: equip(loadout),
+      focus: 0, items: [], stores: equip(id, loadout), loadout,
       particles: [], hitAt: -10,
     },
   };
@@ -123,9 +126,8 @@ export function editFreeFlight(
   s.lastClear = undefined;
   s.freeFlight.home = home;
   if (reset) {
-    const [left,right] = s.stores.slots;
-    const selected = s.stores.selected;
-    s.stores = equip({left,right});
+    const { selected, mode } = s.stores;
+    s.stores = { ...equip(jet.airframe, s.loadout), mode };
     selectStore(s.stores,selected);
     jet.ammo = airframe(jet.airframe).gun.ammunition;
     s.items.length = 0;
@@ -214,6 +216,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   const jet = state.aircraft[0]!;
   advanceGear(s, s.phase, switches.gear);
   if (switches.selection !== undefined) selectStore(s.stores,switches.selection);
+  if (switches.aimMode) toggleMode(s.stores);
   s.brake = switches.brake;
   s.airbrakeTicks = s.brake ? Math.min(AIRBRAKE_TICKS, s.airbrakeTicks + 1) : Math.max(0, s.airbrakeTicks - 1);
   jet.commandedControls = input;

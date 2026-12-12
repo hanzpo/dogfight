@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { InstancedMesh, Matrix4, Vector3 } from "three";
 import { BASE, groundAt } from "../src/sim/airfield";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
-import { equip } from "../src/sim/loadout";
+import { equip, remaining } from "../src/sim/loadout";
 import {
   crossedRing, FLIGHT_RADIUS, MAX_MARKERS, placeObjects, PRACTICE_KINDS, RING_RADIUS,
   type Placement,
@@ -28,11 +28,11 @@ const layout: Placement[] = [
 
 describe("free flight", () => {
   it.each(AIRFRAME_IDS)("%s keeps a single jet, an empty map and the chosen fuel and slots", id => {
-    const mission={left:"empty",right:"beacon",fuel:70} as const;
+    const mission={preset:"clean",fuel:70} as const;
     const setup = readSetup({mode:"free",jet:id,mission,controls:"touch",weapons:"single"});
     const parsed = setupFromSearch(setupToSearch(setup));
     expect(parsed).toEqual(setup);
-    expect(loadoutLabels(parsed)).toEqual(["Empty","G12 ×2"]);
+    expect(loadoutLabels(parsed)).toEqual(["Gun only"]);
     const match=toMatchSetup(parsed);
     expect(match).toMatchObject({sortie:true,freeFlight:true,mission,weapons:"guns",scheme:"touch"});
     const state=createFreeFlight(id,[],match.mission);
@@ -40,7 +40,7 @@ describe("free flight", () => {
     const jet=state.aircraft[0]!;
     expect(jet).toEqual(createSortie(id,mission).aircraft[0]);
     expect(jet.engine.fuelKg).toBeCloseTo(.7*airframe(id).mass.internalFuelKg,9);
-    expect(state.sortie.stores).toEqual(equip(mission));
+    expect(state.sortie.stores).toEqual(equip(id,mission));
     expect(state.sortie).toMatchObject({focus:-1,vehicles:[],phase:"departure",gearDown:true});
     state.tick=2*3600*SORTIE_HZ;
     for (let i=0;i<120;i++) stepSortie(state,idle,{gear:false,brake:true});
@@ -100,7 +100,7 @@ describe("free flight", () => {
   });
 
   it("has no hostile events and keeps flying after all markers are cleared", () => {
-    const state=createFreeFlight("f16c",[layout[1]!]);
+    const state=createFreeFlight("f16c",[layout[1]!],{preset:"cas"});
     const s=state.sortie, jet=state.aircraft[0]!;
     const marker=s.vehicles[0]!;
     jet.position.set(marker.x,marker.y,marker.z-300);
@@ -112,9 +112,9 @@ describe("free flight", () => {
     s.gearTicks=0;
     stepSortie(state,{...idle,fire:true},{...released,selection:1});
     expect(s.freeFlight!.hits).toBe(0);
-    expect(s.stores.remaining[0]).toBe(3);
+    expect(remaining(s.stores,1)).toBe(13);
     expect(s.items).toHaveLength(1);
-    for (let i=0;i<SORTIE_HZ && !s.freeFlight!.hits;i++) stepSortie(state,idle,released);
+    for (let i=0;i<2*SORTIE_HZ && !s.freeFlight!.hits;i++) stepSortie(state,idle,released);
     expect(s.freeFlight!.hits).toBe(1);
     expect(s.items).toHaveLength(0);
     expect(s.focus).toBe(-1);
@@ -123,10 +123,10 @@ describe("free flight", () => {
     for (let i=0;i<SORTIE_HZ;i++) stepSortie(state,idle,released);
     expect(state.finished).toBe(false);
     expect(state.winnerId).toBeUndefined();
-    expect(state.events.map(e=>e.type)).toEqual(["item-released","hit"]);
+    expect(state.events.map(e=>e.type)).toEqual(["item-released","detonation","hit"]);
     expect(editFreeFlight(state,[layout[1]!],true,false)).toBe(true);
     expect(s.vehicles[0]!.cleared).toBeUndefined();
-    expect(s.stores.remaining[0]).toBe(4);
+    expect(remaining(s.stores,1)).toBe(14);
     expect(s.items).toHaveLength(0);
     expect(s.freeFlight!.hits).toBe(1);
     expect(jet.alive).toBe(true);

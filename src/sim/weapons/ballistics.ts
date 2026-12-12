@@ -15,6 +15,11 @@ export type Falling = { kind: "bomb"; store: BombStore } | { kind: "rocket"; roc
 
 const scratch = new Vector3();
 
+/** Ground or water: a store stops at the sea surface. */
+export function surfaceHeight(x: number, z: number) {
+  return Math.max(0, fieldElevation(x, z));
+}
+
 function frontalArea(diameterM: number) {
   return Math.PI * diameterM * diameterM / 4;
 }
@@ -69,7 +74,7 @@ export function predictImpact(
   position: Vector3,
   velocity: Vector3,
   falling: Falling,
-  { dt = 0.05, maxS = 60, ground = fieldElevation, keepPath = false } = {},
+  { dt = 0.05, maxS = 60, ground = surfaceHeight, keepPath = false } = {},
 ): Impact | undefined {
   const body: Body = { position: position.clone(), velocity: velocity.clone(), age: 0 };
   const path: Vector3[] = keepPath ? [body.position.clone()] : [];

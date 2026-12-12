@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createSortie, refreshObjectives, stepSortie } from "../src/sim/sortie";
-import { equip, type Payload } from "../src/sim/loadout";
+import { equip } from "../src/sim/loadout";
+import { presets } from "../src/sim/weapons/loadouts";
 import { forwardView, leadLayout, leader, missionCue, visibleMark } from "../src/ui/cueLayout";
 import { applyHudStyle, HUD_STYLES } from "../src/ui/hudStyles";
 import { AIRFRAME_IDS } from "../src/sim/airframes";
@@ -69,9 +70,8 @@ describe("mission symbols", () => {
       {kind:"AAA",x:0,y:2000,z:-50,startZ:-50},
       {kind:"AAA",x:0,y:2000,z:3000,startZ:3000},
     ];
-    for (const item of ["bomb","rockets","beacon","empty"] as Payload[]) {
-      s.stores=equip({left:item,right:"empty"});
-      s.stores.selected=item==="empty" ? 0 : 1;
+    for (const choice of presets("su27s","ground")) {
+      s.stores=equip("su27s",{preset:choice.id});
       refreshObjectives(s,jet);
       expect(s.focus).toBe(1);
       expect(missionCue(s)).toBe("waypoint");

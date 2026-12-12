@@ -222,6 +222,7 @@ export class PilotInput {
     if (this.keys.has(code)) return;
     const key = this.settings.bindings;
     if (code === key.gear) this.queueGear();
+    if (code === key.aim) this.aimQueued = true;
     if (code === key.secondary) this.pendingSecondary = true;
     if (code === key.centre) this.centreStick();
     if (code === key.primary) this.pendingFire = true;
@@ -367,6 +368,7 @@ export class PilotInput {
 
   private gearPressed = false;
   private gearQueued = false;
+  private aimQueued = false;
 
   queueGear() { this.gearQueued = !this.gearQueued; }
 
@@ -428,7 +430,9 @@ export class PilotInput {
     const brakeDown = !!pad?.buttons[2]?.pressed;
     if (!brakeDown) this.brakeHeld = false;
     const brake = this.keys.has(this.settings.bindings.brake) || this.held.has("brake") || (brakeDown && !this.brakeHeld);
-    return { gear, brake, ...(selection === undefined ? {} : { selection }) };
+    const aimMode = this.aimQueued;
+    this.aimQueued = false;
+    return { gear, brake, ...(selection === undefined ? {} : { selection }), ...(aimMode ? { aimMode } : {}) };
   }
 
   // Camera-only input after a loss. Sampling here cannot move the
@@ -449,6 +453,7 @@ export class PilotInput {
     this.releaseControls();
     this.throttle = throttle;
     this.airPrimary = "gun";
+    this.missileType = 0;
   }
 
   releaseControls(): void {
@@ -498,7 +503,10 @@ export class PilotInput {
     return (this.keys.has(pair[0]) ? 1 : 0) - (this.keys.has(pair[1]) ? 1 : 0);
   }
 
-  sample(dt: number, missiles?: number): ControlInput {
+  /** Which missile type the pickle fires, in load order, while missiles are the primary. */
+  missileType = 0;
+
+  sample(dt: number, missiles?: number, missileTypes = 1): ControlInput {
     // Online rooms keep ticking behind the menu. Never forward inputs
     // from menu navigation to the aircraft.
     if (this.host && !this.active) {
@@ -556,7 +564,17 @@ export class PilotInput {
       const select = this.takeSelection(pad);
       if (!missiles || select === 0) this.airPrimary = "gun";
       else if (select === 1) this.airPrimary = "missile";
-      else if (select === "next") this.airPrimary = this.airPrimary === "gun" ? "missile" : "gun";
+      else if (select === "next") {
+        if (this.airPrimary === "gun") {
+          this.airPrimary = "missile";
+          this.missileType = 0;
+        } else if (this.missileType + 1 < missileTypes) {
+          this.missileType++;
+        } else {
+          this.airPrimary = "gun";
+          this.missileType = 0;
+        }
+      }
       if (!fire) this.waitForRelease = false;
       else if (this.primaryHeld && this.airPrimary !== previous) this.waitForRelease = true;
       this.primaryHeld = fire;
@@ -576,6 +594,7 @@ export class PilotInput {
       fire,
       missile,
       flare,
+      ...(missiles !== undefined && missileTypes > 1 ? { missileType: this.missileType } : {}),
     };
     this.command.x = controls.roll;
     this.command.y = controls.pitch;

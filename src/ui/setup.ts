@@ -43,6 +43,7 @@ export const LOADOUTS: readonly Choice<Loadout>[] = [
   { value: "guns", label: "Guns only" },
   { value: "single", label: "Gun + 1 missile" },
   { value: "fox2", label: "Gun + 2 missiles" },
+  { value: "full", label: "Full air-to-air" },
 ];
 
 export const AIRCRAFT: readonly (Choice<AirframeId> & { role: string })[] = AIRFRAME_IDS.map((id) => ({
@@ -123,8 +124,8 @@ export function setupFromSearch(search: string): Setup {
     opponent: params.get("opponent") ?? stored.opponent,
     weapons: params.get("weapons") ?? stored.weapons,
     controls: params.get("controls") ?? stored.scheme,
-    mission: params.has("left") || params.has("right") || params.has("fuel")
-      ? { left: params.get("left"), right: params.get("right"), fuel: params.get("fuel") }
+    mission: params.has("preset") || params.has("fuel")
+      ? { preset: params.get("preset"), fuel: params.get("fuel") }
       : stored.mission,
   });
 }
@@ -134,7 +135,7 @@ export function setupToSearch(setup: Setup): string {
     ...(setup.mode === "airquake" ? {mode:setup.mode} : {}),
     ...(setup.mode === "free" && setup.start !== "runway" ? {start:setup.start} : {}),
     ...(runwayMode(setup.mode) ? {
-      mode: setup.mode, left: setup.mission.left, right: setup.mission.right,
+      mode: setup.mode, preset: setup.mission.preset,
       ...(setup.mission.fuel !== undefined ? { fuel: String(setup.mission.fuel) } : {}),
     } : {}),
     jet: setup.aircraft,

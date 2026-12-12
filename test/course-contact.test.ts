@@ -43,7 +43,7 @@ it("requires contact with every objective plus runway recovery to win",()=>{
   // Only the normal simulation can update completion, score and winner.
   for(const [i,v] of s.vehicles.entries()) {
     const position=new Vector3(v.x,v.y+1,v.z);
-    s.items.push({id:i,kind:"bomb",position,previousPosition:position.clone(),velocity:new Vector3(),age:1});
+    s.items.push({id:i,kind:"bomb",store:"mk82",position,previousPosition:position.clone(),velocity:new Vector3(),age:5});
   }
   stepSortie(state,idle,switches);
   expect(s.items.length).toBe(0);

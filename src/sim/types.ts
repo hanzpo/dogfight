@@ -170,6 +170,7 @@ export type SimEventType =
   | "gun-fired"
   | "item-released"
   | "scene-impact"
+  | "detonation"
   | "hit"
   | "kill"
   | "timeout"

@@ -52,7 +52,7 @@ describe("start position", () => {
   it.each(AIRFRAME_IDS)("%s balances initial forces at all 81 selectable fuel levels for both air starts", id => {
     for (const start of ["airborne","final"] as const) {
       for (let fuel = 20; fuel <= 100; fuel++) {
-        const flight = createFreeFlight(id,[marker],{left:"empty", right:"empty", fuel},start);
+        const flight = createFreeFlight(id,[marker],{preset:"clean",fuel},start);
         const jet = flight.aircraft[0]!;
         const landing = start === "final";
         expect(flight.sortie).toMatchObject({
@@ -83,7 +83,7 @@ describe("start position", () => {
 
   it.each(AIRFRAME_IDS)("%s begins at a usable trim and responds freely to stick input", id => {
     for (const start of ["airborne","final"] as const) for (const fuel of [20,100]) {
-      const f=createFreeFlight(id,[],{left:"empty",right:"empty",fuel},start);
+      const f=createFreeFlight(id,[],{preset:"clean",fuel},start);
       const jet=f.aircraft[0]!;
       const neutral={...jet.controls};
       for (let i=0;i<30*SORTIE_HZ;i++) stepSortie(f,neutral,released);
@@ -166,7 +166,7 @@ it("logs contact once per landing, without overwriting it on wheel chatter or a 
 // normal stick and throttle samples at 20 Hz. Never write to aircraft state.
 const approaches = AIRFRAME_IDS.flatMap(id => [20,60,100].map(fuel => ({id,fuel})));
 it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel", ({id,fuel})=>{
-  const f = createFreeFlight(id,fuel === 20 ? [marker] : [],{left:"empty",right:"empty",fuel},"final");
+  const f = createFreeFlight(id,fuel === 20 ? [marker] : [],{preset:"clean",fuel},"final");
   const track = startTrack(f);
   const jet = f.aircraft[0]!;
   const flcs = airframe(id).flcs;

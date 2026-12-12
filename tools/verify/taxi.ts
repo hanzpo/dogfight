@@ -29,7 +29,7 @@ for (let z=1261; z>=1140; z--) path.push([1.7,z]);
 const offsets = Array.from({length:16},(_,i)=>[10*Math.cos(i*Math.PI/8),10*Math.sin(i*Math.PI/8)] as const);
 let maxError=0, runs=0, checks=0;
 for (const id of AIRFRAME_IDS) for (const fuel of [20,60,100]) {
-  const flight=createFreeFlight(id,[],{left:"empty",right:"empty",fuel},"ramp");
+  const flight=createFreeFlight(id,[],{preset:"clean",fuel},"ramp");
   const jet=flight.aircraft[0]!, gear=GEAR_LAYOUT[id], wheels=wheelStations(id);
   let i=0, brake=false, yaw=0, throttle=0;
   const error = (j:number)=>Math.hypot(path[j]![0]+BASE.x-jet.position.x,path[j]![1]+BASE.z-jet.position.z);

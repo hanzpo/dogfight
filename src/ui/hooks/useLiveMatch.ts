@@ -1,3 +1,4 @@
+import { missileTypes } from "../../sim/weapons/inventory";
 import type { MissionLoadout } from "../../sim/loadout";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { SCRIPTED_INFO, type AgentAdapter, type AgentInfo } from "../../agents/agent";
@@ -265,7 +266,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     setCheckpointTime(undefined);
     restart();
   }, [restart, bluePilot, redPilot, weapons, setup.sortie, setup.freeFlight, setup.start, setup.airQuake, setup.aircraft, setup.enemyAircraft,
-    setup.mission?.left, setup.mission?.right, setup.mission?.fuel]);
+    setup.mission?.preset, setup.mission?.fuel]);
 
   useEffect(() => {
     let frame = 0;
@@ -291,7 +292,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
         let safety = 0;
         while (!sim.state.finished && accumulator.current >= neutralMerge.fixedDt && safety++ < 500) {
           if (bluePilotRef.current === HUMAN) {
-            sim.setHumanControls("blue-1", input.current.sample(neutralMerge.fixedDt, sim.state.aircraft[0]!.stores.missiles));
+            sim.setHumanControls("blue-1", input.current.sample(neutralMerge.fixedDt, sim.state.aircraft[0]!.stores.missiles, missileTypes(sim.state.aircraft[0]!.stores.inventory ?? []).length));
           }
           sim.step();
           recorder.current?.capture(sim.state);

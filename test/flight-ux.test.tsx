@@ -278,25 +278,25 @@ describe("quiet cockpit",()=>{
       expect(markup).not.toMatch(/touch-mode|Weapons|touch-add/);
       input.queueStore("next");
       stepSortie(f, f.aircraft[0]!.commandedControls, input.groundControls());
-      expect(controls()).toContain("Next weapon, selected R4");
+      expect(controls()).toContain("Next weapon, selected FAB-500 M-62");
       expect(controls()).toContain("Fire");
       expect(emptyPractice(f.sortie)).toBe(!points.some(point => point.kind === "Balloon"));
     }
   });
   it("offers the correct stations and starting fuel before launch",()=>{
     for (const mode of ["free","sortie"] as const) {
-      const setup=readSetup({mode,jet:"f15c",mission:{left:"empty",right:"beacon",fuel:41}});
+      const setup=readSetup({mode,jet:"f16c",mission:{preset:"cas",fuel:41}});
       const html=render(<LoadoutEditor initial={setup} apply={noop} cancel={noop}/>);
-      expect(html).toContain("Left station");
-      expect(html).toContain("Right station");
+      expect(html).toContain("Close support");
+      expect(html).toContain("2× LAU-68");
       expect(html).toContain('value="41"');
       expect(html).toContain("Apply loadout");
       const plan=render(<FlightPlan setup={setup} update={noop} open={noop} go={noop}/>);
-      expect(plan).toContain("Empty · G12 ×2 · 41% fuel");
+      expect(plan).toContain("Close support · 41% fuel");
       const restored=toMatchSetup(setupFromSearch(setupToSearch(setup)));
       expect(restored.mission).toEqual(setup.mission);
       const state=mode==="free"?createFreeFlight(setup.aircraft,[],restored.mission):createSortie(setup.aircraft,restored.mission);
-      expect(state.sortie.stores.slots).toEqual(["empty","beacon"]);
+      expect(state.sortie.stores.groups).toEqual(["lau68","mk82se"]);
     }
   });
 });

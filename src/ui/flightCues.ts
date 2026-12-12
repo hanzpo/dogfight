@@ -1,12 +1,16 @@
-import { PAYLOADS, type MissionStores } from "../sim/loadout";
+import { remaining, type MissionStores } from "../sim/loadout";
+import { STORES } from "../sim/weapons/catalog";
 import type { AircraftState } from "../sim/types";
 import { keyLabel } from "./input/bindings";
 import type { PilotInput } from "./input/pilot-input";
 
-export function missionStation(stores: MissionStores, index: 0 | 1) {
-  const label = index === 0 ? "L" : "R";
-  const item = stores.slots[index];
-  return item === "empty" ? label + " -" : label + " " + PAYLOADS[item].code + " " + stores.remaining[index];
+/** HUD line for ground weapon `index` (from 1): name and what is left. */
+export function missionStation(stores: MissionStores, index: number) {
+  const id = stores.groups[index - 1];
+  if (!id) return "";
+  const entry = STORES[id];
+  const name = entry.kind === "rockets" ? entry.rocket.name : entry.name;
+  return name.toUpperCase() + " " + remaining(stores, index) + (entry.kind === "bomb" ? " " + stores.mode.toUpperCase() : "");
 }
 
 export function airPrimary(own: AircraftState, pilot?: PilotInput) {

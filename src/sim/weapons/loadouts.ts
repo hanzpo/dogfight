@@ -28,7 +28,9 @@ function sym(...entries: Array<[string, string, StationLoad]>): Record<string, S
   return load;
 }
 
-export const PRESETS: Record<AirframeId, readonly Preset[]> = {
+const CLEAN: Preset = { id: "clean", name: "Clean", role: "ground", load: {} };
+
+const LISTED: Record<AirframeId, readonly Preset[]> = {
   f16c: [
     { id: "air", name: "Air superiority", role: "air", load: sym(["l1", "r9", one("aim120c")], ["l2", "r8", one("aim9m")], ["l3", "r7", one("aim120c")], ["l4", "r6", one("tank370")]) },
     { id: "fox2", name: "Sidewinders", role: "air", load: sym(["l1", "r9", one("aim9m")]) },
@@ -78,6 +80,10 @@ export const PRESETS: Record<AirframeId, readonly Preset[]> = {
   ],
 };
 
+export const PRESETS = Object.fromEntries(
+  Object.entries(LISTED).map(([id, list]) => [id, [...list, CLEAN]]),
+) as unknown as Record<AirframeId, readonly Preset[]>;
+
 export function presets(id: AirframeId, role?: Preset["role"]): readonly Preset[] {
   return role ? PRESETS[id].filter((preset) => preset.role === role) : PRESETS[id];
 }
@@ -116,4 +122,15 @@ export function duelLoad(id: AirframeId, weapons: "guns" | "single" | "fox2" | "
   if (weapons !== "fox2" && weapons !== "single") return {};
   const pair = Object.entries(preset(id, "fox2", "air").load);
   return Object.fromEntries(weapons === "single" ? pair.slice(0, 1) : pair);
+}
+
+/** "6× Mk 82 · 2× AIM-9M", heaviest weapons first and tanks last. */
+export function describeLoad(load: StationLoads): string {
+  const totals = new Map<StoreId, number>();
+  for (const entry of Object.values(load)) totals.set(entry.store, (totals.get(entry.store) ?? 0) + entry.count);
+  const rank = (id: StoreId) => ["bomb", "rockets", "missile", "tank"].indexOf(STORES[id].kind);
+  return [...totals]
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .map(([id, count]) => `${count}× ${STORES[id].name}`)
+    .join(" · ");
 }

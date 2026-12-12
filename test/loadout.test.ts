@@ -4,7 +4,9 @@ import { OnlineClient } from "../src/net/client";
 import { MatchRoom, type Connection } from "../src/net/room";
 import { COUNTDOWN_MS } from "../src/net/protocol";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
-import { DEFAULT_MISSION, equip, PAYLOADS, readMissionLoadout, selectStore, type Payload } from "../src/sim/loadout";
+import { DEFAULT_MISSION, equip, readMissionLoadout, remaining, selectStore } from "../src/sim/loadout";
+import { STORES } from "../src/sim/weapons/catalog";
+import { describeLoad, presets } from "../src/sim/weapons/loadouts";
 import { ReplayRecorder } from "../src/sim/replay";
 import { createNeutralMerge, duelScenario } from "../src/sim/scenario";
 import { createSortie, refreshObjectives, stepSortie, type SortieState } from "../src/sim/sortie";
@@ -16,12 +18,11 @@ import { PilotInput } from "../src/ui/input/pilot-input";
 
 const neutral = { pitch:0, roll:0, yaw:0, throttle:.6, fire:false };
 const switches = { gear:false, brake:false };
-const choices = Object.keys(PAYLOADS) as Payload[];
 
 describe("preflight inventory", () => {
-  it.each(AIRFRAME_IDS)("%s keeps every pair of stations, fuel and independent restart inventory", id => {
-    for (const left of choices) for (const right of choices) {
-      const mission = { left, right, fuel:35 };
+  it.each(AIRFRAME_IDS)("%s keeps every ground preset, fuel and independent restart inventory", id => {
+    for (const choice of presets(id,"ground")) {
+      const mission = { preset:choice.id, fuel:35 };
       const setup = readSetup({mode:"sortie", jet:id, mission});
       const fromLink = toMatchSetup(setupFromSearch(setupToSearch(setup)));
       expect(fromLink.mission).toEqual(mission);
@@ -30,40 +31,43 @@ describe("preflight inventory", () => {
       expect(jet.engine.fuelKg).toBeCloseTo(airframe(id).mass.internalFuelKg*.35,9);
       expect(jet.massKg).toBeCloseTo(airframe(id).mass.emptyKg+jet.engine.fuelKg,9);
       const snap = snapshotFromMatch(a);
-      a.sortie.stores.remaining.fill(0);
+      const full = a.sortie.stores.inventory.map(entry => entry.remaining);
+      for (const entry of a.sortie.stores.inventory) entry.remaining = 0;
       const b = createSortie(id,mission);
-      expect(b.sortie.stores.remaining).toEqual([PAYLOADS[left].quantity,PAYLOADS[right].quantity]);
-      expect(snap.sortie!.stores.remaining).toEqual(b.sortie.stores.remaining);
-      expect(b.sortie.stores.slots).toEqual([left,right]);
-      expect(loadoutLabels(setup).map(value => value === "Empty")).toEqual([left === "empty",right === "empty"]);
+      expect(b.sortie.stores.inventory.map(entry => entry.remaining)).toEqual(full);
+      expect(snap.sortie!.stores.inventory.map(entry => entry.remaining)).toEqual(full);
+      for (const entry of b.sortie.stores.inventory) {
+        const item = STORES[entry.store];
+        expect(entry.remaining).toBe(item.kind === "rockets" ? item.rounds * entry.count : entry.count);
+      }
+      expect(loadoutLabels(setup)).toEqual([describeLoad(choice.load) || "Gun only"]);
     }
   });
-  it("treats out-of-bounds fuel and malformed station names as untrusted", () => {
+  it("treats out-of-bounds fuel and malformed preset names as untrusted", () => {
     for (const fuel of ["1000","Infinity",14.5,19,101,NaN,{},[],null]) {
-      expect(readMissionLoadout({fuel,left:"constructor",right:0})).toEqual(DEFAULT_MISSION);
+      expect(readMissionLoadout({fuel,preset:"__proto__"})).toEqual(DEFAULT_MISSION);
     }
-    expect(readMissionLoadout({fuel:"20",left:"empty",right:"rockets"})).toEqual({fuel:20,left:"empty",right:"rockets"});
-    expect(setupFromSearch("?mode=sortie&left=empty&right=bomb&fuel=100").mission.fuel).toBe(100);
+    expect(readMissionLoadout({fuel:"20",preset:"cas"})).toEqual({fuel:20,preset:"cas"});
+    expect(setupFromSearch("?mode=sortie&preset=heavy&fuel=100").mission).toEqual({preset:"heavy",fuel:100});
+    expect(createSortie("f15c",{preset:"strike"}).sortie.stores.groups).toEqual([]);
   });
 
-  it("cycles over exactly the available slots from every valid selection", () => {
-    for (const left of choices) for (const right of choices) {
-      const stores = equip({left,right});
-      for (let i=0;i<=PAYLOADS[left].quantity;i++) for (let j=0;j<=PAYLOADS[right].quantity;j++) {
-        stores.remaining = [i,j];
-        const expected = [0, ...(i ? [1] : []), ...(j ? [2] : [])];
-        for (const start of [0,1,2] as const) {
-          stores.selected = 0;
-          expect(selectStore(stores,start)).toBe(expected.includes(start));
-          const active = stores.selected;
-          const seen = new Set<number>();
-          for (let step=0; step<expected.length; step++) {
-            selectStore(stores,"next");
-            seen.add(stores.selected);
-          }
-          expect([...seen].sort()).toEqual(expected);
-          expect(stores.selected).toBe(active);
+  it("cycles over exactly the weapons still loaded from every selection", () => {
+    for (const id of AIRFRAME_IDS) for (const choice of presets(id,"ground")) {
+      const stores = equip(id,{preset:choice.id});
+      const groups = stores.groups.length;
+      for (let empty = 0; empty <= groups; empty++) {
+        for (const entry of stores.inventory) entry.remaining = stores.groups.indexOf(entry.store) === empty - 1 ? 0 : entry.count;
+        const expected = [0, ...stores.groups.map((_, i) => i + 1).filter(i => i !== empty)];
+        stores.selected = 0;
+        const seen = new Set<number>();
+        for (let step=0; step<expected.length; step++) {
+          selectStore(stores,"next");
+          seen.add(stores.selected);
         }
+        expect([...seen].sort()).toEqual(expected);
+        expect(stores.selected).toBe(0);
+        if (empty) expect(selectStore(stores,empty)).toBe(false);
       }
     }
   });
@@ -120,7 +124,7 @@ describe("mission game markers", () => {
     expect(jet.orientation.toArray()).toEqual([0,0,0,1]);
   });
 
-  it("uses inventory on an empty map, behind a marker or on a return leg", () => {
+  it("releases a bomb on an empty map, behind a marker or on a return leg", () => {
     for (const marker of [-1,0,3,4]) {
       const state = icons(),s=state.sortie;
       s.vehicles=marker < 0 ? [] : [s.vehicles[marker]!];
@@ -128,36 +132,33 @@ describe("mission game markers", () => {
       stepSortie(state,{...neutral,fire:true},{...switches,selection:1});
       expect(s.vehicles.every(v=>v.cleared===undefined)).toBe(true);
       expect(s.items).toHaveLength(1);
-      expect(s.stores.remaining).toEqual([3,1]);
+      expect(s.items[0]).toMatchObject({kind:"bomb",store:"mk82"});
+      expect(remaining(s.stores,1)).toBe(5);
     }
   });
 
-  it("consumes only the chosen slot once for each distinct press", () => {
+  it("releases one bomb for each distinct press in CCIP", () => {
     const state=icons(),s=state.sortie;
     stepSortie(state,{...neutral,fire:true},{...switches,selection:1});
-    expect(s.stores.remaining).toEqual([3,1]);
-    expect(s.lastClear).toBeUndefined();
+    expect(remaining(s.stores,1)).toBe(5);
     for (let i=0;i<62;i++) stepSortie(state,{...neutral,fire:true},switches);
-    expect(s.stores.remaining).toEqual([3,1]);
+    expect(remaining(s.stores,1)).toBe(5);
     stepSortie(state,neutral,switches);
     stepSortie(state,{...neutral,fire:true},switches);
-    expect(s.stores.remaining).toEqual([2,1]);
-    expect(s.vehicles.every(v=>v.cleared===undefined)).toBe(true);
+    expect(remaining(s.stores,1)).toBe(4);
   });
 
-  it("never clears highlighted objects on a press or transfers the hold on depletion", () => {
+  it("keeps a held trigger on its weapon after the last one goes", () => {
     const state=icons(),s=state.sortie;
-    s.vehicles.push({...s.vehicles[1]!,x:240,z:600});
-    stepSortie(state,neutral,{...switches,selection:2});
+    for (const entry of s.stores.inventory) if (entry.store === "mk82") entry.remaining = entry.station === "l3" ? 1 : 0;
+    stepSortie(state,neutral,{...switches,selection:1});
     const ammo=state.aircraft[0]!.ammo;
     for (let i=0;i<152;i++) stepSortie(state,{...neutral,fire:true},switches);
-    expect(s.vehicles.every(v=>v.cleared===undefined)).toBe(true);
-    expect(s.stores.remaining).toEqual([4,0]);
-    expect(s.stores.selected).toBe(0);
-    expect(s.items).toHaveLength(1);
+    expect(remaining(s.stores,1)).toBe(0);
+    expect(s.stores.selected).toBe(1);
     expect(state.aircraft[0]!.ammo).toBe(ammo);
     selectStore(s.stores,"next");
-    expect(s.stores.selected).toBe(1);
+    expect(s.stores.selected).toBe(0);
   });
 });
 

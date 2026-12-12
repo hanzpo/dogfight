@@ -51,7 +51,7 @@ export class CourseEffects extends THREE.Group {
     };
     if (s) {
       for (const p of s.particles) add(p,p.source === "AAA" ? .085 : .18);
-      for (const p of s.items) if (p.kind==="rockets") add(p,.055);
+      for (const p of s.items) if (p.kind==="rocket") add(p,.055);
     }
     this.visible=n>0;
     this.lines.geometry.setDrawRange(0,n*2);

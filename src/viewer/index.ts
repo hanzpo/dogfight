@@ -1,5 +1,6 @@
 import { CourseEffects } from "./course-effects";
 import { copyItem } from "../sim/flight-items";
+import { copyStores } from "../sim/loadout";
 import { DamageTrail, leakSource } from "./damage-trail";
 import { AdaptiveResolution, type FlightPixels } from "./resolution";
 import { frameHangar, hangarFov, hangarHeading, hangarViewport, hangarPixelRatio, type HangarCrop } from "./hangar";
@@ -84,10 +85,7 @@ export function snapshotFromMatch(
       wheelAngle: state.sortie.wheelAngle.slice(),
       items: state.sortie.items.map(copyItem),
       vehicles: state.sortie.vehicles.map(v => ({...v})),
-      stores: {
-        ...state.sortie.stores,
-        slots: [...state.sortie.stores.slots], remaining: [...state.sortie.stores.remaining],
-      },
+      stores: copyStores(state.sortie.stores),
       particles: state.sortie.particles.map(copyItem),
     },
     aircraft: state.aircraft.map((aircraft) => ({

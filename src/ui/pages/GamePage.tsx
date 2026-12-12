@@ -205,7 +205,7 @@ function FlightSession({ search }: {search: string}) {
         {pointerFlying && <StickIndicator input={input}/>}
       </>}
       {scheme === "touch" && <TouchControls viewer={viewer} sortie={sortie} selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
-        canCycle={mission?.stores.remaining.some(n => n > 0)} input={input} extra={!sortie && match.weapons !== "guns"}
+        canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} input={input} extra={!sortie && match.weapons !== "guns"}
         view={view} setView={setView} />}
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
         empty={emptyPractice(mission)}/>

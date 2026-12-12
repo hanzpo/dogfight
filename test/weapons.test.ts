@@ -11,6 +11,9 @@ import { PRESETS, validLoad } from "../src/sim/weapons/loadouts";
 import { predictImpact, solveRelease } from "../src/sim/weapons/ballistics";
 import { inNotch } from "../src/sim/weapons/radar";
 import type { ControlInput } from "../src/sim/types";
+import { createFreeFlight, stepSortie } from "../src/sim/sortie";
+import { BASE } from "../src/sim/airfield";
+import { SORTIE_HZ } from "../src/sim/runway";
 
 describe("loadouts", () => {
   it.each(AIRFRAME_IDS)("%s presets only use stations and stores the aircraft has", (id) => {
@@ -149,5 +152,54 @@ describe("bomb fall", () => {
     const bomb = predictImpact(at, dive, { kind: "bomb", store: STORES.mk82 }, { ground })!;
     expect(shot.timeS).toBeLessThan(bomb.timeS);
     expect(Math.abs(shot.point.z - 600 / 0.36)).toBeLessThan(250);
+  });
+});
+
+describe("ground attack", () => {
+  function run(mode: "ccip" | "ccrp", heightM: number) {
+    const target = { id: 1, x: BASE.x, z: -12_000, kind: "Bullseye" as const, height: 0 };
+    const state = createFreeFlight("f16c", [target], { preset: "strike" }, "airborne");
+    const s = state.sortie;
+    const jet = state.aircraft[0]!;
+    const mark = s.vehicles[0]!;
+    jet.position.set(mark.x, mark.y + heightM, mark.z + 7_000);
+    jet.orientation.setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
+    jet.velocity.set(0, 0, -230);
+    jet.angularVelocity.set(0, 0, 0);
+    s.stores.mode = mode;
+    const controls = { ...jet.controls, throttle: 0.8 };
+    stepSortie(state, controls, { gear: false, brake: false, selection: 1 });
+    if (mode === "ccrp") s.stores.designation = [mark.x, mark.y, mark.z];
+    let released = -1;
+    for (let i = 0; i < 60 * SORTIE_HZ && mark.cleared === undefined; i++) {
+      let fire = mode === "ccrp";
+      if (mode === "ccip" && released < 0) {
+        const impact = predictImpact(jet.position, jet.velocity, { kind: "bomb", store: STORES.mk82 });
+        if (impact && impact.point.z <= mark.z) {
+          fire = true;
+          released = i;
+        }
+      }
+      stepSortie(state, { ...controls, fire }, { gear: false, brake: false });
+    }
+    return { state, mark };
+  }
+
+  it("destroys a target with a bomb released when the CCIP pipper reaches it", () => {
+    const { state, mark } = run("ccip", 1_200);
+    expect(state.events.some((event) => event.type === "item-released")).toBe(true);
+    expect(mark.cleared).toBeDefined();
+  });
+
+  it("releases on its own over a CCRP designation and hits it", () => {
+    const { state, mark } = run("ccrp", 1_500);
+    expect(state.events.filter((event) => event.type === "item-released")).toHaveLength(1);
+    expect(mark.cleared).toBeDefined();
+  });
+
+  it("leaves a bomb released too low unarmed", () => {
+    const { state, mark } = run("ccip", 25);
+    expect(state.events.some((event) => event.detail?.includes("dud"))).toBe(true);
+    expect(mark.cleared).toBeUndefined();
   });
 });
