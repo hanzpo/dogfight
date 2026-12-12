@@ -1,5 +1,5 @@
 import { missileTypes } from "../../sim/weapons/inventory";
-import type { MissionLoadout } from "../../sim/loadout";
+import { encodeLoad, type MissionLoadout } from "../../sim/loadout";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { SCRIPTED_INFO, type AgentAdapter, type AgentInfo } from "../../agents/agent";
 import { BasicPursuitAgent, EnergyFighterAgent } from "../../agents/baselines";
@@ -261,12 +261,14 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
 
   // The server reads the account when it issues the ticket. Resolving the
   // header's account request must never start a second match under the pilot.
+  const own = setup.mission?.loads?.[setup.aircraft ?? "f16c"];
+  const customLoad = own && encodeLoad(own);
   useEffect(() => {
     checkpoint.current = undefined;
     setCheckpointTime(undefined);
     restart();
   }, [restart, bluePilot, redPilot, weapons, setup.sortie, setup.freeFlight, setup.start, setup.airQuake, setup.aircraft, setup.enemyAircraft,
-    setup.mission?.preset, setup.mission?.fuel]);
+    setup.mission?.preset, setup.mission?.fuel, customLoad]);
 
   useEffect(() => {
     let frame = 0;

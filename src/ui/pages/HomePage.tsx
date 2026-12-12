@@ -13,6 +13,7 @@ import { savePracticeLayout } from "../practiceLayout";
 import { useAccount } from "../hooks/useAccount";
 import { loadCallsign, saveCallsign } from "../callsign";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { decodeLoad, encodeLoad, missionLoad } from "../../sim/loadout";
 import { NAME_MAX, isRoomCode } from "../../net/lobby";
 import {
   AIRCRAFT,
@@ -64,6 +65,8 @@ export function HomePage() {
   const navigate = useNavigate();
   const account = useAccount();
   const [setup, setSetup] = useState<Setup>(() => loadSetup());
+  const loadKey = encodeLoad(missionLoad(setup.aircraft, setup.mission));
+  const groundLoad = useMemo(() => decodeLoad(setup.aircraft, loadKey), [setup.aircraft, loadKey]);
   const [callsign, setCallsign] = useState(() => loadCallsign());
   const [joinCode, setJoinCode] = useState("");
   const online = setup.mode === "quick" || setup.mode === "friend";
@@ -107,7 +110,7 @@ export function HomePage() {
           <Suspense fallback={null}>
             <HangarScene jet={setup.aircraft} stage={stage} paused={!!dialog}
               weapons={setup.mode === "airquake" || setup.mode === "training" || setup.mode === "friend" ? setup.weapons : "guns"}
-              preset={setup.mode === "sortie" || setup.mode === "free" ? setup.mission.preset : undefined} />
+              load={setup.mode === "sortie" || setup.mode === "free" ? groundLoad : undefined} />
           </Suspense>
           <div className="aircraft-title" aria-live="polite">
             <button className="plane-step" aria-label="Previous aircraft" aria-keyshortcuts="ArrowLeft"

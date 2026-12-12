@@ -1,4 +1,4 @@
-import { DEFAULT_MISSION, readMissionLoadout, type MissionLoadout } from "../sim/loadout";
+import { decodeLoad, DEFAULT_MISSION, encodeLoad, readMissionLoadout, type MissionLoadout } from "../sim/loadout";
 import type { Loadout } from "../sim/types";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
 import { defaultScheme, type ControlScheme } from "./input/pilot-input";
@@ -116,16 +116,18 @@ export function readSetup(source: Record<string, unknown>): Setup {
 export function setupFromSearch(search: string): Setup {
   const params = new URLSearchParams(search);
   const stored = loadSetup();
+  const jet = pick(AIRCRAFT, params.get("jet") ?? stored.aircraft, DEFAULT_SETUP.aircraft);
+  const load = params.get("load");
   return readSetup({
     mode: params.get("mode") ?? "training",
     start: params.get("start"),
-    jet: params.get("jet") ?? stored.aircraft,
+    jet,
     enemy: params.get("enemy") ?? stored.enemyAircraft,
     opponent: params.get("opponent") ?? stored.opponent,
     weapons: params.get("weapons") ?? stored.weapons,
     controls: params.get("controls") ?? stored.scheme,
-    mission: params.has("preset") || params.has("fuel")
-      ? { preset: params.get("preset"), fuel: params.get("fuel") }
+    mission: params.has("preset") || params.has("fuel") || load !== null
+      ? { preset: params.get("preset"), fuel: params.get("fuel"), ...(load !== null ? { loads: { [jet]: decodeLoad(jet, load) } } : {}) }
       : stored.mission,
   });
 }
@@ -136,6 +138,7 @@ export function setupToSearch(setup: Setup): string {
     ...(setup.mode === "free" && setup.start !== "runway" ? {start:setup.start} : {}),
     ...(runwayMode(setup.mode) ? {
       mode: setup.mode, preset: setup.mission.preset,
+      ...(setup.mission.loads?.[setup.aircraft] ? { load: encodeLoad(setup.mission.loads[setup.aircraft]!) } : {}),
       ...(setup.mission.fuel !== undefined ? { fuel: String(setup.mission.fuel) } : {}),
     } : {}),
     jet: setup.aircraft,

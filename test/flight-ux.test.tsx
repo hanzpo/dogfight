@@ -288,7 +288,9 @@ describe("quiet cockpit",()=>{
       const setup=readSetup({mode,jet:"f16c",mission:{preset:"cas",fuel:41}});
       const html=render(<LoadoutEditor initial={setup} apply={noop} cancel={noop}/>);
       expect(html).toContain("Close support");
-      expect(html).toContain("2× LAU-68");
+      expect(html).toContain('aria-label="Station 3, LAU-68"');
+      expect(html).toContain('aria-label="Station 7, LAU-68"');
+      expect(html).toContain('aria-label="Station 4, Mk 82 Snakeye"');
       expect(html).toContain('value="41"');
       expect(html).toContain("Apply loadout");
       const plan=render(<FlightPlan setup={setup} update={noop} open={noop} go={noop}/>);

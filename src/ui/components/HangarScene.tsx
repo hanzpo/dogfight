@@ -8,15 +8,15 @@ import { hangarHeading, hangarPosition } from "../../viewer/hangar";
 import { ViewerCanvas } from "./ViewerCanvas";
 import { viewerStations } from "../../viewer/stores";
 import { loadInventory } from "../../sim/weapons/inventory";
-import { duelLoad, preset } from "../../sim/weapons/loadouts";
+import { duelLoad, type StationLoads } from "../../sim/weapons/loadouts";
 
 // Fly the selected model through the same weather as a match, without running
 // two simulation agents behind the menu. A drag changes the camera bearing.
-export function HangarScene({ jet, weapons, preset: ground, stage, paused }: {
+export function HangarScene({ jet, weapons, load: ground, stage, paused }: {
   jet: AirframeId;
   weapons: Loadout;
-  /** A ground-attack preset to show instead of the air loadout. */
-  preset?: string;
+  /** A mission load to show instead of the air loadout. */
+  load?: StationLoads;
   stage: RefObject<HTMLDivElement | null>;
   paused: boolean;
 }) {
@@ -25,7 +25,7 @@ export function HangarScene({ jet, weapons, preset: ground, stage, paused }: {
     // Hold a still frame behind dialogs, retaining the last pose on resume.
     if (paused && snapshot.current) return;
     const rails = Array<boolean>(airStores(weapons)).fill(true);
-    const load = ground ? preset(jet, ground, "ground").load : duelLoad(jet, weapons);
+    const load = ground ?? duelLoad(jet, weapons);
     const stations = viewerStations(loadInventory(jet, load));
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const angles = new Euler(0, 0, 0, "YXZ");

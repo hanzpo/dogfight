@@ -4,7 +4,8 @@ import { OnlineClient } from "../src/net/client";
 import { MatchRoom, type Connection } from "../src/net/room";
 import { COUNTDOWN_MS } from "../src/net/protocol";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
-import { DEFAULT_MISSION, equip, readMissionLoadout, remaining, selectStore } from "../src/sim/loadout";
+import { decodeLoad, DEFAULT_MISSION, encodeLoad, equip, missionLoad, readMissionLoadout, remaining, selectStore } from "../src/sim/loadout";
+import { hardpoints } from "../src/sim/weapons/hardpoints";
 import { STORES } from "../src/sim/weapons/catalog";
 import { describeLoad, presets } from "../src/sim/weapons/loadouts";
 import { ReplayRecorder } from "../src/sim/replay";
@@ -50,6 +51,36 @@ describe("preflight inventory", () => {
     expect(readMissionLoadout({fuel:"20",preset:"cas"})).toEqual({fuel:20,preset:"cas"});
     expect(setupFromSearch("?mode=sortie&preset=heavy&fuel=100").mission).toEqual({preset:"heavy",fuel:100});
     expect(createSortie("f15c",{preset:"strike"}).sortie.stores.groups).toEqual([]);
+  });
+
+  it("carries a station by station load through storage and the address bar", () => {
+    const load = { l3:{store:"mk84",count:1}, r7:{store:"mk84",count:1}, l1:{store:"aim9m",count:1} } as const;
+    const mission = readMissionLoadout({preset:"strike", loads:{f16c:load}});
+    expect(mission.loads?.f16c).toEqual(load);
+    expect(missionLoad("f16c",mission)).toEqual(load);
+    expect(missionLoad("fa18c",mission)).toEqual(missionLoad("fa18c",{preset:"strike"}));
+    const setup = readSetup({mode:"free", jet:"f16c", mission});
+    expect(setupFromSearch(setupToSearch(setup)).mission.loads?.f16c).toEqual(load);
+    expect(equip("f16c",mission).inventory.map(entry => entry.store).sort()).toEqual(["aim9m","mk84","mk84"]);
+    expect(equip("f16c",mission).groups).toEqual(["mk84"]);
+    expect(loadoutLabels(setup)).toEqual(["2× Mk 84 · 1× AIM-9M"]);
+    expect(decodeLoad("f16c",encodeLoad({}))).toEqual({});
+    expect(missionLoad("f16c",readMissionLoadout({preset:"strike",loads:{f16c:{}}}))).toEqual({});
+  });
+
+  it("drops stations, stores and counts a jet cannot carry", () => {
+    const mission = readMissionLoadout({preset:"strike", loads:{
+      f16c:{ c5:{store:"mk82",count:3}, l3:{store:"mk82",count:9}, x1:{store:"aim9m",count:1}, l2:{store:"nope",count:1}, l1:{store:"aim9m",count:"1"} },
+      __proto__:{ l1:{store:"aim9m",count:1} },
+    }});
+    expect(mission.loads?.f16c).toEqual({ l3:{store:"mk82",count:3} });
+    expect(decodeLoad("f16c","c5-mk82-3.l3-mk82-9.r7-r73-1.l4-tank370-1")).toEqual({ l3:{store:"mk82",count:3}, l4:{store:"tank370",count:1} });
+    for (const id of AIRFRAME_IDS) for (const station of hardpoints(id)) {
+      for (const [store, most] of Object.entries(station.accepts)) {
+        const one = {[station.id]:{store,count:most}};
+        expect(decodeLoad(id, encodeLoad(one as never))).toEqual(one);
+      }
+    }
   });
 
   it("cycles over exactly the weapons still loaded from every selection", () => {

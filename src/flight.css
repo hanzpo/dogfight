@@ -27,6 +27,21 @@
 .loadout-editor .reset-stores { min-height: 44px; padding-inline: 0; }
 .loadout-editor .dialog-actions { margin-top: 14px; gap: 6px; }
 .loadout-editor .dialog-actions button { min-height: 46px; font-size: 15px; padding-inline: 14px; }
+.preset-setting { margin: 0 0 14px; gap: 12px; }
+.preset-setting select { flex: 1; min-height: 44px; font-size: 15px; background-color: var(--surface-raised); }
+.station-row { display: flex; gap: 4px; }
+.station-row button {
+  flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+  background: transparent; border: 1px solid var(--line); border-radius: 8px; color: var(--text-muted);
+}
+.station-row button b { font-size: 13px; font-weight: 600; }
+.station-row button span { font-size: 11px; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.station-row button.loaded { color: var(--text); background: var(--surface-raised); }
+.station-row button[aria-checked="true"] { border-color: white; color: white; }
+.station-stores { margin-top: 8px; max-height: 236px; overflow-y: auto; }
+.pair-toggle { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 44px; font-size: 14px; color: var(--text-muted); cursor: pointer; }
+.pair-toggle input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
 .fixed-rules button { min-height: 44px; margin: 0 6px 6px 0; }
 .duel-load { padding: 0; margin: 0; border: 0; }
 .duel-load label { display: block; position: relative; border-bottom: 1px solid var(--line); cursor: pointer; }
@@ -56,6 +71,7 @@
   .loadout-editor .fuel-setting { margin: 2px 0; }
   .loadout-editor .dialog-actions { margin: 0; }
   .loadout-editor .reset-stores { float: right; }
+  .station-stores { max-height: 140px; }
 }
 
 .pilot-options { margin-top: 16px; min-width: 0; }
