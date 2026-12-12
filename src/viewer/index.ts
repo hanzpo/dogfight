@@ -478,7 +478,7 @@ export class DogfightViewer {
     this.scene.add(new THREE.HemisphereLight(0xfffaf4, 0x8b8174, 1.12));
     this.clearInspection = hangarControls(stage, this.dragEvents.signal, (dx, dy) => {
       this.bearing -= dx * .008;
-      this.elevation = THREE.MathUtils.clamp(this.elevation - dy * .004, -.38, 1.05);
+      this.elevation = THREE.MathUtils.clamp(this.elevation + dy * .004, -.38, 1.05);
       this.lastStill = undefined;
     }, (view, reset) => {
       this.crop.view = view;
