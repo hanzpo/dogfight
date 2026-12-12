@@ -1,3 +1,9 @@
+import { airPrimary, missionStation } from "../flightCues";
+import { thumbZones } from "../input/touch";
+import { alphaLabel, configuration, fieldAlert, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
+import type { PilotInput } from "../input/pilot-input";
+import { Su27Instruments, type Su27Display } from "./Su27Instruments";
+import { applyHudStyle, type HudStyle } from "../hudStyles";
 import { useEffect, useRef, type RefObject } from "react";
 import { Vector3 } from "three";
 import { atmosphere, equivalentAirspeed } from "../../sim/atmosphere";
@@ -6,42 +12,34 @@ import { rwrContacts, type RwrContact } from "../../sim/rwr";
 import { airframe, missileSpec } from "../../sim/airframes";
 import type { MatchState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
-import { clamp, degrees, radians } from "../../math";
-import { signedCount } from "../../format";
+import { clamp, radians } from "../../math";
 
 const FEET = 3.28084;
 const KNOTS = 1.94384;
 const HUD_RANGE = 1_000;
-const LADDER_HALF_ANGLE = 0.13;
-const LADDER_GAP = 0.34;
-const HUD_FIELD_DEG = { horizontal: 30, vertical: 24 };
+const HUD_FIELD_DEG = { horizontal: 34, vertical: 32 };
 
 const CONTROL_BOX_HALF = 22;
 const RWR_RADIUS = 32;
 const BINGO_KG = 450;
 
-/**
- * The head-up display, laid out as one: airspeed and altitude either side of
- * the middle, heading beneath, weapons and engine in the lower corners of the
- * same box -- where a pilot's eye already is, not pinned to the edges of the
- * window. One colour, thin strokes, no panels behind anything.
- *
- * `showControls` adds a stick-and-throttle readout, for the lab, where seeing
- * what the input is doing is the point.
- */
+/** Shared projection and readouts for the lab, live flight and replays. */
 export function FlightDisplay({
   stateRef,
   viewerRef,
   followId,
   detailsOpen,
+  pilot,
   showControls = false,
 }: {
   stateRef: RefObject<MatchState | undefined>;
   viewerRef: RefObject<DogfightViewer | undefined>;
   followId: string;
   detailsOpen: boolean;
+  pilot?: PilotInput;
   showControls?: boolean;
 }) {
+  const su27 = useRef<Su27Display>(null);
   const root = useRef<SVGSVGElement>(null);
   const conformal = useRef<SVGGElement>(null);
   const ladder = useRef<SVGGElement>(null);
@@ -76,7 +74,9 @@ export function FlightDisplay({
       const height = svg.clientHeight;
       if (!own || !width || !height) return;
 
-      const box = layout(groups.current, width, height, details.current);
+      const frameSpec = airframe(own.airframe);
+      const style = applyHudStyle(svg, frameSpec.id);
+      const box = layout(groups.current, width, height, details.current, style, viewer.viewMode === "chase");
 
       const axes = bodyAxes(own.orientation);
       const speed = own.velocity.length();
@@ -89,30 +89,48 @@ export function FlightDisplay({
         if (node && node.textContent !== value) node.textContent = value;
       };
 
-      const knots = equivalentAirspeed(speed, own.position.y) * KNOTS;
-      set("cas", String(Math.round(knots)));
+      const indicated = equivalentAirspeed(speed, own.position.y) * (style.metric ? 3.6 : KNOTS);
+      const altitudeScale = style.metric ? 1 : FEET;
+      set("speedUnit", style.metric ? "KM/H" : "KT");
+      set("altUnit", style.metric ? "M" : "FT");
+      set("cas", String(Math.round(indicated)));
       set("mach", `M ${(speed / air.speedOfSoundMps).toFixed(2)}`);
-      set("g", `G ${own.loadFactor.toFixed(1)}`);
-      set("aoa", `AOA ${degrees(own.aoaRad).toFixed(1)}`);
-      set("alt", Math.round(own.position.y * FEET).toLocaleString());
-      set("agl", `R ${Math.round(own.heightAboveGroundM * FEET).toLocaleString()}`);
-      set("vs", signedCount(own.velocity.y * FEET * 60));
-      set("heading", String(Math.round(heading)).padStart(3, "0"));
+      set("g", `G ${tenths(own.loadFactor)}`);
+      set("aoa", alphaLabel(own,"AOA"));
+      const altitude = String(Math.round(own.position.y * altitudeScale));
+      set("alt", style.readout === "split" ? altitude.padStart(3, "0").slice(0, -2) : altitude);
+      set("fine", style.readout === "split" ? altitude.padStart(3, "0").slice(-2) : "");
+      set("agl", `R ${Math.round(own.heightAboveGroundM * altitudeScale)}`);
+      const rate = Math.round(own.velocity.y * (style.metric ? 1 : FEET * 60));
+      set("vs", `${rate >= 0 ? "+" : ""}${rate}`);
+      set("heading", String(Math.round(heading) % 360).padStart(3, "0"));
       set("throttleLabel", throttleLabel(own.engine.afterburner, own.controls.throttle));
       const fuel = Math.round(own.engine.fuelKg);
-      set("fuel", fuel < BINGO_KG ? `BINGO ${fuel}` : `FUEL ${fuel.toLocaleString()}`);
+      set("fuel", fuel < BINGO_KG ? `BINGO ${fuel}` : `FUEL ${fuel}`);
       text.current["fuel"]?.setAttribute("class", fuel < BINGO_KG ? "hud-sub hud-caution" : "hud-sub");
 
-      const frameSpec = airframe(own.airframe);
-      set("ammo", `GUN ${own.ammo}`);
+      const mission = state.sortie;
       const armed = own.stores.missileStations > 0;
-      // Removed rather than hidden: a hidden SVG group still takes up room.
-      groups.current["srm"]?.setAttribute("display", armed ? "inline" : "none");
+      const showStations = !!mission?.stores.selected;
+      const selected = mission?.stores.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
+      text.current["ammo"]?.setAttribute("data-selection", String(selected));
+      groups.current["active"]?.setAttribute("transform", "translate(0 " + selected * 15 + ")");
+      groups.current["active"]?.setAttribute("display", (showStations || armed) ? "inline" : "none");
+      groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
+      const config = mission && configuration(mission);
+      set("gear", config?.gear ?? "");
+      set("brake", config?.brake ?? "");
+      set("fieldAlert", mission ? fieldAlert(mission, own) : "");
+      set("ammo", "GUN " + own.ammo);
+      if (mission && showStations) {
+        set("missiles", missionStation(mission.stores, 0));
+        set("flares", missionStation(mission.stores, 1));
+      }
       if (armed) {
-        const tone = own.stores.missiles > 0 ? SEEKER_LABEL[own.seeker.tone] : "";
-        set("missiles", `${missileSpec(frameSpec.missile).name.toUpperCase()} ${own.stores.missiles}${tone ? ` ${tone}` : ""}`);
-        set("flares", `FLR ${own.stores.flares}`);
+        const tone = !own.stores.missiles ? "EMPTY" : own.stores.launchCooldownS > 0 ? "WAIT" : SEEKER_LABEL[own.seeker.tone];
+        set("missiles", missileSpec(frameSpec.missile).name.toUpperCase() + " " + own.stores.missiles + (tone ? " " + tone : ""));
+        set("flares", "FLR " + own.stores.flares);
         const contacts = rwrContacts(state, own.id);
         drawRwr(rwrContactsGroup.current, rendered.current, contacts);
         const inbound = contacts
@@ -133,21 +151,33 @@ export function FlightDisplay({
         const filled = clamp(own.controls.throttle, 0, 1) * CONTROL_BOX_HALF * 2;
         throttleFill.current?.setAttribute("y", (CONTROL_BOX_HALF - filled).toFixed(1));
         throttleFill.current?.setAttribute("height", filled.toFixed(1));
-        stickDot.current?.setAttribute("cx", (clamp(own.controls.roll, -1, 1) * CONTROL_BOX_HALF).toFixed(1));
-        stickDot.current?.setAttribute("cy", (-clamp(own.controls.pitch, -1, 1) * CONTROL_BOX_HALF).toFixed(1));
+        const travel = CONTROL_BOX_HALF / Math.max(1, Math.hypot(own.controls.roll, own.controls.pitch));
+        stickDot.current?.setAttribute("cx", (own.controls.roll * travel).toFixed(1));
+        stickDot.current?.setAttribute("cy", (-own.controls.pitch * travel).toFixed(1));
         const rudder = clamp(own.controls.yaw, -1, 1) * CONTROL_BOX_HALF;
         rudderBar.current?.setAttribute("x", Math.min(0, rudder).toFixed(1));
         rudderBar.current?.setAttribute("width", Math.abs(rudder).toFixed(1));
       }
 
-      renderTape(speedTicks.current, rendered.current, "speed", knots, 10, 100, box.halfHeight * 0.8, -1);
-      renderTape(altTicks.current, rendered.current, "alt", own.position.y * FEET, 100, 1_000, box.halfHeight * 0.8, 1);
-      renderHeadingTape(headingTicks.current, rendered.current, heading, box.halfWidth * 0.6);
+      const scales = style.readout === "rail" || style.readout === "tape";
+      const showTapes = scales && width >= 620 && box.scales;
+      speedTicks.current?.setAttribute("visibility", showTapes ? "inherit" : "hidden");
+      altTicks.current?.setAttribute("visibility", showTapes ? "inherit" : "hidden");
+      if (showTapes) {
+        renderTape(speedTicks.current, rendered.current, "speed", indicated, 10, 100, box.halfHeight * 0.8, -1, style.readout === "rail");
+        renderTape(altTicks.current, rendered.current, "alt", own.position.y * altitudeScale, 100, 1_000, box.halfHeight * 0.8, 1, style.readout === "rail");
+      }
+      if (style.readout === "stack") {
+        su27.current?.update(own, axes, heading, indicated, speed / air.speedOfSoundMps, box.field);
+        conformal.current?.setAttribute("visibility", cockpit ? "visible" : "hidden");
+        return;
+      }
+      renderHeadingTape(headingTicks.current, rendered.current, heading, box.halfWidth, style);
 
       if (cockpit) {
         conformal.current?.setAttribute("visibility", "visible");
-        sizeHudField(hudField.current, viewer, width, height);
-        drawLadder(ladder.current, rendered.current, own.position, axes.nose, viewer, width, height);
+        const field = sizeHudField(hudField.current, viewer, width, height);
+        drawLadder(ladder.current, rendered.current, own.position, axes.nose, viewer, width, height, style.ladder, field);
 
         if (speed > 1) {
           const marker = viewer.project(own.position.clone().addScaledVector(own.velocity.clone().normalize(), HUD_RANGE));
@@ -165,6 +195,9 @@ export function FlightDisplay({
             flightPath.current?.setAttribute("visibility", "hidden");
             aoaBracket.current?.setAttribute("visibility", "hidden");
           }
+        } else {
+          flightPath.current?.setAttribute("visibility", "hidden");
+          aoaBracket.current?.setAttribute("visibility", "hidden");
         }
       } else {
         conformal.current?.setAttribute("visibility", "hidden");
@@ -173,7 +206,7 @@ export function FlightDisplay({
 
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [stateRef, viewerRef, followId, showControls]);
+  }, [stateRef, viewerRef, followId, showControls, pilot]);
 
   const label = (key: string) => (node: SVGTextElement | null) => {
     text.current[key] = node;
@@ -190,13 +223,11 @@ export function FlightDisplay({
           <ellipse ref={hudField} rx="240" ry="150" />
         </clipPath>
       </defs>
+      <Su27Instruments ref={su27} />
       <g ref={conformal} className="conformal" clipPath="url(#hud-field)" visibility="hidden">
-        <g ref={ladder} />
+        <g ref={ladder} className="pitch-ladder" />
         <g ref={flightPath} className="fpm" visibility="hidden">
-          <circle r="7" />
-          <line x1="-17" y1="0" x2="-7" y2="0" />
-          <line x1="7" y1="0" x2="17" y2="0" />
-          <line x1="0" y1="-7" x2="0" y2="-14" />
+          <path className="flight-marker" />
           <g ref={aoaBracket} className="aoa-bracket" visibility="hidden">
             <path d="M -26 -8 L -31 -8 L -31 8 L -26 8" />
           </g>
@@ -205,9 +236,12 @@ export function FlightDisplay({
 
       <g ref={group("speed")} className="tape-group speed-group">
         <g ref={speedTicks} className="tape-ticks" />
+        <text ref={label("speedUnit")} className="hud-unit" x="-25.5" y="-16" textAnchor="middle" />
         <g className="tape-box">
-          <rect x="-58" y="-11" width="58" height="22" />
-          <text ref={label("cas")} x="-6" y="5" textAnchor="end">
+          <rect x="-51" y="-10" width="51" height="20" />
+          <path className="hud-post" d="M0 -18V15H-5M-63 0H-47" />
+          <path className="hud-rail" d="M0 -5L9 0 0 5Z" />
+          <text ref={label("cas")} x="-25.5" y="5.5" textAnchor="middle">
             0
           </text>
         </g>
@@ -224,12 +258,16 @@ export function FlightDisplay({
 
       <g ref={group("alt")} className="tape-group alt-group">
         <g ref={altTicks} className="tape-ticks" />
+        <text ref={label("altUnit")} className="hud-unit" x="30.5" y="-16" textAnchor="middle" />
         <g className="tape-box">
-          <rect x="0" y="-11" width="66" height="22" />
-          <text ref={label("alt")} x="60" y="5" textAnchor="end">
+          <rect x="0" y="-10" width="61" height="20" />
+          <path className="hud-post" d="M0 -18V15H5M58 0H72" />
+          <path className="hud-rail" d="M0 -5L-9 0 0 5Z" />
+          <text ref={label("alt")} x="30.5" y="5.5" textAnchor="middle">
             0
           </text>
         </g>
+        <text ref={label("fine")} x="47" y="5.5" className="hud-unit" />
         <text ref={label("agl")} className="hud-sub" x="0" y="30">
           R 0
         </text>
@@ -250,41 +288,26 @@ export function FlightDisplay({
       </g>
 
       <g ref={group("stores")} className="stores-group">
-        <text ref={label("ammo")} className="hud-sub">
-          GUN 511
-        </text>
+        <g ref={group("active")} display="none"><path d="M-11 -10L-4 -5 -11 0" /></g>
+        <text ref={label("ammo")} className="hud-sub" data-hud="ammo" />
         <g ref={group("srm")} display="none">
-          <text ref={label("missiles")} className="hud-sub" y="15">
-            AIM-9M 2
-          </text>
-          <text ref={label("flares")} className="hud-sub" y="30">
-            FLR 30
-          </text>
+          <text ref={label("missiles")} className="hud-sub" y="15" />
+          <text ref={label("flares")} className="hud-sub" y="30" />
         </g>
       </g>
 
       <g ref={group("engine")} className="engine-group">
-        <text ref={label("throttleLabel")} className="hud-sub" textAnchor="end">
-          THR 85
-        </text>
-        <text ref={label("fuel")} className="hud-sub" y="15" textAnchor="end">
-          FUEL 0
-        </text>
+        <text ref={label("throttleLabel")} className="hud-sub" textAnchor="end" />
+        <text ref={label("fuel")} className="hud-sub" y="15" textAnchor="end" />
+        <text ref={label("gear")} className="hud-sub" y="30" textAnchor="end" />
+        <text ref={label("brake")} className="hud-sub" y="45" textAnchor="end" />
       </g>
 
       {showControls ? (
         <g ref={group("controls")} className="control-indicator">
           <rect className="throttle-track" x="-60" y={-CONTROL_BOX_HALF} width="8" height={CONTROL_BOX_HALF * 2} />
           <rect ref={throttleFill} className="throttle-fill" x="-60" y={CONTROL_BOX_HALF} width="8" height="0" />
-          <rect
-            className="control-box"
-            x={-CONTROL_BOX_HALF}
-            y={-CONTROL_BOX_HALF}
-            width={CONTROL_BOX_HALF * 2}
-            height={CONTROL_BOX_HALF * 2}
-          />
-          <line className="control-cross" x1={-CONTROL_BOX_HALF} y1="0" x2={CONTROL_BOX_HALF} y2="0" />
-          <line className="control-cross" x1="0" y1={-CONTROL_BOX_HALF} x2="0" y2={CONTROL_BOX_HALF} />
+          <circle className="control-box" r={CONTROL_BOX_HALF + 3} />
           <circle ref={stickDot} className="control-dot" cx="0" cy="0" r="3" />
           <rect ref={rudderBar} className="control-rudder" x="0" y={CONTROL_BOX_HALF + 5} width="0" height="3" />
         </g>
@@ -298,6 +321,7 @@ export function FlightDisplay({
       </g>
 
       <g ref={group("warning")}>
+        <text ref={label("fieldAlert")} className="hud-sub hud-caution" textAnchor="middle" />
         <g ref={missileWarning} className="missile-warning" visibility="hidden">
           <text ref={label("warning")} className="missile-warning-title" textAnchor="middle">
             MISSILE
@@ -354,34 +378,69 @@ function layout(
   width: number,
   height: number,
   detailsOpen: boolean,
-): { halfWidth: number; halfHeight: number } {
+  style: HudStyle,
+  chase: boolean,
+) {
   // The details panel takes the right edge; the box moves over for it.
-  const usable = detailsOpen ? width - 300 : width;
+  const usable = detailsOpen && width >= 620 ? width - 300 : width;
   // Above the lab's control bar where there is one; it wraps, so it is measured.
   const bar = document.querySelector(".controls")?.getBoundingClientRect().top;
   const floor = bar !== undefined && bar > height * 0.5 ? bar : height;
   const cx = usable / 2;
   let cy = height / 2;
-  const halfWidth = clamp(usable * 0.2, 190, 320);
+  const touch = thumbZones();
+  const wideTouch = !!touch && width > height;
+  const halfWidth = wideTouch
+    ? clamp(usable * .17, 68, 300)
+    : Math.min(clamp(usable * .2, 190, 320), Math.max(60, usable / 2 - 77));
   // The weapons and engine lines hang 40 px below the box's bottom edge:
   // shrink the box to keep them clear of the floor, and move it up if that
   // is not enough.
   const room = floor - 44 - cy;
   const halfHeight = clamp(Math.min(height * 0.3, room), 110, 250);
   if (cy + halfHeight + 44 > floor) cy = floor - 44 - halfHeight;
-  const place = (key: string, x: number, y: number) =>
-    groups[key]?.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  const place = (key: string, x: number, y: number, scale = 1) =>
+    groups[key]?.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})` + (scale === 1 ? "" : ` scale(${scale})`));
 
-  place("speed", cx - halfWidth, cy);
-  place("alt", cx + halfWidth, cy);
-  place("heading", cx, cy + halfHeight);
-  place("stores", cx - halfWidth - 58, cy + halfHeight - 6);
-  place("engine", cx + halfWidth + 66, cy + halfHeight - 6);
-  place("warning", cx, cy - halfHeight + 4);
+  const readoutY = cy - halfHeight * (touch ? Math.min(.32, style.lift) : style.lift);
+  const offset = style.readout === "post" && halfWidth > 100 ? Math.max(100, halfWidth * .71) : halfWidth;
+  const fit = touch && wideTouch ? touchReadouts(usable, offset, touch) : undefined;
+  place("speed", fit?.speed ?? cx - offset, readoutY, fit?.scale);
+  place("alt", fit?.alt ?? cx + offset, readoutY, fit?.scale);
+
+  const heading = touch && !wideTouch ? Math.min(cy + halfHeight, touch.bottom - 40) : cy + halfHeight;
+  const top = style.highHeading && (touch ? height >= 640 : width >= 620 && height >= 520);
+  const upperY = Math.max(cy - halfHeight, touch ? touch.top + 137 : 102);
+  place("heading", cx, top ? upperY : heading);
+  // The Flanker already carries speed, heading and altitude across the
+  // top. Use the space between the thumbs for the two remaining columns.
+  const lower = style.readout === "stack" && wideTouch;
+  const instrumentsY = lower ? touch.baseline - 50 : touch ? Math.max(touch.top + (wideTouch ? 22 : 74), cy - halfHeight - 26) : cy + halfHeight - 6;
+  const columns = instrumentColumns(usable,halfWidth,wideTouch);
+  if (lower) {
+    columns.stores = Math.max(cx - halfWidth - 24, touch.left + 16);
+    columns.engine = Math.min(cx + halfWidth + 24, touch.right - 8);
+  } else if (touch && wideTouch) {
+    columns.stores = Math.max(columns.stores, 128 + touch.insetLeft);
+    columns.engine = Math.min(columns.engine, usable - 72 - touch.insetRight);
+  }
+  place("stores", columns.stores, instrumentsY);
+  place("engine", columns.engine, instrumentsY);
+  const warning = Math.max(cy - halfHeight + 4, touch && !wideTouch ? touch.top + 106 : 0);
+  place("warning", cx, lower ? instrumentsY - 22 : top ? upperY + 60 : warning);
   const margin = clamp(width * 0.03, 20, 40);
-  place("rwr", margin + RWR_RADIUS, floor - margin - RWR_RADIUS);
+  if (touch) place("rwr", wideTouch ? width - touch.insetRight - 40 : cx, touch.top + 38);
+  else place("rwr", margin + RWR_RADIUS, floor - margin - RWR_RADIUS);
   place("controls", margin + 2 * RWR_RADIUS + 90, floor - margin - 30);
-  return { halfWidth, halfHeight };
+  const field = {
+    width: usable,
+    height,
+    chase,
+    leftInset: lower ? touch.left + 3 : 0,
+    top: lower ? touch.top + 4 : touch ? instrumentsY + 54 : Math.max(35, cy - halfHeight - 68),
+    bottom: lower ? instrumentsY - 18 : touch ? heading + 39 : instrumentsY - 8,
+  };
+  return { halfWidth: offset, halfHeight, field, scales: fit?.scales ?? true };
 }
 
 function sizeHudField(
@@ -389,18 +448,18 @@ function sizeHudField(
   viewer: DogfightViewer,
   width: number,
   height: number,
-): void {
-  if (!ellipse) return;
+): { rx: number; ry: number } {
   const verticalHalf = (viewer.camera.fov * Math.PI) / 360;
   const rx =
     (Math.tan((HUD_FIELD_DEG.horizontal * Math.PI) / 360) /
       (Math.tan(verticalHalf) * viewer.camera.aspect)) *
     (width / 2);
   const ry = (Math.tan((HUD_FIELD_DEG.vertical * Math.PI) / 360) / Math.tan(verticalHalf)) * (height / 2);
-  ellipse.setAttribute("cx", (width / 2).toFixed(1));
-  ellipse.setAttribute("cy", (height / 2).toFixed(1));
-  ellipse.setAttribute("rx", rx.toFixed(1));
-  ellipse.setAttribute("ry", ry.toFixed(1));
+  ellipse?.setAttribute("cx", (width / 2).toFixed(1));
+  ellipse?.setAttribute("cy", (height / 2).toFixed(1));
+  ellipse?.setAttribute("rx", rx.toFixed(1));
+  ellipse?.setAttribute("ry", ry.toFixed(1));
+  return { rx, ry };
 }
 
 function compass(direction: Vector3): number {
@@ -427,18 +486,22 @@ function renderTape(
   span: number,
   halfHeight: number,
   side: -1 | 1,
+  rail: boolean,
 ): void {
   if (!group) return;
-  const signature = `${Math.round(value)}|${Math.round(halfHeight)}`;
+  const signature = `${rail}|${Math.round(value)}|${Math.round(halfHeight)}`;
   if (cache[key] === signature) return;
   cache[key] = signature;
   const pixelsPerUnit = halfHeight / (span / 2);
-  // Measured from the box's outer edge, which is 58 px out on the left and 66 on the right.
-  const edge = side < 0 ? -64 : 72;
-  const first = Math.ceil((value - span / 2) / step) * step;
-  const marks: string[] = [];
+  // Leave six pixels between the vertical scale and its readout.
+  const edge = rail ? -side * 11 : side < 0 ? -57 : 67;
+  const first = Math.max(key === "speed" ? 0 : -Infinity, Math.ceil((value - span / 2) / step) * step);
+  const marks: string[] = [
+    `<path stroke="var(--hud)" d="M${edge} ${-halfHeight}V${halfHeight}"/>`,
+  ];
   for (let tick = first; tick <= value + span / 2; tick += step) {
     const y = -(tick - value) * pixelsPerUnit;
+    if (rail && y > -24 && y < 68) continue;
     const major = tick % (step * 5) === 0;
     const length = major ? 9 : 5;
     marks.push(`<line x1="${edge}" y1="${y.toFixed(1)}" x2="${edge + side * length}" y2="${y.toFixed(1)}" />`);
@@ -452,28 +515,35 @@ function renderTape(
   setMarkup(group, cache, key, marks.join(""));
 }
 
-/** The heading scale, laid flat along the bottom of the box. */
+/** Horizontal heading scale shared by both heading positions. */
 function renderHeadingTape(
   group: SVGGElement | null,
   cache: Record<string, string>,
   heading: number,
   halfWidth: number,
+  style: HudStyle,
 ): void {
   if (!group) return;
-  const signature = `${heading.toFixed(1)}|${Math.round(halfWidth)}`;
+  const posts = style.readout === "post";
+  const extent = posts ? Math.min(84, halfWidth * .51) : Math.max(52, halfWidth * .6);
+  const span = style.readout === "tape" ? 30 : 15;
+  const signature = `${style.readout}|${heading.toFixed(1)}|${Math.round(extent)}`;
   if (cache["heading"] === signature) return;
   cache["heading"] = signature;
-  const pixelsPerDegree = halfWidth / 30;
-  const marks: string[] = [];
+  const pixelsPerDegree = extent / span;
+  const marks: string[] = posts
+    ? [`<line x1="${-extent}" x2="${-extent}" y1="-24" y2="24"/><line x1="${extent}" x2="${extent}" y1="-24" y2="24"/>`]
+    : style.readout === "rail" || style.readout === "number" ? [`<line x1="${-extent}" x2="${extent}"/>`] : [];
   for (let offset = -35; offset <= 35; offset += 5) {
     const bearing = (Math.round(heading / 5) * 5 + offset + 360) % 360;
     const delta = ((bearing - heading + 540) % 360) - 180;
-    if (Math.abs(delta) > 30) continue;
+    if (Math.abs(delta) > span) continue;
     const x = delta * pixelsPerDegree;
     const major = bearing % 10 === 0;
-    marks.push(`<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${major ? -8 : -4}" />`);
+    if (posts && Math.abs(x) > extent - (major ? 10 : 2)) continue;
+    marks.push(`<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${posts ? (major ? -5 : -2) : (major ? -8 : -4)}" />`);
     if (major) {
-      marks.push(`<text x="${x.toFixed(1)}" y="-12" text-anchor="middle">${String(bearing / 10).padStart(2, "0")}</text>`);
+      marks.push(`<text x="${x.toFixed(1)}" y="-12" text-anchor="middle">${style.readout === "box" ? String(bearing).padStart(3, "0") : String(bearing / 10).padStart(2, "0")}</text>`);
     }
   }
   setMarkup(group, cache, "heading", marks.join(""));
@@ -487,16 +557,18 @@ function drawLadder(
   viewer: DogfightViewer,
   width: number,
   height: number,
+  ladder: HudStyle["ladder"],
+  field: { rx: number; ry: number },
 ): void {
   if (!group) return;
   const level = new Vector3(nose.x, 0, nose.z);
   if (level.lengthSq() < 1e-6) return;
   level.normalize();
   const right = level.clone().cross(UP).normalize();
-  const half = Math.tan(LADDER_HALF_ANGLE) * HUD_RANGE;
+  const half = Math.tan(ladder.angle) * HUD_RANGE;
   const marks: string[] = [];
 
-  for (let pitch = -60; pitch <= 60; pitch += 5) {
+  for (let pitch = -60; pitch <= 60; pitch += ladder.step) {
     const angle = radians(pitch);
     const centre = position
       .clone()
@@ -505,8 +577,8 @@ function drawLadder(
     const scale = pitch === 0 ? 1.8 : 1;
 
     const offsets: Array<[number, number]> = [
-      [-half * scale, -half * scale * LADDER_GAP],
-      [half * scale * LADDER_GAP, half * scale],
+      [-half * scale, -half * scale * ladder.gap],
+      [half * scale * ladder.gap, half * scale],
     ];
     const ends = offsets.map(
       ([from, to]) =>
@@ -518,7 +590,7 @@ function drawLadder(
     if (ends.some((segment) => segment[0].behind || segment[1].behind)) continue;
 
     const dashed = pitch < 0 ? ' stroke-dasharray="9 7"' : "";
-    for (const segment of ends) {
+    for (const [i, segment] of ends.entries()) {
       const x1 = segment[0].x * width;
       const y1 = segment[0].y * height;
       const x2 = segment[1].x * width;
@@ -527,6 +599,14 @@ function drawLadder(
       marks.push(
         `<line class="${pitch === 0 ? "horizon" : "rung"}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"${dashed} />`,
       );
+      if (pitch && ladder.hook) {
+        const length = Math.hypot(x2 - x1, y2 - y1) || 1;
+        const hook = Math.sign(pitch) * Math.abs(ladder.hook) / length;
+        const left = (i === 0) === (ladder.hook > 0);
+        marks.push(
+          `<path d="M${left ? x1 : x2} ${left ? y1 : y2}l${(y1 - y2) * hook} ${(x2 - x1) * hook}" />`,
+        );
+      }
     }
 
     if (pitch !== 0 && pitch % 10 === 0) {
@@ -542,7 +622,10 @@ function drawLadder(
         anchor = "end";
         dx = -6;
       }
-      if (Number.isFinite(x) && Number.isFinite(y)) {
+      // Let a rung cross the edge, but keep each numeral whole as it scrolls.
+      const nx = (Math.abs(x - width / 2) + 22) / field.rx;
+      const ny = (Math.abs(y - height / 2) + 8) / field.ry;
+      if (nx * nx + ny * ny < 1) {
         marks.push(
           `<text class="rung-label" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" transform="rotate(${angle.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" dy="4" dx="${dx}">${Math.abs(pitch)}</text>`,
         );

@@ -47,19 +47,12 @@ export function LeaderboardPage() {
     </div>
   );
 
-  const intro = board === "humans" ? "Guests are rated, but only listed once they attach an account." : undefined;
-
   const body = error ? (
     <p className="notice">{error}</p>
   ) : !rows ? (
     <p className="notice">Loading…</p>
   ) : !rows.length ? (
-    <p className="notice">
-      {board === "humans"
-        ? "No ranked matches yet."
-        : "No matches recorded yet. Run one with "}
-      {board === "humans" ? null : <code>npm run bench -- --blue anthropic --red energy-fighter</code>}
-    </p>
+    <p className="notice">No ranked matches yet.</p>
   ) : (
     <Table rows={rows} />
   );
@@ -67,10 +60,7 @@ export function LeaderboardPage() {
   return (
     <main className="page">
       <div className="page-head">
-        <div>
-          <h1>Leaderboard</h1>
-          {intro ? <p className="page-intro">{intro}</p> : null}
-        </div>
+        <h1>Leaderboard</h1>
         {picker}
       </div>
       {body}

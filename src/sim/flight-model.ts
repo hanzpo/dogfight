@@ -1,17 +1,17 @@
-import { Quaternion, Vector3 } from "three";
-import { coefficients, momentCoefficients } from "./aero";
-import { GRAVITY_MPS2, atmosphere } from "./atmosphere";
-import { MASS, type MassSpec } from "./config";
+import { Vector3 } from "three";
+import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep } from "./rigid-body";
+export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
+import { aeroAtFlow, coefficients, momentCoefficients } from "./aero";
+import { GRAVITY_MPS2 } from "./atmosphere";
+import { airData, incidenceHoldRate, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
+import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
 import { stepFlcs } from "./flcs";
 import { heightAboveGround } from "./terrain";
 import type { AircraftState, ControlInput } from "./types";
-import { clamp } from "../math";
+import { clamp, moveToward } from "../math";
 
-const BODY_X = new Vector3(1, 0, 0);
-const BODY_Y = new Vector3(0, 1, 0);
-const BODY_Z = new Vector3(0, 0, 1);
 const WORLD_DOWN = new Vector3(0, -1, 0);
 
 export function sanitizeControls(input: ControlInput): ControlInput {
@@ -33,35 +33,6 @@ export function currentMass(aircraft: AircraftState): number {
   return airframe(aircraft.airframe).mass.emptyKg + aircraft.engine.fuelKg;
 }
 
-export function inertia(fuelKg: number, mass: MassSpec = MASS): { ixx: number; iyy: number; izz: number; ixz: number } {
-  const fill = clamp(fuelKg / mass.internalFuelKg, 0, 1);
-  const scale = 1 - mass.fuelInertiaFraction * (1 - fill);
-  return {
-    ixx: mass.ixxKgM2 * scale,
-    iyy: mass.iyyKgM2 * scale,
-    izz: mass.izzKgM2 * scale,
-    ixz: mass.ixzKgM2 * scale,
-  };
-}
-
-export interface BodyAxes {
-  nose: Vector3;
-  right: Vector3;
-  down: Vector3;
-  up: Vector3;
-}
-
-export function bodyAxes(orientation: Quaternion): BodyAxes {
-  const nose = BODY_Z.clone().applyQuaternion(orientation);
-  const up = BODY_Y.clone().applyQuaternion(orientation);
-  const left = BODY_X.clone().applyQuaternion(orientation);
-  return { nose, right: left.clone().negate(), down: up.clone().negate(), up };
-}
-
-export function aeroRatesToRotationVector(p: number, q: number, r: number): Vector3 {
-  return new Vector3(-q, -r, p);
-}
-
 /**
  * How fast the stick and throttle can be moved, in full deflections a second.
  *
@@ -72,19 +43,15 @@ export function aeroRatesToRotationVector(p: number, q: number, r: number): Vect
 const STICK_PER_SECOND = 5;
 const THROTTLE_PER_SECOND = 2;
 
-function towards(current: number, wanted: number, limit: number): number {
-  return current + clamp(wanted - current, -limit, limit);
-}
-
 /** Moves the controls towards what was commanded, as fast as a hand can. */
 export function trackCommandedControls(aircraft: AircraftState, dt: number): void {
   const wanted = sanitizeControls(aircraft.commandedControls);
   const stick = STICK_PER_SECOND * dt;
   aircraft.controls = {
-    pitch: towards(aircraft.controls.pitch, wanted.pitch, stick),
-    roll: towards(aircraft.controls.roll, wanted.roll, stick),
-    yaw: towards(aircraft.controls.yaw, wanted.yaw, stick),
-    throttle: towards(aircraft.controls.throttle, wanted.throttle, THROTTLE_PER_SECOND * dt),
+    pitch: moveToward(aircraft.controls.pitch, wanted.pitch, stick),
+    roll: moveToward(aircraft.controls.roll, wanted.roll, stick),
+    yaw: moveToward(aircraft.controls.yaw, wanted.yaw, stick),
+    throttle: moveToward(aircraft.controls.throttle, wanted.throttle, THROTTLE_PER_SECOND * dt),
     // The trigger is a switch, not a lever.
     fire: wanted.fire,
     missile: wanted.missile,
@@ -92,7 +59,18 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
   };
 }
 
-export function stepAircraft(aircraft: AircraftState, dt: number): void {
+export interface FlightEnvironment {
+  groundHeightM: number;
+  windMps?: Vector3;
+  gearFraction?: number;
+  dragAreaM2: number;
+  weightOnWheels: boolean;
+  // Resolve tyre impulses after unconstrained acceleration and before the
+  // common rigid-body integrator advances the attitude and position.
+  contact?: ContactStep;
+}
+
+export function stepAircraft(aircraft: AircraftState, dt: number, environment?: FlightEnvironment): void {
   if (!aircraft.alive) return;
 
   trackCommandedControls(aircraft, dt);
@@ -101,138 +79,94 @@ export function stepAircraft(aircraft: AircraftState, dt: number): void {
   const geometry = frame.geometry;
 
   const axes = bodyAxes(aircraft.orientation);
-  const agl = heightAboveGround(aircraft.position.x, aircraft.position.y, aircraft.position.z);
+  const agl = environment
+    ? aircraft.position.y - environment.groundHeightM
+    : heightAboveGround(aircraft.position.x, aircraft.position.y, aircraft.position.z);
   aircraft.heightAboveGroundM = agl;
-  const air = atmosphere(aircraft.position.y);
-
-  const speed = aircraft.velocity.length();
-  const vTrue = Math.max(speed, 1e-3);
-  const u = aircraft.velocity.dot(axes.nose);
-  const v = aircraft.velocity.dot(axes.right);
-  const w = aircraft.velocity.dot(axes.down);
-  const alpha = Math.atan2(w, Math.abs(u) < 1e-3 ? 1e-3 : u);
-  const beta = Math.asin(clamp(v / vTrue, -1, 1));
-  aircraft.aoaRad = alpha;
-  aircraft.sideslipRad = beta;
-  aircraft.mach = vTrue / air.speedOfSoundMps;
-  const qbar = 0.5 * air.densityKgM3 * vTrue * vTrue;
+  const flow = relativeFlow(aircraft.velocity, axes, environment?.windMps);
+  const { relative, speed, alpha, beta } = flow;
+  const { mach, qbar } = airData(aircraft.position.y, speed);
+  // A vane cannot sense incidence from solver noise at a standstill.
+  // Fade only the indicated angles. Loads always use the full airflow.
+  const signal = clamp(qbar / 60, 0, 1);
+  aircraft.aoaRad = alpha * signal;
+  aircraft.sideslipRad = beta * signal;
+  aircraft.mach = mach;
 
   const p = aircraft.angularVelocity.x;
   const q = aircraft.angularVelocity.y;
   const r = aircraft.angularVelocity.z;
 
-  const controlHealth = clamp(
-    0.35 + 0.65 * Math.min(aircraft.damage.subsystems.tail, aircraft.damage.subsystems["forward-fuselage"]),
-    0.2,
-    1,
-  );
+  progressDamage(aircraft, dt, frame.flcs.maxLoadFactor);
+  const damage = damageEffects(aircraft.damage);
+  const engine = aircraft.engine;
+  stepEngine(engine, controls.throttle, aircraft.position.y, aircraft.mach, dt, frame.engine,
+    aircraft.damage.subsystems.engine, aircraft.damage.fuelLeakKgS);
+  const thrustN = engine.thrustN;
+  const tensor = inertia(aircraft.engine.fuelKg, frame.mass);
+  const model = aeroAtFlow(frame.aero,alpha,beta,mach);
   stepFlcs(
     aircraft.flcs,
     {
+      weightOnWheels: environment?.weightOnWheels,
+      gearFraction: environment?.gearFraction,
       pitchStick: controls.pitch,
       rollStick: controls.roll,
       yawPedal: controls.yaw,
-      alphaRad: alpha,
-      betaRad: beta,
+      alphaRad: aircraft.aoaRad,
+      betaRad: aircraft.sideslipRad,
       p,
       q,
       r,
-      trueAirspeedMps: vTrue,
+      trueAirspeedMps: speed,
       dynamicPressurePa: qbar,
       loadFactor: aircraft.loadFactor,
       massKg: aircraft.massKg,
-      gravityAlongBodyUp: WORLD_DOWN.dot(axes.up),
+      pitchCouplingNm: pitchCouplingMoment(p,r,tensor),
+      incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),
     },
     dt,
-    frame,
+    model === frame.aero ? frame : {...frame,aero:model},
   );
 
-  stepEngine(aircraft.engine, controls.throttle, aircraft.position.y, aircraft.mach, dt, frame.engine);
-  aircraft.engine.fuelKg = Math.max(0, aircraft.engine.fuelKg - aircraft.damage.fuelLeakKgS * dt);
-  const thrustN = aircraft.engine.thrustN * aircraft.damage.subsystems.engine;
   aircraft.massKg = currentMass(aircraft);
 
-  const wingHealth = 0.5 * (aircraft.damage.subsystems["left-wing"] + aircraft.damage.subsystems["right-wing"]);
-  const aero = coefficients(alpha, beta, aircraft.mach, agl, frame.aero, geometry.wingSpanM);
-  const cl = aero.cl * (0.55 + 0.45 * wingHealth);
-  const cd = aero.cd + (1 - wingHealth) * 0.05;
+  const rateScale = speed > 0 ? .5 / speed : 0;
+  const pHat = p * geometry.wingSpanM * rateScale;
+  const qHat = q * geometry.meanChordM * rateScale;
+  const rHat = r * geometry.wingSpanM * rateScale;
+  const aero = coefficients(alpha, beta, mach, agl, model, geometry.wingSpanM);
+  const cl = aero.cl * damage.lift;
+  const cd = aero.cd + damage.drag;
   const scale = qbar * geometry.wingAreaM2;
   const lift = scale * cl;
-  const drag = scale * cd;
+  const drag = scale * cd + qbar * (environment?.dragAreaM2 ?? 0);
   const side = scale * aero.cy;
 
-  const sa = Math.sin(alpha);
-  const ca = Math.cos(alpha);
-  const sb = Math.sin(beta);
-  const cb = Math.cos(beta);
-  const forceNose = -drag * ca * cb - side * ca * sb + lift * sa;
-  const forceRight = -drag * sb + side * cb;
-  const forceDown = -drag * sa * cb - side * sa * sb - lift * ca;
-
-  const aeroForce = axes.nose
-    .clone()
-    .multiplyScalar(forceNose)
-    .addScaledVector(axes.right, forceRight)
-    .addScaledVector(axes.down, forceDown);
-  const thrustForce = axes.nose.clone().multiplyScalar(thrustN);
-  const specificForce = aeroForce.clone().add(thrustForce).multiplyScalar(1 / aircraft.massKg);
-
+  // The steady polar is in wind axes. The rate increments are in body
+  // axes and use exactly the same normalized rates as the moments.
+  const specificForce = windForce(axes, alpha, beta, lift, drag, side)
+    .addScaledVector(axes.nose, thrustN + scale*model.cxQ*qHat)
+    .addScaledVector(axes.right, scale*(model.cyP*pHat + model.cyR*rHat))
+    .addScaledVector(axes.down, scale*model.czQ*qHat*damage.lift)
+    .multiplyScalar(1 / aircraft.massKg);
   aircraft.loadFactor = specificForce.dot(axes.up) / GRAVITY_MPS2;
-  aircraft.specificExcessPowerMps = (vTrue * (thrustN - drag)) / (aircraft.massKg * GRAVITY_MPS2);
+  aircraft.specificExcessPowerMps = relative.dot(specificForce) / GRAVITY_MPS2;
+  aircraft.acceleration.copy(specificForce).addScaledVector(WORLD_DOWN, GRAVITY_MPS2);
 
-  const acceleration = specificForce.clone().add(new Vector3(0, -GRAVITY_MPS2, 0));
-  aircraft.acceleration.copy(acceleration);
-
-  const halfSpan = geometry.wingSpanM / (2 * vTrue);
-  const halfChord = geometry.meanChordM / (2 * vTrue);
   const moments = momentCoefficients(
-    alpha,
-    beta,
-    p * halfSpan,
-    q * halfChord,
-    r * halfSpan,
-    aircraft.flcs.pitch * controlHealth,
-    aircraft.flcs.roll * controlHealth,
-    aircraft.flcs.yaw * controlHealth,
-    aircraft.flcs.departed,
-    frame.aero,
+    alpha, beta, pHat, qHat, rHat,
+    aircraft.flcs.pitch * damage.pitch,
+    aircraft.flcs.roll * damage.roll,
+    aircraft.flcs.yaw * damage.yaw,
+    model,
   );
-  const asymmetricRoll =
-    (aircraft.damage.subsystems["right-wing"] - aircraft.damage.subsystems["left-wing"]) * 0.045;
+  const asymmetricRoll = damage.differential * aero.cl * .065;
+  const asymmetricYaw = damage.differential * .007;
 
   const rollMoment = scale * geometry.wingSpanM * (moments.roll + asymmetricRoll);
   const pitchMoment = scale * geometry.meanChordM * moments.pitch;
-  const yawMoment = scale * geometry.wingSpanM * moments.yaw;
+  const yawMoment = scale * geometry.wingSpanM * (moments.yaw + asymmetricYaw);
 
-  const { ixx, iyy, izz, ixz } = inertia(aircraft.engine.fuelKg, frame.mass);
-  const gamma = ixx * izz - ixz * ixz;
-  const a = rollMoment - (izz - iyy) * q * r + ixz * p * q;
-  const b = yawMoment - (iyy - ixx) * p * q - ixz * q * r;
-  const pDot = (izz * a + ixz * b) / gamma;
-  const rDot = (ixz * a + ixx * b) / gamma;
-  const qDot = (pitchMoment - (ixx - izz) * p * r - ixz * (p * p - r * r)) / iyy;
-
-  aircraft.angularVelocity.set(p + pDot * dt, q + qDot * dt, r + rDot * dt);
-
-  const omega = aeroRatesToRotationVector(
-    aircraft.angularVelocity.x,
-    aircraft.angularVelocity.y,
-    aircraft.angularVelocity.z,
-  );
-  const angle = omega.length() * dt;
-  if (angle > 1e-12) {
-    const delta = new Quaternion().setFromAxisAngle(omega.normalize(), angle);
-    aircraft.orientation.multiply(delta).normalize();
-  }
-
-  aircraft.velocity.addScaledVector(acceleration, dt);
-  aircraft.position.addScaledVector(aircraft.velocity, dt);
-}
-
-export function availableLoadFactor(aircraft: AircraftState): number {
-  const air = atmosphere(aircraft.position.y);
-  const qbar = 0.5 * air.densityKgM3 * aircraft.velocity.lengthSq();
-  const frame = airframe(aircraft.airframe);
-  const maxLift = qbar * frame.geometry.wingAreaM2 * frame.aero.clMax;
-  return Math.min(frame.flcs.maxLoadFactor, maxLift / (aircraft.massKg * GRAVITY_MPS2));
+  advanceBody(aircraft, tensor, new Vector3(rollMoment, pitchMoment, yawMoment), dt, environment?.contact);
 }

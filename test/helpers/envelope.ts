@@ -1,17 +1,13 @@
-import { Euler, Quaternion, Vector3 } from "three";
-import { GUN, MASS } from "../../src/sim/config";
-import { createDamageState } from "../../src/sim/damage";
-import { thrustAtPower } from "../../src/sim/engine";
-import { createFlcsState } from "../../src/sim/flcs";
-import { atmosphere } from "../../src/sim/atmosphere";
+import { Quaternion, Vector3 } from "three";
+import { createAircraft } from "../../src/sim/aircraft";
+import { FLIGHT_DT } from "../../src/sim/config";
 import { stepAircraft } from "../../src/sim/flight-model";
-import { createStores, neutralMerge } from "../../src/sim/scenario";
-import { trimLevelFlight, trimPower } from "../../src/sim/trim";
+import { startInFlight } from "../../src/sim/trim";
 import type { AircraftState, ControlInput } from "../../src/sim/types";
 import { degrees } from "../../src/math";
 import { clamp } from "../../src/math";
 
-export const DT = 1 / 120;
+export const DT = FLIGHT_DT;
 
 export interface TestAircraftOptions {
   altitudeM: number;
@@ -22,49 +18,12 @@ export interface TestAircraftOptions {
 }
 
 export function makeTestAircraft(options: TestAircraftOptions): AircraftState {
-  const fuelKg = MASS.internalFuelKg * (options.fuelFraction ?? MASS.startFuelFraction);
-  const massKg = MASS.emptyKg + fuelKg;
-  const trim = trimLevelFlight(options.altitudeM, options.speedMps, massKg);
-  const yaw = options.headingRad ?? 0;
-  const orientation = new Quaternion().setFromEuler(new Euler(-trim.alphaRad, yaw, options.bankRad ?? 0, "YXZ"));
-  const air = atmosphere(options.altitudeM);
-  const power = trimPower(trim.throttle);
-  return {
-    id: "probe",
-    team: "blue",
-    airframe: "f16c",
-    position: new Vector3(0, options.altitudeM, 0),
-    velocity: new Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(options.speedMps),
-    acceleration: new Vector3(),
-    orientation,
-    angularVelocity: new Vector3(),
-    controls: { pitch: 0, roll: 0, yaw: 0, throttle: trim.throttle, fire: false },
-    commandedControls: { pitch: 0, roll: 0, yaw: 0, throttle: trim.throttle, fire: false },
-    flcs: createFlcsState(),
-    engine: {
-      power,
-      fuelKg,
-      thrustN: thrustAtPower(power, options.altitudeM, options.speedMps / air.speedOfSoundMps),
-      fuelFlowKgS: 0,
-      afterburner: power > 1.02,
-    },
-    massKg,
-    aoaRad: trim.alphaRad,
-    sideslipRad: 0,
-    loadFactor: 1,
-    mach: options.speedMps / air.speedOfSoundMps,
-    specificExcessPowerMps: 0,
-    heightAboveGroundM: options.altitudeM,
-    ammo: GUN.ammunition,
-    gunAccumulator: 0,
-    gunSpin: 0,
-    roundsThisBurst: 0,
-    stores: createStores(neutralMerge),
-    seeker: { tone: "off", signal: 0, flaresSeen: [] },
-    damage: createDamageState(),
-    health: 1,
-    alive: true,
-  };
+  const jet = createAircraft({
+    id:"probe", team:"blue", position:new Vector3(0,options.altitudeM,0), headingDeg:0,
+  },"f16c",{fuelFraction:options.fuelFraction});
+  startInFlight(jet,options.speedMps,{headingRad:options.headingRad});
+  if (options.bankRad) jet.orientation.multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),options.bankRad));
+  return jet;
 }
 
 export function cloneAircraft(aircraft: AircraftState): AircraftState {

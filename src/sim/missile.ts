@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { GRAVITY_MPS2, atmosphere } from "./atmosphere";
 import { FLARE, MISSILE, type MissileSpec } from "./config";
 import { airframe, fromModel, missileSpec } from "./airframes";
-import { applyBlast, hitVolumesFor, isDestroyed } from "./damage";
+import { applyBlast, hitVolumesFor, resolveLoss } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
 import { terrainHeight } from "./terrain";
@@ -453,7 +453,6 @@ function detonate(state: MatchState, missile: MissileState, target: AircraftStat
     rng.next(),
     volumes,
   );
-  target.health = target.damage.integrity;
   const where = burst.toArray() as [number, number, number];
 
   state.events.push({
@@ -475,20 +474,7 @@ function detonate(state: MatchState, missile: MissileState, target: AircraftStat
       position: where,
     });
   }
-  if (target.alive && isDestroyed(target.damage)) {
-    target.alive = false;
-    target.destroyedBy = missile.ownerId;
-    target.destroyedReason = target.damage.pilotIncapacitated ? "pilot incapacitated" : `${spec.name}`;
-    target.destroyedWeapon = { kind: "missile", name: spec.name, by: missile.ownerId, time: state.time };
-    state.events.push({
-      time: state.time,
-      type: "kill",
-      actorId: missile.ownerId,
-      targetId: target.id,
-      detail: target.destroyedReason,
-      position: where,
-    });
-  }
+  resolveLoss(state,target,{position:where});
 }
 
 function expire(state: MatchState, missile: MissileState, reason: string): void {

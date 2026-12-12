@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { atmosphere } from "../src/sim/atmosphere";
+import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { FLCS, MASS } from "../src/sim/config";
-import { stepAircraft } from "../src/sim/flight-model";
+import { bodyAxes, stepAircraft } from "../src/sim/flight-model";
 import {
+  availableLoadFactor,
   bestSustainedTurn,
   cornerSpeed,
   maximumLevelSpeed,
@@ -10,7 +11,6 @@ import {
   stallSpeed,
   sustainedLoadFactor,
 } from "../src/sim/performance";
-import { trimLevelFlight } from "../src/sim/trim";
 import { DT, currentBank, fly, makeTestAircraft, turnRateDegS } from "./helpers/envelope";
 import { degrees } from "../src/math";
 import { clamp } from "../src/math";
@@ -36,7 +36,9 @@ describe("level flight", () => {
     [9_000, 280],
   ])("holds trim at %i m and %i m/s for a minute", (altitudeM, speedMps) => {
     const aircraft = makeTestAircraft({ altitudeM, speedMps });
-    fly(aircraft, 60, {});
+    // The mountains on the default 12 km track rise above the 1,000 m case.
+    const clearAir = {groundHeightM:0, weightOnWheels:false, dragAreaM2:0};
+    for (let i=0; i<60/DT; i++) stepAircraft(aircraft,DT,clearAir);
     expect(Math.abs(aircraft.position.y - altitudeM)).toBeLessThan(25);
     expect(Math.abs(aircraft.velocity.length() - speedMps)).toBeLessThan(3);
     expect(aircraft.loadFactor).toBeCloseTo(1, 1);
@@ -102,9 +104,12 @@ describe("energy manoeuvrability", () => {
       const target = bestSustainedTurn(altitude, COMBAT_MASS);
       const aircraft = makeTestAircraft({ altitudeM: altitude, speedMps: target.speedMps });
       const bank = Math.acos(Math.min(1, 1 / target.loadFactor));
+      // The corner is incidence-limited at these speeds. Request the
+      // appropriate fraction of attainable load, including full travel.
+      const available = availableLoadFactor(altitude,target.speedMps,COMBAT_MASS);
       for (let i = 0; i < 2 / DT; i += 1) {
         aircraft.commandedControls = {
-          pitch: (target.loadFactor - 1) / (FLCS.maxLoadFactor - 1),
+          pitch: (target.loadFactor - 1) / (available - 1),
           roll: clamp((bank - currentBank(aircraft)) * 1.2 - aircraft.angularVelocity.x * 0.3, -1, 1),
           yaw: 0,
           throttle: 1,
@@ -112,7 +117,15 @@ describe("energy manoeuvrability", () => {
         };
         stepAircraft(aircraft, DT);
       }
-      expect(aircraft.loadFactor).toBeGreaterThan(target.loadFactor * 0.85);
+      // The turn point is a flight-path normal force, while the cockpit
+      // accelerometer measures body-up. Project the measured acceleration
+      // onto the normal to the trajectory at the attained incidence.
+      const { up, nose } = bodyAxes(aircraft.orientation);
+      const normal = up.multiplyScalar(Math.cos(aircraft.aoaRad)).addScaledVector(nose,Math.sin(aircraft.aoaRad));
+      const pathLoad = aircraft.acceleration.dot(normal)/GRAVITY_MPS2 + normal.y;
+      expect(pathLoad).toBeGreaterThan(target.loadFactor * .9);
+      expect(pathLoad).toBeLessThan(target.loadFactor * 1.1);
+      expect(aircraft.loadFactor).toBeGreaterThan(target.loadFactor * Math.cos(aircraft.aoaRad) * .9);
       expect(Math.abs(aircraft.specificExcessPowerMps)).toBeLessThan(60);
       expect(Math.abs(aircraft.specificExcessPowerMps)).toBeLessThan(
         specificExcessPower(altitude, target.speedMps, 1, COMBAT_MASS) * 0.5,

@@ -1,3 +1,6 @@
+import { TouchButton } from "../components/TouchButton";
+import { AirframeStatus, EndFlight, useFlightEnd } from "../components/FlightEnd";
+import { TouchControls } from "../components/TouchControls";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowCounterClockwise,
@@ -16,7 +19,10 @@ import { useLiveMatch, type PilotChoice } from "../hooks/useLiveMatch";
 import { useRoster } from "../hooks/useRoster";
 import { useCockpitAudio } from "../hooks/useCockpitAudio";
 import { loadKey } from "../keys";
-import { CONTROL_SCHEMES, type ControlScheme } from "../input/pilot-input";
+import type { ControlScheme } from "../input/pilot-input";
+import { StickIndicator } from "../components/StickIndicator";
+import { SCHEMES, LOADOUTS } from "../setup";
+import { nextView } from "../hooks/useFlightView";
 import type { DogfightViewer, ViewMode } from "../../viewer";
 import type { Loadout } from "../../sim/types";
 
@@ -65,20 +71,13 @@ function publishDiagnostics(viewer: DogfightViewer, simTimeS: number): void {
   for (const [key, value] of Object.entries(data)) app.dataset[key] = value;
 }
 
-const KEYMAP: Record<ControlScheme, string> = {
-  keyboard: "W PUSH · S PULL · A/D ROLL · Q/E RUDDER · R/F THROTTLE · SPACE FIRE · X MISSILE · C FLARES",
-  mouse: "MOUSE STICK · LEFT FIRE · RIGHT-DRAG LOOK · WHEEL ZOOM · Q/E RUDDER · R/F THROTTLE · X MISSILE · C FLARES",
-  gamepad: "RIGHT STICK · LEFT STICK RUDDER · TRIGGERS THROTTLE · RB FIRE · LB MISSILE · B FLARES",
-};
-
 export function LivePage() {
   const match = useLiveMatch();
   const roster = useRoster();
   const viewer = useRef<DogfightViewer>(undefined);
   const [view, setView] = useState<ViewMode>("free");
-  const [detailsOpen, setDetailsOpen] = useState(() => globalThis.innerWidth > 900);
-  // It opens only on a wide window, and closes if the window is narrowed past
-  // that: below it the panel would sit over the head-up display.
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  // Close a manually opened panel when it would cover the flight display.
   useEffect(() => {
     const narrowed = () => {
       if (globalThis.innerWidth <= 900) setDetailsOpen(false);
@@ -88,9 +87,16 @@ export function LivePage() {
   }, []);
   const [keysOpen, setKeysOpen] = useState(false);
   const [keyNonce, setKeyNonce] = useState(0);
-  const followId = match.followRed ? "red-1" : "blue-1";
+  const human = match.bluePilot === "human";
+  const end = useFlightEnd(human ? match.state : undefined, "blue-1", match.inputRef, viewer);
+  const followId = match.followRed && !end.watching ? "red-1" : "blue-1";
+  useEffect(() => {
+    if (end.watching) {
+      match.inputRef.current.releaseControls();
+    }
+  }, [end.watching,match.inputRef]);
   // Only in the human's own cockpit: a tone for somebody else's seeker is noise.
-  useCockpitAudio(match.liveStateRef, "blue-1", match.bluePilot === "human" && !match.followRed && !match.paused);
+  useCockpitAudio(match.liveStateRef, "blue-1", human && !match.followRed && !match.paused, end.watching ? viewer : undefined);
 
   const pilotOptions = useMemo(() => {
     void keyNonce;
@@ -118,9 +124,15 @@ export function LivePage() {
     viewer.current?.setView(view);
   }, [view]);
 
-  const pointerFlying = match.scheme === "mouse";
+  const controlling = human && !match.paused && !keysOpen && !match.state?.finished;
+  const pointerFlying = controlling && match.scheme === "desktop";
   useEffect(() => {
-    viewer.current?.setPointerCaptured(pointerFlying);
+    const input = match.inputRef.current;
+    input.setFlightActive(controlling);
+    return () => input.setFlightActive(false);
+  }, [controlling, match.inputRef]);
+  useEffect(() => {
+    viewer.current?.setMouseSteering(pointerFlying);
   }, [pointerFlying]);
 
   const event = useMemo(() => {
@@ -157,15 +169,16 @@ export function LivePage() {
     });
     observer.observe(bar);
     return () => observer.disconnect();
-  }, []);
+  }, [end.watching]);
 
   useEffect(() => {
     let frame = 0;
     const publish = () => {
       const instance = viewer.current;
-      if (instance) {
+      if (instance && !end.watching) {
+        if (controlling && match.inputRef.current.cameraButton()) setView(nextView);
         const delta = match.inputRef.current.consumeViewDelta();
-        if (delta.orbitX || delta.orbitY) instance.orbitBy(delta.orbitX, delta.orbitY);
+        instance.holdLook(match.inputRef.current.isOrbiting, delta.orbitX, delta.orbitY);
         if (delta.zoom) instance.zoomBy(Math.exp(delta.zoom * ZOOM_PER_WHEEL_PIXEL));
         publishDiagnostics(instance, match.simTimeRef.current ?? 0);
       }
@@ -173,46 +186,40 @@ export function LivePage() {
     };
     frame = requestAnimationFrame(publish);
     return () => cancelAnimationFrame(frame);
-  }, [match.simTimeRef, match.inputRef]);
+  }, [match.simTimeRef, match.inputRef, end.watching, controlling]);
 
   const followed = match.state?.aircraft.find((aircraft) => aircraft.id === followId);
 
+  const canvas = (
+    <ViewerCanvas
+      aftermath={end.watching ? "watch" : undefined}
+      snapshotRef={match.snapshotRef}
+      followId={followId}
+      onReady={(instance) => {
+        viewer.current = instance;
+        instance.setView(view);
+        instance.setMouseSteering(pointerFlying);
+      }}
+    />
+  );
+  if (end.watching) return <>{canvas}<EndFlight scheme={match.scheme} onEnd={end.reveal} /></>;
+
   return (
     <>
-      <ViewerCanvas
-        snapshotRef={match.snapshotRef}
-        followId={followId}
-        onReady={(instance) => {
-          viewer.current = instance;
-          instance.setView(view);
-        }}
-      />
-      <FlightDisplay
+      {canvas}
+      {human && !match.followRed && <AirframeStatus jet={followed} />}
+      <FlightDisplay pilot={human && !match.followRed ? match.inputRef.current : undefined}
         stateRef={match.liveStateRef}
         viewerRef={viewer}
         followId={followId}
         detailsOpen={detailsOpen}
         showControls
       />
-      <TacticalOverlay stateRef={match.liveStateRef} viewerRef={viewer} followId={followId} />
-      {view === "free" && !pointerFlying ? (
-        <div className="orbit-help">DRAG TO ORBIT · SCROLL TO ZOOM</div>
-      ) : null}
-
-      {match.bluePilot === "human" && match.scheme === "mouse" ? (
-        <div className="pointer-hint">
-          {match.canCapturePointer ? (
-            <button id="capture-pointer" onClick={() => void match.inputRef.current.requestPointerLock()}>
-              Capture pointer
-            </button>
-          ) : null}
-          <span>
-            {match.mouseMode === "relative"
-              ? "MOVEMENT IS THE STICK · LEFT FIRE · RIGHT-DRAG LOOK · MIDDLE CENTRE · ESC RELEASES"
-              : "CURSOR OFFSET IS THE STICK · LEFT FIRE · RIGHT-DRAG LOOK · WHEEL ZOOM"}
-          </span>
-        </div>
-      ) : null}
+      <TacticalOverlay pilot={human && !match.followRed ? match.inputRef.current : undefined} stateRef={match.liveStateRef} viewerRef={viewer} followId={followId} />
+      {match.scheme === "touch" && match.bluePilot === "human" && !match.paused && !match.state?.finished && !detailsOpen && !keysOpen && (
+        <TouchControls viewer={viewer} input={match.inputRef.current} extra={match.weapons !== "guns"} view={view} setView={setView} />
+      )}
+      {pointerFlying && <StickIndicator input={match.inputRef.current} />}
       <DetailsPanel
         state={match.state}
         followId={followId}
@@ -221,8 +228,10 @@ export function LivePage() {
         onToggle={() => setDetailsOpen(!detailsOpen)}
       />
 
+      {match.scheme === "touch" && !match.paused && !match.state?.finished && match.bluePilot === "human" && (
+        <TouchButton className="touch-lab-pause" action={() => match.setPaused(true)}>Pause</TouchButton>
+      )}
       <footer className="controls">
-        <div className="keymap">{KEYMAP[match.scheme]}</div>
         <div className="control-rows">
         <div className="control-group">
         <label>
@@ -232,7 +241,7 @@ export function LivePage() {
             value={match.bluePilot}
             onChange={(changed) => match.setBluePilot(changed.target.value as PilotChoice)}
           >
-            <option value="human">Human — you fly</option>
+            <option value="human">Human</option>
             {pilotOptions.scripted.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -271,8 +280,7 @@ export function LivePage() {
             value={match.weapons}
             onChange={(changed) => match.setWeapons(changed.target.value as Loadout)}
           >
-            <option value="guns">Guns only</option>
-            <option value="fox2">Guns + 2 × AIM-9M</option>
+            {LOADOUTS.map(entry => <option key={entry.value} value={entry.value}>{entry.label}</option>)}
           </select>
         </label>
         </div>
@@ -285,11 +293,7 @@ export function LivePage() {
             value={match.scheme}
             onChange={(changed) => match.setScheme(changed.target.value as ControlScheme)}
           >
-            {CONTROL_SCHEMES.map((option) => (
-              <option key={option} value={option}>
-                {option[0]!.toUpperCase() + option.slice(1)}
-              </option>
-            ))}
+            {SCHEMES.map(entry => <option key={entry.value} value={entry.value}>{entry.label}</option>)}
           </select>
         </label>
         <label>

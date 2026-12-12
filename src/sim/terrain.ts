@@ -38,6 +38,8 @@ export function terrainElevation(x: number, z: number): number {
   return land * 1_500 * shore + range * range * 1_900 * massif + relief * 210 * shore;
 }
 
+export interface GroundSlope { dx: number; dz: number }
+
 /**
  * The elevation the drawn mesh actually has at this point.
  *
@@ -48,9 +50,17 @@ export function terrainElevation(x: number, z: number): number {
  * quad along the anti-diagonal, so the halves are chosen at fx + fz = 1 and
  * each is the plane through its three corners.
  */
-export function sampledElevation(x: number, z: number): number {
+export function sampledElevation(
+  x: number, z: number, elevation = terrainElevation, slope?: GroundSlope,
+): number {
   const half = TERRAIN_EXTENT_M / 2;
-  if (x < -half || x >= half || z < -half || z >= half) return terrainElevation(x, z);
+  if (x < -half || x >= half || z < -half || z >= half) {
+    if (slope) {
+      slope.dx = (elevation(x + 1, z) - elevation(x - 1, z)) / 2;
+      slope.dz = (elevation(x, z + 1) - elevation(x, z - 1)) / 2;
+    }
+    return elevation(x, z);
+  }
 
   const step = TERRAIN_GRID_STEP_M;
   const gridX = Math.floor((x + half) / step) * step - half;
@@ -58,20 +68,17 @@ export function sampledElevation(x: number, z: number): number {
   const fx = (x - gridX) / step;
   const fz = (z - gridZ) / step;
 
-  if (fx + fz <= 1) {
-    const origin = terrainElevation(gridX, gridZ);
-    return (
-      origin +
-      (terrainElevation(gridX + step, gridZ) - origin) * fx +
-      (terrainElevation(gridX, gridZ + step) - origin) * fz
-    );
+  // Return the exact gradient of the selected face with the height, so
+  // tyre loads and friction use the surface that supports each wheel.
+  const near = fx + fz <= 1;
+  const corner = near ? elevation(gridX, gridZ) : elevation(gridX + step, gridZ + step);
+  const xEdge = (near ? elevation(gridX + step, gridZ) : elevation(gridX, gridZ + step)) - corner;
+  const zEdge = (near ? elevation(gridX, gridZ + step) : elevation(gridX + step, gridZ)) - corner;
+  if (slope) {
+    slope.dx = (near ? xEdge : -xEdge) / step;
+    slope.dz = (near ? zEdge : -zEdge) / step;
   }
-  const far = terrainElevation(gridX + step, gridZ + step);
-  return (
-    far +
-    (terrainElevation(gridX, gridZ + step) - far) * (1 - fx) +
-    (terrainElevation(gridX + step, gridZ) - far) * (1 - fz)
-  );
+  return corner + xEdge * (near ? fx : 1 - fx) + zEdge * (near ? fz : 1 - fz);
 }
 
 export function terrainHeight(x: number, z: number): number {
@@ -82,9 +89,9 @@ export function isWater(x: number, z: number): boolean {
   return sampledElevation(x, z) < SEA_LEVEL_M;
 }
 
-export function elevationNormal(x: number, z: number, epsilon = 25): [number, number, number] {
-  const dx = (terrainElevation(x + epsilon, z) - terrainElevation(x - epsilon, z)) / (2 * epsilon);
-  const dz = (terrainElevation(x, z + epsilon) - terrainElevation(x, z - epsilon)) / (2 * epsilon);
+export function elevationNormal(x: number, z: number, epsilon = 25, elevation = terrainElevation): [number, number, number] {
+  const dx = (elevation(x + epsilon, z) - elevation(x - epsilon, z)) / (2 * epsilon);
+  const dz = (elevation(x, z + epsilon) - elevation(x, z - epsilon)) / (2 * epsilon);
   const length = Math.hypot(dx, 1, dz);
   return [-dx / length, 1 / length, -dz / length];
 }

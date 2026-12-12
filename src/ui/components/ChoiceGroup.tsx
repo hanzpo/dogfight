@@ -12,8 +12,8 @@ export function ChoiceGroup<T extends string>({
   choices,
   value,
   onChange,
-  caption,
   children,
+  initialFocus,
   variant = "pills",
 }: {
   legend: string;
@@ -21,10 +21,10 @@ export function ChoiceGroup<T extends string>({
   choices: readonly Choice<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** A line under the options about the one chosen. */
-  caption?: string;
   /** Anything else that belongs on the same row, after the options. */
   children?: ReactNode;
+  /** When a dialog opens, focus the checked option. */
+  initialFocus?: boolean;
   /** Separate pills, or one joined control. */
   variant?: "pills" | "segmented";
 }) {
@@ -39,6 +39,7 @@ export function ChoiceGroup<T extends string>({
               name={name}
               value={choice.value}
               checked={choice.value === value}
+              data-initial-focus={initialFocus && choice.value === value || undefined}
               onChange={() => onChange(choice.value)}
             />
             <span>{choice.label}</span>
@@ -46,11 +47,6 @@ export function ChoiceGroup<T extends string>({
         ))}
         {children}
       </div>
-      {caption ? (
-        <p className="choice-caption" aria-live="polite">
-          {caption}
-        </p>
-      ) : null}
     </fieldset>
   );
 }

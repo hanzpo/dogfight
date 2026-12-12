@@ -1,25 +1,26 @@
+import type { MissionLoadout } from "../../sim/loadout";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { SCRIPTED_INFO, type AgentAdapter, type AgentInfo } from "../../agents/agent";
 import { BasicPursuitAgent, EnergyFighterAgent } from "../../agents/baselines";
 import { HttpAgent } from "../../agents/http-agent";
 import { ReplayRecorder, type ReplayFile } from "../../sim/replay";
-import { fox2Merge, neutralMerge } from "../../sim/scenario";
+import { SORTIE_HZ } from "../../sim/runway";
+import { cloneFlight } from "../../sim/flight-log";
+import { recordStep, startTrack, type FlightTrack } from "../../sim/flight-track";
+import type { StartPosition } from "../../sim/flight-start";
+import { createFreeFlight, createSortie, editFreeFlight, stepSortie, type SortieState } from "../../sim/sortie";
+import type { Placement } from "../../sim/practice";
+import { loadPracticeLayout, savePracticeLayout } from "../practiceLayout";
+import { neutralMerge } from "../../sim/scenario";
+import { localDuel } from "../flightSession";
 import { DogfightSimulation, type DecisionRecord } from "../../sim/simulation";
 import type { Loadout, MatchState } from "../../sim/types";
 import { AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { snapshotFromMatch, type ViewerSnapshot } from "../../viewer";
 import { api } from "../api";
-import { authConfigured, authHeaders } from "../auth";
 import { keyHeaders } from "../keys";
-import { useAccount } from "./useAccount";
-import {
-  PilotInput,
-  loadSettings,
-  saveSettings,
-  type ControlScheme,
-  type MouseMode,
-  type PilotInputSettings,
-} from "../input/pilot-input";
+import { usePilotInput, type PilotControls } from "./usePilotInput";
+import type { ControlScheme } from "../input/pilot-input";
 
 export type PilotChoice = string;
 
@@ -32,7 +33,7 @@ export interface RecordingState {
 
 const UI_REFRESH_MS = 100;
 
-export interface LiveMatch {
+export interface LiveMatch extends PilotControls {
   snapshotRef: RefObject<ViewerSnapshot | undefined>;
   state: MatchState | undefined;
   simTimeRef: RefObject<number>;
@@ -45,13 +46,6 @@ export interface LiveMatch {
   bluePilot: PilotChoice;
   redPilot: PilotChoice;
   weapons: Loadout;
-  scheme: ControlScheme;
-  inputSettings: PilotInputSettings;
-  canCapturePointer: boolean;
-  mouseMode: MouseMode;
-  inputRef: RefObject<PilotInput>;
-  setScheme: (scheme: ControlScheme) => void;
-  setInputSettings: (settings: PilotInputSettings) => void;
   setPaused: (paused: boolean) => void;
   setTimeScale: (scale: number) => void;
   setFollowRed: (follow: boolean) => void;
@@ -59,6 +53,11 @@ export interface LiveMatch {
   setRedPilot: (pilot: PilotChoice) => void;
   setWeapons: (weapons: Loadout) => void;
   restart: () => void;
+  checkpointTime?: number;
+  track?: FlightTrack;
+  saveCheckpoint: () => void;
+  restoreCheckpoint: () => void;
+  editMap: (layout: readonly Placement[], reset: boolean, home: boolean) => void;
   downloadReplay: () => void;
   /** The match so far as a replay, frozen at this moment, or nothing before the first frame. */
   replaySoFar: () => ReplayFile | undefined;
@@ -92,6 +91,11 @@ function buildAgent(
 }
 
 export interface MatchSetup {
+  sortie?: boolean;
+  freeFlight?: boolean;
+  start?: StartPosition;
+  airQuake?: boolean;
+  mission?: MissionLoadout;
   opponent?: PilotChoice;
   weapons?: Loadout;
   scheme?: ControlScheme;
@@ -102,13 +106,16 @@ export interface MatchSetup {
 }
 
 export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
-  const account = useAccount();
   const simulation = useRef<DogfightSimulation>(undefined);
+  const solo = useRef<SortieState>(undefined);
+  const track = useRef<FlightTrack>(undefined);
+  const checkpoint = useRef<{flight:SortieState; track:FlightTrack}>(undefined);
+  const [checkpointTime, setCheckpointTime] = useState<number>();
   const recorder = useRef<ReplayRecorder>(undefined);
   const accumulator = useRef(0);
   const lastFrame = useRef(performance.now());
-  const input = useRef<PilotInput>(undefined as unknown as PilotInput);
-  if (!input.current) input.current = new PilotInput();
+  const controls = usePilotInput(setup.scheme);
+  const input = controls.inputRef;
 
   const snapshotRef = useRef<ViewerSnapshot>(undefined);
   const simTimeRef = useRef(0);
@@ -117,20 +124,12 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
   const lastUiUpdate = useRef(0);
   const [state, setState] = useState<MatchState>();
   const [decisions, setDecisions] = useState<Record<string, DecisionRecord | undefined>>({});
-  const [paused, setPaused] = useState(false);
+  const [paused, changePaused] = useState(false);
   const [timeScale, setTimeScale] = useState(1);
   const [followRed, setFollowRed] = useState(false);
   const [bluePilot, setBluePilot] = useState<PilotChoice>(HUMAN);
   const [redPilot, setRedPilot] = useState<PilotChoice>(setup.opponent ?? "basic");
   const [weapons, setWeapons] = useState<Loadout>(setup.weapons ?? "guns");
-  const [scheme, setSchemeState] = useState<ControlScheme>(() => {
-    const initial = setup.scheme ?? "keyboard";
-    input.current.scheme = initial;
-    return initial;
-  });
-  const [inputSettings, setInputSettingsState] = useState<PilotInputSettings>(() => loadSettings());
-  const [canCapturePointer, setCanCapturePointer] = useState(false);
-  const [mouseMode, setMouseMode] = useState<MouseMode>("absolute");
   const [recording, setRecording] = useState<RecordingState>({ status: "idle" });
   const matchTicket = useRef<{ id: string; ranked: boolean } | undefined>(undefined);
   const reported = useRef(false);
@@ -142,11 +141,50 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
   const weaponsRef = useRef(weapons);
   const setupRef = useRef(setup);
   setupRef.current = setup;
-  pausedRef.current = paused;
+  const setPaused = useCallback((value: boolean) => {
+    pausedRef.current = value;
+    if (value && liveStateRef.current) setState({...liveStateRef.current});
+    if (!value) lastFrame.current = performance.now();
+    changePaused(value);
+  }, []);
   scaleRef.current = timeScale;
   bluePilotRef.current = bluePilot;
   redPilotRef.current = redPilot;
   weaponsRef.current = weapons;
+
+  const editMap = useCallback((layout: readonly Placement[], reset: boolean, home: boolean) => {
+    const flight = solo.current;
+    if (!flight || !editFreeFlight(flight, layout, reset, home)) return;
+    savePracticeLayout(layout);
+    snapshotRef.current = snapshotFromMatch(flight, lastEventIndex.current);
+    setState({...flight});
+  }, []);
+
+  const publishStart = useCallback((initial: MatchState) => {
+    accumulator.current = 0;
+    lastEventIndex.current = initial.events.length;
+    simTimeRef.current = initial.time;
+    snapshotRef.current = snapshotFromMatch(initial, lastEventIndex.current);
+    liveStateRef.current = initial;
+    setState({...initial});
+    setPaused(false);
+  }, [setPaused]);
+
+  const saveCheckpoint = useCallback(() => {
+    const flight = solo.current;
+    if (!flight?.sortie.freeFlight || flight.finished || !track.current) return;
+    checkpoint.current = {flight:cloneFlight(flight),track:structuredClone(track.current)};
+    setCheckpointTime(flight.time);
+  }, []);
+
+  const restoreCheckpoint = useCallback(() => {
+    if (!checkpoint.current || !solo.current?.sortie.freeFlight) return;
+    const restored = cloneFlight(checkpoint.current.flight);
+    track.current = structuredClone(checkpoint.current.track);
+    solo.current = restored;
+    input.current.reset(restored.aircraft[0]!.commandedControls.throttle);
+    publishStart(restored);
+  }, [input, publishStart]);
 
   const restart = useCallback(() => {
     const blue = bluePilotRef.current;
@@ -155,8 +193,24 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     const usesModel = [blue, red].some(
       (pilot) => pilot !== HUMAN && pilot !== "basic" && pilot !== "basic-pursuit",
     );
-    const base = weaponsRef.current === "fox2" ? fox2Merge : neutralMerge;
     const mine = setupRef.current.aircraft ?? "f16c";
+    matchTicket.current = undefined;
+    reported.current = false;
+    setDecisions({});
+    setRecording({ status: "idle" });
+    if (setupRef.current.sortie) {
+      simulation.current = undefined;
+      recorder.current = undefined;
+      solo.current = setupRef.current.freeFlight
+        ? createFreeFlight(mine, loadPracticeLayout(), setupRef.current.mission, setupRef.current.start)
+        : createSortie(mine, setupRef.current.mission);
+      input.current.reset(solo.current.aircraft[0]!.controls.throttle);
+      track.current = startTrack(solo.current);
+      publishStart(solo.current);
+      return;
+    }
+    solo.current = undefined;
+    track.current = undefined;
     const wanted = setupRef.current.enemyAircraft ?? "same";
     const theirs =
       wanted === "same"
@@ -164,7 +218,8 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
         : wanted === "random"
           ? AIRFRAME_IDS[Math.floor(Math.random() * AIRFRAME_IDS.length)]!
           : wanted;
-    const scenario = { ...base, airframes: { "blue-1": mine, "red-1": theirs } };
+    const casual = !!setupRef.current.airQuake;
+    const scenario = localDuel(weaponsRef.current,mine,theirs,casual);
     const sim = new DogfightSimulation(scenario, { decisionIntervalS: usesModel ? 1 : 0.25 });
 
     const ticketId = () => matchTicket.current?.id;
@@ -174,30 +229,22 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     if (redAgent) sim.attachAgent("red-1", redAgent);
 
     simulation.current = sim;
+    publishStart(sim.state);
     recorder.current = new ReplayRecorder(scenario, {
       "blue-1": infoFor(blue),
       "red-1": infoFor(red),
     });
-    accumulator.current = 0;
-    lastEventIndex.current = 0;
     input.current.reset();
-    matchTicket.current = undefined;
-    reported.current = false;
-    setDecisions({});
-    setRecording({ status: "idle" });
-    setPaused(false);
 
-    if (scenario.weapons === "fox2") {
+    if (casual) {
+      setRecording({ status:"unranked" });
+    } else if (scenario.weapons && scenario.weapons !== "guns") {
       // The ladder is a guns-only ladder; a missile fight is not the same contest.
-      if (blue === HUMAN) setRecording({ status: "unranked", message: "Fox 2 · not ranked" });
-    } else if (!authConfigured) {
-      if (blue === HUMAN) {
-        setRecording({ status: "unranked", message: "Not recorded" });
-      }
+      if (blue === HUMAN) setRecording({ status: "unranked", message: "Missiles · unranked" });
     } else if (blue === HUMAN && red !== HUMAN) {
-      void authHeaders()
-        .then((headers) => api.startLiveMatch(red, headers))
+      void api.startLiveMatch(red)
         .then((ticket) => {
+          if (simulation.current !== sim) return;
           matchTicket.current = { id: ticket.matchId, ranked: ticket.ranked };
           setRecording({
             status: ticket.ranked ? "ranked" : "unranked",
@@ -205,57 +252,47 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
           });
         })
         .catch(() => {
+          if (simulation.current !== sim) return;
           setRecording({ status: "unranked", message: "Not recorded" });
         });
     }
-  }, []);
+  }, [input, publishStart]);
 
-  useEffect(() => restart(), [restart, bluePilot, redPilot, weapons, account.user?.id]);
-
+  // The server reads the account when it issues the ticket. Resolving the
+  // header's account request must never start a second match under the pilot.
   useEffect(() => {
-    const host = document.querySelector<HTMLElement>("#viewport") ?? document.body;
-    const detach = input.current.attach(host);
-    const poll = setInterval(() => {
-      setCanCapturePointer(input.current.canCapturePointer);
-      setMouseMode(input.current.mouseMode);
-    }, 250);
-    return () => {
-      detach();
-      clearInterval(poll);
-    };
-  }, []);
-
-  const setScheme = useCallback((next: ControlScheme) => {
-    input.current.scheme = next;
-    input.current.reset();
-    if (next !== "mouse") input.current.releasePointerLock();
-    setSchemeState(next);
-    setCanCapturePointer(input.current.canCapturePointer);
-    setMouseMode(input.current.mouseMode);
-  }, []);
-
-  const setInputSettings = useCallback((next: PilotInputSettings) => {
-    input.current.settings = next;
-    saveSettings(next);
-    setInputSettingsState(next);
-  }, []);
+    checkpoint.current = undefined;
+    setCheckpointTime(undefined);
+    restart();
+  }, [restart, bluePilot, redPilot, weapons, setup.sortie, setup.freeFlight, setup.start, setup.airQuake, setup.aircraft, setup.enemyAircraft,
+    setup.mission?.left, setup.mission?.right, setup.mission?.fuel]);
 
   useEffect(() => {
     let frame = 0;
+    let terminal: MatchState | undefined;
     const tick = (now: number) => {
-      const wallDt = Math.min((now - lastFrame.current) / 1000, 0.1);
+      const wallDt = Math.max(0, Math.min((now - lastFrame.current) / 1000, 0.1));
       lastFrame.current = now;
       const sim = simulation.current;
 
+      const mission = solo.current;
+      if (mission && !pausedRef.current && !mission.finished) {
+        accumulator.current += wallDt;
+        const dt = 1 / SORTIE_HZ;
+        while (accumulator.current + 1e-12 >= dt && !mission.finished) {
+          stepSortie(mission, input.current.sample(dt), input.current.groundControls());
+          if (track.current) recordStep(track.current,mission);
+          accumulator.current -= dt;
+        }
+      }
       if (sim && !pausedRef.current && !sim.state.finished) {
         accumulator.current += wallDt * scaleRef.current;
 
-        if (bluePilotRef.current === HUMAN) {
-          sim.setHumanControls("blue-1", input.current.sample(wallDt));
-        }
-
         let safety = 0;
-        while (accumulator.current >= neutralMerge.fixedDt && safety++ < 500) {
+        while (!sim.state.finished && accumulator.current >= neutralMerge.fixedDt && safety++ < 500) {
+          if (bluePilotRef.current === HUMAN) {
+            sim.setHumanControls("blue-1", input.current.sample(neutralMerge.fixedDt, sim.state.aircraft[0]!.stores.missiles));
+          }
           sim.step();
           recorder.current?.capture(sim.state);
           accumulator.current -= neutralMerge.fixedDt;
@@ -266,15 +303,17 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
         }
       }
 
-      if (sim) {
-        snapshotRef.current = snapshotFromMatch(sim.state, lastEventIndex.current);
-        liveStateRef.current = sim.state;
-        lastEventIndex.current = sim.state.events.length;
-        simTimeRef.current = sim.state.time;
-        if (now - lastUiUpdate.current >= UI_REFRESH_MS) {
+      const current = mission ?? sim?.state;
+      if (current && !pausedRef.current && terminal !== current) {
+        terminal = current.finished ? current : undefined;
+        snapshotRef.current = snapshotFromMatch(current, lastEventIndex.current);
+        liveStateRef.current = current;
+        lastEventIndex.current = current.events.length;
+        simTimeRef.current = current.time;
+        if (current.finished || now - lastUiUpdate.current >= UI_REFRESH_MS) {
           lastUiUpdate.current = now;
-          setState({ ...sim.state });
-          setDecisions({
+          setState({ ...current });
+          if (sim) setDecisions({
             "blue-1": sim.latestDecision("blue-1"),
             "red-1": sim.latestDecision("red-1"),
           });
@@ -306,13 +345,14 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
           humanAircraftId: "blue-1",
           ...(recorder.current ? { replay: recorder.current.toJSON() } : {}),
         },
-        await authHeaders(),
       );
+      if (simulation.current !== sim) return;
       setRecording({
         status: "saved",
         message: outcome.provisional ? "Recorded · attach an account to rank" : "Recorded",
       });
     } catch (cause: unknown) {
+      if (simulation.current !== sim) return;
       setRecording({ status: "failed", message: cause instanceof Error ? cause.message : String(cause) });
     }
   }, []);
@@ -359,13 +399,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     bluePilot,
     redPilot,
     weapons,
-    scheme,
-    inputSettings,
-    canCapturePointer,
-    mouseMode,
-    inputRef: input,
-    setScheme,
-    setInputSettings,
+    ...controls,
     setPaused,
     setTimeScale,
     setFollowRed,
@@ -373,6 +407,11 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     setRedPilot,
     setWeapons,
     restart,
+    checkpointTime,
+    track:track.current,
+    saveCheckpoint,
+    restoreCheckpoint,
+    editMap,
     downloadReplay,
     replaySoFar,
   };

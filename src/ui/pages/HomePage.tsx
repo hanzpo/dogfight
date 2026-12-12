@@ -1,31 +1,43 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Lightning, Robot, UsersThree } from "@phosphor-icons/react";
-import { AircraftPicker } from "../components/AircraftPicker";
-import { AttractBackdrop } from "../components/AttractBackdrop";
-import { ChoiceGroup } from "../components/ChoiceGroup";
+import { ControlOptions } from "../components/ControlOptions";
+import { loadSettings, PilotInput, saveSettings } from "../input/pilot-input";
+import { useFlightDialog } from "../hooks/useFlightDialog";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { CaretDown, CaretLeft, CaretRight, Info } from "@phosphor-icons/react";
+import { FlightPlan } from "../components/FlightPlan";
+import { AircraftPicker, AircraftDetails } from "../components/AircraftPicker";
+import { unavailable } from "../ScreenUnavailable";
+import { LoadoutEditor } from "../components/LoadoutEditor";
+import { Dialog } from "../components/Dialog";
+import { savePracticeLayout } from "../practiceLayout";
 import { useAccount } from "../hooks/useAccount";
 import { loadCallsign, saveCallsign } from "../callsign";
-import { AIRFRAMES } from "../../sim/airframes";
-import { NAME_MAX, isRoomCode } from "../../net/protocol";
+import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { NAME_MAX, isRoomCode } from "../../net/lobby";
 import {
-  ENEMY_AIRCRAFT,
-  LOADOUTS,
-  OPPONENTS,
-  SCHEMES,
+  AIRCRAFT,
   loadSetup,
   saveSetup,
   setupToSearch,
-  type EnemyAircraft,
-  type Mode,
   type Setup,
 } from "../setup";
 
-const MODE_CARDS: ReadonlyArray<{ value: Mode; title: string; line: string; icon: ReactNode }> = [
-  { value: "quick", title: "Quick match", line: "Fight whoever's online", icon: <Lightning weight="fill" /> },
-  { value: "friend", title: "With a friend", line: "A private room, by link or code", icon: <UsersThree weight="fill" /> },
-  { value: "training", title: "Training", line: "Against the AI", icon: <Robot weight="fill" /> },
-];
+const HangarScene = lazy(() => import("../components/HangarScene")
+  .then(scene => ({default:scene.HangarScene}))
+  .catch(() => ({default:({jet}:{jet:AirframeId}) =>
+    <img className="hangar-still" src={"/previews/" + jet + ".webp"} alt=""/>})));
+const FlightMap = lazy(() => import("../components/FlightMap").then(m => ({default:m.FlightMap})).catch(unavailable));
+
+const ROSTER: Record<AirframeId, [string, string]> = {
+  f16c: ["F-16C", "Fighting Falcon"],
+  mig29a: ["MiG-29A", "Fulcrum"],
+  fa18c: ["F/A-18C", "Hornet"],
+  f15c: ["F-15C", "Eagle"],
+  su27s: ["Su-27S", "Flanker"],
+  m2000c: ["2000C", "Mirage"],
+  f5e: ["F-5E", "Tiger II"],
+  jas39c: ["JAS 39C", "Gripen"],
+};
 
 /** Whether someone is in the quick-match queue now, asked every little while. */
 function useSomeoneWaiting(active: boolean): boolean | undefined {
@@ -54,8 +66,7 @@ export function HomePage() {
   const [setup, setSetup] = useState<Setup>(() => loadSetup());
   const [callsign, setCallsign] = useState(() => loadCallsign());
   const [joinCode, setJoinCode] = useState("");
-  const [touchOnly] = useState(() => matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches);
-  const online = setup.mode !== "training";
+  const online = setup.mode === "quick" || setup.mode === "friend";
   const someoneWaiting = useSomeoneWaiting(setup.mode === "quick");
 
   useEffect(() => saveSetup(setup), [setup]);
@@ -65,9 +76,21 @@ export function HomePage() {
   }, [account.user, account.displayName, callsign]);
 
   const update = <K extends keyof Setup>(key: K) => (value: Setup[K]) => setSetup((current) => ({ ...current, [key]: value }));
-  const enemy = setup.enemyAircraft === "same" ? setup.aircraft : setup.enemyAircraft;
+  const stage = useRef<HTMLDivElement>(null);
+  const [inputSettings, setInputSettings] = useState(loadSettings);
+  const menuInput = useMemo(()=>{
+    const pilot = new PilotInput(inputSettings);
+    pilot.scheme = setup.scheme;
+    return pilot;
+  },[setup.scheme,inputSettings]);
+  const [dialog, setDialog] = useState<"aircraft" | "settings" | "join" | "loadout" | "map">();
+  const close = () => setDialog(undefined);
+  const index = AIRFRAME_IDS.indexOf(setup.aircraft);
+  const cycle = (step: number) => update("aircraft")(AIRFRAME_IDS[(index + step + AIRFRAME_IDS.length) % AIRFRAME_IDS.length]!);
+  const [designation, nickname] = ROSTER[setup.aircraft];
   const code = joinCode.trim().toUpperCase();
-  const jet = AIRFRAMES[setup.aircraft].name;
+  const aircraftName = AIRFRAMES[setup.aircraft].name;
+  const mission = setup.mode === "sortie";
 
   const go = () => {
     if (online) saveCallsign(callsign.trim() || loadCallsign());
@@ -75,128 +98,75 @@ export function HomePage() {
     else if (setup.mode === "friend") navigate(`/online?weapons=${setup.weapons}`);
     else navigate(`/fly${setupToSearch(setup)}`);
   };
+  useFlightDialog(dialog === "map" ? "map" : dialog ? "preflight" : "hangar", menuInput,
+    dialog ? close : go, close, setup.mode === "free" || mission ? ()=>setDialog("map") : undefined, cycle);
 
   return (
-    <>
-      <AttractBackdrop blue={setup.aircraft} red={setup.mode === "training" ? enemy : setup.aircraft} />
-      <div className="home-shade" aria-hidden />
-
-      <main className="home">
-        <section className="home-intro" aria-labelledby="home-title">
-          <h1 id="home-title" className="home-title">
-            Dogfight
-          </h1>
-          <p className="home-lede">One-on-one jet dogfights in your browser.</p>
-        </section>
-
-        <form
-          className="home-setup"
-          aria-label="Set up a flight"
-          onSubmit={(event) => {
-            event.preventDefault();
-            go();
-          }}
-        >
-          <fieldset className="mode-picker">
-            <legend className="visually-hidden">How to fly</legend>
-            {MODE_CARDS.map((mode) => (
-              <label key={mode.value} className={`mode-card mode-${mode.value}`}>
-                <input
-                  type="radio"
-                  name="mode"
-                  value={mode.value}
-                  checked={setup.mode === mode.value}
-                  onChange={() => update("mode")(mode.value)}
-                />
-                <span className="mode-face">
-                  <span className="mode-icon" aria-hidden>
-                    {mode.icon}
-                  </span>
-                  <span className="mode-title">{mode.title}</span>
-                  <span className="mode-line">
-                    {mode.value === "quick" && someoneWaiting ? (
-                      <span className="mode-live">
-                        <span className="live-dot" aria-hidden /> A pilot is waiting
-                      </span>
-                    ) : (
-                      mode.line
-                    )}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-
-          <AircraftPicker value={setup.aircraft} onChange={update("aircraft")} />
-
-          <div className="home-options">
-            {online ? (
-              <label className="home-callsign">
-                <span>Callsign</span>
-                <input
-                  value={callsign}
-                  maxLength={NAME_MAX}
-                  autoComplete="nickname"
-                  onChange={(changed) => setCallsign(changed.target.value)}
-                  onBlur={() => callsign.trim() && saveCallsign(callsign.trim())}
-                />
-              </label>
-            ) : (
-              <ChoiceGroup
-                legend="Opponent"
-                name="opponent"
-                variant="segmented"
-                choices={OPPONENTS}
-                value={setup.opponent}
-                onChange={update("opponent")}
-              >
-                <label className="choice-select">
-                  <span className="visually-hidden">Enemy aircraft</span>
-                  <select
-                    id="enemy-aircraft"
-                    value={setup.enemyAircraft}
-                    onChange={(changed) => update("enemyAircraft")(changed.target.value as EnemyAircraft)}
-                  >
-                    {ENEMY_AIRCRAFT.map((choice) => (
-                      <option key={choice.value} value={choice.value}>
-                        {choice.value === "same" ? "Same jet" : choice.value === "random" ? "Random jet" : `in a ${choice.label}`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </ChoiceGroup>
-            )}
-            {setup.mode === "quick" ? null : (
-              <ChoiceGroup
-                legend="Weapons"
-                name="weapons"
-                variant="segmented"
-                choices={LOADOUTS}
-                value={setup.weapons}
-                onChange={update("weapons")}
-              />
-            )}
-            <ChoiceGroup
-              legend="Controls"
-              name="controls"
-              variant="segmented"
-              choices={SCHEMES}
-              value={setup.scheme}
-              onChange={update("scheme")}
-            />
+      <main className="home" data-controller={setup.scheme === "gamepad"}>
+        <section className="showroom" aria-label="Aircraft preview">
+          <Suspense fallback={null}>
+            <HangarScene jet={setup.aircraft} stage={stage} paused={!!dialog}
+              weapons={setup.mode === "airquake" || setup.mode === "training" || setup.mode === "friend" ? setup.weapons : "guns"} />
+          </Suspense>
+          <div className="aircraft-title" aria-live="polite">
+            <button className="plane-step" aria-label="Previous aircraft" aria-keyshortcuts="ArrowLeft"
+              onClick={() => cycle(-1)}><CaretLeft size={20}/></button>
+            <h1>
+              <span className="designation">{designation}<CaretDown size={15} aria-hidden/></span>
+              <span className="nickname">{nickname}</span>
+              <select className="plane-select" aria-label="Aircraft" value={setup.aircraft}
+                onChange={event => update("aircraft")(event.target.value as AirframeId)}>
+                {AIRCRAFT.map(({value,label}) => <option value={value} key={value}>{label}</option>)}
+              </select>
+            </h1>
+            <button className="plane-step" aria-label="Next aircraft" aria-keyshortcuts="ArrowRight"
+              onClick={() => cycle(1)}><CaretRight size={20}/></button>
+            <button className="spec-link" aria-label="Aircraft specs" onClick={() => setDialog("aircraft")}>
+              <Info size={20} aria-hidden/><span>Aircraft specs</span>
+            </button>
           </div>
-
-          <button type="submit" className="primary large home-fly" id="fly">
-            {setup.mode === "quick" ? "Find a match" : setup.mode === "friend" ? "Make a room" : `Fly the ${jet}`}
-            <ArrowRight weight="bold" aria-hidden />
-          </button>
-          {touchOnly ? (
-            <p className="home-note" role="note">
-              Needs a keyboard, mouse or gamepad.
-            </p>
+          <div className="model-stage" ref={stage} tabIndex={0} role="group"
+            aria-label="Aircraft view. Arrows rotate, plus and minus zoom, Shift and arrows pan, Home resets."
+            title="Drag to rotate · Pinch or scroll to zoom · Shift-drag to pan · Double-click to reset" />
+        </section>
+        <section className="fleet" aria-label="Choose aircraft">
+          <AircraftPicker strip value={setup.aircraft} onChange={update("aircraft")} />
+        </section>
+        <FlightPlan setup={setup} update={setSetup} waiting={someoneWaiting} open={setDialog} go={go} />
+        <Dialog open={dialog === "settings"} onClose={close} title="Controls" className="flight-controls">
+          {online ? (
+            <label className="home-callsign">
+              <span>Callsign</span>
+              <input
+                value={callsign}
+                maxLength={NAME_MAX}
+                autoComplete="nickname"
+                onChange={(changed) => setCallsign(changed.target.value)}
+                onBlur={() => callsign.trim() && saveCallsign(callsign.trim())}
+              />
+            </label>
           ) : null}
-        </form>
 
+            <ControlOptions scheme={setup.scheme} setScheme={update("scheme")} inputSettings={inputSettings}
+              setInputSettings={value => {
+                setInputSettings(value);
+                saveSettings(value);
+              }} />
+          <div className="dialog-actions"><button className="primary large" onClick={close}>Done</button></div>
+        </Dialog>
+        <Dialog open={dialog === "map"} onClose={close} title={mission ? "Mission briefing" : "Flight map"} className="flight-map">
+          {dialog === "map" && <Suspense fallback={<span role="status">Loading map…</span>}>
+            <FlightMap brief={setup} input={menuInput} save={layout=>{ if (!mission) savePracticeLayout(layout); close(); }} cancel={close} />
+          </Suspense>}
+        </Dialog>
+        <Dialog open={dialog === "loadout"} onClose={close} title="Loadout" className="loadout-editor">
+          {dialog === "loadout" && <LoadoutEditor initial={setup} apply={next => { setSetup(next); close(); }} cancel={close} />}
+        </Dialog>
+        <Dialog open={dialog === "aircraft"} onClose={close} title={aircraftName}>
+          <AircraftDetails value={setup.aircraft} />
+          <div className="dialog-actions"><button className="primary large" onClick={close}>Done</button></div>
+        </Dialog>
+        <Dialog open={dialog === "join"} onClose={close} title="Join room">
         <form
           className="home-join"
           aria-label="Join a room by code"
@@ -207,7 +177,7 @@ export function HomePage() {
             navigate(`/online/${code}`);
           }}
         >
-          <label htmlFor="join-code">Have a code?</label>
+          <label htmlFor="join-code">Room code</label>
           <input
             id="join-code"
             value={joinCode}
@@ -225,13 +195,8 @@ export function HomePage() {
             Five letters and numbers, from a friend's room
           </span>
         </form>
-
-        <nav className="home-links" aria-label="More">
-          <Link to="/leaderboard">Leaderboard</Link>
-          <Link to="/matches">Replays</Link>
-          <Link to="/lab">Lab</Link>
-        </nav>
+          <button className="quiet" onClick={close}>Cancel</button>
+        </Dialog>
       </main>
-    </>
   );
 }

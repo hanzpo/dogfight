@@ -2,14 +2,12 @@ import { z } from "zod";
 import { AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
 import type { SimSnapshot } from "../sim/snapshot";
 import type { Loadout, ScenarioConfig, SimEvent } from "../sim/types";
+import type { Seat } from "./lobby";
 
-/** The two seats, in the order the simulation lists its aircraft. */
-export const SEATS = ["blue-1", "red-1"] as const;
-export type Seat = (typeof SEATS)[number];
+export { SEATS, NAME_MAX, CODE_LENGTH, cleanName, newRoomCode, isRoomCode, type Seat } from "./lobby";
 
 export const SNAPSHOT_EVERY_TICKS = 6;
 export const COUNTDOWN_MS = 3_000;
-export const NAME_MAX = 20;
 
 export interface LobbyPlayer {
   seat: Seat;
@@ -65,7 +63,7 @@ const controls = z.object({
 export const clientMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("hello"), name: z.string().max(200), airframe: z.enum(AIRFRAME_IDS) }),
   z.object({ type: z.literal("choose"), airframe: z.enum(AIRFRAME_IDS) }),
-  z.object({ type: z.literal("weapons"), weapons: z.enum(["guns", "fox2"]) }),
+  z.object({ type: z.literal("weapons"), weapons: z.enum(["guns", "single", "fox2"]) }),
   z.object({ type: z.literal("ready"), ready: z.boolean() }),
   /** Fly these controls from this tick on. */
   z.object({ type: z.literal("input"), tick: z.number().int().nonnegative(), controls }),
@@ -75,22 +73,3 @@ export const clientMessage = z.discriminatedUnion("type", [
 ]);
 
 export type ClientMessage = z.infer<typeof clientMessage>;
-
-export function cleanName(name: string, fallback: string): string {
-  const trimmed = name.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, NAME_MAX);
-  return trimmed || fallback;
-}
-
-/** Room codes: short, and without the letters people misread for one another. */
-const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-export const CODE_LENGTH = 5;
-
-export function newRoomCode(random: () => number = Math.random): string {
-  let code = "";
-  for (let index = 0; index < CODE_LENGTH; index += 1) code += CODE_LETTERS[Math.floor(random() * CODE_LETTERS.length)];
-  return code;
-}
-
-export function isRoomCode(value: string): boolean {
-  return new RegExp(`^[${CODE_LETTERS}]{${CODE_LENGTH}}$`).test(value);
-}

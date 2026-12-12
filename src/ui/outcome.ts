@@ -14,7 +14,7 @@ function withArticle(name: string): string {
 
 /** Why an aircraft went down, from the player's side. */
 function howItEnded(aircraft: AircraftState | undefined, you: boolean): string {
-  switch (aircraft?.destroyedReason) {
+  switch (aircraft?.forfeitReason ?? aircraft?.destroyedReason) {
     case "terrain impact":
       return you ? "You crashed." : "The enemy crashed.";
     case "hard deck violation":
@@ -46,6 +46,26 @@ export function outcomeOf(state: MatchState, you: string): Outcome {
   const minutes = Math.floor(state.time / 60);
   const seconds = Math.floor(state.time % 60);
 
+  if (state.sortie?.freeFlight) return {
+    verdict: "draw",
+    headline: "Free flight ended",
+    reason: state.finishReason ?? "",
+    stats: [
+      { label: "Time", value: minutes + ":" + String(seconds).padStart(2,"0") },
+      { label: "Hits", value: String(state.sortie.freeFlight.hits) },
+      { label: "Rings", value: String(state.sortie.freeFlight.rings) },
+    ],
+  };
+  if (state.sortie) return {
+    verdict: won ? "won" : "lost",
+    headline: won ? "Mission complete" : "Mission failed",
+    reason: state.finishReason ?? "",
+    stats: [
+      { label: "Time", value: minutes + ":" + String(seconds).padStart(2, "0") },
+      { label: "Cleared", value: state.sortie.vehicles.filter(v => v.cleared !== undefined).length + "/" + state.sortie.vehicles.length },
+      { label: "Fuel", value: Math.round(mine?.engine.fuelKg ?? 0) + " kg" },
+    ],
+  };
   const headline = verdict === "won" ? "You won" : verdict === "lost" ? "You lost" : "Draw";
   let reason: string;
   if (state.finishReason === "mutual destruction") reason = "Both jets went down.";

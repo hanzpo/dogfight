@@ -17,7 +17,7 @@ export function ReplayPage() {
   const [error, setError] = useState<string>();
   const [followRed, setFollowRed] = useState(false);
   const [view, setView] = useState<ViewMode>("free");
-  const [detailsOpen, setDetailsOpen] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const viewer = useRef<DogfightViewer>(undefined);
   const playback = useReplayPlayback(replay);
@@ -89,12 +89,10 @@ export function ReplayPage() {
       {!replay ? (
         <main className="page overlay-page">
           <div className="page-head">
-            <div>
-              <h1>Replay</h1>
-            </div>
+            <h1>Replay</h1>
             <button onClick={() => fileInput.current?.click()}>
               <FolderOpen />
-              Open a file
+              Open file
             </button>
           </div>
           <input
@@ -108,7 +106,7 @@ export function ReplayPage() {
             }}
           />
           {error ? <p className="notice">{error}</p> : null}
-          {id ? (
+          {error ? null : id ? (
             <p className="notice">Loading replay…</p>
           ) : (
             <p className="notice">

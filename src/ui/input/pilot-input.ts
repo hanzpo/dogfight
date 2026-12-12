@@ -1,35 +1,37 @@
+import type { StoreChoice } from "../../sim/loadout";
 import type { ControlInput } from "../../sim/types";
 import { clamp } from "../../math";
+import { DEFAULT_KEYS, readBindings, type KeyMap } from "./bindings";
 
-export type ControlScheme = "keyboard" | "mouse" | "gamepad";
+export const CONTROL_SCHEMES = ["desktop", "gamepad", "touch"] as const;
+export type ControlScheme = (typeof CONTROL_SCHEMES)[number];
+export type TouchAction = "left" | "right" | "fire" | "missile" | "flare" | "brake";
 
-export type MouseMode = "relative" | "absolute";
-
-export const CONTROL_SCHEMES: readonly ControlScheme[] = ["keyboard", "mouse", "gamepad"];
-
-const KEY_AXES = {
-  pitch: ["KeyS", "KeyW"],
-  roll: ["KeyD", "KeyA"],
-  yaw: ["KeyE", "KeyQ"],
-  throttle: ["KeyR", "KeyF"],
-} as const;
-
-const MISSILE_KEY = "KeyX";
-const FLARE_KEY = "KeyC";
+export function defaultScheme(): ControlScheme {
+  return typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "touch" : "desktop";
+}
 
 const SWALLOWED_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 
 export interface PilotInputSettings {
+  bindings: KeyMap;
+  showHints: boolean;
+  showLead: boolean;
   mousePixelsForFullDeflection: number;
   invertMousePitch: boolean;
-  mouseSpringPerSecond: number;
+  touchStickSide: "left" | "right";
+  invertTouchPitch: boolean;
   gamepadDeadzone: number;
 }
 
 export const DEFAULT_SETTINGS: PilotInputSettings = {
-  mousePixelsForFullDeflection: 420,
+  bindings: DEFAULT_KEYS,
+  showHints: true,
+  showLead: true,
+  mousePixelsForFullDeflection: 280,
   invertMousePitch: false,
-  mouseSpringPerSecond: 0,
+  touchStickSide: "left",
+  invertTouchPitch: false,
   gamepadDeadzone: 0.12,
 };
 
@@ -37,9 +39,8 @@ const SETTINGS_KEY = "dogfight.input";
 
 /** Bounds each setting, so a stored value can be wrong but never unusable. */
 const SETTING_RANGE = {
-  mousePixelsForFullDeflection: [40, 4_000],
-  mouseSpringPerSecond: [0, 20],
-  gamepadDeadzone: [0, 0.9],
+  mousePixelsForFullDeflection: [80, 1_000],
+  gamepadDeadzone: [0, 0.5],
 } as const;
 
 /**
@@ -56,7 +57,11 @@ export function loadSettings(): PilotInputSettings {
     return { ...DEFAULT_SETTINGS };
   }
 
-  const settings = { ...DEFAULT_SETTINGS };
+  const settings = { ...DEFAULT_SETTINGS, bindings: readBindings(stored.bindings) };
+  if (typeof stored.showHints === "boolean") settings.showHints = stored.showHints;
+  if (typeof stored.showLead === "boolean") settings.showLead = stored.showLead;
+  if (stored.touchStickSide === "right") settings.touchStickSide = "right";
+  if (typeof stored.invertTouchPitch === "boolean") settings.invertTouchPitch = stored.invertTouchPitch;
   if (typeof stored.invertMousePitch === "boolean") settings.invertMousePitch = stored.invertMousePitch;
   for (const [name, [low, high]] of Object.entries(SETTING_RANGE) as Array<
     [keyof typeof SETTING_RANGE, readonly [number, number]]
@@ -86,150 +91,218 @@ export interface PilotInputStatus {
   scheme: ControlScheme;
   stick: { x: number; y: number };
   rudder: number;
-  pointerLocked: boolean;
-  mouseMode: MouseMode;
+  mouseSteering: boolean;
   gamepadName: string | undefined;
 }
 
 export class PilotInput {
   settings: PilotInputSettings;
-  scheme: ControlScheme = "keyboard";
+  scheme: ControlScheme = "desktop";
 
   private readonly keys = new Set<string>();
   private readonly stick = { x: 0, y: 0 };
+  private readonly held = new Set<TouchAction>();
   private mouseFiring = false;
   private throttle = 0.85;
-  private locked = false;
-  private captureRefused = false;
-  private target: HTMLElement | undefined;
+  private mouseSteering = false;
+  private active = false;
+  private host?: HTMLElement;
+  private get target() {
+    // A lobby or replay can replace the original viewport.
+    if (!this.host) return;
+    if (this.host === document.body || !this.host.isConnected) {
+      this.host = document.getElementById("viewport") ?? document.body;
+    }
+    return this.host === document.body ? undefined : this.host;
+  }
   private padIndex: number | undefined;
   private readonly viewDelta = { orbitX: 0, orbitY: 0, zoom: 0 };
   private orbiting = false;
   private readonly lastClient = { x: Number.NaN, y: Number.NaN };
-  private readonly pointer = { x: Number.NaN, y: Number.NaN };
+  private pendingFire = false;
+  private primaryHeld = false;
+  private waitForRelease = false;
+  private pendingSecondary = false;
+  private pendingFlare = false;
+  private readonly command = { x: 0, y: 0, rudder: 0 };
+  private selection?: StoreChoice;
+  private cyclePressed = false;
+  private cameraPressed = false;
+  private mapPressed = false;
+  private acceptHeld = false;
+  private backHeld = false;
+  private brakeHeld = false;
+  airPrimary: "gun" | "missile" = "gun";
 
   constructor(settings: PilotInputSettings = loadSettings()) {
     this.settings = settings;
   }
 
   get status(): PilotInputStatus {
-    const pad = this.gamepad();
+    const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
     return {
       scheme: this.scheme,
-      stick: { ...this.stick },
-      rudder: 0,
-      pointerLocked: this.locked,
-      mouseMode: this.mouseMode,
+      stick: { x: this.command.x, y: this.command.y },
+      rudder: this.command.rudder,
+      mouseSteering: this.mouseSteering,
       gamepadName: pad?.id,
     };
   }
 
-  get mouseMode(): MouseMode {
-    return this.locked ? "relative" : "absolute";
+  setFlightActive(active: boolean) {
+    this.active = active;
+    if (!active) {
+      this.releaseControls();
+    } else if (this.scheme === "gamepad") {
+      // A button used to close a menu isn't a new in-flight press.
+      const buttons = this.gamepad()?.buttons;
+      this.cameraPressed = !!buttons?.[12]?.pressed;
+      this.mapPressed = !!buttons?.[14]?.pressed;
+      this.cyclePressed = !!buttons?.[15]?.pressed;
+      this.gearPressed = !!buttons?.[3]?.pressed;
+      this.acceptHeld = !!buttons?.[0]?.pressed;
+      this.backHeld = !!buttons?.[1]?.pressed;
+      this.brakeHeld = !!buttons?.[2]?.pressed;
+    }
   }
 
-  get canCapturePointer(): boolean {
-    return this.scheme === "mouse" && !this.locked && !this.captureRefused;
+  private stopMouse() {
+    this.mouseFiring = this.orbiting = false;
+    this.lastClient.x = this.lastClient.y = Number.NaN;
+    if (this.scheme === "desktop") this.centreStick();
   }
 
-  get captureUnavailable(): boolean {
-    return this.captureRefused;
+  // Map editing pauses time. Save only the analogue stick, independent
+  // of held keys. A key or button released over the map must stay up.
+  saveMapStick() {
+    return this.scheme === "desktop" ? { ...this.stick } : undefined;
   }
 
-  /**
-   * A locked pointer reports a movement delta and never moves its client
-   * coordinates; an unlocked one does the opposite. The first event after
-   * attaching has no previous position to subtract.
-   */
-  private pointerDelta(movement: number, client: number, last: number): number {
-    if (this.locked) return clamp(movement, -200, 200);
-    if (Number.isNaN(last)) return 0;
-    return client - last;
+  restoreMapStick(stick?: { x:number; y:number }) {
+    if (this.scheme === "desktop" && stick) {
+      Object.assign(this.stick,stick);
+      this.mouseSteering = !!(stick.x || stick.y);
+    }
+  }
+
+  centreStick() {
+    this.mouseSteering = false;
+    this.stick.x = this.stick.y = 0;
+  }
+
+  setLooking(held: boolean) {
+    this.orbiting = held;
+  }
+
+  // Mouse travel is measured from the centre in CSS pixels. Clipping at
+  // full travel never moves the origin. An odd viewport has two equally
+  // close centre pixels and the last addressable pixel is width - 1.
+  setMousePosition(x: number, y: number, width: number, height: number) {
+    if (this.scheme !== "desktop" || this.isOrbiting || !(width > 0 && height > 0) ||
+        !Number.isFinite(x) || !Number.isFinite(y)) return;
+    const travel = this.settings.mousePixelsForFullDeflection;
+    const axis = (offset: number, span: number) => Math.abs(offset) <= .5 ? 0 :
+      clamp(offset / Math.max(1, Math.min(travel, span / 2 - 1)), -1, 1);
+    this.stick.x = axis(x - width / 2, width);
+    this.stick.y = axis(y - height / 2, height) * (this.settings.invertMousePitch ? -1 : 1);
+    this.mouseSteering = true;
+  }
+
+  moveView(dx: number, dy: number) {
+    if (!this.isOrbiting || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
+    this.viewDelta.orbitX += dx;
+    this.viewDelta.orbitY += dy;
+  }
+
+  setKey(code: string, pressed: boolean) {
+    if (!pressed) {
+      this.keys.delete(code);
+      return;
+    }
+    if (this.keys.has(code)) return;
+    const key = this.settings.bindings;
+    if (code === key.gear) this.queueGear();
+    if (code === key.secondary) this.pendingSecondary = true;
+    if (code === key.centre) this.centreStick();
+    if (code === key.primary) this.pendingFire = true;
+    if (code === key.flare) this.pendingFlare = true;
+    if (code === key.cycle) this.queueStore("next");
+    if (code === key.gun) this.queueStore(0);
+    if (code === key.first) this.queueStore(1);
+    if (code === key.second) this.queueStore(2);
+    this.keys.add(code);
   }
 
   attach(target: HTMLElement): () => void {
-    this.target = target;
+    this.host = target;
 
     const down = (event: KeyboardEvent) => {
       // Space and the arrows scroll the page, so they are kept from it -- but
       // not from a focused control, where Space is how a keyboard presses it.
       const control = event.target instanceof HTMLElement && event.target.closest("button, input, select, textarea, dialog");
-      if (SWALLOWED_KEYS.has(event.code) && !control) event.preventDefault();
-      this.keys.add(event.code);
+      if (control || event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (!this.active && !event.code.startsWith("Arrow") && !["Minus","Equal"].includes(event.code)) return;
+      if (SWALLOWED_KEYS.has(event.code)) event.preventDefault();
+      this.setKey(event.code, true);
     };
-    const up = (event: KeyboardEvent) => this.keys.delete(event.code);
-    const blur = () => {
-      this.keys.clear();
-      this.mouseFiring = false;
-    };
+    const up = (event: KeyboardEvent) => this.setKey(event.code, false);
+    const blur = () => this.releaseControls();
 
-    const move = (event: MouseEvent) => {
-      const dx = this.pointerDelta(event.movementX, event.clientX, this.lastClient.x);
-      const dy = this.pointerDelta(event.movementY, event.clientY, this.lastClient.y);
-      this.lastClient.x = event.clientX;
-      this.lastClient.y = event.clientY;
-      this.pointer.x = event.clientX;
-      this.pointer.y = event.clientY;
-
-      if (this.orbiting) {
-        this.viewDelta.orbitX += dx;
-        this.viewDelta.orbitY += dy;
+    const onSurface = (event: MouseEvent) => this.active &&
+      event.target instanceof Node && this.target?.contains(event.target);
+    const steer = (x: number, y: number) => {
+      const bounds = this.target?.getBoundingClientRect();
+      if (!bounds || x < bounds.left || y < bounds.top || x >= bounds.right || y >= bounds.bottom) {
+        this.stopMouse();
         return;
       }
-      if (!this.locked) return;
-
-      const scale = 1 / Math.max(this.settings.mousePixelsForFullDeflection, 40);
-      this.stick.x = clamp(this.stick.x + dx * scale, -1, 1);
-      this.stick.y = clamp(this.stick.y + dy * scale * (this.settings.invertMousePitch ? -1 : 1), -1, 1);
+      this.setMousePosition(x - bounds.left, y - bounds.top, bounds.width, bounds.height);
     };
-
+    const move = (event: MouseEvent) => {
+      if (!this.active || this.scheme !== "desktop") return;
+      if (!onSurface(event)) {
+        if (!this.isOrbiting) this.stopMouse();
+        return;
+      }
+      const { clientX: x, clientY: y } = event;
+      if (x === this.lastClient.x && y === this.lastClient.y) return;
+      if (this.isOrbiting) {
+        this.moveView(x - this.lastClient.x, y - this.lastClient.y);
+      } else {
+        steer(x,y);
+      }
+      this.lastClient.x = x;
+      this.lastClient.y = y;
+    };
+    const resize = () => {
+      if (this.active && this.mouseSteering && !this.isOrbiting) steer(this.lastClient.x, this.lastClient.y);
+    };
     const mouseDown = (event: MouseEvent) => {
-      if (!this.locked && !(event.target instanceof Node && target.contains(event.target))) return;
-      if (event.button === 0) this.mouseFiring = true;
-      if (event.button === 2) {
-        this.orbiting = true;
-        event.preventDefault();
-      }
-      if (event.button === 1) {
-        this.stick.x = 0;
-        this.stick.y = 0;
-        event.preventDefault();
-      }
+      if (!onSurface(event) || this.scheme !== "desktop") return;
+      event.preventDefault();
+      this.lastClient.x = event.clientX;
+      this.lastClient.y = event.clientY;
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (event.button === 2) this.setLooking(true);
+      if (event.button === 1) this.centreStick();
+      if (event.button === 0) this.pendingFire = this.mouseFiring = true;
     };
     const mouseUp = (event: MouseEvent) => {
       if (event.button === 0) this.mouseFiring = false;
-      if (event.button === 2) this.orbiting = false;
+      if (event.button === 2 && this.scheme === "desktop") this.setLooking(false);
+    };
+    const leave = (event: MouseEvent) => {
+      if (!event.relatedTarget && this.scheme === "desktop") this.stopMouse();
     };
     const contextMenu = (event: MouseEvent) => {
-      if (this.scheme === "mouse" && event.target instanceof Node && target.contains(event.target)) {
-        event.preventDefault();
-      }
+      if (this.scheme === "desktop" && onSurface(event)) event.preventDefault();
     };
     const wheel = (event: WheelEvent) => {
-      if (!this.locked && !(event.target instanceof Node && target.contains(event.target))) return;
+      if (!onSurface(event) || event.ctrlKey) return;
       event.preventDefault();
-      this.viewDelta.zoom += event.deltaY;
+      this.viewDelta.zoom += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 300 : 1);
     };
 
-    const lockChanged = () => {
-      const wasLocked = this.locked;
-      this.locked = document.pointerLockElement === target;
-      if (this.locked && !wasLocked) {
-        this.stick.x = 0;
-        this.stick.y = 0;
-      }
-      if (!this.locked) {
-        this.mouseFiring = false;
-        if (wasLocked) {
-          this.stick.x = 0;
-          this.stick.y = 0;
-        }
-      }
-    };
-    const lockFailed = () => {
-      this.captureRefused = true;
-      this.locked = false;
-    };
     const padConnected = (event: GamepadEvent) => {
       this.padIndex = event.gamepad.index;
     };
@@ -241,54 +314,152 @@ export class PilotInput {
     addEventListener("keyup", up);
     addEventListener("blur", blur);
     addEventListener("mousemove", move);
+    addEventListener("resize", resize);
     addEventListener("mousedown", mouseDown);
     addEventListener("mouseup", mouseUp);
+    addEventListener("mouseout", leave);
     addEventListener("contextmenu", contextMenu);
     addEventListener("wheel", wheel, { passive: false });
     addEventListener("gamepadconnected", padConnected);
     addEventListener("gamepaddisconnected", padDisconnected);
-    document.addEventListener("pointerlockchange", lockChanged);
-    document.addEventListener("pointerlockerror", lockFailed);
 
     return () => {
       removeEventListener("keydown", down);
       removeEventListener("keyup", up);
       removeEventListener("blur", blur);
       removeEventListener("mousemove", move);
+      removeEventListener("resize", resize);
       removeEventListener("mousedown", mouseDown);
       removeEventListener("mouseup", mouseUp);
+      removeEventListener("mouseout", leave);
       removeEventListener("contextmenu", contextMenu);
       removeEventListener("wheel", wheel);
       removeEventListener("gamepadconnected", padConnected);
       removeEventListener("gamepaddisconnected", padDisconnected);
-      document.removeEventListener("pointerlockchange", lockChanged);
-      document.removeEventListener("pointerlockerror", lockFailed);
-      this.target = undefined;
+      this.setFlightActive(false);
+      this.host = undefined;
     };
   }
 
-  async requestPointerLock(): Promise<boolean> {
-    if (!this.target || this.locked) return this.locked;
-    try {
-      await Promise.resolve(this.target.requestPointerLock());
-      this.captureRefused = false;
-      return true;
-    } catch {
-      this.captureRefused = true;
-      return false;
+  setTouchStick(x: number, y: number): void {
+    const radius = Math.max(1, Math.hypot(x, y));
+    this.stick.x = x / radius;
+    this.stick.y = y / radius;
+  }
+
+  setTouchAction(action: TouchAction, pressed: boolean): void {
+    if (pressed && !this.held.has(action)) {
+      if (action === "fire") this.pendingFire = true;
+      if (action === "missile") this.pendingSecondary = true;
+      if (action === "flare") this.pendingFlare = true;
     }
+    if (pressed) this.held.add(action);
+    else this.held.delete(action);
   }
 
-  releasePointerLock(): void {
-    if (document.pointerLockElement) document.exitPointerLock();
+  get touchThrottle() { return this.throttle; }
+  set touchThrottle(value: number) { this.throttle = clamp(value, 0, 1); }
+
+  releaseTouch(): void {
+    this.held.clear();
+    this.setTouchStick(0, 0);
   }
 
-  reset(): void {
-    this.stick.x = 0;
-    this.stick.y = 0;
-    this.throttle = 0.85;
-    this.mouseFiring = false;
-    this.orbiting = false;
+  private gearPressed = false;
+  private gearQueued = false;
+
+  queueGear() { this.gearQueued = !this.gearQueued; }
+
+  queueStore(store: StoreChoice) { this.selection = store; }
+
+  cameraButton(): boolean {
+    if (this.scheme !== "gamepad") return false;
+    const pressed = !!this.gamepad()?.buttons[12]?.pressed;
+    const change = pressed && !this.cameraPressed;
+    this.cameraPressed = pressed;
+    return change;
+  }
+
+  mapButton(): boolean {
+    if (this.scheme !== "gamepad") return false;
+    const pressed = !!this.gamepad()?.buttons[14]?.pressed;
+    const change = pressed && !this.mapPressed;
+    this.mapPressed = pressed;
+    return change;
+  }
+
+  menuControls() {
+    const buttons = this.scheme === "gamepad" ? this.gamepad()?.buttons : undefined;
+    const pressed = (index:number) => !!buttons?.[index]?.pressed;
+    return {
+      accept:pressed(0), back:pressed(1), start:pressed(9),
+      up:pressed(12), down:pressed(13), left:pressed(14), right:pressed(15),
+    };
+  }
+
+  // The editor reads the pad while normal flight input is suspended.
+  // Both sticks and triggers remain independent of saved flight controls.
+  mapControls() {
+    const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
+    const axis = (i: number) => padCurve(pad?.axes[i] ?? 0,this.settings.gamepadDeadzone);
+    const button = (i: number) => !!pad?.buttons[i]?.pressed;
+    return {
+      x:axis(0), z:axis(1), zoom:(pad?.buttons[6]?.value ?? 0)-(pad?.buttons[7]?.value ?? 0),
+      place:button(0), cancel:button(1), undo:button(2), cycle:button(3),
+      apply:button(9) || button(14),
+    };
+  }
+
+  private takeSelection(pad: Gamepad | undefined) {
+    const next = !!pad?.buttons[15]?.pressed;
+    const choice = this.selection ?? (next && !this.cyclePressed ? "next" : undefined);
+    this.cyclePressed = next;
+    this.selection = undefined;
+    return choice;
+  }
+
+  groundControls() {
+    const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
+    const pressed = !!pad?.buttons[3]?.pressed;
+    const gear = this.gearQueued || (pressed && !this.gearPressed);
+    this.gearPressed = pressed;
+    this.gearQueued = false;
+    const selection = this.takeSelection(pad);
+    const brakeDown = !!pad?.buttons[2]?.pressed;
+    if (!brakeDown) this.brakeHeld = false;
+    const brake = this.keys.has(this.settings.bindings.brake) || this.held.has("brake") || (brakeDown && !this.brakeHeld);
+    return { gear, brake, ...(selection === undefined ? {} : { selection }) };
+  }
+
+  // Camera-only input after a loss. Sampling here cannot move the
+  // virtual stick, throttle, gear or any flight controls.
+  inspectionControls() {
+    const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
+    const axis = (i: number) => padCurve(pad?.axes[i] ?? 0,this.settings.gamepadDeadzone);
+    const button = (i: number) => pad?.buttons[i]?.value ?? 0;
+    return {
+      horizontal: clamp(this.keyAxis(["ArrowRight","ArrowLeft"]) + axis(2),-1,1),
+      vertical: clamp(this.keyAxis(["ArrowDown","ArrowUp"]) + axis(3),-1,1),
+      zoom: clamp(this.keyAxis(["Minus","Equal"]) + button(6) - button(7),-1,1),
+      start: !!pad?.buttons[9]?.pressed,
+    };
+  }
+
+  reset(throttle = .85): void {
+    this.releaseControls();
+    this.throttle = throttle;
+    this.airPrimary = "gun";
+  }
+
+  releaseControls(): void {
+    this.keys.clear();
+    this.gearQueued = false;
+    this.pendingFire = this.pendingSecondary = this.pendingFlare = false;
+    this.primaryHeld = this.waitForRelease = false;
+    this.selection = undefined;
+    this.command.x = this.command.y = this.command.rudder = 0;
+    this.releaseTouch();
+    this.stopMouse();
     this.viewDelta.orbitX = 0;
     this.viewDelta.orbitY = 0;
     this.viewDelta.zoom = 0;
@@ -303,16 +474,7 @@ export class PilotInput {
   }
 
   get isOrbiting(): boolean {
-    return this.orbiting;
-  }
-
-  private readAbsolutePointer(): void {
-    if (!this.target || Number.isNaN(this.pointer.x)) return;
-    const box = this.target.getBoundingClientRect();
-    const travel = Math.max(this.settings.mousePixelsForFullDeflection, 40);
-    const invert = this.settings.invertMousePitch ? -1 : 1;
-    this.stick.x = clamp((this.pointer.x - (box.left + box.width / 2)) / travel, -1, 1);
-    this.stick.y = clamp(((this.pointer.y - (box.top + box.height / 2)) / travel) * invert, -1, 1);
+    return this.orbiting || this.keys.has(this.settings.bindings.look);
   }
 
   private gamepad(): Gamepad | undefined {
@@ -336,31 +498,41 @@ export class PilotInput {
     return (this.keys.has(pair[0]) ? 1 : 0) - (this.keys.has(pair[1]) ? 1 : 0);
   }
 
-  sample(dt: number): ControlInput {
+  sample(dt: number, missiles?: number): ControlInput {
+    // Online rooms keep ticking behind the menu. Never forward inputs
+    // from menu navigation to the aircraft.
+    if (this.host && !this.active) {
+      return { pitch:0, roll:0, yaw:0, throttle:this.throttle, fire:false, missile:false, flare:false };
+    }
     const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
     const deadzone = this.settings.gamepadDeadzone;
+    const key = this.settings.bindings;
 
-    let pitch = this.keyAxis(KEY_AXES.pitch);
-    let roll = this.keyAxis(KEY_AXES.roll);
-    let yaw = this.keyAxis(KEY_AXES.yaw);
-    let throttleRate = this.keyAxis(KEY_AXES.throttle);
-    let fire = this.keys.has("Space");
-    let missile = this.keys.has(MISSILE_KEY);
-    let flare = this.keys.has(FLARE_KEY);
+    // A key overrides its own axis, without cancelling or adding to the
+    // mouse. Releasing it restores exactly the same analogue deflection.
+    const keyTravel = this.keys.has("ShiftLeft") || this.keys.has("ShiftRight") ? .25 : 1;
+    let pitch = keyTravel * this.keyAxis([key.noseUp, key.noseDown]);
+    let roll = keyTravel * this.keyAxis([key.right, key.left]);
+    let yaw = keyTravel * this.keyAxis([key.yawRight, key.yawLeft]);
+    let throttleRate = this.keyAxis([key.powerUp, key.powerDown]);
+    let fire = this.pendingFire || this.keys.has(key.primary);
+    let missile = this.pendingSecondary || this.keys.has(key.secondary);
+    let flare = this.pendingFlare || this.keys.has(key.flare);
+    this.pendingFire = this.pendingSecondary = this.pendingFlare = false;
 
-    if (this.scheme === "mouse") {
-      if (this.locked) {
-        if (this.settings.mouseSpringPerSecond > 0) {
-          const decay = Math.max(0, 1 - this.settings.mouseSpringPerSecond * dt);
-          this.stick.x *= decay;
-          this.stick.y *= decay;
-        }
-      } else if (!this.orbiting) {
-        this.readAbsolutePointer();
-      }
-      pitch += this.stick.y;
-      roll += this.stick.x;
+    if (this.scheme === "desktop") {
+      if (!this.keys.has(key.noseUp) && !this.keys.has(key.noseDown)) pitch = this.stick.y;
+      if (!this.keys.has(key.left) && !this.keys.has(key.right)) roll = this.stick.x;
       fire ||= this.mouseFiring;
+    }
+
+    if (this.scheme === "touch") {
+      pitch += this.settings.invertTouchPitch ? -this.stick.y : this.stick.y;
+      roll += this.stick.x;
+      yaw += Number(this.held.has("right")) - Number(this.held.has("left"));
+      fire ||= this.held.has("fire");
+      missile ||= this.held.has("missile");
+      flare ||= this.held.has("flare");
     }
 
     if (pad) {
@@ -370,13 +542,30 @@ export class PilotInput {
       yaw += axis(0);
       const trigger = (index: number) => pad.buttons[index]?.value ?? 0;
       throttleRate += trigger(7) - trigger(6);
-      fire ||= (pad.buttons[5]?.pressed ?? false) || (pad.buttons[0]?.pressed ?? false);
+      if (!pad.buttons[0]?.pressed) this.acceptHeld = false;
+      if (!pad.buttons[1]?.pressed) this.backHeld = false;
+      fire ||= !!pad.buttons[5]?.pressed || (!this.acceptHeld && !!pad.buttons[0]?.pressed);
       missile ||= pad.buttons[4]?.pressed ?? false;
-      flare ||= pad.buttons[1]?.pressed ?? false;
+      flare ||= !this.backHeld && !!pad.buttons[1]?.pressed;
       this.stick.x = clamp(axis(2), -1, 1);
       this.stick.y = clamp(axis(3), -1, 1);
     }
 
+    if (missiles !== undefined) {
+      const previous = this.airPrimary;
+      const select = this.takeSelection(pad);
+      if (!missiles || select === 0) this.airPrimary = "gun";
+      else if (select === 1) this.airPrimary = "missile";
+      else if (select === "next") this.airPrimary = this.airPrimary === "gun" ? "missile" : "gun";
+      if (!fire) this.waitForRelease = false;
+      else if (this.primaryHeld && this.airPrimary !== previous) this.waitForRelease = true;
+      this.primaryHeld = fire;
+      if (this.waitForRelease) fire = false;
+      if (this.airPrimary === "missile") {
+        missile ||= fire;
+        fire = false;
+      }
+    }
     this.throttle = clamp(this.throttle + throttleRate * dt * 0.4, 0, 1);
 
     const controls: ControlInput = {
@@ -388,10 +577,9 @@ export class PilotInput {
       missile,
       flare,
     };
-    if (this.scheme === "keyboard") {
-      this.stick.x = controls.roll;
-      this.stick.y = controls.pitch;
-    }
+    this.command.x = controls.roll;
+    this.command.y = controls.pitch;
+    this.command.rudder = controls.yaw;
     return controls;
   }
 }

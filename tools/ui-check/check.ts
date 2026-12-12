@@ -408,6 +408,16 @@ await page.selectOption("#blue-pilot", "basic");
 await page.waitForTimeout(800);
 
 console.log("flight instruments");
+check(
+  await page.evaluate(async () => {
+    const reading = document.querySelector<SVGTextElement>(".alt-group .tape-box text")!;
+    const style = getComputedStyle(reading);
+    const family = style.fontFamily.split(",")[0]!;
+    const faces = await document.fonts.load(`${style.fontSize} ${family}`, "19876");
+    return family.includes("Dogfight") && faces.length === 1 && reading.getComputedTextLength() < 60;
+  }),
+  "the HUD loads its own lettering and the altitude fits the readout",
+);
 const placed = (await page.evaluate(LAYOUT_PROBE)) as Record<string, { x: number; y: number; w: number }>;
 const viewport = placed["viewport"]!;
 const speed = placed["speed"]!;
@@ -605,6 +615,9 @@ await page.waitForTimeout(1_200);
 
 console.log("tactical overlay");
 await page.selectOption("#blue-pilot", "basic");
+// The previous view checks can outlast a match at 4× on a software renderer.
+await page.selectOption("#speed", "1");
+await page.click("#restart");
 let sawReticle = false;
 let sawTarget = false;
 let sawArrowOrBox = false;
@@ -616,6 +629,15 @@ for (let sample = 0; sample < 40; sample += 1) {
   sawArrowOrBox ||= overlay["box"] === true || overlay["arrow"] === true;
   if (sawReticle && sawTarget) break;
 }
+check(
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".flight-display, .flight-display *, .tactical, .tactical *")].every((node) => {
+      const style = getComputedStyle(node);
+      return style.textShadow === "none" && !style.filter.includes("drop-shadow");
+    }),
+  ),
+  "flight display text and symbols render without dark shadows",
+);
 const overlaySize = (await page.evaluate(OVERLAY_SIZE_PROBE)) as Record<string, number>;
 check(
   overlaySize["tacticalW"]! >= overlaySize["viewW"]! - 2 && overlaySize["tacticalH"]! >= overlaySize["viewH"]! - 2,
@@ -637,6 +659,7 @@ await page.screenshot({ path: `${OUT}/overlay-${engine.name}.png` });
 
 console.log("leaderboard");
 await page.getByRole("link", { name: "Leaderboard", exact: true }).click();
+await page.getByRole("heading", { name: "Leaderboard", exact: true }).waitFor();
 const leaderboardRows = await countRows(page);
 check(leaderboardRows > 0, `leaderboard shows ${leaderboardRows} agents`);
 await page.screenshot({ path: `${OUT}/leaderboard-${engine.name}.png` });

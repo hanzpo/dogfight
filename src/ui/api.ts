@@ -130,18 +130,20 @@ export const api = {
       (body) => body.leaderboard,
     ),
 
-  me: (headers: Record<string, string>) =>
-    get<{ account: AccountSummary | null; sharedLeaderboard: boolean }>("/api/me", headers),
+  me: () =>
+    get<{ account: AccountSummary | null; sharedLeaderboard: boolean }>("/api/me"),
 
-  myMatches: (headers: Record<string, string>) =>
-    get<{ matches: MatchRow[] }>("/api/me/matches", headers).then((body) => body.matches),
+  myMatches: () =>
+    get<{ matches: MatchRow[] }>("/api/me/matches").then((body) => body.matches),
 
-  startLiveMatch: (opponent: string, headers: Record<string, string>) =>
-    post<LiveTicket>("/api/live/start", { opponent }, headers),
+  guest: () => request<{ account: AccountSummary }>("/api/auth/guest", { method: "POST" }, {}),
+  signOut: () => request<{ ok: boolean }>("/api/signout", { method: "POST" }, {}),
+
+  startLiveMatch: (opponent: string) =>
+    post<LiveTicket>("/api/live/start", { opponent }),
 
   reportLiveMatch: (
     matchId: string,
     payload: { summary: unknown; replay?: string; humanAircraftId: string },
-    headers: Record<string, string>,
-  ) => post<{ counted: boolean; provisional: boolean }>(`/api/live/${matchId}/result`, payload, headers),
+  ) => post<{ counted: boolean; provisional: boolean }>(`/api/live/${matchId}/result`, payload),
 };

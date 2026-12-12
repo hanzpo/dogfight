@@ -3,10 +3,11 @@ import { atmosphere } from "./atmosphere";
 import { kineticEnergyJ, projectileDeceleration } from "./ballistics";
 import { MIN_LETHAL_ENERGY_J } from "./config";
 import { airframe, fromModel } from "./airframes";
-import { applyHit, hitVolumesFor, isDestroyed, volumeCenter, type HitVolume } from "./damage";
+import { applyHit, hitVolumesFor, resolveLoss, volumeCenter, type HitVolume } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
 import type { AircraftState, MatchState, ProjectileState } from "./types";
+import { terrainHeight } from "./terrain";
 import { clamp } from "../math";
 
 export function fireGun(
@@ -15,15 +16,18 @@ export function fireGun(
   dt: number,
   rng: Random,
   nextId: () => number,
+  trigger = aircraft.controls.fire,
 ): void {
   const frame = airframe(aircraft.airframe);
   const gun = frame.gun;
   const [muzzleRight, muzzleUp, muzzleNose] = fromModel(frame, gun.muzzleOffsetM);
-  const wantsToFire = aircraft.alive && aircraft.controls.fire && aircraft.ammo > 0;
+  if (trigger && !aircraft.roundsThisBurst && aircraft.ammo > 0 && aircraft.alive) aircraft.pendingShot = true;
+  const wantsToFire = aircraft.alive && (trigger || aircraft.pendingShot) && aircraft.ammo > 0;
   if (!wantsToFire) {
     aircraft.gunSpin = Math.max(0, aircraft.gunSpin - dt / gun.spinDownSeconds);
     aircraft.gunAccumulator = Math.min(aircraft.gunAccumulator, 1);
-    if (aircraft.roundsThisBurst > 0 && !aircraft.controls.fire) aircraft.roundsThisBurst = 0;
+    aircraft.roundsThisBurst = 0;
+    if (aircraft.pendingShot) aircraft.pendingShot = false;
     return;
   }
 
@@ -62,6 +66,8 @@ export function fireGun(
   }
 
   if (fired > 0) {
+    aircraft.pendingShot = false;
+    if (!trigger) aircraft.roundsThisBurst = 0;
     state.events.push({
       time: state.time,
       type: "gun-fired",
@@ -81,7 +87,11 @@ function segmentPointDistanceSq(a: Vector3, b: Vector3, point: Vector3): number 
   return a.clone().addScaledVector(ab, t).distanceToSquared(point);
 }
 
-export function stepProjectiles(state: MatchState, dt: number, rng: Random): void {
+export function stepProjectiles(
+  state: MatchState, dt: number, rng: Random,
+  scenery?: (shot: ProjectileState) => boolean,
+): void {
+  if (!state.projectiles.length) return;
   const survivors: ProjectileState[] = [];
   const shooters = new Map(state.aircraft.map((aircraft) => [aircraft.id, airframe(aircraft.airframe).gun]));
 
@@ -127,7 +137,6 @@ export function stepProjectiles(state: MatchState, dt: number, rng: Random): voi
 
       const muzzleEnergy = kineticEnergyJ(gun.muzzleVelocityMps, gun);
       applyHit(target.damage, best, impactEnergy / muzzleEnergy, rng.next(), gun.damageScale);
-      target.health = target.damage.integrity;
       target.lastHit = { kind: "gun", name: gun.name, by: shot.ownerId, time: state.time };
       state.events.push({
         time: state.time,
@@ -138,24 +147,13 @@ export function stepProjectiles(state: MatchState, dt: number, rng: Random): voi
         detail: `${Math.round(impactEnergy / 1000)} kJ`,
       });
 
-      if (isDestroyed(target.damage)) {
-        target.alive = false;
-        target.destroyedBy = shot.ownerId;
-        target.destroyedReason = target.damage.pilotIncapacitated ? "pilot incapacitated" : "airframe destroyed";
-        target.destroyedWeapon = target.lastHit;
-        state.events.push({
-          time: state.time,
-          type: "kill",
-          actorId: shot.ownerId,
-          targetId: target.id,
-          detail: target.destroyedReason,
-        });
-      }
+      resolveLoss(state,target);
       break;
     }
 
-    const aboveGround = shot.position.y > 0;
-    if (!consumed && shot.age < gun.maxLifeSeconds && aboveGround) survivors.push(shot);
+    if (consumed || shot.age >= gun.maxLifeSeconds) continue;
+    const blocked = scenery ? scenery(shot) : shot.position.y <= terrainHeight(shot.position.x,shot.position.z);
+    if (!blocked) survivors.push(shot);
   }
 
   state.projectiles = survivors;

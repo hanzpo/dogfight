@@ -1,4 +1,5 @@
-import type { Quaternion, Vector3 } from "three";
+import type { RigidBody } from "./rigid-body";
+import type { Vector3 } from "three";
 import type { EngineState } from "./engine";
 import type { FlcsState } from "./flcs";
 import type { AirframeId, MissileId } from "./airframes";
@@ -17,7 +18,7 @@ export interface ControlInput {
   flare?: boolean;
 }
 
-export type Loadout = "guns" | "fox2";
+export type Loadout = "guns" | "single" | "fox2";
 
 /**
  * What the missile's seeker is telling the pilot, as the tone in the headset.
@@ -54,19 +55,15 @@ export interface DamageState {
   integrity: number;
   subsystems: Record<Subsystem, number>;
   fuelLeakKgS: number;
+  fire: number;
   pilotIncapacitated: boolean;
   hitsTaken: number;
 }
 
-export interface AircraftState {
+export interface AircraftState extends RigidBody {
   id: string;
   team: Team;
   airframe: AirframeId;
-  position: Vector3;
-  velocity: Vector3;
-  acceleration: Vector3;
-  orientation: Quaternion;
-  angularVelocity: Vector3;
   /** Where the stick and throttle actually are. */
   controls: ControlInput;
   /**
@@ -90,13 +87,16 @@ export interface AircraftState {
   heightAboveGroundM: number;
   ammo: number;
   gunAccumulator: number;
+  /** A tap shorter than one simulated cycle still produces its first shot. */
+  pendingShot?: boolean;
   gunSpin: number;
   roundsThisBurst: number;
   stores: StoresState;
   seeker: SeekerState;
   damage: DamageState;
-  health: number;
+  /** Physical availability. Leaving the competition never damages the aircraft. */
   alive: boolean;
+  forfeitReason?: "left the arena" | "hard deck violation";
   destroyedBy?: string;
   destroyedReason?: string;
   /** The last weapon to do it damage: what gets the credit if the damage kills it later. */
@@ -149,6 +149,8 @@ export interface FlareState {
 
 export type SimEventType =
   | "gun-fired"
+  | "item-released"
+  | "scene-impact"
   | "hit"
   | "kill"
   | "timeout"
@@ -176,6 +178,7 @@ export interface SimEvent {
 }
 
 export interface MatchState {
+  sortie?: import("./sortie").Sortie;
   time: number;
   tick: number;
   aircraft: AircraftState[];

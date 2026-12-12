@@ -10,8 +10,8 @@ import { loadCallsign } from "../callsign";
 import { tabSession } from "../session";
 import { LOADOUTS, loadSetup, saveSetup } from "../setup";
 import { QUICK_STAY_MS } from "../../net/matchmaker";
-import { isRoomCode, SEATS } from "../../net/protocol";
-import { AIRFRAMES, type AirframeId } from "../../sim/airframes";
+import { isRoomCode, SEATS } from "../../net/lobby";
+import type { AirframeId } from "../../sim/airframes";
 import type { Loadout } from "../../sim/types";
 
 const pendingCancels = new Map<string, ReturnType<typeof setTimeout>>();
@@ -165,10 +165,10 @@ function OnlineRoom({ code, quick, weapons }: { code: string; quick: boolean; we
   const weaponsSet = useRef(false);
   const { setWeapons } = match;
   useEffect(() => {
-    if (weaponsSet.current || !weapons || !lobby || lobby.host !== lobby.you) return;
+    if (quick || weaponsSet.current || !weapons || !lobby || lobby.host !== lobby.you) return;
     weaponsSet.current = true;
     if (lobby.weapons !== weapons) setWeapons(weapons);
-  }, [lobby, weapons, setWeapons]);
+  }, [lobby, weapons, setWeapons, quick]);
 
   const leave = () => navigate("/");
   const phase = lobby?.phase;
@@ -199,7 +199,7 @@ function OnlineRoom({ code, quick, weapons }: { code: string; quick: boolean; we
   const mine = you?.airframe ?? setup.aircraft;
 
   if (quick && !other) {
-    return <Searching aircraft={mine} since={arrived} name={you?.name} ping={match.pingMs} onCancel={leave} />;
+    return <Searching aircraft={mine} since={arrived} onCancel={leave} />;
   }
 
   return (
@@ -236,14 +236,10 @@ function OnlineRoom({ code, quick, weapons }: { code: string; quick: boolean; we
 function Searching({
   aircraft,
   since,
-  name,
-  ping,
   onCancel,
 }: {
   aircraft: AirframeId;
   since: number;
-  name?: string;
-  ping?: number;
   onCancel?: () => void;
 }) {
   const navigate = useNavigate();
@@ -251,21 +247,14 @@ function Searching({
     <>
       <AttractBackdrop blue={aircraft} red={aircraft} />
       <div className="searching-shade" aria-hidden />
-      <main className="searching" aria-live="polite" aria-labelledby="searching-title">
-        <p className="searching-kicker">Quick match</p>
+      <main className="searching" aria-labelledby="searching-title">
         <Radar airframe={aircraft} />
         <h1 id="searching-title" className="searching-title">
-          Looking for an opponent
+          Finding a match…
         </h1>
         <p className="searching-time">
           <Elapsed since={since} />
         </p>
-        <ul className="searching-chips" aria-label="Your loadout">
-          {name ? <li>{name}</li> : null}
-          <li>{AIRFRAMES[aircraft].name}</li>
-          <li>Guns only</li>
-          {ping !== undefined ? <li>{ping} ms</li> : null}
-        </ul>
         <button type="button" className="searching-cancel" onClick={onCancel ?? (() => navigate("/"))}>
           Cancel
         </button>
@@ -292,7 +281,6 @@ function MatchFound({ match, onLeave }: { match: OnlineMatch; onLeave: () => voi
         right={<PilotCard player={other} seat={other?.seat ?? "red-1"} />}
         middle={lobby?.phase === "countdown" ? <Countdown ms={lobby.countdownMs} /> : undefined}
       />
-      <p className="matchup-rules">Guns only · Head-on from eight kilometres</p>
       <button type="button" className="quiet online-leave" onClick={onLeave}>
         Leave
       </button>
@@ -377,7 +365,6 @@ function PrivateRoom({
       ) : (
         <p className="room-rules">
           {LOADOUTS.find((choice) => choice.value === lobby?.weapons)?.label ?? "Guns only"}
-          {host ? "" : " · chosen by the host"}
         </p>
       )}
 
@@ -388,13 +375,7 @@ function PrivateRoom({
           onClick={() => match.setReady(!you?.ready)}
           disabled={!you}
         >
-          {you?.ready
-            ? other
-              ? `Ready · waiting for ${other.name}`
-              : "Ready · waiting for your friend"
-            : other?.ready
-              ? `${other.name} is ready. Ready up`
-              : "Ready"}
+          {you?.ready ? "Cancel ready" : "Ready"}
         </button>
       )}
 

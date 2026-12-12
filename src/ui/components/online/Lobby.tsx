@@ -4,7 +4,7 @@ import { Silhouette } from "../Silhouette";
 import type { LobbyPlayer, Seat } from "../../../net/protocol";
 import { AIRFRAMES, type AirframeId } from "../../../sim/airframes";
 
-/** Blue is the room's first seat and red its second, as the jets are tinted in the air. */
+/** Blue is the room's first seat and red its second. */
 function team(seat: Seat): "blue" | "red" {
   return seat === "blue-1" ? "blue" : "red";
 }

@@ -1,0 +1,198 @@
+import { describe, expect, it } from "vitest";
+import { Vector3 } from "three";
+import { OnlineClient } from "../src/net/client";
+import { MatchRoom, type Connection } from "../src/net/room";
+import { COUNTDOWN_MS } from "../src/net/protocol";
+import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
+import { DEFAULT_MISSION, equip, PAYLOADS, readMissionLoadout, selectStore, type Payload } from "../src/sim/loadout";
+import { ReplayRecorder } from "../src/sim/replay";
+import { createNeutralMerge, duelScenario } from "../src/sim/scenario";
+import { createSortie, refreshObjectives, stepSortie, type SortieState } from "../src/sim/sortie";
+import { loadoutLabels } from "../src/ui/loadoutSummary";
+import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
+import { readSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../src/ui/setup";
+import { snapshotFromMatch } from "../src/viewer";
+import { PilotInput } from "../src/ui/input/pilot-input";
+
+const neutral = { pitch:0, roll:0, yaw:0, throttle:.6, fire:false };
+const switches = { gear:false, brake:false };
+const choices = Object.keys(PAYLOADS) as Payload[];
+
+describe("preflight inventory", () => {
+  it.each(AIRFRAME_IDS)("%s keeps every pair of stations, fuel and independent restart inventory", id => {
+    for (const left of choices) for (const right of choices) {
+      const mission = { left, right, fuel:35 };
+      const setup = readSetup({mode:"sortie", jet:id, mission});
+      const fromLink = toMatchSetup(setupFromSearch(setupToSearch(setup)));
+      expect(fromLink.mission).toEqual(mission);
+      const a = createSortie(id,fromLink.mission);
+      const jet = a.aircraft[0]!;
+      expect(jet.engine.fuelKg).toBeCloseTo(airframe(id).mass.internalFuelKg*.35,9);
+      expect(jet.massKg).toBeCloseTo(airframe(id).mass.emptyKg+jet.engine.fuelKg,9);
+      const snap = snapshotFromMatch(a);
+      a.sortie.stores.remaining.fill(0);
+      const b = createSortie(id,mission);
+      expect(b.sortie.stores.remaining).toEqual([PAYLOADS[left].quantity,PAYLOADS[right].quantity]);
+      expect(snap.sortie!.stores.remaining).toEqual(b.sortie.stores.remaining);
+      expect(b.sortie.stores.slots).toEqual([left,right]);
+      expect(loadoutLabels(setup).map(value => value === "Empty")).toEqual([left === "empty",right === "empty"]);
+    }
+  });
+  it("treats out-of-bounds fuel and malformed station names as untrusted", () => {
+    for (const fuel of ["1000","Infinity",14.5,19,101,NaN,{},[],null]) {
+      expect(readMissionLoadout({fuel,left:"constructor",right:0})).toEqual(DEFAULT_MISSION);
+    }
+    expect(readMissionLoadout({fuel:"20",left:"empty",right:"rockets"})).toEqual({fuel:20,left:"empty",right:"rockets"});
+    expect(setupFromSearch("?mode=sortie&left=empty&right=bomb&fuel=100").mission.fuel).toBe(100);
+  });
+
+  it("cycles over exactly the available slots from every valid selection", () => {
+    for (const left of choices) for (const right of choices) {
+      const stores = equip({left,right});
+      for (let i=0;i<=PAYLOADS[left].quantity;i++) for (let j=0;j<=PAYLOADS[right].quantity;j++) {
+        stores.remaining = [i,j];
+        const expected = [0, ...(i ? [1] : []), ...(j ? [2] : [])];
+        for (const start of [0,1,2] as const) {
+          stores.selected = 0;
+          expect(selectStore(stores,start)).toBe(expected.includes(start));
+          const active = stores.selected;
+          const seen = new Set<number>();
+          for (let step=0; step<expected.length; step++) {
+            selectStore(stores,"next");
+            seen.add(stores.selected);
+          }
+          expect([...seen].sort()).toEqual(expected);
+          expect(stores.selected).toBe(active);
+        }
+      }
+    }
+  });
+
+  it.each(AIRFRAME_IDS)("%s uses the chosen air inventory in the simulation and replay", id => {
+    for (const [loadout, n] of [["guns",0],["single",1],["fox2",2]] as const) {
+      const scenario = {...duelScenario(loadout),airframes:{"blue-1":id,"red-1":id}};
+      const state = createNeutralMerge(scenario);
+      const recorder = new ReplayRecorder(scenario,{});
+      for (let remaining=n; remaining>=0; remaining--) {
+        state.tick += 12;
+        state.time = state.tick*scenario.fixedDt;
+        for (const jet of state.aircraft) {
+          expect(jet.stores.missileStations).toBe(n);
+          jet.stores.missiles=remaining;
+        }
+        recorder.captureNow(state);
+        const expected = snapshotFromMatch(state).aircraft.map(jet => jet.rails);
+        expect(sampleAt(recorder.replay,state.time)?.aircraft.map(jet => jet.rails)).toEqual(expected);
+        expect(expected[0]?.filter(Boolean)).toHaveLength(remaining);
+      }
+    }
+  });
+});
+
+// Use abstract markers on a featureless patch of sky. No pilot assistance can
+// change the aircraft's state or its attitude.
+function icons(): SortieState {
+  const state = createSortie("f16c");
+  const s = state.sortie;
+  const jet = state.aircraft[0]!;
+  jet.position.set(0,2000,0);
+  jet.velocity.set(0,0,180);
+  jet.orientation.identity();
+  Object.assign(s,{phase:"flight",weightOnWheels:false,gearDown:false,gearTicks:0});
+  s.vehicles = [[0,-50],[0,300],[100,550],[310,20],[0,2400]].map(([x,z]) =>
+    ({x:x!, y:2000,z:z!,startZ:z!,kind:"AAA"}));
+  return state;
+}
+
+describe("mission game markers", () => {
+  it("prefers a centred marker over a closer one behind and keeps a stable selection through small crossings", () => {
+    const state=icons(),s=state.sortie,jet=state.aircraft[0]!;
+    refreshObjectives(s,jet);
+    expect(s.focus).toBe(1);
+    s.vehicles[1]!.x=42;
+    s.vehicles[2]!.x=0;
+    refreshObjectives(s,jet);
+    expect(s.focus).toBe(1);
+    s.vehicles[1]!.x=300;
+    refreshObjectives(s,jet);
+    expect(s.focus).toBe(2);
+    expect(jet.position.equals(new Vector3(0,2000,0))).toBe(true);
+    expect(jet.orientation.toArray()).toEqual([0,0,0,1]);
+  });
+
+  it("uses inventory on an empty map, behind a marker or on a return leg", () => {
+    for (const marker of [-1,0,3,4]) {
+      const state = icons(),s=state.sortie;
+      s.vehicles=marker < 0 ? [] : [s.vehicles[marker]!];
+      if (marker===3) s.freeFlight = {home:true,rings:0,hits:0};
+      stepSortie(state,{...neutral,fire:true},{...switches,selection:1});
+      expect(s.vehicles.every(v=>v.cleared===undefined)).toBe(true);
+      expect(s.items).toHaveLength(1);
+      expect(s.stores.remaining).toEqual([3,1]);
+    }
+  });
+
+  it("consumes only the chosen slot once for each distinct press", () => {
+    const state=icons(),s=state.sortie;
+    stepSortie(state,{...neutral,fire:true},{...switches,selection:1});
+    expect(s.stores.remaining).toEqual([3,1]);
+    expect(s.lastClear).toBeUndefined();
+    for (let i=0;i<62;i++) stepSortie(state,{...neutral,fire:true},switches);
+    expect(s.stores.remaining).toEqual([3,1]);
+    stepSortie(state,neutral,switches);
+    stepSortie(state,{...neutral,fire:true},switches);
+    expect(s.stores.remaining).toEqual([2,1]);
+    expect(s.vehicles.every(v=>v.cleared===undefined)).toBe(true);
+  });
+
+  it("never clears highlighted objects on a press or transfers the hold on depletion", () => {
+    const state=icons(),s=state.sortie;
+    s.vehicles.push({...s.vehicles[1]!,x:240,z:600});
+    stepSortie(state,neutral,{...switches,selection:2});
+    const ammo=state.aircraft[0]!.ammo;
+    for (let i=0;i<152;i++) stepSortie(state,{...neutral,fire:true},switches);
+    expect(s.vehicles.every(v=>v.cleared===undefined)).toBe(true);
+    expect(s.stores.remaining).toEqual([4,0]);
+    expect(s.stores.selected).toBe(0);
+    expect(s.items).toHaveLength(1);
+    expect(state.aircraft[0]!.ammo).toBe(ammo);
+    selectStore(s.stores,"next");
+    expect(s.stores.selected).toBe(1);
+  });
+});
+
+describe("network authority", () => {
+  it("shares the host loadout in private flights but keeps quick match fixed", () => {
+    for (const quick of [false,true]) {
+      const room = new MatchRoom("ABC23",{quick});
+      const player = (): Connection => ({send:()=>{},close:()=>{}});
+      const a=player(),b=player();
+      room.join(a,"one","f16c");
+      room.receive(a,{type:"weapons",weapons:"single"});
+      room.join(b,"two","mig29a");
+      room.receive(b,{type:"weapons",weapons:"fox2"});
+      room.receive(a,{type:"ready",ready:true});
+      room.receive(b,{type:"ready",ready:true});
+      room.advance(1);
+      room.advance(1+COUNTDOWN_MS);
+      expect(room.simulation?.state.aircraft.map(a=>a.stores.missiles)).toEqual(quick ? [0,0] : [1,1]);
+    }
+  });
+
+  it("consumes taps only on a frame that publishes controls", () => {
+    const sent:boolean[]=[];
+    const client = new OnlineClient(msg=>{if(msg.type==="input")sent.push(msg.controls.fire)});
+    client.receive({type:"start",scenario:duelScenario("guns"),you:"blue-1"},0);
+    client.heartbeat(0);
+    client.receive({type:"pong",id:1,tick:0},100);
+    const pilot=new PilotInput();
+    const sample=(dt:number)=>pilot.sample(dt,0);
+    client.frame(100,sample);
+    pilot.setKey("Space",true);
+    pilot.setKey("Space",false);
+    client.frame(100,sample);
+    client.frame(120,sample);
+    client.frame(140,sample);
+    expect(sent).toEqual([false,true,false]);
+  });
+});

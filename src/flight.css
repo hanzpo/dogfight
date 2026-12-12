@@ -1,0 +1,155 @@
+.loadout-editor .dialog-panel { width: min(560px, calc(100vw - 32px)); }
+.loadout-editor .dialog-title { font-size: 24px; }
+.loadout-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 12px 0 20px; color: var(--text-muted);
+}
+.loadout-heading b { font-weight: 500; }
+.loadout-heading span { white-space: nowrap; }
+.station-pair {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr);
+  align-items: end; gap: 8px;
+}
+.station-pair label span { display: block; margin-bottom: 7px; }
+.station-pair select {
+  width: 100%; min-height: 46px; padding-left: 8px;
+  font-size: 16px; background-color: var(--surface-raised);
+}
+.station-pair .swap { grid-area: 1 / 2; min-height: 46px; }
+.station-pair label:nth-child(2) { grid-column: 3; }
+.loadout-editor p, .mouse-guide, .bindings p {
+  margin: 12px 0; font-size: 14px; line-height: 1.45; color: var(--text-muted);
+}
+.loadout-editor .fuel-setting { margin: 16px 0 2px; gap: 12px; }
+.loadout-editor .fuel-setting input { min-width: 0; padding-inline: 0; min-height: 44px; }
+.fuel-setting output { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 14px; }
+.loadout-editor .reset-stores { min-height: 44px; padding-inline: 0; }
+.loadout-editor .dialog-actions { margin-top: 14px; gap: 6px; }
+.loadout-editor .dialog-actions button { min-height: 46px; font-size: 15px; padding-inline: 14px; }
+.fixed-rules button { min-height: 44px; margin: 0 6px 6px 0; }
+.duel-load { padding: 0; margin: 0; border: 0; }
+.duel-load label { display: block; position: relative; border-bottom: 1px solid var(--line); cursor: pointer; }
+.duel-load input { margin: 0; padding: 0; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.duel-load span {
+  display: flex; justify-content: space-between; align-items: center; min-height: 46px; padding: 0 4px;
+  color: var(--text-muted); font-size: 15px;
+}
+.duel-load svg { visibility: hidden; }
+.duel-load input:checked + span { color: white; font-weight: 600; }
+.duel-load input:checked + span svg { visibility: visible; }
+.duel-load input:focus-visible + span { outline: 2px solid white; }
+@media (max-width: 535px) {
+  .loadout-editor .dialog-panel { padding: 18px 14px; }
+  .station-pair { grid-template-columns: minmax(0, 1fr) 44px; }
+  .station-pair label, .station-pair label:nth-child(2) { grid-column: 1; }
+  .station-pair .swap { grid-row: 1 / span 2; align-self: center; transform: rotate(90deg); }
+  .station-pair label span { margin-bottom: 4px; }
+  .loadout-heading { margin-bottom: 14px; }
+  .loadout-editor .fuel-setting { gap: 7px; }
+  .fuel-setting output { font-size: 13px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  .loadout-editor .dialog-panel { padding: 14px 18px; }
+  .loadout-editor .dialog-title, .home .loadout-editor .dialog-title { margin: 0; font-size: 20px; }
+  .loadout-heading { margin: 6px 0 10px; }
+  .loadout-editor .fuel-setting { margin: 2px 0; }
+  .loadout-editor .dialog-actions { margin: 0; }
+  .loadout-editor .reset-stores { float: right; }
+}
+
+.pilot-options { margin-top: 16px; min-width: 0; }
+.pilot-options .choice-group { margin: 0; }
+.pilot-options .choice-group legend {
+  color: var(--text-muted); font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0;
+}
+.pilot-options .choice-group.segmented .choice-options {
+  display: flex; width: 100%; flex-wrap: nowrap; background: #101214; border-color: transparent;
+}
+.pilot-options .choice { flex: 1 0 auto; }
+.pilot-options .choice input { width: 100%; height: 100%; }
+.pilot-options .choice-group.segmented .choice span { min-height: 44px; padding-inline: 6px; font-size: 14px; }
+.pilot-options .choice input:checked + span { background: #393e42; color: white; }
+.pilot-options .choice input:focus-visible + span { outline-offset: 0; }
+.stick-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.stick-options .choice { flex-basis: 0; }
+.flight-options { display: flex; flex-wrap: wrap; column-gap: 22px; margin-top: 10px; }
+.option-check {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px;
+  width: fit-content; color: var(--text-muted); cursor: pointer;
+}
+.option-check input { width: 17px; height: 17px; min-height: 0; margin: 0; accent-color: var(--accent); }
+@media (max-width: 540px) {
+  .stick-options { grid-template-columns: 1fr; }
+  .flight-options { flex-direction: column; }
+  .option-check { min-height: 44px; }
+}
+@media (max-width: 385px) {
+  .pilot-options .choice-group.segmented .choice span { padding-inline: 4px; font-size: 13px; }
+}
+.bindings { border-top:1px solid var(--line-strong); margin-top:14px; padding-top:7px; }
+.bindings summary {
+  display:flex; align-items:center; gap:9px; cursor:pointer; min-height:40px; font-weight:600; list-style:none;
+}
+.bindings summary::-webkit-details-marker { display:none; }
+.bindings summary::after { content:"+"; margin-left:auto; color:var(--text-muted); font-size:18px; }
+.bindings[open] summary::after { content:"−"; }
+.bindings p { margin:4px 0 10px; }
+.bindings p[role=status]:not(:empty) { margin-top:10px; color:#ffb391; }
+.binding-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:4px 8px; }
+.binding-grid button {
+  display:flex; justify-content:space-between; min-height:38px; gap:4px; text-align:left;
+  padding:4px 8px; font-size:13px; font-weight:500; background:#06172770; color:var(--text-muted);
+}
+.binding-grid button[aria-pressed=true] { border-color:var(--accent); color:white; }
+.binding-grid kbd { font-size:11px; color:white; }
+.intro .dialog-panel { width:min(700px,calc(100vw - 32px)); }
+.intro .keylist { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 24px; }
+.intro .keylist-row { min-height:35px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+.intro .keylist dd { line-height:1.3; }
+.intro .keylist dt { min-width:84px; }
+.intro .dialog-description { max-width:unset; }
+
+.stick-readout {
+  position:fixed; bottom:max(18px,env(safe-area-inset-bottom)); right:max(20px,env(safe-area-inset-right));
+  z-index:4; display:flex; align-items:center; gap:10px; pointer-events:none;
+}
+#app:has(footer.controls) .stick-readout { bottom:calc(var(--controls-bottom) + var(--controls-height) + 10px); }
+.stick-readout > span {
+  display:grid; place-items:center; color:white; padding:6px 8px; border-radius:5px;
+  font:500 10px/1.2 var(--mono); letter-spacing:.08em;
+}
+.stick-readout:not([data-active=true]) > span,
+.stick-readout:not([data-mode=LOOK]) b,
+.stick-readout:not([data-mode=STICK]) .stick-centre { display:none; }
+.stick-centre {
+  position:fixed; top:50%; left:50%; transform:translate(-50%, -50%);
+  border:1px solid #ffffffdd; outline:1px solid #1220278f;
+  width:10px; height:10px; border-radius:50%; pointer-events:none;
+}
+.stick-readout > span svg { height:50px; }
+.stick-readout path { fill:none; stroke:currentColor; opacity:.65; }
+.stick-readout circle:first-child { fill:#10121433; stroke:currentColor; }
+.stick-readout circle + circle { fill:currentColor; }
+.stick-readout[data-mode=LOOK] > span { color:#ffd291; }
+.stick-readout[data-hints=false]:not([data-mode=LOOK]) { display:none; }
+.game:has(.stick-readout) #viewport canvas { cursor:crosshair; }
+@media (max-width:620px) {
+  .intro .keylist { grid-template-columns:1fr; }
+  .stick-readout { right:8px; bottom:auto; top:10px; }
+  .stick-readout svg { height:36px; }
+}
+@media (max-width:860px) {
+  .game .stick-readout { bottom:auto; top:max(10px,env(safe-area-inset-top)); right:8px; }
+}
+/* Aircraft-specific ink and lettering come from the common tactical layer. */
+.tactical .lead-guide, .tactical.ground-cues { fill:none; stroke:var(--hud); stroke-width:1.3; }
+.tactical .lead-dot { stroke:none; fill:var(--hud); }
+.tactical .lead-guide > path { stroke-width:1; }
+.tactical .lead-ring { stroke-width:1.6; }
+.ground-cues :is(.nav-cue,.runway-cue) { display:none; }
+.ground-cues[data-symbol=waypoint] .nav-cue,
+.ground-cues[data-symbol=runway] .runway-cue { display:inline; }
+.tactical.ground-cues { stroke-linejoin:round; }
+.ground-cues[data-symbol=waypoint] .nav-cue { stroke-width:1.7; stroke-dasharray:8 3; }
+.tactical.ground-cues text { font-size:12px; }

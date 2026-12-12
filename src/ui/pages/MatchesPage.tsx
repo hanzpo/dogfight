@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FolderOpen } from "@phosphor-icons/react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, ServerUnavailableError, type MatchRow } from "../api";
-import { authHeaders } from "../auth";
 import { useAccount } from "../hooks/useAccount";
 
 type Scope = "all" | "mine";
@@ -19,7 +18,7 @@ export function MatchesPage() {
     setRows(undefined);
     setError(undefined);
     try {
-      setRows(scope === "mine" ? await api.myMatches(await authHeaders()) : await api.matches());
+      setRows(scope === "mine" ? await api.myMatches() : await api.matches());
     } catch (cause: unknown) {
       setError(cause instanceof ServerUnavailableError ? cause.message : String(cause));
     }
@@ -38,9 +37,7 @@ export function MatchesPage() {
   return (
     <main className="page">
       <div className="page-head">
-        <div>
-          <h1>Replays</h1>
-        </div>
+        <h1>Replays</h1>
         <div className="page-actions">
           {account.user ? (
             <div className="segmented" role="group" aria-label="Which matches">
@@ -54,7 +51,7 @@ export function MatchesPage() {
           ) : null}
           <button onClick={() => fileInput.current?.click()}>
             <FolderOpen />
-            Open a file
+            Open file
           </button>
           <input
             ref={fileInput}
@@ -73,9 +70,7 @@ export function MatchesPage() {
       {!error && !rows ? <p className="notice">Loading…</p> : null}
       {!error && rows && !rows.length ? (
         <p className="notice">
-          {scope === "mine"
-            ? "Nothing of yours yet. Matches against a model are recorded."
-            : "Nothing recorded yet."}
+          {scope === "mine" ? "No saved replays for your account." : "No replays yet."}
         </p>
       ) : null}
 

@@ -4,6 +4,7 @@ import type { AgentObservation } from "./telemetry";
 import type { DecisionRecord, MatchSummary } from "./simulation";
 import type { MatchState, ScenarioConfig, SeekerTone, SimEvent } from "./types";
 import { TRACER_TRAIL_SECONDS } from "./tracer";
+import { condition, lossKind, type Condition, type LossKind } from "./damage";
 import { degrees } from "../math";
 
 export const REPLAY_FORMAT = "dogfight-replay";
@@ -18,8 +19,12 @@ export interface ReplayAircraftFrame {
   p: [number, number, number];
   q: [number, number, number, number];
   v: [number, number, number];
+  /** Actual pitch, roll and yaw actuator positions. Older files omit them. */
+  u?: [number, number, number];
   ammo: number;
   health: number;
+  d?: Condition;
+  loss?: LossKind;
   alive: boolean;
   s: [number, number, number, number, number, number, number];
   /** Missiles left, flares left, seeker tone as an index into `SEEKER_TONES`. */
@@ -79,6 +84,7 @@ export class ReplayRecorder {
     const busy = state.projectiles.length || state.missiles.length || state.flares.length;
     const interval = busy ? this.everyTicks : this.everyTicks * 2;
     if (state.tick % interval !== 0 && !state.finished) return;
+    if (this.replay.frames.at(-1)?.tick === state.tick) return;
     this.pushFrame(state);
   }
 
@@ -106,9 +112,12 @@ export class ReplayRecorder {
         p: round(aircraft.position.toArray() as [number, number, number], 1),
         q: round(aircraft.orientation.toArray() as [number, number, number, number], 5),
         v: round(aircraft.velocity.toArray() as [number, number, number], 1),
+        u: round<[number, number, number]>([aircraft.flcs.pitch, aircraft.flcs.roll, aircraft.flcs.yaw], 3),
         ammo: aircraft.ammo,
         health: Number(aircraft.damage.integrity.toFixed(3)),
         alive: aircraft.alive,
+        d: condition(aircraft.damage),
+        loss: lossKind(aircraft),
         s: [
           Number(degrees(aircraft.aoaRad).toFixed(2)),
           Number(aircraft.loadFactor.toFixed(2)),

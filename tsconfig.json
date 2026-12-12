@@ -26,6 +26,7 @@
     "server",
     "worker",
     "test",
+    "tools/verify",
     "vite.config.ts"
   ]
 }

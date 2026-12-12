@@ -1,20 +1,35 @@
+import { DEFAULT_MISSION, readMissionLoadout, type MissionLoadout } from "../sim/loadout";
 import type { Loadout } from "../sim/types";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
-import type { ControlScheme } from "./input/pilot-input";
+import { defaultScheme, type ControlScheme } from "./input/pilot-input";
 import type { MatchSetup } from "./hooks/useLiveMatch";
+import type { StartPosition } from "../sim/flight-start";
 
 export interface Choice<T extends string> {
   value: T;
   label: string;
 }
 
-/** How to fly: against whoever is online, with a friend in a private room, or against the AI. */
-export type Mode = "quick" | "friend" | "training";
+export type Mode = "quick" | "friend" | "training" | "airquake" | "sortie" | "free";
+
+export function runwayMode(mode: Mode) {
+  return mode === "sortie" || mode === "free";
+}
 
 export const MODES: readonly Choice<Mode>[] = [
+  { value: "free", label: "Free flight" },
+  { value: "sortie", label: "Coastal run" },
+  { value: "airquake", label: "Air Quake" },
+  { value: "training", label: "Training" },
   { value: "quick", label: "Quick match" },
   { value: "friend", label: "With a friend" },
-  { value: "training", label: "Training" },
+];
+
+export const STARTS: readonly Choice<StartPosition>[] = [
+  { value: "ramp", label: "Ramp" },
+  { value: "runway", label: "Runway" },
+  { value: "airborne", label: "Airborne" },
+  { value: "final", label: "On final" },
 ];
 
 export type Opponent = "basic-pursuit" | "basic";
@@ -26,7 +41,8 @@ export const OPPONENTS: readonly Choice<Opponent>[] = [
 
 export const LOADOUTS: readonly Choice<Loadout>[] = [
   { value: "guns", label: "Guns only" },
-  { value: "fox2", label: "Guns + missiles" },
+  { value: "single", label: "Gun + 1 missile" },
+  { value: "fox2", label: "Gun + 2 missiles" },
 ];
 
 export const AIRCRAFT: readonly (Choice<AirframeId> & { role: string })[] = AIRFRAME_IDS.map((id) => ({
@@ -44,68 +60,38 @@ export const ENEMY_AIRCRAFT: readonly Choice<EnemyAircraft>[] = [
 ];
 
 export const SCHEMES: readonly Choice<ControlScheme>[] = [
-  { value: "keyboard", label: "Keyboard" },
-  { value: "mouse", label: "Mouse" },
+  { value: "desktop", label: "Mouse + keyboard" },
   { value: "gamepad", label: "Gamepad" },
+  { value: "touch", label: "Touch" },
 ];
 
-export interface KeyBinding {
-  keys: string[];
-  action: string;
+function controlScheme(value: unknown): ControlScheme {
+  if (value === "keyboard" || value === "mouse") return "desktop";
+  return pick(SCHEMES, value, DEFAULT_SETUP.scheme);
 }
-
-export const BINDINGS: Record<ControlScheme, KeyBinding[]> = {
-  keyboard: [
-    { keys: ["W", "S"], action: "Nose down / up" },
-    { keys: ["A", "D"], action: "Roll left / right" },
-    { keys: ["Q", "E"], action: "Rudder" },
-    { keys: ["R", "F"], action: "Throttle up / down" },
-    { keys: ["Space"], action: "Fire gun" },
-    { keys: ["X"], action: "Launch missile" },
-    { keys: ["C"], action: "Flares" },
-  ],
-  mouse: [
-    { keys: ["Mouse"], action: "Pitch and roll" },
-    { keys: ["Left click"], action: "Fire gun" },
-    { keys: ["R", "F"], action: "Throttle up / down" },
-    { keys: ["Q", "E"], action: "Rudder" },
-    { keys: ["X"], action: "Launch missile" },
-    { keys: ["C"], action: "Flares" },
-    { keys: ["Right drag"], action: "Look around" },
-  ],
-  gamepad: [
-    { keys: ["Right stick"], action: "Pitch and roll" },
-    { keys: ["Left stick"], action: "Rudder" },
-    { keys: ["RT", "LT"], action: "Throttle up / down" },
-    { keys: ["RB"], action: "Fire gun" },
-    { keys: ["LB"], action: "Launch missile" },
-    { keys: ["B"], action: "Flares" },
-  ],
-};
-
-export const GAME_KEYS: KeyBinding[] = [
-  { keys: ["V"], action: "Change camera" },
-  { keys: ["Esc"], action: "Pause menu" },
-];
 
 const STORAGE_KEY = "dogfight.setup";
 
 export interface Setup {
   mode: Mode;
+  start: StartPosition;
   aircraft: AirframeId;
   enemyAircraft: EnemyAircraft;
   opponent: Opponent;
   weapons: Loadout;
+  mission: MissionLoadout;
   scheme: ControlScheme;
 }
 
 export const DEFAULT_SETUP: Setup = {
-  mode: "quick",
+  mode: "free",
+  start: "runway",
   aircraft: "f16c",
   enemyAircraft: "same",
   opponent: "basic-pursuit",
   weapons: "guns",
-  scheme: "keyboard",
+  mission: DEFAULT_MISSION,
+  scheme: defaultScheme(),
 };
 
 function pick<T extends string>(choices: readonly Choice<T>[], value: unknown, fallback: T): T {
@@ -116,11 +102,13 @@ function pick<T extends string>(choices: readonly Choice<T>[], value: unknown, f
 export function readSetup(source: Record<string, unknown>): Setup {
   return {
     mode: pick(MODES, source["mode"], DEFAULT_SETUP.mode),
+    start: pick(STARTS, source["start"], "runway"),
     aircraft: pick(AIRCRAFT, source["jet"] ?? source["aircraft"], DEFAULT_SETUP.aircraft),
     enemyAircraft: pick(ENEMY_AIRCRAFT, source["enemy"] ?? source["enemyAircraft"], DEFAULT_SETUP.enemyAircraft),
     opponent: pick(OPPONENTS, source["opponent"], DEFAULT_SETUP.opponent),
     weapons: pick(LOADOUTS, source["weapons"], DEFAULT_SETUP.weapons),
-    scheme: pick(SCHEMES, source["controls"] ?? source["scheme"], DEFAULT_SETUP.scheme),
+    scheme: controlScheme(source["controls"] ?? source["scheme"]),
+    mission: readMissionLoadout(source["mission"]),
   };
 }
 
@@ -128,17 +116,27 @@ export function setupFromSearch(search: string): Setup {
   const params = new URLSearchParams(search);
   const stored = loadSetup();
   return readSetup({
-    mode: stored.mode,
+    mode: params.get("mode") ?? "training",
+    start: params.get("start"),
     jet: params.get("jet") ?? stored.aircraft,
     enemy: params.get("enemy") ?? stored.enemyAircraft,
     opponent: params.get("opponent") ?? stored.opponent,
     weapons: params.get("weapons") ?? stored.weapons,
     controls: params.get("controls") ?? stored.scheme,
+    mission: params.has("left") || params.has("right") || params.has("fuel")
+      ? { left: params.get("left"), right: params.get("right"), fuel: params.get("fuel") }
+      : stored.mission,
   });
 }
 
 export function setupToSearch(setup: Setup): string {
   return `?${new URLSearchParams({
+    ...(setup.mode === "airquake" ? {mode:setup.mode} : {}),
+    ...(setup.mode === "free" && setup.start !== "runway" ? {start:setup.start} : {}),
+    ...(runwayMode(setup.mode) ? {
+      mode: setup.mode, left: setup.mission.left, right: setup.mission.right,
+      ...(setup.mission.fuel !== undefined ? { fuel: String(setup.mission.fuel) } : {}),
+    } : {}),
     jet: setup.aircraft,
     enemy: setup.enemyAircraft,
     opponent: setup.opponent,
@@ -149,7 +147,10 @@ export function setupToSearch(setup: Setup): string {
 
 export function loadSetup(): Setup {
   try {
-    return readSetup(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, unknown>);
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+    // Older phones saved the desktop default before touch controls existed.
+    if (!saved["touchAware"] && saved["scheme"] === "keyboard" && defaultScheme() === "touch") saved["scheme"] = "touch";
+    return readSetup(saved);
   } catch {
     return { ...DEFAULT_SETUP };
   }
@@ -157,7 +158,7 @@ export function loadSetup(): Setup {
 
 export function saveSetup(setup: Setup): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(setup));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...setup, touchAware: true }));
   } catch {
     // Blocked storage only means the choice is not remembered.
   }
@@ -165,15 +166,20 @@ export function saveSetup(setup: Setup): void {
 
 export function toMatchSetup(setup: Setup): MatchSetup {
   return {
+    sortie: runwayMode(setup.mode),
+    freeFlight: setup.mode === "free",
+    airQuake: setup.mode === "airquake",
+    start: setup.mode === "free" ? setup.start : "runway",
     opponent: setup.opponent,
-    weapons: setup.weapons,
+    weapons: runwayMode(setup.mode) ? "guns" : setup.weapons,
+    mission: setup.mission,
     scheme: setup.scheme,
     aircraft: setup.aircraft,
     enemyAircraft: setup.enemyAircraft,
   };
 }
 
-const INTRO_KEY = "dogfight.intro-seen";
+const INTRO_KEY = "dogfight.intro-seen.v2";
 
 export function introSeen(): boolean {
   try {

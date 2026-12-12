@@ -39,8 +39,8 @@ describe("credential isolation", () => {
   it("commits no credential to a public repository", () => {
     const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);
     const shapes: Array<[string, RegExp]> = [
-      ["Supabase secret key", /\bsb_secret_[A-Za-z0-9_-]{10,}/],
-      ["Supabase service role JWT", /\beyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\./],
+      ["Secret key", /\bsb_secret_[A-Za-z0-9_-]{10,}/],
+      ["Service JWT", /\beyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\./],
       ["OpenAI key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/],
       ["Anthropic key", /\bsk-ant-[A-Za-z0-9_-]{32,}/],
       ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],

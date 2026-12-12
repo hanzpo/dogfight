@@ -1,6 +1,7 @@
 import { AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { CaretDown, Check } from "@phosphor-icons/react";
 import { aircraftCard } from "../aircraftStats";
-import { Silhouette } from "./Silhouette";
+import { useEffect, useRef } from "react";
 
 /**
  * The hangar: every jet as a tile, and what the chosen one is good at.
@@ -8,12 +9,19 @@ import { Silhouette } from "./Silhouette";
  * The tiles are radio buttons underneath, so a keyboard moves through them
  * with the arrow keys and a screen reader hears one choice among eight.
  */
-export function AircraftPicker({ value, onChange }: { value: AirframeId; onChange: (id: AirframeId) => void }) {
-  const chosen = aircraftCard(value);
+export function AircraftPicker({ value, onChange, strip = false }: {
+  value: AirframeId;
+  onChange: (id: AirframeId) => void;
+  strip?: boolean;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (strip && row.current?.clientWidth) row.current.querySelector("input:checked")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [strip, value]);
   return (
-    <fieldset className="hangar">
+    <fieldset className={strip ? "hangar aircraft-strip" : "hangar"}>
       <legend>Aircraft</legend>
-      <div className="hangar-grid">
+      <div className="hangar-grid" ref={row}>
         {AIRFRAME_IDS.map((id) => {
           const card = aircraftCard(id);
           return (
@@ -26,7 +34,8 @@ export function AircraftPicker({ value, onChange }: { value: AirframeId; onChang
                 onChange={() => onChange(id)}
               />
               <span className="hangar-face">
-                <Silhouette id={id} className="hangar-silhouette" />
+                <img src={`/previews/${id}.webp`} alt="" draggable={false} />
+                {!strip && id === value && <Check weight="bold" aria-hidden />}
                 <span className="hangar-name" aria-hidden>
                   {card.short}
                 </span>
@@ -37,11 +46,22 @@ export function AircraftPicker({ value, onChange }: { value: AirframeId; onChang
         })}
       </div>
 
-      <div className="hangar-detail" aria-live="polite">
-        <div className="hangar-detail-head">
-          <span className="hangar-role">
-            {chosen.name} <span className="hangar-role-kind">· {chosen.role}</span>
-          </span>
+      {!strip && (
+        <details className="hangar-detail">
+          <summary>Aircraft specs <CaretDown aria-hidden /></summary>
+          <AircraftDetails value={value} />
+        </details>
+      )}
+    </fieldset>
+  );
+}
+
+export function AircraftDetails({ value }: { value: AirframeId }) {
+  const chosen = aircraftCard(value);
+  return (
+    <>
+        <div className="hangar-detail-head" aria-live="polite">
+          <span className="hangar-role">{chosen.role}</span>
           <span className="hangar-arms">
             {chosen.gun} · {chosen.missile}
           </span>
@@ -61,7 +81,6 @@ export function AircraftPicker({ value, onChange }: { value: AirframeId; onChang
             </div>
           ))}
         </dl>
-      </div>
-    </fieldset>
+    </>
   );
 }

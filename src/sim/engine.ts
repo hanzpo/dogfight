@@ -1,8 +1,9 @@
 import { densityRatio } from "./atmosphere";
 import { ENGINE, type EngineSpec } from "./config";
-import { clamp } from "../math";
+import { clamp, lerp } from "../math";
 
 export interface EngineState {
+  /** Normalized power with idle at 0, military at 1 and maximum at 2. */
   power: number;
   fuelKg: number;
   thrustN: number;
@@ -16,49 +17,62 @@ export function commandedPower(throttle: number, spec: EngineSpec = ENGINE): num
   return 1 + (t - spec.afterburnerThreshold) / (1 - spec.afterburnerThreshold);
 }
 
-export function thrustAtPower(power: number, altitudeM: number, mach: number, spec: EngineSpec = ENGINE): number {
+export function throttleForPower(power: number, spec: EngineSpec = ENGINE): number {
+  const p = clamp(power,0,2);
+  return p <= 1 ? p * spec.afterburnerThreshold : lerp(spec.afterburnerThreshold,1,p - 1);
+}
+
+/** The envelope, trim and running engine sample the same thrust curve.
+ * TSFC is referenced to uninstalled thrust and includes the idle core. */
+export function engineOutput(power: number, altitudeM: number, mach: number, spec: EngineSpec = ENGINE) {
   const sigma = densityRatio(altitudeM);
-  const dry = Math.min(power, 1);
-  const wet = Math.max(0, power - 1);
+  const coreLapse = sigma ** .82 * (1 - .18 * mach + .16 * mach * mach);
+  const burnerLapse = sigma ** .70 * (1 - .10 * mach + .34 * mach * mach);
+  const dry = spec.militaryThrustSlN * coreLapse * lerp(spec.idleFraction,1,clamp(power,0,1));
+  const wet = (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * burnerLapse * clamp(power-1,0,1);
+  return {
+    thrustN: (dry + wet) * spec.installationEfficiency,
+    fuelFlowKgS: dry * spec.tsfcMilitary + wet * spec.tsfcAfterburner,
+    afterburner: wet > 0 && power > 1.02,
+  };
+}
 
-  const coreLapse = sigma ** 0.82 * (1 - 0.18 * mach + 0.16 * mach * mach);
-  const burnerLapse = sigma ** 0.70 * (1 - 0.10 * mach + 0.34 * mach * mach);
+export function thrustAtPower(power: number, altitudeM: number, mach: number, spec: EngineSpec = ENGINE) {
+  return engineOutput(power,altitudeM,mach,spec).thrustN;
+}
 
-  const idle = spec.militaryThrustSlN * spec.idleFraction * coreLapse;
-  const military = spec.militaryThrustSlN * coreLapse;
-  const burnerDelta = (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * burnerLapse;
-  return (idle + (military - idle) * dry + burnerDelta * wet) * spec.installationEfficiency;
+/** Integrate each time constant only over the part of the step spent
+ * in that range. The result for a fixed command is timestep independent. */
+function spool(power: number, target: number, dt: number, spec: EngineSpec) {
+  const dryTau = target > power ? spec.spoolUpTau : spec.spoolDownTau;
+  const tau = power > 1 || (power === 1 && target > 1) ? spec.afterburnerTau : dryTau;
+  if ((power-1)*(target-1) < 0) {
+    const crossing = tau * Math.log((power-target)/(1-target));
+    if (crossing < dt) {
+      const nextTau = target > 1 ? spec.afterburnerTau : dryTau;
+      return target + (1-target) * Math.exp(-(dt-crossing)/nextTau);
+    }
+  }
+  return target + (power-target) * Math.exp(-dt/tau);
 }
 
 export function stepEngine(
-  engine: EngineState,
-  throttle: number,
-  altitudeM: number,
-  mach: number,
-  dt: number,
-  spec: EngineSpec = ENGINE,
+  engine: EngineState, throttle: number, altitudeM: number, mach: number, dt: number,
+  spec: EngineSpec = ENGINE, health = 1, leakKgS = 0,
 ): void {
-  const target = commandedPower(throttle, spec);
-  const spooling = target > engine.power;
-  const inBurner = engine.power > 1 || target > 1;
-  const tau = inBurner ? spec.afterburnerTau : spooling ? spec.spoolUpTau : spec.spoolDownTau;
-  engine.power += (target - engine.power) * (1 - Math.exp(-dt / tau));
-
-  const dryFraction = Math.min(engine.power, 1);
-  const wetFraction = Math.max(0, engine.power - 1);
-  engine.afterburner = wetFraction > 0.02;
-
-  if (engine.fuelKg <= 0) {
-    engine.power = Math.max(0, engine.power - dt / spec.spoolDownTau);
-    engine.thrustN = 0;
-    engine.fuelFlowKgS = 0;
-    engine.fuelKg = 0;
+  if (engine.fuelKg <= 0 || health <= 0) {
+    engine.power *= Math.exp(-dt/spec.spoolDownTau);
+    engine.thrustN = engine.fuelFlowKgS = 0;
+    engine.afterburner = false;
+    engine.fuelKg = Math.max(0,engine.fuelKg - leakKgS*dt);
     return;
   }
-
-  engine.thrustN = thrustAtPower(engine.power, altitudeM, mach, spec);
-  const dryThrust = spec.militaryThrustSlN * dryFraction;
-  const wetThrust = (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * wetFraction;
-  engine.fuelFlowKgS = dryThrust * spec.tsfcMilitary + wetThrust * spec.tsfcAfterburner;
-  engine.fuelKg = Math.max(0, engine.fuelKg - engine.fuelFlowKgS * dt);
+  engine.power = spool(engine.power,commandedPower(throttle,spec),dt,spec);
+  const output = engineOutput(engine.power,altitudeM,mach,spec);
+  const required = dt * (output.fuelFlowKgS + leakKgS);
+  const fraction = required > engine.fuelKg ? engine.fuelKg / required : 1;
+  engine.fuelKg = Math.max(0,engine.fuelKg-required);
+  engine.thrustN = output.thrustN * health * fraction;
+  engine.fuelFlowKgS = output.fuelFlowKgS * fraction;
+  engine.afterburner = output.afterburner && engine.fuelKg > 0;
 }

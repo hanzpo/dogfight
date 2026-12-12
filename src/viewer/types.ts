@@ -1,3 +1,5 @@
+import type { Condition, LossKind } from "../sim/damage";
+import type { SurfacePosition } from "./flight-surfaces";
 import type { AirframeId } from "../sim/airframes";
 
 export interface ViewerAircraft {
@@ -10,7 +12,15 @@ export interface ViewerAircraft {
   alive: boolean;
   afterburner?: boolean;
   integrity?: number;
-  /** Which wingtip rails still have a missile on them. */
+  fuelKg?: number;
+  condition?: Condition;
+  loss?: LossKind;
+  /** Only for an incapacitated pilot. Forked on entry to the external view. */
+  disabled?: Readonly<import("../sim/types").AircraftState>;
+  velocity?: [number, number, number];
+  angularVelocity?: [number, number, number];
+  surfaces?: SurfacePosition;
+  /** One entry for each fitted mount. False means it is now empty. */
   rails?: boolean[];
 }
 
@@ -37,6 +47,7 @@ export interface ViewerBurst {
 }
 
 export interface ViewerSnapshot {
+  sortie?: import("../sim/sortie").Sortie;
   aircraft: ViewerAircraft[];
   tracers: ViewerTracer[];
   /** Impacts recorded since the previous snapshot. */

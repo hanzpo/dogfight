@@ -25,7 +25,7 @@ function newFight(round: number, blue: AirframeId, red: AirframeId | "random"): 
 
 /**
  * A fight already in progress behind the menu, between the two jets picked
- * on it: two scripted pilots with missiles, filmed from behind the blue one,
+ * on it: two scripted pilots with missiles, filmed from the front quarter,
  * starting over when one of them goes down or the pick changes. Anyone who
  * asks for reduced motion gets one still frame.
  */
@@ -78,7 +78,7 @@ export function AttractBackdrop({ blue, red }: { blue: AirframeId; red: Airframe
         followId="blue-1"
         onReady={(viewer) => {
           viewerRef.current = viewer;
-          viewer.setView("chase");
+          viewer.showPreview();
         }}
       />
     </div>

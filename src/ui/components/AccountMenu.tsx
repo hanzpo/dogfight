@@ -1,6 +1,6 @@
-import { GithubLogo, GoogleLogo, SignOut, UserCircle } from "@phosphor-icons/react";
+import { GoogleLogo, SignOut, UserCircle } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { signInAsGuest, signInWith } from "../auth";
+import { signInAsGuest, signIn } from "../auth";
 import { useAccount } from "../hooks/useAccount";
 
 export const OPEN_ACCOUNT_MENU = "dogfight:open-account-menu";
@@ -10,12 +10,21 @@ export function AccountMenu() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    const close = (event: Event) => {
+      if (event.target instanceof Element && !event.target.closest(".account")) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    addEventListener("pointerdown", close);
+    addEventListener("keydown", escape);
     const show = () => setOpen(true);
     addEventListener(OPEN_ACCOUNT_MENU, show);
-    return () => removeEventListener(OPEN_ACCOUNT_MENU, show);
+    return () => {
+      removeEventListener(OPEN_ACCOUNT_MENU, show);
+      removeEventListener("pointerdown", close);
+      removeEventListener("keydown", escape);
+    };
   }, []);
 
-  if (!account.configured) return null;
   if (account.loading) return <span className="account-chip muted">…</span>;
 
   if (account.user) {
@@ -23,18 +32,16 @@ export function AccountMenu() {
       <div className="account">
         <button className="account-chip" onClick={() => setOpen(!open)}>
           <UserCircle />
-          {account.displayName}
-          {account.isGuest ? null : <span className="badge">signed in</span>}
+          <span className="account-name">{account.displayName}</span>
         </button>
         {open ? (
           <div className="account-menu">
             {account.isGuest ? (
               <>
                 <p className="muted">
-                  Flying as a guest. Your matches are rated and your replays are kept, but you are not listed on the
-                  leaderboard until you attach an account.
+                  Sign in to list your guest rating on the leaderboard.
                 </p>
-                <SignInButtons onDone={() => setOpen(false)} />
+                <SignInButtons guest onDone={() => setOpen(false)} />
                 <hr />
               </>
             ) : null}
@@ -57,13 +64,12 @@ export function AccountMenu() {
   return (
     <div className="account">
       <button className="account-chip" onClick={() => setOpen(!open)}>
-        Sign in
+        <UserCircle size={19} aria-hidden /> Sign in
       </button>
       {open ? (
         <div className="account-menu">
           <p className="muted">
-            Optional. Everything here works signed out; an account records your results on the leaderboard and keeps
-            your replays.
+            Sign in to save replays and join the leaderboard.
           </p>
           <SignInButtons onDone={() => setOpen(false)} />
         </div>
@@ -72,7 +78,7 @@ export function AccountMenu() {
   );
 }
 
-function SignInButtons({ onDone }: { onDone: () => void }) {
+function SignInButtons({ guest, onDone }: { guest?: boolean; onDone: () => void }) {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -88,17 +94,15 @@ function SignInButtons({ onDone }: { onDone: () => void }) {
   return (
     <>
       <div className="account-actions">
-        <button disabled={busy} onClick={() => void run(() => signInWith("google"))}>
+        <button disabled={busy} onClick={signIn}>
           <GoogleLogo weight="bold" />
           Continue with Google
         </button>
-        <button disabled={busy} onClick={() => void run(() => signInWith("github"))}>
-          <GithubLogo weight="fill" />
-          Continue with GitHub
-        </button>
-        <button className="ghost" disabled={busy} onClick={() => void run(signInAsGuest)}>
-          Play as a guest
-        </button>
+        {!guest && (
+          <button className="ghost" disabled={busy} onClick={() => void run(signInAsGuest)}>
+            Play as a guest
+          </button>
+        )}
       </div>
       {error ? <p className="account-error">{error}</p> : null}
     </>

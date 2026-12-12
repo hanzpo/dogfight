@@ -1,4 +1,4 @@
-import { app } from "../server/index";
+export { ResultsObject } from "./results";
 import { isRoomCode, newRoomCode } from "../src/net/protocol";
 
 export { MatchRoomObject, MatchmakerObject } from "./rooms";
@@ -7,8 +7,7 @@ export interface WorkerBindings {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   ROOMS: DurableObjectNamespace;
   MATCHMAKER: DurableObjectNamespace;
-  SUPABASE_URL?: string;
-  SUPABASE_SERVICE_ROLE_KEY?: string;
+  RESULTS: DurableObjectNamespace;
 }
 
 /**
@@ -49,23 +48,12 @@ export default {
   async fetch(request: Request, bindings: WorkerBindings, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
-    if (!url.pathname.startsWith("/api/")) return bindings.ASSETS.fetch(request);
+    if (!url.pathname.startsWith("/api/") && !url.pathname.startsWith("/.auth/")) return bindings.ASSETS.fetch(request);
 
     if (url.pathname.startsWith("/api/online/")) {
       return (await online(request, url, bindings)) ?? Response.json({ error: "not found" }, { status: 404 });
     }
 
-    if (!process.env["SUPABASE_URL"] || !process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
-      return Response.json(
-        {
-          error:
-            "This deployment has no results database. A Worker cannot use SQLite, so SUPABASE_URL and " +
-            "SUPABASE_SERVICE_ROLE_KEY must be set.",
-        },
-        { status: 503 },
-      );
-    }
-
-    return app.fetch(request, bindings, context);
+    return bindings.RESULTS.get(bindings.RESULTS.idFromName("leaderboard")).fetch(request);
   },
 };

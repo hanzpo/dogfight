@@ -4,7 +4,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { app, exposed, store } from "./index";
 import { env } from "./env";
-import { storeIsShared } from "./store";
 import { providers } from "./providers";
 
 const indexPath = join(env.staticDir, "index.html");
@@ -23,10 +22,10 @@ if (process.env["NODE_ENV"] !== "test") {
     const configured = [...providers()]
       .filter(([, provider]) => provider.available())
       .map(([name]) => name);
-    console.log(`Dogfight Bench server on http://${env.host}:${info.port}`);
+    console.log(`Dogfight server on http://${env.host}:${info.port}`);
     console.log(`Viewer: ${existsSync(indexPath) ? `served from ${env.staticDir}` : "not built (run npm run build)"}`);
     console.log(`Providers: ${configured.length ? configured.join(", ") : "none (scripted agents only)"}`);
-    console.log(`Results:   ${storeIsShared() ? "Supabase" : `SQLite at ${env.databasePath}`}`);
+    console.log(`Results:   SQLite at ${env.databasePath}`);
 
     const free = configured.filter((name) => env.publicProviders.includes(name));
     if (free.length) {

@@ -7,6 +7,18 @@ import { airframe, fromModel } from "../sim/airframes";
 
 export type ViewMode = "free" | "chase" | "track" | "arena" | "cockpit";
 
+/**
+ * Measure once on the neutral airframe, before attaching gear and wing
+ * details. Rebuilding a world-aligned box during a turn shifts its centre
+ * as different parts of the silhouette become the outermost points.
+ */
+export function mountCameraTarget(aircraft: THREE.Object3D) {
+  const point = new THREE.Vector3();
+  const local = new THREE.Box3().setFromObject(aircraft).getCenter(new THREE.Vector3());
+  aircraft.worldToLocal(local);
+  return () => aircraft.localToWorld(point.copy(local));
+}
+
 const AUTOMATIC_VIEWS: readonly ViewMode[] = ["chase", "track", "arena", "cockpit"];
 
 const BODY_FORWARD = new THREE.Vector3(0, 0, 1);
@@ -26,9 +38,10 @@ const COCKPIT_MIN_FOV = 18;
 const COCKPIT_MAX_FOV = 75;
 
 const CHASE_DISTANCE_M = 62;
-const CHASE_RISE = 0.2;
-/** The aircraft sits `atan` of this below the view axis, so 0.05 is three degrees low. */
-const CHASE_AIM_ABOVE = 0.05;
+// Leave the centre line clear above the fin on final approach. The rise
+// and aim move together, preserving the slope of the view to the runway.
+const CHASE_RISE = 0.22;
+const CHASE_AIM_ABOVE = 0.07;
 
 const TRACK_LIFT = 0.1;
 const TRACK_NEAR_M = 46;
@@ -53,12 +66,17 @@ const ARENA_EASE = 1.6;
 
 export class CameraDirector {
   private view: ViewMode = "free";
-  private pointerCaptured = false;
+  private inspecting = false;
+  private mouseSteering = false;
   /** How far off the automatic views stand, as a multiple of their natural framing. */
   private framing = 1;
+  private viewportWidth = 0;
+  private viewportHeight = 0;
   private lastFrameMs = 0;
   private placed = false;
   private readonly offset = new THREE.Vector3();
+  private lookYaw = 0;
+  private lookPitch = 0;
 
   /** The field of view the cockpit zooms away from and back to. */
   private readonly baseFov: number;
@@ -66,6 +84,7 @@ export class CameraDirector {
   constructor(
     readonly camera: THREE.PerspectiveCamera,
     private readonly controls: OrbitControls,
+    private readonly floor = terrainHeight,
   ) {
     this.baseFov = camera.fov;
     this.applyControlAvailability();
@@ -82,33 +101,73 @@ export class CameraDirector {
   setView(view: ViewMode): void {
     if (view === this.view) return;
     this.view = view;
-    this.framing = 1;
-    this.setFov(this.baseFov);
-    this.reset();
+    this.resetView();
     this.applyControlAvailability();
   }
 
-  setPointerCaptured(captured: boolean): void {
-    if (this.pointerCaptured === captured) return;
-    this.pointerCaptured = captured;
+  resetView(): void {
+    this.framing = 1;
+    this.setFov(this.baseFov);
+    this.reset();
+  }
+
+  setViewport(width: number, height: number): void {
+    this.viewportWidth = width;
+    this.viewportHeight = height;
+  }
+
+  setMouseSteering(steering: boolean): void {
+    if (this.mouseSteering === steering) return;
+    this.mouseSteering = steering;
     this.applyControlAvailability();
   }
 
   reset(): void {
     this.placed = false;
+    this.holdLook(false);
+  }
+
+  // Apply head movement after camera placement. Never feed it back into
+  // the chase smoothing offset, the aircraft, or the selected field of view.
+  holdLook(held: boolean, dx = 0, dy = 0): void {
+    if (!held || this.inspecting) {
+      this.lookYaw = this.lookPitch = 0;
+      return;
+    }
+    if (!this.automatic) {
+      if (dx || dy) this.orbitBy(dx, dy);
+      return;
+    }
+    this.lookYaw = (this.lookYaw - dx * ORBIT_RADIANS_PER_PIXEL) % (2 * Math.PI);
+    this.lookPitch = clamp(this.lookPitch - dy * ORBIT_RADIANS_PER_PIXEL, -1.45, 1.45);
+  }
+
+  private lookAround(centre: THREE.Vector3): void {
+    if (!this.lookYaw && !this.lookPitch) return;
+    if (this.view === "cockpit") {
+      this.camera.rotateY(this.lookYaw).rotateX(this.lookPitch);
+      return;
+    }
+    const offset = this.camera.position.clone().sub(centre);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    const startPhi = spherical.phi;
+    spherical.theta += this.lookYaw;
+    spherical.phi = clamp(spherical.phi + this.lookPitch, .04, Math.PI - .04);
+    this.camera.position.copy(offset.setFromSpherical(spherical)).add(centre);
+    const eye = this.camera.position;
+    eye.y = Math.max(eye.y, this.floor(eye.x, eye.z) + 1);
+    const phi = spherical.setFromVector3(offset.copy(eye).sub(centre)).phi;
+    // Independent axes keep the horizon upright when looking directly back.
+    this.camera.rotateOnWorldAxis(WORLD_UP, this.lookYaw).rotateX(phi - startPhi);
   }
 
   private applyControlAvailability(): void {
-    this.controls.enabled = !this.automatic && !this.pointerCaptured;
+    this.controls.enabled = this.inspecting || (!this.automatic && !this.mouseSteering);
   }
 
-  /**
-   * Driven by hand rather than by OrbitControls because a mouse pilot's pointer
-   * may be captured, and a captured pointer reports movement deltas but never
-   * moves its client coordinates -- which is all OrbitControls looks at.
-   */
+  // Only the look gesture can orbit the camera while the mouse steers.
   orbitBy(deltaXPixels: number, deltaYPixels: number): void {
-    if (this.automatic) return;
+    if (this.automatic && !this.inspecting) return;
     const offset = this.camera.position.clone().sub(this.controls.target);
     const spherical = new THREE.Spherical().setFromVector3(offset);
     spherical.theta -= deltaXPixels * ORBIT_RADIANS_PER_PIXEL;
@@ -130,11 +189,11 @@ export class CameraDirector {
    * places itself changes how far off it stands, and the free view dollies.
    */
   zoomBy(factor: number): void {
-    if (this.view === "cockpit") {
+    if (this.view === "cockpit" && !this.inspecting) {
       this.setFov(clamp(this.camera.fov * factor, COCKPIT_MIN_FOV, COCKPIT_MAX_FOV));
       return;
     }
-    if (this.automatic) {
+    if (this.automatic && !this.inspecting) {
       this.framing = clamp(this.framing * factor, MIN_FRAMING, MAX_FRAMING);
       return;
     }
@@ -149,26 +208,65 @@ export class CameraDirector {
     this.camera.updateProjectionMatrix();
   }
 
+  // Keep a world-stable eye as the fuselage tumbles. Dragging and pinching
+  // can inspect the wreck even when the pilot was in cockpit view.
+  inspectWreck(follow: ViewerAircraft, centre: THREE.Vector3, floor: (x: number,z: number) => number) {
+    if (!this.inspecting) {
+      this.inspecting = true;
+      this.setFov(this.baseFov);
+      this.controls.enabled = true;
+      this.controls.enableZoom = true;
+      const offset = new THREE.Vector3().fromArray(follow.velocity ?? [0,0,0]).negate();
+      offset.y = 0;
+      if (offset.lengthSq() < 1) offset.set(0,0,1);
+      offset.normalize().applyAxisAngle(WORLD_UP,.64);
+      offset.y = .35;
+      const distance = airframe(follow.airframe).geometry.lengthM * 1.95 / Math.min(1, this.camera.aspect);
+      this.camera.position.copy(centre).addScaledVector(offset,distance);
+      this.camera.up.copy(WORLD_UP);
+    } else {
+      this.camera.position.sub(this.controls.target).add(centre);
+    }
+    this.controls.target.copy(centre);
+    this.controls.update();
+    const eye = this.camera.position;
+    eye.y = Math.max(eye.y,floor(eye.x,eye.z)+1.5);
+    this.camera.lookAt(centre);
+  }
+
+  stopInspecting() {
+    if (!this.inspecting) return;
+    this.inspecting = false;
+    this.controls.enableZoom = false;
+    this.applyControlAvailability();
+    this.reset();
+  }
+
   /** Returns true when the followed aircraft must not be drawn, which is only the cockpit. */
   update(follow: ViewerAircraft, centre: THREE.Vector3, bandit: THREE.Vector3 | undefined): boolean {
     switch (this.view) {
       case "cockpit":
         this.placeCockpit(follow);
+        this.lookAround(centre);
         return true;
       case "chase":
         this.placeChase(follow, centre);
-        return false;
+        break;
       case "track":
         if (bandit) this.placeTrack(centre, bandit);
-        return false;
+        else this.placeChase(follow, centre);
+        break;
       case "arena":
         if (bandit) this.placeArena(centre, bandit);
-        return false;
+        else this.placeChase(follow, centre);
+        break;
       default:
         this.placeFree(follow, centre);
         this.controls.update();
         return false;
     }
+    this.lookAround(centre);
+    return false;
   }
 
   /**
@@ -198,6 +296,24 @@ export class CameraDirector {
     this.controls.target.copy(lookAt);
   }
 
+  // Use the same lens for every jet. Fit wings to the short side so a
+  // portrait phone keeps room at the tips and a wide display retains a
+  // readable silhouette. A little extra height helps on short screens.
+  private chaseDistance(aircraft: ViewerAircraft): number {
+    const width = this.viewportWidth, height = this.viewportHeight;
+    if (!width || !height) return CHASE_DISTANCE_M * this.framing;
+    const {wingSpanM, lengthM} = airframe(aircraft.airframe).geometry;
+    const short = (1 - THREE.MathUtils.smoothstep(height, 430, 720)) *
+      THREE.MathUtils.smoothstep(width / height, 1.5, 2.15);
+    const span = Math.min(width * .38, height * (.265 + .08 * short));
+    const focalPx = height / (2 * Math.tan(radians(this.baseFov) / 2));
+    // Swept tips sit slightly closer to the eye than the model centre.
+    const base = wingSpanM * focalPx / span + lengthM * .065;
+    if (this.framing >= 1) return base * this.framing;
+    const nearest = Math.max(base * MIN_FRAMING, lengthM * .93);
+    return THREE.MathUtils.lerp(nearest, base, (this.framing - MIN_FRAMING) / (1 - MIN_FRAMING));
+  }
+
   /** Near the vertical, heading means nothing, so "behind" blends to the body's own up. */
   private placeChase(aircraft: ViewerAircraft, centre: THREE.Vector3): void {
     const orientation = new THREE.Quaternion().fromArray(aircraft.orientation);
@@ -205,7 +321,7 @@ export class CameraDirector {
     const vertical = clamp((Math.abs(forward.y) - 0.7) / 0.25, 0, 1);
     const up = WORLD_UP.clone().lerp(BODY_UP.clone().applyQuaternion(orientation), vertical).normalize();
 
-    const distance = CHASE_DISTANCE_M * this.framing;
+    const distance = this.chaseDistance(aircraft);
     this.place(
       centre,
       forward.clone().multiplyScalar(-distance).addScaledVector(up, distance * CHASE_RISE),

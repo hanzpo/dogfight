@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { F16_CG, GEOMETRY, type GeometrySpec } from "./config";
-import type { DamageState, Subsystem } from "./types";
+import type { AircraftState, DamageState, MatchState, SimEvent, Subsystem } from "./types";
 import { clamp } from "../math";
 
 export interface HitVolume {
@@ -134,6 +134,7 @@ export function createDamageState(): DamageState {
       tail: 1,
     },
     fuelLeakKgS: 0,
+    fire: 0,
     pilotIncapacitated: false,
     hitsTaken: 0,
   };
@@ -174,12 +175,41 @@ export function applyHit(
   }
 }
 
+export function brokenAirframe(damage: DamageState) {
+  return damage.integrity <= 0 ||
+    (damage.subsystems["left-wing"] <= 0 && damage.subsystems["right-wing"] <= 0);
+}
+
 export function isDestroyed(damage: DamageState): boolean {
-  return (
-    damage.integrity <= 0 ||
-    damage.pilotIncapacitated ||
-    (damage.subsystems["left-wing"] <= 0 && damage.subsystems["right-wing"] <= 0)
-  );
+  return damage.pilotIncapacitated || brokenAirframe(damage);
+}
+
+/** Physical end of flight. A score or boundary ruling cannot write off a
+ * healthy jet. The same transition handles immediate and delayed loss. */
+export function resolveLoss(
+  state: MatchState, jet: AircraftState, event?: { impact?: boolean; position?: SimEvent["position"] },
+) {
+  if (!jet.alive || !isDestroyed(jet.damage)) return false;
+  jet.alive = false;
+  if (event?.impact) {
+    jet.destroyedReason = "terrain impact";
+    state.events.push({time:state.time, type:"ground-impact", actorId:jet.id, position:event.position});
+  } else {
+    jet.destroyedWeapon = jet.lastHit;
+    jet.destroyedBy = jet.lastHit?.by;
+    jet.destroyedReason = brokenAirframe(jet.damage) ? "airframe destroyed" : "pilot incapacitated";
+    state.events.push({
+      time:state.time, type:"kill", actorId:jet.destroyedBy, targetId:jet.id,
+      detail:jet.destroyedReason, ...(event?.position && {position:event.position}),
+    });
+  }
+  return true;
+}
+
+export function groundLoss(state: MatchState, jet: AircraftState) {
+  if (!jet.alive) return;
+  jet.damage.integrity = 0;
+  resolveLoss(state,jet,{impact:true,position:jet.position.toArray()});
 }
 
 /**
@@ -218,4 +248,82 @@ export function applyBlast(
   }
   if (struck) damage.hitsTaken += 1;
   return before - damage.integrity;
+}
+
+// Game damage coefficients. A weakened surface can survive low loading
+// but lose more of its remaining structure under sustained bending.
+export function progressDamage(jet: AircraftState, dt: number, designLoad: number) {
+  const d = jet.damage;
+  const parts = d.subsystems;
+  if (!d.hitsTaken && !d.fire) return;
+  const load = Math.abs(jet.loadFactor) / designLoad;
+  for (const part of ["left-wing", "right-wing", "tail"] as const) {
+    const health = parts[part];
+    if (health <= 0 || health === 1) continue;
+    const excess = Math.max(0, load - (.11 + health));
+    const loss = Math.min(health, dt * excess * excess * (1 - health) * 1.6);
+    parts[part] -= loss;
+    d.integrity = Math.max(0, d.integrity - .2 * loss);
+  }
+
+  // An engine fire has thermal inertia. Heat propagates to the surrounding
+  // structure. Fuel exhaustion cools it and cannot restore lost structure.
+  const fuel = jet.engine.fuelKg > 0 && d.fuelLeakKgS > 0;
+  const heat = fuel ? clamp((.45 - parts.engine) * 3, 0, 1) * (.4 + .6 * jet.controls.throttle) : 0;
+  d.fire = heat + ((d.fire ?? 0) - heat) * Math.exp(-dt / (heat > d.fire ? 1.8 : 3));
+  if (d.fire > 0) {
+    const burn = dt * d.fire;
+    parts.engine = Math.max(0, parts.engine - burn * .055);
+    parts.tail = Math.max(0, parts.tail - burn * .013);
+    d.integrity = Math.max(0, d.integrity - burn * .024);
+  }
+}
+
+export function damageEffects(d: DamageState) {
+  const s = d.subsystems;
+  const left = 1 - s["left-wing"], right = 1 - s["right-wing"];
+  const wingLoss = (left + right) * .5;
+  const controls = .35 + .65 * s["forward-fuselage"];
+  return {
+    // Opposite wings act at opposite moment arms. Roll follows the
+    // *signed* lift coefficient, so negative lift reverses the effect.
+    differential: right - left,
+    lift: 1 - .62 * wingLoss,
+    drag: .061 * wingLoss + .023 * (1 - s.tail) + .019 * (1 - s["forward-fuselage"]),
+    pitch: controls * (.24 + .76 * s.tail),
+    roll: controls * (1 - .84 * wingLoss),
+    yaw: controls * (.08 + .92 * s.tail),
+  };
+}
+
+export type LossKind = "impact" | "breakup" | "disabled";
+
+// Retiring from a match is distinct from physical loss of the airframe.
+export function lossKind(jet: Pick<AircraftState, "alive" | "destroyedReason" | "damage">): LossKind | undefined {
+  if (jet.alive) return;
+  if (jet.destroyedReason === "terrain impact") return "impact";
+  if (jet.destroyedReason === "hard deck violation" || jet.destroyedReason === "left the arena") return;
+  if (jet.damage.pilotIncapacitated && !brokenAirframe(jet.damage)) return "disabled";
+  if (jet.destroyedReason || isDestroyed(jet.damage)) return "breakup";
+}
+
+// Compact, optional condition record. Undamaged aircraft need no extra
+// payload in saved flights. Zero means that the section has failed.
+export type Condition = [number, number, number, number, number, number, number, number];
+export function condition(d: DamageState): Condition | undefined {
+  if (d.hitsTaken === 0 && d.integrity === 1 && !d.fire) return;
+  const s = d.subsystems;
+  return [s["left-wing"], s["right-wing"], s.tail, s.engine, s["forward-fuselage"],
+    s.cockpit, d.fuelLeakKgS, d.fire ?? 0];
+}
+
+export function readCondition(values: Condition | undefined, integrity: number): DamageState {
+  const damage = createDamageState();
+  damage.integrity = integrity;
+  if (values) {
+    const s = damage.subsystems;
+    [s["left-wing"], s["right-wing"], s.tail, s.engine, s["forward-fuselage"],
+      s.cockpit, damage.fuelLeakKgS, damage.fire] = values;
+  }
+  return damage;
 }

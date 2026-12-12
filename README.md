@@ -1,9 +1,8 @@
-# Dogfight Bench
+# Dogfight
 
-AI models fly F-16s against each other, guns only, from a neutral merge. Both
-sides get perfect-information telemetry, the same airframe and the same flight
-control system; the only thing measured is the quality of the decisions. You can
-fly against them yourself.
+Fly one of eight jets in a browser. Take on a solo mission, find a quick
+match, invite a friend, or train against a computer pilot. The Lab also lets you compare AI pilots
+with the same aircraft, telemetry and flight controls.
 
 **Live: https://dogfight.hanzpo.com**
 
@@ -13,7 +12,8 @@ npm run server     # API, providers, results        (port 8787)
 npm run dev        # viewer                         (port 5173)
 ```
 
-Nothing needs a key until you want a model to fly.
+For local multiplayer, run `npm run dev:online` in a third terminal.
+Scripted pilots work without provider keys.
 
 | | |
 |---|---|
@@ -23,7 +23,8 @@ Nothing needs a key until you want a model to fly.
 | `src/ui/` | Flight display, tactical overlay, leaderboard, matches, replay |
 | `server/` | Provider adapters, match runner, accounts, HTTP API |
 | `worker/`, `wrangler.toml` | The same API on Cloudflare |
-| `supabase/migrations/` | Results schema, Elo, housekeeping |
+| `server/store/sql.ts`, `worker/results.ts` | Shared SQLite schema, ratings and compressed replays |
+| [`tools/verify/`](tools/verify/README.md) | Flight equations, collision geometry and offline shader checks |
 | `tools/ui-check/` | Browser check (Chromium + WebKit, 1x and 2x) |
 
 ## Jev
@@ -165,11 +166,70 @@ the others outright. All numbers are in `src/sim/airframes.ts`.
 Each is a flight-model spec (geometry, mass, thrust, lift and drag, g and
 angle-of-attack limits, roll rate), a gun, a missile, a heat signature, hit
 volumes scaled to its size, and where its nozzles, rails and cockpit are.
-The flight control laws are shared. Only the F-16's aerodynamics come from
-wind-tunnel data; the others are approximations fitted to published
-dimensions and performance, then tuned against each other in scripted
-fights. Every missile's seeker is held to roughly an AIM-9M's, so no jet
-gets a helmet-sight merge.
+The aerodynamics use approximate curves with per-aircraft parameters.
+The wind-axis rotation follows the [force directions described by NASA](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/forces-in-a-climb/).
+The lift curve is continuous through the zero-angle intercept and stall.
+A bounded separated-flow model extends it through reverse flow. The
+[NACA full-angle study](https://ntrs.nasa.gov/citations/19930084501)
+provides a qualitative check on that extension for an isolated airfoil.
+
+Low-speed damping varies with incidence. The game interpolates body-axis
+derivatives, then blends toward the estimated values near wave drag,
+outside the sampled angles and in strong sideslip. These blends and the
+steady polar are approximations. The reference aircraft differ from the
+variants in the game.
+
+| Airframe | Basis for the rate response |
+| --- | --- |
+| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The separate leading-edge flap increments are omitted. |
+| F-15C | [Five moment derivatives](src/sim/subsonic-rates.ts) read from the [3/8-scale flight study, figures 5(b) and 6(h–i)](https://ntrs.nasa.gov/api/citations/19760008088/downloads/19760008088.pdf#page=21). The dynamic force increments remain zero. |
+| F/A-18C | [Eight derivatives](src/sim/subsonic-rates.ts) read from the [baseline wind-tunnel model, figures 15, 20 and 21](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=56). Axial force due to pitch rate remains zero. |
+
+See the [verification guide](tools/verify/README.md) for the numerical checks.
+
+### Flight control systems
+
+The [aircraft definitions](src/sim/airframes.ts) choose a control path
+for each axis. A linkage transmits stick input with pressure-dependent
+gearing, a rate damper and optional bounded servo assistance. An electronic
+channel commands surface position using sensor feedback. Both pass
+through the same [actuator travel and rate limits](src/sim/flcs.ts).
+Only forces, moments and contact impulses move the aircraft.
+
+The pitch controller estimates how quickly the relative airflow rotates
+from measured acceleration and body rates, following the
+[angle-of-attack rate equation on slide 5 of NASA's flight dynamics study](https://ntrs.nasa.gov/api/citations/20180002374/downloads/20180002374.pdf#page=5).
+When roll and yaw occur together, assisted pitch channels also request
+elevator to counter inertial coupling. Low-speed air starts set the neutral
+incidence separately from temporary load corrections. The pilot retains
+control and an aircraft without enough lift can still descend.
+
+During rotation, the wheel-supported elevator command damps changes in
+pitch rate. Assisted channels blend this command with the airborne one over
+the response time of the elevator. Wheel forces still act immediately.
+Excessive rotation can put the tail in contact with the runway.
+
+Roll demand varies with equivalent airspeed and stick loading. At positive
+incidence a roll about the stability axis also requires yaw. The controller
+begins both commands together and uses measured rates for damping. The
+[stability-axis control study](https://ntrs.nasa.gov/citations/19930067373)
+describes the tradeoff between roll response and lateral stability.
+
+| Aircraft | Model used here | Background |
+| --- | --- | --- |
+| F-16C | Electronic pitch and roll commands with a low-speed incidence schedule | [NASA simulation study](https://ntrs.nasa.gov/citations/19800005879) |
+| F/A-18C | Electronic commands with a wider incidence range and stronger yaw feedback | [NASA flight-control research](https://ntrs.nasa.gov/citations/19970001360) |
+| F-15C | Pressure-dependent linkages and limited assistance | [NASA control system description, appendix](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14) |
+| MiG-29A | Mechanical paths with limited correction on three axes | [Flight controls, AFCS section](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
+| F-5E | Direct linkages with damping and a fixed initial trim datum | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81) |
+| Su-27S | Electronic pitch with assisted lateral channels | [Published simulator description of the mixed system](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
+| Mirage 2000C | Electronic commands and relaxed pitch stability | [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
+| Gripen C | Electronic commands, relaxed pitch stability and feedback from incidence, rate and acceleration | [Gripen control study](https://www.sciencedirect.com/science/article/pii/S1474667015332274) |
+
+The references inform the choice of architecture. Gains, gearing,
+derivatives, servo travel and approach schedules are estimates for this
+simulation. The checks below establish properties of the implementation.
+Validation against measured flight traces remains open.
 
 ### Models
 
@@ -182,8 +242,8 @@ on the airframe. The file needs to be:
 
 - **Oriented** nose along +z, up +y, left wing along +x, as the F-16's is.
 - **Real size, in metres**, with the origin halfway along the fuselage.
-- **Light-coloured `MeshStandardMaterial`s**, because the teams are shown by
-  tinting them blue and red.
+- **PBR materials** with embedded paint textures. The viewer shades canopy glass
+  separately and uses the window trim for team colours.
 - **Lined up with the airframe's numbers:** `nozzles` (where afterburner
   plumes start), `rails` (where the carried missiles hang) and `cockpitEye`
   (the cockpit camera) are in body axes, right-up-nose, so move them to
@@ -199,22 +259,240 @@ nozzles against the file, so a re-export that moves any of them fails a test
 rather than hanging missiles in mid-air. A file that fails to load falls
 back to the placeholder.
 
+## Rendering
+
+The viewer loads a textured GLB when a jet first appears. See the
+[Blender workflow](tools/models/README.md) to regenerate the paint and
+cockpit details.
+
+The terrain shader uses slope, altitude and procedural noise to place rock,
+trees and snow. Coastal water depth comes from the same grid as the ground
+mesh. Two moving layers of volumetric clouds cast shadows across land,
+water and aircraft. Canopies sample the same layers along the reflected
+view direction. A close aircraft casts shadows on its own surfaces.
+The same projection supplies its outline on the ground. The viewer draws
+clouds at reduced resolution and uses scene depth
+to keep nearby aircraft sharp. The same pass smooths high-contrast edges
+on nearby surfaces. It lowers the cloud sample count as frame times rise.
+
+## Hangar and flight display
+
+Choose an aircraft, then pick **Free flight**, **Coastal run**, **Air Quake**
+or **Online**. The hangar remembers your selections on this device. With the
+page focused, use the left and right arrows to change aircraft, **N** to
+open a flight map when available and **Enter** to fly. Drag the preview to
+rotate it or double-click to reset the view.
+
+**Loadout** is next to the launch button. Air Quake, Training and private
+rooms share a loadout between the two aircraft. Quick match uses guns only.
+Free flight and Coastal run have two stations and a starting fuel slider.
+Applying a loadout in the pause menu starts a new flight.
+
+The display follows the aircraft in view. Each of the eight jets has its own
+instrument layout and combat artwork. The MiG-29A
+and Su-27S display km/h and metres. The other six display knots and feet.
+The same green is used across aircraft, terrain and flight modes. A chevron
+identifies the selected row. The optional air-to-air lead marker appears
+in Chase and Cockpit when the game has a visible solution. **Controls**
+has separate switches for this marker and control hints. The HUD leaves
+normal runway and rollout states unlabelled. It shows gear in transit, gear
+down in flight, braking and time-sensitive warnings. Press **H** to hide the
+instruments and again to restore them. Touch controls stay available.
+See the [visual references and game adaptations](tools/hud/README.md).
+
+The exhaust shader integrates a short volume at each nozzle, sharing the
+cloud noise texture. The scene composite uses the volume's heat mask to
+distort the background. Simulation time drives both effects during replays.
+
+## Mouse + keyboard
+
+Move the cursor away from screen centre to steer. Below centre raises the
+nose. Left and right roll the aircraft. You can move the cursor freely
+and hold a deflection without continuing to move the mouse. Hold **right
+mouse** or **L** to look around while keeping the current stick input.
+Release to face forward in Chase or Cockpit. Steering follows the cursor
+on its next movement. Middle-click or press **Z** for neutral until then.
+
+| Action | Default |
+| --- | --- |
+| Nose down / up | W / S |
+| Roll left / right | A / D |
+| Rudder left / right | Q / E |
+| Throttle up / down | R / F |
+| Fine keyboard input | Hold Shift |
+| Change camera / zoom | V / wheel |
+| Cockpit / Chase | F1 / F2 |
+| Show or hide instruments | H |
+| Free flight map or mission chart | N |
+| Gear / brake | G / B |
+| Primary action | Left click or Space |
+| Cycle / select directly | T / 1, 2, 3 |
+| Quick secondary in a duel / flares | X / C |
+| Menu / mute | Esc or P / M |
+
+Holding a key overrides just that axis. Release it to return to the
+mouse position. Choose **Controls → Keyboard bindings** to rebind
+keys. Assigning a key already in use swaps the two actions. You can also
+adjust stick travel in pixels and invert mouse pitch.
+
+## Free flight
+
+The gun is selected at the start. Press **Space**, left-click or tap **Fire**
+even on an empty map. Hold for continuous fire. Press **1** to return to the
+gun after changing the selection. On touch, tap the button showing the item
+name below **Fire** to cycle through the available items.
+
+There is no opponent, timer or required route. Take off, land, stop and fly
+again in the same session. The flying area extends 33 km from the field.
+An outbound warning appears in the last 5 km. Leaving the area ends the flight.
+
+| Start | Initial conditions |
+| --- | --- |
+| **Ramp** | Parked beside the runway at idle |
+| **Runway** | On the wheels, facing north, at idle |
+| **Airborne** | Over the field at 2,400 m, flying north with the gear up |
+| **On final** | 6 km from the runway 18 touchdown point, descending with the gear down |
+
+The air starts balance initial thrust, attitude and pitch trim for the
+aircraft and fuel load. You fly from the first tick, including the flare
+and landing. The four approach lights on the left of runway 18 change from
+white to red as the viewing angle falls. The runway symbol fades close to
+the strip so you can see the markings.
+
+Open **Flight map** to plan before launch. In flight **N** or **Map** pauses
+the aircraft and opens the chart. Press **N** again or **Apply & resume**
+to keep edits. **Esc** or **Cancel** discards them. Merely viewing the map
+leaves flight progress intact. The next flight uses the last saved layout
+with fresh targets.
+
+- Choose **Bullseye**, **Balloon** or **Ring**, then click or tap the map.
+  Place up to 32 markers inside the dashed boundary. Bullseyes follow the
+  surface, including water. Set balloon and ring heights above the terrain.
+- Drag a marker to move it. Drag empty space to pan, and pinch or scroll
+  to zoom. Select a numbered marker to find or remove it. With the chart
+  focused, use arrows to pan or move a selection, Enter to place at the
+  crosshair, and Delete to remove the selection.
+- Fly through rings in either direction. The dotted line shows placement
+  order. Bullseyes and balloons are optional. **Reset targets
+  & refill** restores the practice inventory and targets without changing
+  fuel. **Guide to runway** shows the way back. Touching down on the strip
+  clears runway guidance so you can take off again and continue the course.
+
+On a gamepad, D-pad left opens the in-flight map. Pan with the left stick,
+zoom with the triggers, cycle marker types with Y, place with A and undo
+with X. Press Start to apply or B to cancel.
+
+### Checkpoints and flight log
+
+Press **Esc** or **P** for the pause menu. In Free flight, **Save checkpoint**
+stores one moment in the current session, including the aircraft, controls,
+map and flight track. **Restore** works from pause or after a crash. Restarting
+the same setup keeps the checkpoint. Changing the start or loadout, leaving
+the flight or reloading the page drops it.
+
+Open **Flight log** from pause or the debrief in Free flight or Coastal run.
+Scrub the altitude graph to follow the aircraft on the map. **Jump to landing**
+zooms to the exact contact point for any of the last 12 landings. The log
+records sink rate, centreline offset and distance past the threshold. The
+flight continues after landing in Free flight.
+
+The practice starts and checkpoints draw on the
+[X-Plane desktop manual](https://www.x-plane.com/manuals/desktop/).
+Runway markings and approach lights adapt the diagrams in
+[FAA AIM, chapter 2](https://www.faa.gov/Air_Traffic/publications/media/AIM_Basic_w_Chg_1_dtd_8-7-25_FINAL.pdf#page=98)
+to the fictional field.
+
+## Air Quake
+
+**Quick rounds** starts an unranked AI duel at 4 km separation. The series
+keeps score for completed rounds. Press **Enter** during wreck inspection
+to start the next round, or **Esc** for the debrief. **Training** keeps
+the standard 8 km start and supports ranked guns-only flights when signed
+in. Choose the difficulty and the other aircraft in either format.
+
+## Coastal run
+
+Open **Briefing** in the hangar to see the route. Start on the runway,
+clear the five coastal objectives, then land and stop on the runway.
+Use **N** or **Map** to review progress and find the field. North is up.
+Choose fuel and the two wing stations in **Loadout**. The HUD shows
+remaining rounds from the start. Changing selection leaves the map and
+runway guidance alone. Release before pressing again after a switch.
+The three solo store codes are fictional game labels. A press releases one
+external item. A miss spends the item and leaves every marker intact. Only a
+crossing of the hoop counts for a ring.
+
+Coastal run uses visible, scripted particle patterns. Aircraft damage comes
+from contact with a moving particle. The contact is checked along the full
+step against the moving aircraft, with terrain tested first. A cleared
+objective stops producing new particles. Existing ones finish their paths.
+
+| Action | Keyboard | Touch | Gamepad |
+| --- | --- | --- | --- |
+| Increase / decrease power | R / F | Slider | RT / LT |
+| Pitch up | S | Pull back | Right stick down |
+| Fine stick and rudder | Hold Shift | — | — |
+| Toggle gear | G | Gear | Y |
+| Cycle available stations and gun | T | ↻ | D-pad right |
+| Gun / left / right | 1 / 2 / 3 | ↻ | D-pad right |
+| Use selected action | Left click or Space | Fire | RB |
+| Brake | B | Brake | X |
+
+The mission uses the same six-degree-of-freedom flight model as duels.
+The runway adds wheel contact, suspension, tyre friction and braking.
+Gear and airbrake drag act through the aerodynamic model. Land manually
+and come to a stop on the runway to finish. Solo flights are unranked.
+
+Open the in-flight menu for sound volume or press **M** to mute and unmute.
+
+## Damage and end of flight
+
+Watch the damage messages while flying. A damaged wing changes lift, drag
+and roll. Heavy loading can tear off a weakened surface. Damage can reduce
+control authority, start a fuel leak or cause an engine fire.
+
+If you lose your aircraft, the score locks and the camera follows what
+happens next. An intact jet can keep flying after pilot loss. A broken
+airframe can shed individual pieces that tumble, hit the ground and
+settle. Drag to orbit and scroll or pinch to zoom. On a keyboard use
+the arrows and **+** / **−**. A gamepad uses the right stick and triggers.
+
+Press **Esc**, press **Start** on a gamepad or tap **End flight** to open
+the result. You can stay with the aircraft as long as you like. Wins and
+rule-based endings still go straight to results. Saved replays include
+damage up to the final scored tick.
+
+## Touch controls
+
+Phones start with **Touch** selected in **Controls**. By default, drag
+the left stick down to raise the nose and sideways to roll. Change
+**Stick hand** to swap the stick and throttle, or **Nose up** to reverse
+pitch. Both settings persist on this device and leave mouse controls
+unchanged. Use the arrows for rudder and the vertical slider for throttle. Tap the camera to cycle views or drag it to look
+around while flying. On an empty field or a rings-only course the
+on-screen controls leave room for the stick and throttle.
+
+Choose **Gamepad** in **Controls**. In the hangar or menu, use D-pad up
+and down to move between controls, left and right to change a value,
+A to select and B to go back. Press Start to fly from the hangar or to
+open the menu during flight. In flight D-pad up cycles views.
+
 ## Cameras
 
-Five, because a fight asks five different questions. **Free look** is the
-default; the wheel zooms in all of them.
+The first flight starts in **Chase**. The game remembers your last
+**Cockpit** or **Chase** selection. The wheel zooms in all five views.
 
 | | |
 |---|---|
 | **Free look** | Hand-driven orbit. Drag to swing round the aircraft, scroll to dolly |
-| **Chase** | Behind the aircraft and not rolling with it, so the horizon stays level and the airframe is the attitude instrument |
+| **Chase** | Follows from behind with a level horizon. The starting distance adjusts to wingspan and screen shape |
 | **Target track** | On the line through both aircraft -- camera, your jet, the bandit, in that order -- so angle off and range are one picture rather than two numbers |
 | **Arena** | Down on both from outside, broadside to the line between them, framing the pair while they fit |
 | **Cockpit** | The pilot's eye, and the only view where the pitch ladder and flight path marker are telling the truth |
 
-Zoom means something different in each. A view that places itself changes how
-far off it stands; the free view dollies; and the cockpit narrows its field of
-view, because the pilot's eye cannot move.
+Zoom moves the external camera toward or away from the aircraft. In the
+cockpit it narrows or widens the field of view while keeping the pilot’s
+eye in place.
 
 ## Running models
 
@@ -262,13 +540,10 @@ and marked accordingly.
 
 ## Online play
 
-The home page offers three ways to fly:
-
-- **Quick match** pairs you with whoever else is looking, and the home page
-  shows when someone is already waiting.
-- **With a friend** makes a private room with a code and a link to send. A
-  friend can also type the code into the home page.
-- **Training** is you against the AI.
+Choose **Online** in the hangar. **Quick match** pairs you with a waiting
+pilot. **Private room** creates a room with a code and a shareable link.
+Use **Join room** to enter a code. Opening the menu during an online
+match leaves the aircraft in flight and shows the connection latency.
 
 Each room is a Cloudflare Durable Object, so everyone in it reaches the same
 instance. That instance runs the same `DogfightSimulation` the game runs
@@ -313,17 +588,21 @@ local Worker.
 
 ## Deploying
 
-Cloudflare Workers, with Supabase for results and replays:
+The Worker serves the browser build and the API. Each online match runs in
+its own Durable Object. A separate SQLite-backed `ResultsObject` serializes
+updates to the shared leaderboard and stores match tickets, usage, guest
+sessions and replays. The v2 migration adds it alongside the existing rooms.
+Replays are compressed and split into parts in the same transaction as
+the ratings update.
 
 ```bash
-npm run build && npx wrangler deploy
+npm run build
+npx wrangler deploy
 ```
 
-A Worker has no filesystem and `node:sqlite` refuses to construct there, so
-Supabase is required. Set `SUPABASE_SERVICE_ROLE_KEY` and `TYPESAFE_API_KEY`
-with `wrangler secret put`; the rest is in `wrangler.toml`. A benchmark series
-is minutes of work for one request, so it is off on the Worker and stays on a
-machine that can sit still.
+For local development, `npm run dev:online` serves the built app with local
+Durable Object storage on port 8788. The Node API and CLI use a local
+SQLite file and the same results schema. Long benchmark series run in Node.
 
 Or as one Node process, which serves the viewer itself and falls back to a local
 SQLite file:
@@ -340,22 +619,18 @@ Copy `.env.example` to `.env` and the scripts read it.
 | `DOGFIGHT_API_TOKEN` | Required to run a benchmark series off localhost; it queues unbounded paid work. |
 | `DOGFIGHT_PUBLIC_PROVIDERS` | Free to everyone, up to the cap. Adding one offers its credential to the internet. |
 | `DOGFIGHT_PUBLIC_DAILY_USD`, `..._DECISIONS` | What that tier may spend in a day, across everybody. |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Results to Postgres, replays to object storage. The service key bypasses row level security. |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Build-time, compiled into the bundle. Public values only. |
-| `DOGFIGHT_DB` | SQLite path, ignored when Supabase is configured. Point at a writable volume. |
+| `DOGFIGHT_DB` | Local SQLite path for the Node API and benchmark CLI. |
 
-Row level security does not replace a grant: a policy says which rows, a grant
-says whether the role may touch the table. Both are in the migrations.
+## Accounts
 
-Guest sessions, unsettled tickets and orphaned replays accumulate with nothing
-to remove them; `prune_abandoned()` and `orphaned_replays()` exist for that and
-need scheduling.
-
-**Needs doing by hand:** Google and GitHub sign-in are wired up but disabled on
-the project. Create an OAuth app with each, paste the client ID and secret into
-Supabase → Authentication → Providers, and add the deployed origin to URL
-Configuration. The callback is `https://<project>.supabase.co/auth/v1/callback`.
-Anonymous sign-in is already on.
+Sign-in uses [auth.hanzpo.com](https://auth.hanzpo.com). The Worker handles
+`/.auth/callback` and `/.auth/logout` before static assets and verifies the
+app cookie against the shared public key and the app hostname. Keep both
+`/.auth/*` and `/api/*` in `run_worker_first`. No client secret is needed.
+Use guest mode on localhost. Guest sessions last 30 days. Signing in for
+the first time on that browser keeps the guest's provisional results.
+Existing pilots return to their own record. Expired guest sessions and
+week-old match tickets are cleared during API use.
 
 ## Continuous integration
 
@@ -367,18 +642,24 @@ repository's `production` environment:
 - `CLOUDFLARE_ACCOUNT_ID`
 - `CLOUDFLARE_API_TOKEN`, a token with the "Edit Cloudflare Workers" template
 
-The Worker's own secrets (`SUPABASE_SERVICE_ROLE_KEY`, `TYPESAFE_API_KEY`) live
-on the Worker and are untouched by a deploy. The browser check below needs a
+The optional public AI pilot uses the Worker's `TYPESAFE_API_KEY` secret. The browser check below needs a
 running API with matches in it, so it stays a local check for now.
 
 ## Checks
 
 ```bash
-npm test               # 119 tests, ~10 s
+npm test
 npm run build          # typecheck and bundle
+npm run verify:physics  # optional, requires z3
+npm run verify:shaders  # optional, requires glslangValidator
+npm run check:viewer   # check coasts, skies and aircraft edges in both engines
+npm run check:mobile   # run after build, tests touch navigation and multi-touch controls
 npm run check:ui:fast  # one engine, ~40 s -- the loop while changing a layout
 npm run check:ui       # Chromium + WebKit, 1x and 2x, ~3 min -- before committing
 ```
+
+The [verification guide](tools/verify/README.md) describes the proofs, simulation tests,
+geometry checks and model limitations.
 
 `check:ui` flies the real page and fails on measured framing, instrument
 positions, panels overlapping at four window sizes, each camera's stand-off, a
@@ -401,4 +682,5 @@ so the account flow runs at pixel ratio 1 and honours `UI_CHECK_SKIP_ACCOUNT=1`.
 - A browser-reported result cannot be verified by re-simulation. See above.
 - Scoring beyond survival is simple: damage, gun time, control-zone time, and it
   has not been tuned against anybody's judgement of who actually won.
-- No missiles, countermeasures, wingmen or loadout.
+- Flight models, gear dimensions and damage coefficients remain estimates.
+  The mission uses abstract ground encounters and has no wingmen.

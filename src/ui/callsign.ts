@@ -1,4 +1,4 @@
-import { NAME_MAX } from "../net/protocol";
+import { NAME_MAX } from "../net/lobby";
 
 const KEY = "dogfight.callsign";
 

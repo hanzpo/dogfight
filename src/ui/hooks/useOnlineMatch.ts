@@ -4,7 +4,8 @@ import type { Seat } from "../../net/protocol";
 import type { AirframeId } from "../../sim/airframes";
 import type { Loadout, MatchState } from "../../sim/types";
 import { snapshotFromMatch, type ViewerSnapshot } from "../../viewer";
-import { PilotInput, loadSettings, type ControlScheme, type MouseMode } from "../input/pilot-input";
+import { usePilotInput, type PilotControls } from "./usePilotInput";
+import type { ControlScheme } from "../input/pilot-input";
 import { tabSession } from "../session";
 
 const UI_REFRESH_MS = 100;
@@ -17,7 +18,7 @@ const REPLACED = 4001;
 /** Tries to get back after a drop, spread over about the twenty seconds the room holds a seat. */
 const MAX_RECONNECTS = 6;
 
-export interface OnlineMatch {
+export interface OnlineMatch extends PilotControls {
   snapshotRef: RefObject<ViewerSnapshot | undefined>;
   liveStateRef: RefObject<MatchState | undefined>;
   /** The match as drawn, refreshed for the page a few times a second. */
@@ -27,11 +28,6 @@ export interface OnlineMatch {
   status: ConnectionStatus;
   error: string | undefined;
   pingMs: number | undefined;
-  inputRef: RefObject<PilotInput>;
-  scheme: ControlScheme;
-  canCapturePointer: boolean;
-  mouseMode: MouseMode;
-  setScheme: (scheme: ControlScheme) => void;
   setReady: (ready: boolean) => void;
   setWeapons: (weapons: Loadout) => void;
   chooseAircraft: (airframe: AirframeId) => void;
@@ -57,11 +53,8 @@ function socketUrl({ code, quick, name, aircraft }: OnlineSetup): string {
  * the HUD read, in the same shape the offline game gives them.
  */
 export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
-  const input = useRef<PilotInput>(undefined as unknown as PilotInput);
-  if (!input.current) {
-    input.current = new PilotInput();
-    input.current.settings = loadSettings();
-  }
+  const controls = usePilotInput(setup.scheme);
+  const input = controls.inputRef;
   const client = useRef<OnlineClient>(undefined);
   const socket = useRef<WebSocket>(undefined);
   const snapshotRef = useRef<ViewerSnapshot>(undefined);
@@ -74,12 +67,6 @@ export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [error, setError] = useState<string>();
   const [pingMs, setPingMs] = useState<number>();
-  const [scheme, setSchemeState] = useState<ControlScheme>(() => {
-    input.current.scheme = setup.scheme;
-    return setup.scheme;
-  });
-  const [canCapturePointer, setCanCapturePointer] = useState(false);
-  const [mouseMode, setMouseMode] = useState<MouseMode>("absolute");
 
   // One connection per room; the name and jet it opens with are only its first word.
   const opening = useRef(setup);
@@ -144,43 +131,39 @@ export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
   }, [setup.code, setup.quick]);
 
   useEffect(() => {
-    const host = document.querySelector<HTMLElement>("#viewport") ?? document.body;
-    const detach = input.current.attach(host);
     const poll = setInterval(() => {
-      setCanCapturePointer(input.current.canCapturePointer);
-      setMouseMode(input.current.mouseMode);
       const online = client.current;
       if (online && online.rttMs) setPingMs(Math.round(online.rttMs));
     }, 250);
     return () => {
-      detach();
       clearInterval(poll);
     };
   }, []);
 
   useEffect(() => {
     let frame = 0;
-    let last = performance.now();
     let lastUi = 0;
+    let finalSnapshot: OnlineClient["latest"];
     const tick = (now: number) => {
-      const wallDt = Math.min((now - last) / 1000, 0.1);
-      last = now;
       const online = client.current;
       if (online) {
-        const flying = online.lobby?.phase === "flying" && !online.finished;
-        online.frame(now, input.current.sample(flying ? wallDt : 0));
         if (online.scenario !== startedScenario.current) {
           startedScenario.current = online.scenario;
           effectsFrom.current = 0;
           input.current.reset();
         }
+        online.frame(now, dt => {
+          const own = online.state?.aircraft.find(jet => jet.id === online.seat);
+          return input.current.sample(dt, own?.stores.missiles ?? 0);
+        });
         const shown = online.displayState();
-        if (shown) {
+        if (shown && (!online.finished || finalSnapshot !== online.latest)) {
+          if (online.finished) finalSnapshot = online.latest;
           // Sparks and bursts only once the room has said they happened.
           snapshotRef.current = snapshotFromMatch(shown, effectsFrom.current, online.events);
           effectsFrom.current = online.events.length;
           liveStateRef.current = shown;
-          if (now - lastUi >= UI_REFRESH_MS) {
+          if (online.finished || now - lastUi >= UI_REFRESH_MS) {
             lastUi = now;
             setState({ ...shown, finished: online.finished, winnerId: online.latest?.winnerId, finishReason: online.latest?.finishReason });
           }
@@ -194,15 +177,6 @@ export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
 
   const send = useCallback((message: Parameters<OnlineClient["choose"]>[0]) => client.current?.choose(message), []);
 
-  const setScheme = useCallback((next: ControlScheme) => {
-    input.current.scheme = next;
-    input.current.reset();
-    if (next !== "mouse") input.current.releasePointerLock();
-    setSchemeState(next);
-    setCanCapturePointer(input.current.canCapturePointer);
-    setMouseMode(input.current.mouseMode);
-  }, []);
-
   return {
     snapshotRef,
     liveStateRef,
@@ -212,11 +186,7 @@ export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
     status,
     error,
     pingMs,
-    inputRef: input,
-    scheme,
-    canCapturePointer,
-    mouseMode,
-    setScheme,
+    ...controls,
     setReady: useCallback((ready: boolean) => send({ type: "ready", ready }), [send]),
     setWeapons: useCallback((weapons: Loadout) => send({ type: "weapons", weapons }), [send]),
     chooseAircraft: useCallback((airframe: AirframeId) => send({ type: "choose", airframe }), [send]),

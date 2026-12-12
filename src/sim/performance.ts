@@ -1,8 +1,8 @@
-import { alphaForLiftCoefficient, dragFromLiftCoefficient, liftCoefficient } from "./aero";
+import { liftCoefficient } from "./aero";
 import { GRAVITY_MPS2, atmosphere } from "./atmosphere";
 import { F16_FLIGHT, type FlightSpec } from "./config";
-import { thrustAtPower } from "./engine";
-import { degrees } from "../math";
+import { steadyFlight } from "./trim";
+import { degrees, solveIncreasing } from "../math";
 
 export interface TurnPoint {
   speedMps: number;
@@ -20,26 +20,15 @@ export function limiterCl(flight: FlightSpec = F16_FLIGHT): number {
   return liftCoefficient(flight.flcs.alphaLimitRad, flight.aero);
 }
 
-export const LIMITER_CL = limiterCl();
-
-export function liftLimitedLoadFactor(
-  altitudeM: number,
-  speedMps: number,
-  massKg: number,
-  flight: FlightSpec = F16_FLIGHT,
-): number {
-  const air = atmosphere(altitudeM);
-  const qbar = 0.5 * air.densityKgM3 * speedMps * speedMps;
-  return (qbar * flight.geometry.wingAreaM2 * limiterCl(flight)) / (massKg * GRAVITY_MPS2);
-}
-
 export function availableLoadFactor(
   altitudeM: number,
   speedMps: number,
   massKg: number,
   flight: FlightSpec = F16_FLIGHT,
 ): number {
-  return Math.min(flight.flcs.maxLoadFactor, liftLimitedLoadFactor(altitudeM, speedMps, massKg, flight));
+  const { alphaMax, forces, thrust } = steadyFlight(altitudeM,speedMps,flight);
+  const normal = forces(alphaMax,thrust(2)).normal;
+  return Math.min(flight.flcs.maxLoadFactor,normal / (massKg*GRAVITY_MPS2));
 }
 
 export function specificExcessPower(
@@ -50,18 +39,13 @@ export function specificExcessPower(
   afterburner = true,
   flight: FlightSpec = F16_FLIGHT,
 ): number {
-  const air = atmosphere(altitudeM);
-  const qbar = 0.5 * air.densityKgM3 * speedMps * speedMps;
-  const mach = speedMps / air.speedOfSoundMps;
+  const { alphaMin, alphaMax, thrust, forces } = steadyFlight(altitudeM,speedMps,flight);
   const weight = massKg * GRAVITY_MPS2;
-  const area = flight.geometry.wingAreaM2;
-  const cl = (loadFactor * weight) / (qbar * area);
-  const drag = qbar * area * dragFromLiftCoefficient(cl, mach, flight.aero);
-  const thrust = thrustAtPower(afterburner ? 2 : 1, altitudeM, mach, flight.engine);
-  return (speedMps * (thrust - drag)) / weight;
+  const power = thrust(afterburner ? 2 : 1);
+  // At a demand beyond the envelope, evaluate at the reachable limit.
+  const alpha = solveIncreasing(alphaMin,alphaMax,a => forces(a,power).normal - loadFactor*weight,26);
+  return speedMps * forces(alpha,power).along / weight;
 }
-
-export { alphaForLiftCoefficient };
 
 export function sustainedLoadFactor(
   altitudeM: number,
@@ -69,16 +53,14 @@ export function sustainedLoadFactor(
   massKg: number,
   flight: FlightSpec = F16_FLIGHT,
 ): number {
-  const ceiling = availableLoadFactor(altitudeM, speedMps, massKg, flight);
-  if (specificExcessPower(altitudeM, speedMps, 1, massKg, true, flight) < 0) return 0;
-  let low = 1;
-  let high = ceiling;
-  for (let i = 0; i < 50; i += 1) {
-    const mid = (low + high) / 2;
-    if (specificExcessPower(altitudeM, speedMps, mid, massKg, true, flight) > 0) low = mid;
-    else high = mid;
-  }
-  return (low + high) / 2;
+  const { alphaMin, alphaMax, thrust, forces } = steadyFlight(altitudeM,speedMps,flight);
+  const weight = massKg * GRAVITY_MPS2;
+  const maximum = thrust(2);
+  const level = solveIncreasing(alphaMin,alphaMax,a => forces(a,maximum).normal-weight,24);
+  if (forces(level,maximum).along < 0) return 0;
+  const sustained = solveIncreasing(level,alphaMax,a => -forces(a,maximum).along,24);
+  const load = forces(sustained,maximum).normal / weight;
+  return load < 1 ? 0 : Math.min(flight.flcs.maxLoadFactor,load);
 }
 
 function scanSpeeds(altitudeM: number, score: (speed: number) => number): { speedMps: number; value: number } {
@@ -124,7 +106,7 @@ export function combatMass(flight: FlightSpec = F16_FLIGHT): number {
 
 export function maximumLevelSpeed(altitudeM: number, flight: FlightSpec = F16_FLIGHT): number {
   const air = atmosphere(altitudeM);
-  const mass = flight === F16_FLIGHT ? 11_105 : combatMass(flight);
+  const mass = combatMass(flight);
   let fastest = 0;
   for (let speed = 100; speed <= 2.3 * air.speedOfSoundMps; speed += 1) {
     if (specificExcessPower(altitudeM, speed, 1, mass, true, flight) > 0) fastest = speed;

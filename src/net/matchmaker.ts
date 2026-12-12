@@ -1,4 +1,4 @@
-import { newRoomCode } from "./protocol";
+import { newRoomCode } from "./lobby";
 
 /**
  * How long a quick-match room stays in the queue without its player asking

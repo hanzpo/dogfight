@@ -4,7 +4,7 @@ import { ReplayRecorder } from "../src/sim/replay";
 import { neutralMerge, scenarioSet } from "../src/sim/scenario";
 import { DogfightSimulation, type MatchSummary } from "../src/sim/simulation";
 import type { ScenarioConfig } from "../src/sim/types";
-import { competitorFor, type ResultsStore } from "./store";
+import { competitorFor, type ResultsStore } from "./store/types";
 import { env } from "./env";
 import { providerAgent, providers, scriptedAgent } from "./providers";
 

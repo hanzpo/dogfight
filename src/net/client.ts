@@ -152,7 +152,7 @@ export class OnlineClient {
    * Moves the prediction up to where it should be now, flying `controls`.
    * Call it every frame, in the lobby too: that is when the round trip gets measured.
    */
-  frame(nowMs: number, controls: ControlInput): void {
+  frame(nowMs: number, source: ControlInput | ((dt: number) => ControlInput)): void {
     this.heartbeat(nowMs);
     const wallDt = this.lastFrameAt === undefined ? 0 : (nowMs - this.lastFrameAt) / 1000;
     this.lastFrameAt = nowMs;
@@ -165,6 +165,10 @@ export class OnlineClient {
     const target = Math.floor(serverTick + this.leadTicks);
     if (sim.state.tick >= target) return;
     const first = sim.state.tick;
+    // Do not consume a tap on a render frame that has no prediction ticks.
+    const controls = typeof source === "function"
+      ? source(Math.min(target - first, MAX_STEPS_PER_FRAME) * this.stepMs / 1000)
+      : source;
     this.remember(first, controls);
     this.send({ type: "input", tick: first, controls });
     for (let steps = 0; sim.state.tick < target && steps < MAX_STEPS_PER_FRAME && !sim.state.finished; steps += 1) {
@@ -221,6 +225,12 @@ export class OnlineClient {
     const reached = sim.state.tick;
 
     sim.restore(snapshot, this.events, this.catchUpRounds(snapshot));
+    if (snapshot.finished) {
+      // Start the external view at the authoritative pose. Any leftover
+      // visual correction would otherwise keep moving a frozen aircraft.
+      this.corrections.clear();
+      return;
+    }
     while (sim.state.tick < reached && !sim.state.finished) {
       const controls = this.controlsAt(sim.state.tick);
       if (controls) sim.setHumanControls(this.seat, controls);

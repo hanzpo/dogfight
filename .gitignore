@@ -15,9 +15,6 @@ artifacts/
 # Blender auto-backup
 *.blend1
 
-# Supabase CLI local state (the linked project lives in supabase/config.toml, which is tracked)
-supabase/.temp/
-supabase/.branches/
-
+.dev.vars*
 __pycache__/
 .wrangler/

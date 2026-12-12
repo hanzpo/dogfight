@@ -105,13 +105,7 @@ type Identity = Pick<
   "competitorId" | "kind" | "name" | "provider" | "model" | "policyVersion" | "schema" | "provisional" | "rating"
 >;
 
-/**
- * Turns one competitor's totals into a leaderboard row.
- *
- * Both stores count differently -- one in SQL, one over fetched rows -- but
- * every rate is the same ratio of the same totals, so they agree here or the
- * two deployments quietly disagree about what accuracy means.
- */
+/** Calculate rates from totals shared by all deployments. */
 export function leaderboardRow(identity: Identity, totals: CompetitorTotals): LeaderboardRow {
   const { matches, decisions, failures, roundsFired, costUsd } = totals;
   return {
@@ -177,7 +171,6 @@ export interface ResultsStore {
 
   openLiveMatch(ticket: { id: string; userId?: string | undefined; opponentKind: string }): Promise<void>;
   noteLiveDecision(id: string, costUsd: number): Promise<void>;
-  settleLiveMatch(id: string): Promise<LiveTicket | undefined>;
 
   close(): void;
 }

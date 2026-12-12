@@ -32,7 +32,11 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // React mounts the buttons before the dialog can receive focus.
+      dialog.querySelector<HTMLElement>("[data-initial-focus]")?.focus({preventScroll:true});
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

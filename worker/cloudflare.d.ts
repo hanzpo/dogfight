@@ -22,6 +22,12 @@ interface DurableObjectNamespace {
 
 interface DurableObjectState {
   readonly id: DurableObjectId;
+  readonly storage: {
+    readonly sql: {
+      exec(sql: string, ...values: (number | string | null)[]): { toArray(): Record<string, unknown>[] };
+    };
+    transactionSync<T>(callback: () => T): T;
+  };
 }
 
 /** A Worker's WebSocket: the server end has to be accepted before it can be used. */

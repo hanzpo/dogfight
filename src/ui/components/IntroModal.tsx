@@ -1,33 +1,93 @@
 import type { Loadout } from "../../sim/types";
-import type { ControlScheme } from "../input/pilot-input";
-import { BINDINGS, GAME_KEYS } from "../setup";
+import { airStores } from "../../sim/loadout";
+import { keyLabel, type FlightAction } from "../input/bindings";
+import type { ControlScheme, PilotInputSettings } from "../input/pilot-input";
 import { Dialog, KeyList } from "./Dialog";
 
-export function IntroModal({
-  open,
-  scheme,
-  weapons,
-  onClose,
-}: {
-  open: boolean;
+export interface Briefing {
+  sortie?: boolean;
+  freeFlight?: boolean;
   scheme: ControlScheme;
   weapons: Loadout;
+  settings: PilotInputSettings;
+}
+
+export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }: Briefing) {
+  const touch = scheme === "touch";
+  const pad = scheme === "gamepad";
+  const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
+  const rows: Array<{ keys: string[]; action: string; essential: boolean }> = [];
+  const add = (action: string, ...keys: string[]) => rows.push({ action, keys, essential:false });
+  const essential = (action: string, ...keys: string[]) => rows.push({ action, keys, essential:true });
+  if (touch || pad) {
+    const climb = touch ? (settings.invertTouchPitch ? "Drag up" : "Drag down") : "Pull back";
+    const stick = touch && settings.touchStickSide === "left" ? "Left stick" : "Right stick";
+    essential(climb + " to climb · roll to turn", stick);
+    essential("Throttle", touch ? "Slider" : "RT / LT");
+    add("Rudder", touch ? "‹ / ›" : "Left stick");
+  } else {
+    essential(settings.invertMousePitch ? "Centre is neutral · move up to climb" : "Centre is neutral · move down to climb", "Mouse");
+    essential("Hold to look around", "RMB", key("look"));
+    essential("Centre stick", "MMB", key("centre"));
+    add("Nose down / up", key("noseDown"), key("noseUp"));
+    add("Roll left / right", key("left"), key("right"));
+    add("Rudder", key("yawLeft"), key("yawRight"));
+    essential("Throttle up / down", key("powerUp"), key("powerDown"));
+    add("Fine stick and rudder", "Shift");
+    add("Zoom", "Wheel");
+  }
+
+  if (sortie) {
+    essential(freeFlight ? "Flight map · place targets" : "Mission map", touch ? "Map" : pad ? "D-pad ←" : key("map"));
+    essential("Landing gear", touch ? "Gear" : pad ? "Y" : key("gear"));
+    add("Air / wheel brake", touch ? "Brake" : pad ? "X" : key("brake"));
+  } else if (airStores(weapons)) {
+    add("Quick missile", touch ? "Missile" : pad ? "LB" : key("secondary"));
+    add("Flares", touch ? "Flares" : pad ? "B" : key("flare"));
+  }
+  if (sortie || (airStores(weapons) && !touch)) {
+    essential("Next weapon", touch ? "↻" : pad ? "D-pad →" : key("cycle"));
+    if (!touch && !pad) {
+      if (sortie) essential("Gun / left / right", key("gun"), key("first"), key("second"));
+      else add("Gun / missile", key("gun"), key("first"));
+    }
+  }
+  essential(touch && !sortie ? "Gun" : "Fire selected weapon", ...(touch ? ["Fire"] : pad ? ["RB"] : ["LMB", key("primary")]));
+  add("Change camera", touch ? "Camera" : pad ? "D-pad ↑" : "V");
+  if (touch) {
+    add("Look around", "Drag sky");
+    add("Zoom", "Pinch");
+    add("Reset view", "Double-tap sky");
+  }
+  if (!touch && !pad) {
+    add("Cockpit / chase", "F1", "F2");
+    add("Show / hide HUD", key("hud"));
+    add("Sound", "M");
+    essential("Menu", "Esc", "P");
+  }
+  if (pad) essential("Menu", "Start");
+  return rows;
+}
+
+export function IntroModal({ open, onClose, ...briefing }: Briefing & {
+  open: boolean;
   onClose: () => void;
 }) {
-  const bindings = BINDINGS[scheme].filter(
-    (binding) => weapons === "fox2" || !/missile|flares/i.test(binding.action),
-  );
+  const {sortie, freeFlight, scheme} = briefing;
+  const rows = flightBindings(briefing);
+  const essentials = rows.filter(row => row.essential);
   return (
-    <Dialog open={open} onClose={onClose} title="How to play" description="Shoot down the red F-16." className="intro">
-      <ul className="tips">
-        <li>Hard turns bleed speed. Stay near 350 knots.</li>
-        <li>Aim the gunsight ahead of the target. It turns green when you&rsquo;ll hit.</li>
-        {weapons === "fox2" ? <li>Missile inbound: turn toward it, throttle back, drop flares.</li> : null}
-      </ul>
-      <KeyList bindings={[...bindings, ...GAME_KEYS]} />
+    <Dialog open={open} onClose={onClose} title={freeFlight ? "Free flight" : sortie ? "Coastal run" : "Flight controls"}
+      description={freeFlight ? "Open the map for practice targets, rings and runway guidance. Save a checkpoint in the pause menu to fly a section again." :
+        sortie ? "Clear the five coastal objectives, then land and stop on the runway." : undefined} className="intro">
+      <KeyList bindings={essentials} />
+      <details className="brief-keys">
+        <summary>All controls</summary>
+        <KeyList bindings={rows.filter(row => !row.essential)} />
+      </details>
       <div className="dialog-actions">
-        <button className="primary large" onClick={onClose} autoFocus>
-          Start
+        <button className="primary large" onClick={onClose} data-initial-focus>
+          {scheme === "desktop" ? "Start flying" : "Start"}
         </button>
       </div>
     </Dialog>

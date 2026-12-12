@@ -11,12 +11,14 @@ import {
   NOZZLE,
   SURFACES,
   type AeroSpec,
+  type AxisControl,
   type EngineSpec,
   type FlcsSpec,
   type FlightSpec,
   type GunSpec,
   type MissileSpec,
 } from "./config";
+import { F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
@@ -250,6 +252,12 @@ function aero(overrides: Partial<AeroSpec>): AeroSpec {
   return { ...AERO, ...overrides };
 }
 
+// These schedules describe the game aircraft. Hydraulic gearing,
+// damper gains and limited servo travel are estimates in normalized axes.
+function linkage(servoTravel: number, gearingPa: number, damping: number): AxisControl {
+  return {type:"linkage",servoTravel,gearingPa,damping};
+}
+
 function flcs(maxLoadFactor: number, alphaLimitDeg: number, rollRateDegS: number, extra: Partial<FlcsSpec> = {}): FlcsSpec {
   return {
     ...FLCS,
@@ -340,24 +348,28 @@ const MIG29A: Airframe = {
   mass: scaledMass(11_000, 3_380, 0.6, 11.36, 17.32),
   engine: engine(98_800, 162_600, 2.2e-5, 5.9e-5, 0.8),
   aero: aero({
-    clAlpha: 4.1, clMax: 2.02, clMaxAlphaRad: radians(30), clStallFloor: 0.5,
+    cmAlpha:-.60, cmQ:-9.8, cmPitchCommand:1.02,
+    clAlpha: 4.1, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.5,
     cd0: 0.026, inducedK: inducedK(11.36, 38, 0.64), alphaDepartureRad: radians(38),
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 28, 250),
+  flcs: flcs(9, 28, 250, {
+    pitchControl:linkage(.3,9600,.23), rollControl:linkage(.19,8200,.05), yawControl:linkage(.42,14000,.43),
+    slowTrimAlphaRad:radians(13), loadedRollReduction:.36, coordinationGain:.78,
+    pitchRateGain:.32, pitchRateDamping:.09, yawDamperGain:.91,
+  }),
   // The GSh-30-1 is in the root of the left wing-root extension.
   gun: { ...GUNS.gsh301, muzzleOffsetM: [-1.1, 0.12, 2.0] as const },
   missile: "r60m",
   infrared: 1.5,
-  // Measured off the model: nozzle exits and their openings, the canopy,
-  // which runs from 1.8 to 4.9 m forward with its top at 1.72 m, and the
-  // wing's underside, 0.19 m below the datum 4.3 m out.
-  nozzles: [[-0.88, -0.57, -7.44], [0.88, -0.57, -7.44]],
-  nozzleRadiusM: 0.42,
+  // The glass runs 1.81 to 4.56 m forward and rises 1.45 m. The visor
+  // sits below it, on centre. The outboard wing skin sits 0.16 m down.
+  nozzles: [[-0.88, -0.486, -7.174], [0.88, -0.486, -7.174]],
+  nozzleRadiusM: 0.441,
   // Under the outer wing, on a short pylon, nose well ahead of the leading edge.
   rails: pylons(4.3, -3.2, -0.37),
   pylonHeightM: 0.12,
-  cockpitEye: [0, 1.45, 3.2],
+  cockpitEye: [0, 1.241, 3.16],
   // A quarter of the way along the mean aerodynamic chord of the wing that
   // has the MiG's published 38 m² with the model's tip and trailing edge:
   // 3.79 m long, its leading edge 0.69 m behind the origin.
@@ -386,12 +398,17 @@ const FA18C: Airframe = {
   mass: measuredMass(10_400, 4_900, 0.55, HORNET_HARV),
   engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5),
   aero: aero({
-    clAlpha: 4.3, clMax: 2.12, clMaxAlphaRad: radians(36), clStallFloor: 0.7,
+    rateTable:FA18_LOW_SPEED_RATES,
+    cmAlpha:-.21, cmQ:-7.8, cmPitchCommand:1.15,
+    clAlpha: 4.3, clMax: 2.12, clMaxAlphaRad: radians(36), clSeparated: 0.7,
     cd0: 0.0235, waveDragPeak: 0.045, inducedK: inducedK(11.43, 37.16, 0.7),
     alphaDepartureRad: radians(55), betaDepartureRad: radians(26),
   }),
   surfaces: SURFACES,
-  flcs: flcs(7.5, 35, 240),
+  flcs: flcs(7.5, 35, 240, {
+    slowTrimAlphaRad:radians(14), approachRollFraction:.42, approachPitchGain:.7, loadedRollReduction:.43,
+    alphaTrackingGain:3.2, pitchRateGain:.33, yawDamperGain:.95, sideslipGain:2.8,
+  }),
   // The M61 sits on top of the nose, just behind the radome.
   gun: { ...GUNS.m61, ammunition: 578, muzzleOffsetM: [0, 0.55, 6.6] as const },
   missile: "aim9m",
@@ -439,11 +456,17 @@ const F15C: Airframe = {
   mass: scaledMass(12_700, 6_100, 0.5, 13.05, 19.43),
   engine: engine(125_000, 202_000, 2.1e-5, 5.5e-5),
   aero: aero({
+    rateTable:F15_LOW_SPEED_RATES,
+    cmAlpha:-.57, cmQ:-9.1, cmPitchCommand:1.08,
     clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28), cd0: 0.0185,
     inducedK: inducedK(13.05, 56.5, 0.64), alphaDepartureRad: radians(34),
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 27, 205),
+  flcs: flcs(9, 27, 205, {
+    pitchControl:linkage(.4,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(.52,10500,.51),
+    slowTrimAlphaRad:radians(12), approachRollFraction:.63, loadedRollReduction:.42, coordinationGain:.9,
+    pitchRateGain:.31, pitchRateDamping:.08, rollRateGain:.17,
+  }),
   // The M61 is in the root of the right wing, above the intake.
   gun: { ...GUNS.m61, ammunition: 940, muzzleOffsetM: [1.75, 0.1, 0.9] as const },
   missile: "aim9m",
@@ -485,20 +508,23 @@ const SU27S: Airframe = {
   mass: scaledMass(16_380, 9_400, 0.55, 14.7, 21.9),
   engine: engine(149_000, 245_200, 2.1e-5, 5.4e-5),
   aero: aero({
-    clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clStallFloor: 0.55,
+    cmAlpha:-.095, cmQ:-8.2, cmPitchCommand:1.08,
+    clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.55,
     cd0: 0.0225, inducedK: inducedK(14.7, 62, 0.74), alphaDepartureRad: radians(40),
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 26, 180),
+  flcs: flcs(9, 26, 180, {
+    rollControl:linkage(.32,6800,.06), yawControl:linkage(.46,12000,.49),
+    slowTrimAlphaRad:radians(13), approachRollFraction:.64, loadedRollReduction:.38, coordinationGain:.85,
+    pitchRateGain:.36, rollRateGain:.2, alphaTrackingGain:3.3,
+  }),
   // The GSh-30-1 is in the root of the right wing-root extension.
   gun: { ...GUNS.gsh301, muzzleOffsetM: [0.8, 0.5, 4.6] as const },
   missile: "r73",
   infrared: 1.8,
-  // Measured off the model, which `tools/models/jets/su27s.py` builds from the
-  // three-view: nozzle exits and their openings, a seat under the canopy,
-  // and a missile beside each wingtip launcher.
-  nozzles: [[-1.1, -0.1, -9.3], [1.1, -0.1, -9.3]],
-  nozzleRadiusM: 0.45,
+  // Rim centres and clear radius on the Blender model of blue 388.
+  nozzles: [[-1.192, -0.084, -9.335], [1.192, -0.084, -9.335]],
+  nozzleRadiusM: 0.442,
   rails: [
     [-7.47, -0.02, -4.3],
     [7.47, -0.02, -4.3],
@@ -532,24 +558,26 @@ const M2000C: Airframe = {
   mass: scaledMass(7_500, 3_160, 0.6, 9.13, 14.36),
   engine: engine(64_300, 95_100, 2.2e-5, 5.6e-5),
   aero: aero({
-    clAlpha: 2.95, clMax: 1.78, clMaxAlphaRad: radians(31), clStallFloor: 0.6, clZero: 0.02,
+    cmAlpha:.12, cmZero:-.008, cmQ:-6.2, cmPitchCommand:.93,
+    clAlpha: 2.95, clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
     cd0: 0.019, waveDragPeak: 0.022, waveDragSupersonicFloor: 0.014, inducedK: inducedK(9.13, 41, 0.66),
     alphaDepartureRad: radians(38),
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 29, 270),
+  flcs: flcs(9, 29, 270, {
+    slowTrimAlphaRad:radians(15), approachRollFraction:.45, approachPitchGain:.72, loadedRollReduction:.5,
+    alphaTrackingGain:3.35, pitchRateGain:.26, rollRateGain:.15,
+  }),
   // Two DEFA 554s under the intakes; the left one stands for both.
   gun: { ...GUNS.defa554, muzzleOffsetM: [-0.45, -0.18, 1.2] as const },
   missile: "magic2",
   infrared: 1.1,
-  // Measured off the model, which `tools/models/jets/m2000c.py` builds from
-  // the three-view: the nozzle's exit and opening, a seat under the canopy,
-  // and a Magic under each outer wing on a short pylon.
+  // The eye and exhaust follow the pilot and inner lip in the Blender model.
   nozzles: [[0, 0.56, -7.18]],
-  nozzleRadiusM: 0.42,
+  nozzleRadiusM: 0.482,
   rails: pylons(3.3, -3.1, -0.2),
   pylonHeightM: 0.12,
-  cockpitEye: [0, 1.02, 3.0],
+  cockpitEye: [0, 1.157, 3.117],
   // A quarter of the way along the mean aerodynamic chord of the wing with
   // the published 41 m² and the model's tip and trailing edge: 5.53 m long,
   // its leading edge 0.46 m ahead of the origin.
@@ -578,12 +606,17 @@ const F5E: Airframe = {
   mass: scaledMass(4_350, 2_000, 0.6, 8.13, 14.45),
   engine: engine(31_000, 44_400, 2.7e-5, 6.4e-5, 0.7),
   aero: aero({
+    cmAlpha:-.85, cmQ:-11.8, cmPitchCommand:.89,
     clAlpha: 4.4, clMax: 1.78, clMaxAlphaRad: radians(27), cd0: 0.0195,
     waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.28, 0.84),
     alphaDepartureRad: radians(32),
   }),
   surfaces: SURFACES,
-  flcs: flcs(7.3, 26, 240),
+  flcs: flcs(7.3, 26, 240, {
+    pitchControl:linkage(0,10500,.26), rollControl:linkage(0,8900,.035), yawControl:linkage(0,12600,.44),
+    slowTrimAlphaRad:radians(12), approachRollFraction:.65, loadedRollReduction:.32, coordinationGain:.62,
+    pitchRateDamping:.1, yawDamperGain:.72,
+  }),
   // Two M39s in the top of the nose; the left one stands for both.
   gun: { ...GUNS.m39, muzzleOffsetM: [-0.25, 0.33, 4.6] as const },
   missile: "aim9p",
@@ -626,21 +659,23 @@ const JAS39C: Airframe = {
   mass: scaledMass(6_800, 2_400, 0.6, 8.4, 14.1),
   engine: engine(54_000, 80_500, 2.1e-5, 5.3e-5),
   aero: aero({
-    clAlpha: 3.5, clMax: 1.88, clMaxAlphaRad: radians(29), clStallFloor: 0.55,
+    cmAlpha:.15, cmZero:-.01, cmQ:-6.9, cmPitchCommand:1.09,
+    clAlpha: 3.5, clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
     cd0: 0.0205, waveDragPeak: 0.024, waveDragSupersonicFloor: 0.015, inducedK: inducedK(8.4, 25.54, 0.74),
     alphaDepartureRad: radians(36),
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 26, 260),
+  flcs: flcs(9, 26, 260, {
+    slowTrimAlphaRad:radians(13), approachRollFraction:.48, approachPitchGain:.78, loadedRollReduction:.5,
+    alphaTrackingGain:3.85, pitchRateGain:.31, rollRateGain:.18,
+  }),
   // The BK 27 is under the left intake housing.
   gun: { ...GUNS.bk27, muzzleOffsetM: [-0.72, -0.17, 1.2] as const },
   missile: "aim9m",
   infrared: 0.85,
-  // Measured off the model, which `tools/models/jets/jas39c.py` builds from
-  // the three-view: the nozzle's exit and opening, a seat under the canopy,
-  // and a missile beside each tip rail, nose ahead of the tip.
+  // Visual dimensions measured at the exit of the edited Gripen mesh.
   nozzles: [[0, 0.53, -7.24]],
-  nozzleRadiusM: 0.33,
+  nozzleRadiusM: 0.356,
   rails: [
     [-4.13, 0.42, -3.575],
     [4.13, 0.42, -3.575],

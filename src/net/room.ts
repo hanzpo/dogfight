@@ -1,5 +1,5 @@
 import type { AirframeId } from "../sim/airframes";
-import { fox2Merge, neutralMerge } from "../sim/scenario";
+import { duelScenario } from "../sim/scenario";
 import { sanitizeControls } from "../sim/flight-model";
 import { DogfightSimulation } from "../sim/simulation";
 import type { ControlInput, Loadout, ScenarioConfig } from "../sim/types";
@@ -235,7 +235,7 @@ export class MatchRoom {
         this.broadcastLobby();
         break;
       case "weapons":
-        if (!between || player.seat !== this.host) return;
+        if (this.options.quick || !between || player.seat !== this.host) return;
         this.weapons = message.weapons;
         for (const other of this.players.values()) other.ready = false;
         this.broadcastLobby();
@@ -342,7 +342,7 @@ export class MatchRoom {
   }
 
   private startMatch(nowMs: number): void {
-    const base = this.weapons === "fox2" ? fox2Merge : neutralMerge;
+    const base = duelScenario(this.weapons);
     const seed = Math.floor((this.options.seed ?? Math.random)() * 2 ** 31);
     const airframes = Object.fromEntries(SEATS.map((seat) => [seat, this.players.get(seat)?.airframe ?? "f16c"]));
     const scenario = { ...base, ...this.options.scenario, id: `${base.id}-online`, seed, airframes };

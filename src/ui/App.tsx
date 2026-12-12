@@ -1,15 +1,27 @@
-import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { List } from "@phosphor-icons/react";
+import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { unavailable } from "./ScreenUnavailable";
 import { AccountMenu } from "./components/AccountMenu";
-import { GamePage } from "./pages/GamePage";
 import { HomePage } from "./pages/HomePage";
 import { LeaderboardPage } from "./pages/LeaderboardPage";
-import { LivePage } from "./pages/LivePage";
 import { MatchesPage } from "./pages/MatchesPage";
-import { OnlineRoomPage, OnlineStartPage } from "./pages/OnlinePage";
-import { ReplayPage } from "./pages/ReplayPage";
+
+// Keep simulation and multiplayer code off the menu's critical path.
+const GamePage = lazy(() => import("./pages/GamePage").then(page => ({default:page.GamePage})).catch(unavailable));
+const LivePage = lazy(() => import("./pages/LivePage").then(page => ({default:page.LivePage})).catch(unavailable));
+const ReplayPage = lazy(() => import("./pages/ReplayPage").then(page => ({default:page.ReplayPage})).catch(unavailable));
+const OnlineStartPage = lazy(() => import("./pages/OnlinePage").then(page => ({default:page.OnlineStartPage})).catch(unavailable));
+const OnlineRoomPage = lazy(() => import("./pages/OnlinePage").then(page => ({default:page.OnlineRoomPage})).catch(unavailable));
+
+const pages = [
+  ["/", "Hangar"], ["/leaderboard", "Leaderboard"], ["/matches", "Replays"], ["/lab", "Lab"],
+] as const;
 
 export function App() {
+  const navigate = useNavigate();
   const location = useLocation();
+  const home = location.pathname === "/";
   // In flight the screen belongs to the HUD; the pause menu is the way out.
   const inFlight = location.pathname === "/fly" || location.pathname.startsWith("/online");
 
@@ -19,39 +31,39 @@ export function App() {
         Skip to content
       </a>
       {inFlight ? null : (
-        <header className={`topbar${location.pathname === "/" ? " topbar-home" : ""}`}>
+        <header className={`topbar${home ? " topbar-home" : ""}`}>
           <NavLink to="/" className="brand" aria-label="Dogfight, home">
-            <span className="mark" aria-hidden>
-              <svg viewBox="0 0 24 24" width="16" height="16">
-                <path d="M12 2 L14 10 L22 14 L22 16 L14 14 L13.4 19 L16 21 L16 22 L12 21 L8 22 L8 21 L10.6 19 L10 14 L2 16 L2 14 L10 10 Z" fill="currentColor" />
-              </svg>
-            </span>
-            <span>Dogfight</span>
+            Dogfight
           </NavLink>
           <nav className="nav" aria-label="Main">
-            <NavLink to="/" end>
-              Play
-            </NavLink>
-            <NavLink to="/leaderboard">Leaderboard</NavLink>
-            <NavLink to="/matches">Replays</NavLink>
-            <NavLink to="/lab">Lab</NavLink>
-            <AccountMenu />
+            {pages.map(([url,name]) => <NavLink key={url} to={url} end>{name}</NavLink>)}
+            <label>
+              <List size={23} aria-hidden/>
+              <select aria-label="Navigation" value={location.pathname}
+                onChange={e=>navigate(e.target.value)}>
+                {location.pathname.startsWith("/replay") && <option disabled value={location.pathname}>Watching replay</option>}
+                {pages.map(([url,name]) => <option key={url} value={url}>{name}</option>)}
+              </select>
+            </label>
           </nav>
+          <AccountMenu />
         </header>
       )}
 
       <div id="main" tabIndex={-1} className="route">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/fly" element={<GamePage />} />
-          <Route path="/online" element={<OnlineStartPage />} />
-          <Route path="/online/:code" element={<OnlineRoomPage />} />
-          <Route path="/lab" element={<LivePage />} />
-          <Route path="/leaderboard" element={<LeaderboardPage />} />
-          <Route path="/matches" element={<MatchesPage />} />
-          <Route path="/replay" element={<ReplayPage />} />
-          <Route path="/replay/:id" element={<ReplayPage />} />
-        </Routes>
+        <Suspense fallback={<div className="route-loading" role="status">Loading…</div>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/fly" element={<GamePage />} />
+            <Route path="/online" element={<OnlineStartPage />} />
+            <Route path="/online/:code" element={<OnlineRoomPage />} />
+            <Route path="/lab" element={<LivePage />} />
+            <Route path="/leaderboard" element={<LeaderboardPage />} />
+            <Route path="/matches" element={<MatchesPage />} />
+            <Route path="/replay" element={<ReplayPage />} />
+            <Route path="/replay/:id" element={<ReplayPage />} />
+          </Routes>
+        </Suspense>
       </div>
     </>
   );

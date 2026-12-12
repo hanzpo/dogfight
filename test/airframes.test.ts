@@ -30,8 +30,8 @@ function fly(aircraft: AircraftState, seconds: number, controls: Partial<Aircraf
   return { peakG, departed };
 }
 
-// Every jet flies the same control laws on its own numbers; the case that has
-// gone wrong before is a departure in a hard rolling pull at low speed.
+// The same pilot input exercises every control architecture. A low-speed
+// rolling pull has previously caused a departure from controlled flight.
 it.each(AIRFRAME_IDS)("the %s survives a full rolling pull within its g limit", (id) => {
   const frame = AIRFRAMES[id];
   const flown = fly(spawn(id, 180, 3_000), 4, { pitch: 1, roll: 1, throttle: 1 });

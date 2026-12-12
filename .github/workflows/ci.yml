@@ -42,11 +42,6 @@ jobs:
 
       - name: Type-check and build
         run: npm run build
-        env:
-          # Compiled into the page and public by design: the same values are in
-          # wrangler.toml. Without them the deployed site has no sign-in.
-          VITE_SUPABASE_URL: https://gwvlpiadxhmghrnjbrll.supabase.co
-          VITE_SUPABASE_ANON_KEY: sb_publishable_SjQ3x3Ph9SOlAxtzb1XF-A_Lb4ZLolU
 
       - uses: actions/upload-artifact@v4
         with:

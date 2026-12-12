@@ -1,3 +1,5 @@
+import { endView } from "../src/ui/components/FlightEnd";
+import { snapshotFromMatch } from "../src/viewer";
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { contextFromState, resolveTactical } from "../src/agents/autopilot";
@@ -202,6 +204,21 @@ describe("an online match", () => {
       );
       expect(client.lobby?.phase).toBe("finished");
       expect(client.lobby?.last?.winner).toBe("blue-1");
+      const shown = client.displayState()!;
+      expect(endView(shown,client.seat!,false)).toBe(client === b ? "aftermath" : "results");
+      expect(endView(shown,client.seat!,true)).toBe("results");
+      const view = snapshotFromMatch(shown);
+      expect(view.aircraft.find(j => j.id === "red-1")?.loss).toBeDefined();
+      expect(own(shown,client.seat!)!.position).toEqual(own(client.state,client.seat!)!.position);
+    }
+    toFlying(net,room,a,b);
+    for (const client of [a,b]) {
+      const shown = client.displayState()!;
+      expect(endView(shown,client.seat!,false)).toBe("flying");
+      for (const jet of snapshotFromMatch(shown).aircraft) {
+        expect(jet.loss).toBeUndefined();
+        expect(jet.condition).toBeUndefined();
+      }
     }
   });
 

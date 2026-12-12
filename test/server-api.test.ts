@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { neutralMerge } from "../src/sim/scenario";
 import { DogfightSimulation } from "../src/sim/simulation";
@@ -9,21 +10,14 @@ beforeAll(async () => {
   process.env["DOGFIGHT_DB"] = ":memory:";
   process.env["DOGFIGHT_API_TOKEN"] = "test-token";
   process.env["ANTHROPIC_API_KEY"] = "not-a-real-key";
-  process.env["SUPABASE_URL"] = "https://project.test";
-  process.env["SUPABASE_ANON_KEY"] = "anon-key";
   process.env["NODE_ENV"] = "test";
   ({ app } = await import("../server/index"));
 });
 
-function withSignedInUser(id: string, metadata: Record<string, unknown> = {}) {
-  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
-    const url = String(input);
-    if (url.includes("/auth/v1/user")) {
-      return new Response(JSON.stringify({ id, is_anonymous: true, user_metadata: metadata }), { status: 200 });
-    }
-    throw new Error(`unexpected outbound request to ${url}`);
-  });
-  return { authorization: `Bearer ${id.replace(/-/g, "")}${"t".repeat(8)}` };
+async function withSignedInUser() {
+  const response = await post("/api/auth/guest", {});
+  expect(response.status).toBe(200);
+  return { cookie: response.headers.get("set-cookie")!.split(";")[0]! };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -171,7 +165,7 @@ describe("the benchmark API", () => {
   });
 
   it("refuses a claimed win over a model it never flew", async () => {
-    const headers = withSignedInUser("11111111-1111-1111-1111-111111111111");
+    const headers = await withSignedInUser();
     const matchId = await startMatch("jev", headers);
     const response = await post(`/api/live/${matchId}/result`, SAMPLE_RESULT, undefined, headers);
     expect(response.status).toBe(409);
@@ -181,7 +175,7 @@ describe("the benchmark API", () => {
   });
 
   it("records a match against a scripted opponent and ranks the player", async () => {
-    const headers = withSignedInUser("22222222-2222-2222-2222-222222222222", { name: "Ana" });
+    const headers = await withSignedInUser();
     const matchId = await startMatch("basic", headers);
     await flyingTime();
 
@@ -192,10 +186,11 @@ describe("the benchmark API", () => {
     const again = await post(`/api/live/${matchId}/result`, SAMPLE_RESULT, undefined, headers);
     expect(again.status).toBe(409);
 
+    const { account } = await (await app.fetch(new Request("http://localhost/api/me", { headers }))).json();
     const board = await (await app.fetch(new Request("http://localhost/api/leaderboard?kinds=human"))).json();
     expect(
       board.leaderboard.some(
-        (row: { competitorId: string }) => row.competitorId === "human:22222222-2222-2222-2222-222222222222",
+        (row: { competitorId: string }) => row.competitorId === `human:${account.id}`,
       ),
     ).toBe(false);
 
@@ -207,8 +202,23 @@ describe("the benchmark API", () => {
     expect(opponent.rating).toBeLessThan(1500);
   });
 
+  it("keeps a ticket for its owner and commits a multi-part replay exactly once", async () => {
+    const owner = await withSignedInUser();
+    const other = await withSignedInUser();
+    const match = await startMatch("basic", owner);
+    const path = `/api/live/${match}/result`;
+    const replay = JSON.stringify({ frames: randomBytes(600_000).toString("base64") });
+    const result = { ...SAMPLE_RESULT, replay };
+    await flyingTime();
+    expect((await post(path, SAMPLE_RESULT, undefined, other)).status).toBe(409);
+    const responses = await Promise.all([post(path, result, undefined, owner), post(path, result, undefined, owner)]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    const restored = await app.fetch(new Request(`http://localhost/api/matches/${match}/replay`));
+    expect(await restored.text()).toBe(replay);
+  });
+
   it("refuses a scripted match reported sooner than it could have been flown", async () => {
-    const headers = withSignedInUser("44444444-4444-4444-4444-444444444444");
+    const headers = await withSignedInUser();
     const matchId = await startMatch("basic", headers);
     const response = await post(
       `/api/live/${matchId}/result`,
@@ -221,7 +231,7 @@ describe("the benchmark API", () => {
   });
 
   it("records a scripted opponent under one identity whatever the UI calls it", async () => {
-    const headers = withSignedInUser("33333333-3333-3333-3333-333333333333");
+    const headers = await withSignedInUser();
     const matchId = await startMatch("basic", headers);
     await flyingTime();
     await post(`/api/live/${matchId}/result`, SAMPLE_RESULT, undefined, headers);

@@ -2,7 +2,11 @@ import type { AgentAdapter, AgentInfo, ChoiceDistribution, DecisionUsage } from 
 import { AgentTimeoutError, decideWithTimeout, resolveAction, validateDecision } from "../agents/agent";
 import type { AgentAction, TacticalAction } from "../agents/action";
 import { contextFromState, resolveTactical } from "../agents/autopilot";
-import { isDestroyed } from "./damage";
+import { groundLoss, resolveLoss } from "./damage";
+import { hullContact } from "./landing-gear";
+import { bodyAxes } from "./rigid-body";
+import { airframe } from "./airframes";
+import { advanceClock } from "./aircraft";
 import { stepAircraft } from "./flight-model";
 import { fireGun, stepProjectiles } from "./gun";
 import { dispenseFlares, launchMissile, stepFlares, stepMissiles, updateSeeker } from "./missile";
@@ -91,6 +95,7 @@ export interface MatchSummary {
     timeInControlZoneS: number;
     destroyedBy?: string;
     destroyedReason?: string;
+    forfeitReason?: AircraftState["forfeitReason"];
   }>;
   agents: Record<string, AgentStats>;
 }
@@ -202,8 +207,7 @@ export class DogfightSimulation {
           const target = this.state.aircraft.find((candidate) => candidate.id === aircraftId);
           if (target?.alive) {
             if (decision.action.schema === "tactical") {
-              if (decision.action.schema === "tactical") this.standingOrders.set(aircraftId, decision.action);
-              else this.standingOrders.delete(aircraftId);
+              this.standingOrders.set(aircraftId, decision.action);
             } else {
               this.standingOrders.delete(aircraftId);
               target.commandedControls = resolveAction(decision.action, observation);
@@ -281,10 +285,17 @@ export class DogfightSimulation {
     const dt = this.config.fixedDt;
     const eventCount = this.state.events.length;
     this.flyStandingOrders();
+    advanceClock(this.state,dt);
 
+    // Advance every airframe to the same instant before resolving any
+    // interaction. No aircraft sees the other one a tick in the past.
     for (const aircraft of this.state.aircraft) {
+      stepAircraft(aircraft,dt);
+      this.trackAircraft(aircraft,dt);
+    }
+    for (const aircraft of this.state.aircraft) {
+      if (!aircraft.alive || aircraft.forfeitReason) continue;
       const ammoBefore = aircraft.ammo;
-      stepAircraft(aircraft, dt);
       fireGun(this.state, aircraft, dt, this.rng, () => this.projectileId++);
       this.scoring.get(aircraft.id)!.roundsFired += ammoBefore - aircraft.ammo;
       updateSeeker(this.state, aircraft, this.missileRng);
@@ -292,7 +303,6 @@ export class DogfightSimulation {
         this.scoring.get(aircraft.id)!.missilesFired += 1;
       }
       dispenseFlares(this.state, aircraft, dt, () => this.storeId++);
-      this.trackAircraft(aircraft, dt);
     }
 
     stepProjectiles(this.state, dt, this.rng);
@@ -303,8 +313,6 @@ export class DogfightSimulation {
     }
     this.trackPositionalScore(dt);
 
-    this.state.time += dt;
-    this.state.tick += 1;
     this.finishIfNeeded();
     return this.state;
   }
@@ -327,30 +335,24 @@ export class DogfightSimulation {
       this.state.events.push({ time: this.state.time, type: "bingo-fuel", actorId: aircraft.id });
     }
 
-    if (aircraft.position.y <= terrainHeight(aircraft.position.x, aircraft.position.z)) {
-      this.destroy(aircraft, "terrain impact");
-      this.state.events.push({ time: this.state.time, type: "ground-impact", actorId: aircraft.id });
+    if (resolveLoss(this.state,aircraft)) return;
+    if (aircraft.heightAboveGroundM <= airframe(aircraft.airframe).geometry.lengthM &&
+        hullContact(aircraft,bodyAxes(aircraft.orientation),terrainHeight)) {
+      groundLoss(this.state,aircraft);
       return;
     }
 
     book.belowDeckFor = aircraft.heightAboveGroundM < this.config.hardDeckAglM ? book.belowDeckFor + dt : 0;
     if (book.belowDeckFor > BOUNDARY_GRACE_S) {
-      this.destroy(aircraft, "hard deck violation");
+      aircraft.forfeitReason = "hard deck violation";
       return;
     }
 
     const distance = Math.hypot(aircraft.position.x, aircraft.position.z);
     book.outsideArenaFor = distance > this.config.arenaRadiusM ? book.outsideArenaFor + dt : 0;
     if (book.outsideArenaFor > BOUNDARY_GRACE_S) {
-      this.destroy(aircraft, "left the arena");
+      aircraft.forfeitReason = "left the arena";
     }
-  }
-
-  private destroy(aircraft: AircraftState, reason: string): void {
-    aircraft.alive = false;
-    aircraft.destroyedReason = reason;
-    aircraft.damage.integrity = 0;
-    aircraft.health = 0;
   }
 
   private trackPositionalScore(dt: number): void {
@@ -379,14 +381,6 @@ export class DogfightSimulation {
   }
 
   private finishIfNeeded(): void {
-    for (const aircraft of this.state.aircraft) {
-      if (!aircraft.alive || !isDestroyed(aircraft.damage)) continue;
-      // Damage that kills a moment after the hit -- a fire, a fuel leak -- is still that weapon's kill.
-      this.destroy(aircraft, aircraft.damage.pilotIncapacitated ? "pilot incapacitated" : "airframe destroyed");
-      aircraft.destroyedWeapon = aircraft.lastHit;
-      aircraft.destroyedBy = aircraft.lastHit?.by;
-    }
-
     const spent = this.overBudget();
     if (spent) {
       this.state.finished = true;
@@ -395,11 +389,14 @@ export class DogfightSimulation {
       return;
     }
 
-    const alive = this.state.aircraft.filter((aircraft) => aircraft.alive);
-    if (alive.length <= 1) {
+    const competing = this.state.aircraft.filter(aircraft => aircraft.alive && !aircraft.forfeitReason);
+    if (competing.length <= 1) {
       this.state.finished = true;
-      this.state.winnerId = alive[0]?.id;
-      this.state.finishReason = alive.length === 1 ? "opponent destroyed" : "mutual destruction";
+      this.state.winnerId = competing[0]?.id;
+      const forfeit = this.state.aircraft.some(aircraft => aircraft.forfeitReason);
+      this.state.finishReason = forfeit
+        ? (competing.length ? "opponent forfeited" : "both aircraft out")
+        : (competing.length ? "opponent destroyed" : "mutual destruction");
       return;
     }
 
@@ -555,6 +552,7 @@ export class DogfightSimulation {
           timeInControlZoneS: score.timeInControlZoneS,
           destroyedBy: aircraft.destroyedBy,
           destroyedReason: aircraft.destroyedReason,
+          forfeitReason: aircraft.forfeitReason,
         };
       }),
       agents: this.agentStats(),

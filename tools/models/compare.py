@@ -5,9 +5,9 @@ Lays a model's silhouettes over its reference three-view.
 
 Needs Pillow and NumPy. Each view of the reference is cut out, turned so
 the nose points left, and filled into a silhouette; the drawing's scale
-comes from the published length over the top view's extent, and the same
-scale holds for all three views. The model's silhouette from `build.py
---views` is scaled to match and slid to where it overlaps best.
+comes from the published length over the top view's extent, with an optional
+front-view span correction. The model's silhouette from `studio/audit.py
+-- --views` is scaled to match and slid to where it overlaps best.
 
 Writes `<jet>-<view>-overlay.png` (grey where both agree, red where only
 the model is, blue where only the drawing is) and prints how well each
@@ -138,7 +138,9 @@ def main():
     fitted = {}
     for view in ("top", "side", "front"):
         image, reference, ignore = references[view]
-        model = model_view(views_dir, jet, view, scale)
+        # The Su-27 drawing enlarges the front view (1540 px span vs 1442 px above).
+        view_scale = config[view].get("span_scale", 1.0)
+        model = model_view(views_dir, jet, view, scale * view_scale)
         # First guess: the model's extent on the drawing's.
         ref_left, ref_right = extent(reference & ~ignore, 0)
         ref_top, ref_bottom = extent(reference & ~ignore, 1)

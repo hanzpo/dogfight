@@ -1,45 +1,316 @@
 # Aircraft models
 
-The Mirage 2000C, Gripen C, Su-27S and F-5E are built here, in Blender, from
-numbers measured off a reference three-view. The other four came from a
-modeller as finished `.glb` files.
+The editable source for all eight aircraft is [studio/aircraft.blend](studio/aircraft.blend).
+Each collection contains one aircraft. Enable the collection you want to edit in the
+Outliner and hide the others. For aircraft with alignment guides, enable the matching
+`REF` collection and check the three orthographic views. The reference
+objects stay out of the game exports.
+All livery images are packed into the file.
 
-Each jet is a handful of closed parts in `jets/<id>.py`: lofted bodies
-(fuselage, canopy, intakes, nozzles, probes) and lifting surfaces. `jetkit.py`
-fuses them with an exact boolean union into one closed airframe, so no part
-pokes through another and no seam is left open. It then shades the result
-smooth, keeping the real edges sharp.
+## Check and export
+
+Run from the repository root. These commands use Blender 5 in background mode.
+The audit triangulates an inspection copy and checks for degenerate faces, bad
+edges, inconsistent winding and intersections within each connected component.
+Before welding, it checks every render triangle for collapsed bevels and verifies
+that each corner normal lies within 60° of the geometric normal. A separate
+[test](../../test/aircraft-normals.test.ts) checks the same angle bound on the
+shipped files using the game's glTF loader. On thin surfaces, mark the perimeter
+and root seams sharp where the two sides would otherwise share shading.
+The cockpit lining has an open rim. The cockpit, seat and pilot must all
+clear the canopy glass. The audit checks these triangles in world space
+before export. Separate mesh parts such as the helmet and visor can overlap.
+In the neutral pose, the audit also checks that each shell connects to the
+largest shell through a chain of intersecting surfaces. The check uses world
+space so it includes separate control surfaces with their own pivots. For the
+F-15C, Su-27S and MiG-29A the audit repeats that check at all 103 brake positions.
+The main panel, sleeve and ram must clear the fuselage, the sleeve and ram
+must stay connected and neither may cut through the panel. The smaller
+attachment fittings may intersect. The MiG has two panels, each with
+two parallel struts. Each rod must slide through exactly one sleeve. The
+two panels must clear one another. Check the remaining clearances in the
+viewer, especially around the canopy and exhausts.
 
 ```sh
 BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
-$BLENDER -b --python tools/models/build.py -- su27s --views /tmp/views   # public/aircraft/su27s.glb, checks/su27s.json
-python tools/models/compare.py su27s /tmp/views --profiles               # needs Pillow and NumPy
+MASTER=tools/models/studio/aircraft.blend
+"$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/audit.py
+"$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/export.py
+node tools/models/previews.mjs
+npm test
 ```
 
-- `checks/<id>.json` must show one component and nothing else: no non-manifold
-  or open edges, no degenerate faces, no coincident vertices, and no face whose
-  normal points inward (tested by casting a ray from every face).
-- `compare.py` turns the drawing's views into silhouettes, scales them by the
-  published length, and lays the model over them:
-  - It writes an overlay image per view: grey where the two agree, red where
-    only the model is, blue where only the drawing is.
-  - It prints an overlap score per view, and a table of width, top and bottom
-    at every half metre.
-  - The top and side views of every jet overlap 0.93–0.98. The front views
-    score lower, because the drawings show stores and landing gear, and
-    because the Su-27's front view is drawn at a different scale.
-- Parts that meet must cross at an angle or stay clear of each other. Surfaces
-  that nearly touch or lie in the same plane are the one thing an exact union
-  cannot fuse cleanly.
+Pass aircraft IDs after `--` for a partial Blender export. Use the same IDs
+after the script name for partial paint and preview builds. A complete
+single-aircraft paint update looks like this.
 
-The game's numbers for each jet (nozzles, rails, cockpit, gun, hit volumes,
-centre of gravity) are measured off its model and live in
-`src/sim/airframes.ts`. `test/asset.test.ts` checks them against the file.
+```sh
+node tools/models/studio/livery.mjs f16c
+"$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/reload_paint.py -- f16c
+"$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/audit.py
+"$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/export.py -- f16c
+node tools/models/previews.mjs f16c
+```
+
+The exporter bakes local shading on the assembled aircraft using 96 short
+hemisphere rays per sample. On larger triangles it also fits the shade to
+three interior samples so a covered root does not darken an entire wing.
+Clear glazing, cockpit vertex paint and the moving speedbrake stay separate.
+The temporary colour layer is removed after export. The exported GLB uses
+8-bit shading, 16-bit texture coordinates and [16-bit normals](https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_mesh_quantization/README.md).
+Positions, indices, cockpit colours and livery images keep their original precision.
+
+Export replaces the matching public GLBs. The earlier `build.py` pipeline
+recreates the original base meshes of four jets and overwrites those exports.
+Use the studio file to preserve the mesh edits, UVs, materials and markings.
+
+### Paint
+
+Edit the vector artwork in `studio/livery.mjs` and regenerate only when changing
+the paint. Run the following commands before the checks above. Repacking saves
+the Blender file, including the new 2048 × 2048 textures. The artwork and
+thumbnail scripts require Playwright Chromium.
+
+```sh
+node tools/models/studio/livery.mjs
+"$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/reload_paint.py
+```
+
+### Drawing comparisons
+
+```sh
+"$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/audit.py -- --views
+for jet in f5e jas39c su27s m2000c; do
+  uv run --with pillow --with numpy python tools/models/compare.py "$jet" artifacts/studio
+done
+```
+
+The overlay PNGs show agreement in grey, extra model area in red and extra
+drawing area in blue. These scores measure silhouette overlap at the fitted
+position. They do not measure paint accuracy or fidelity to a particular aircraft.
+
+| Aircraft | Top | Side | Front |
+| --- | ---: | ---: | ---: |
+| F-5E | 96.8% | 96.7% | 75.6% |
+| Gripen C | 96.8% | 96.2% | 85.7% |
+| Su-27S | 95.8% | 94.1% | 54.3% |
+| Mirage 2000C | 97.9% | 93.4% | 73.3% |
+
+The front views include small features, external loads and landing gear absent
+from the game models. The Su-27 drawing uses a separate front-view scale. Even
+with the span correction in `references/su27s.json`, its canopy and centre
+section still differ. Inspect those regions against photos as well.
+
+### Visual sources
+
+The game uses original artwork. Some liveries combine colours and markings
+from different aircraft. The display references include simulator screenshots
+and show general typography and composition.
+
+| Aircraft | Exterior | Cockpit or display |
+| --- | --- | --- |
+| F-5E | [Camouflage](https://www.tapatalk.com/groups/hyperscale/f-5e-tiger-ii-bien-hoa-ab-south-vietnam-1974-t541063.html) | [Cockpit photo](https://aviationsmilitaires.net/v3/galleries/photos/5990/) |
+| MiG-29A | [Profile](https://commons.wikimedia.org/wiki/File%3AMikoyan-Gurevich_MiG-29A_%289-12A%29%2C_Czechoslovakia_-_Air_Force_AN0704750.jpg) | [Simulator](https://forum.dcs.world/topic/124007-mig-29-6dof-cockpit-in-dcs-15/page/5/) |
+| JAS 39C | [Markings](https://www.fhs.se/en/swedish-defence-university/stories/2019-06-20-why-are-swedish-fighter-jets-gray.html) | [Saab](https://www.saab.com/products/gripen-c-series) |
+| Su-27S | [Rear view](https://www.europeanairshows.co.uk/aviation-anniversaries/may/sukhoi-su-27-first-flight) | [Simulator](https://forum.dcs.world/topic/102296-search-layout-pics-of-su-27amp33-cockpit/) |
+| F-16C | [Fin](https://www.f-16.net/g3/f-16-photos/album38/album64/88-0419_005) | [Simulator](https://ameblo.jp/taka424-24/entry-12625538037.html) |
+| F-15C | [Profile](https://www.planespotters.net/photo/1800892/79-0053-united-states-air-force-mcdonnell-douglas-f-15c-eagle) | [Simulator](https://forum.dcs.world/topic/165401-f-15-flap-extensionretraction-problem/) |
+| F/A-18C | [Airshow](https://www.airtattoo.com/the-airshow/aircraft-and-pilots/aircraft-updates/aircraft-2026/mcdonnell-douglas-fa-18c-hornet/) | [Simulator](https://www.aerofly.com/features/aircraft/f18/) |
+| Mirage 2000C | [Markings](https://www.planespotters.net/photo/1769517/2-ey-armee-de-lair-french-air-force-dassault-mirage-2000c) | [Simulator](https://forums.mudspike.com/t/dcs-world-mirage-2000-c-the-hunter-is-here/1338) |
+
+Additional views include the [F-5 aggressor](https://theclio.com/entry/101299),
+[Gripen 39223](https://www.planespotters.net/photo/1350698/39223-swedish-air-force-saab-jas-39c-gripen) and the
+[Swedish airshow banked view](https://www.jn-photo.se/Air-Show-Reviews/2016/Flygdagarna-2016).
+
+The JAS 39C follows the fin numerals, grey nose and canopy of 39223 above.
+Compare the [head-on photograph](https://www.targeta.co.uk/lulea_2020.htm)
+for the intake openings and canard roots, and the
+[overhead view](https://www.airtattoo.com/the-airshow/aircraft-and-pilots/aircraft-updates/aircraft-2026/saab-jas-39c-gripen/)
+for the size and orientation of the [low-visibility crowns](https://commons.wikimedia.org/wiki/File:Roundel_of_Sweden_%E2%80%93_Low_Visibility.svg).
+The [exhaust detail](https://www.flying-tigers.co.uk/2018/saab-jas-39-gripen-aviation-72-updates-and-air-commander-latest-announcement/)
+shows the finish and dark notches at the panel edges. These share one image with
+the paint. Keep the upper left corner of the top view free for the recessed
+intakes, titanium and fairings. Fine service lettering and weathering are approximate.
+The [canard detail](https://commons.wikimedia.org/wiki/File:Saab_JAS_39_Gripen_Canard.jpg)
+shows the stepped inner edge and bearing on a two-seater. Use 39223 for
+the single-seat cockpit and intake markings. Keep both foreplanes on the
+nose section, with their pivots in the cutouts in the intake fairings.
+Their pitch animation reverses the tailplane motion. Travel and mixing
+are visual estimates based on the game's control state.
+
+The Su-27S wears the blue 388 scheme from Le Bourget in 1989. Compare the
+[canopy, nose lettering and rear views](https://ipms.nl/walkarounds/walkaround-jets/walkaround-sukhoi-flanker)
+with the [close-ups from the show](https://b-domke.de/AviationImages/Flanker.html),
+especially the different tips on the [two](https://b-domke.de/AviationImages/Flanker/0977.html)
+[fins](https://b-domke.de/AviationImages/Flanker/0980.html). The red stars face
+outward. Separate UV islands cover the inner fin faces, the recessed inlets
+and the metal exhaust panels. The fixed [tail fairings](https://b-domke.de/AviationImages/Flanker/0974.html)
+use the strip above the forebody in the side view, next to the wingtip
+parts. Check the seam at full travel in both directions. Use the
+[front photograph](https://asian-defence-news.blogspot.com/2016/10/russian-air-force-su-27-in-lipetsk-air.html)
+to check the cant of the inlets and the [display photos](https://www.europeanairshows.co.uk/performers/ukrainian-air-force-su-27-flanker-display-team)
+to check the dorsal panel outline. Compare the raised brake with the
+[rear view](https://vpk.name/images/i881563.html) and
+[underside details](https://pikabu.ru/story/o_vizualnyikh_razlichiyakh_istrebiteley_semeystva_su27_5133292).
+These show other airframes. The panel travel of 53° is a visual estimate,
+as are small stencils and heat discolouration.
+
+The MiG-29A follows Blue 10 at Farnborough in 1988. Check the
+[profile](https://b-domke.de/AviationImages/Fulcrum/0624.html),
+[canopy](https://b-domke.de/AviationImages/Fulcrum/0625.html),
+[inlet shape](https://b-domke.de/AviationImages/Fulcrum/0635.html)
+and [fin markings](https://b-domke.de/AviationImages/Fulcrum/0637.html).
+The white numerals and red stars appear on the outer fin faces only.
+Compare the [plan and profile drawings](https://www.eduard.com/out/media/1157.pdf#page=9)
+with the [view from above](https://commons.wikimedia.org/wiki/File:Polish_MiG-29_Fulcrum.jpg).
+Use the [rear view](https://www.flugzeug-bild.de/bild/militaerflugzeuge~mig~mig-29/70319/triebwerk-und-seitenleitwerk-der-polnischen-mig-29.html)
+and [raised and lowered brake panels](https://www.mycity-military.com/slika.php?slika=139754_52461480_MIG-29+AIR+BRAKE.jpg)
+for the split opening around the fixed centre housing. The last three
+photographs show other aircraft. The angles, fine stencils and weathering
+are estimates. The recesses and metal bands share the paint atlas.
+
+The Mirage 2000C follows [2-EY, no. 42 at Orange](https://www.planespotters.net/photo/1769517/2-ey-armee-de-lair-french-air-force-dassault-mirage-2000c).
+Compare the [front quarter at Albacete](https://commons.wikimedia.org/wiki/File:FRA_Mirage_2000,_Albacete_AFB,_Spain,_NATO_Trident_Juncture_15_(22721915166).jpg)
+for the intake shoulders and canopy. The [view from above](https://commons.wikimedia.org/wiki/File:Mirage_2000C_in-flight.jpg)
+and [Luc Colin's walkaround](http://www.primeportal.net/hangar/luc_colin3/mirage_2000c_french_af/)
+show other aircraft. See photos 16, 19, 20 and 23 for the exhaust plates,
+wing markings, scoops and fin fairing. The recess and plating use the
+corners of the main livery. The starboard insignia, minor stencils and
+weathering are interpretations. The three-view shows an open canopy and
+omits the refuelling probe. In photos
+[19](https://data3.primeportal.net/hangar/luc_colin3/mirage_2000c_french_af/images/mirage_2000c_french_af_19_of_64.jpg)
+and [20](https://data3.primeportal.net/hangar/luc_colin3/mirage_2000c_french_af/images/mirage_2000c_french_af_20_of_64.jpg)
+the walkway dashes stop at the elevons and the stencils face aft.
+The two panels on each wing share an origin and a local Blender
+`hingeAxis` vector. Export converts it to glTF coordinates. The viewer
+mixes pitch and roll from the simulated actuators as a visual estimate.
+The mesh audit clips the triangles at the joint and checks for contact
+on either side of the cut throughout travel.
+
+The F-16C, F-15C, F/A-18C, MiG-29A, Su-27S and F-5E have separate all-moving
+tailplanes. Place each object's origin in its root rib and apply scale
+and rotation before export. On the F-5E the two halves move together
+in pitch. Check the root against the [display aircraft](https://www.ydn.com.tw/tw/News/ugC_News_Detail.aspx?ID=634612)
+and [Meiringen photographs](https://www.targeta.co.uk/meiringen_2005.htm).
+The other jets mix the simulated pitch and roll positions in aircraft
+coordinates. The roll contribution is a visual estimate. Compare the
+landing silhouettes of the
+[F-16C](https://www.f-16.net/g3/f-16-photos/album38/album68/89-2076),
+[F-15C](https://abpic.co.uk/pictures/view/1773673),
+[F/A-18C](https://blog.livedoor.jp/koyapop01/archives/56927160.html)
+and [MiG-29A](https://commons.wikimedia.org/wiki/File%3AMikoyan-Gurevich_MiG-29A_%289-12A%29%2C_Czechoslovakia_-_Air_Force_AN0704750.jpg).
+Blender checks each half-degree of travel from −25° to +25° against
+the fixed airframe. The [viewer tests](../../test/flight-surfaces.test.ts)
+compare moving vertices before and after damage and check replay seeks.
+
+### Studio guides
+
+The F-16C, F/A-18C, F-15C and MiG-29A guides are original sketches for comparing
+proportions. Their source links are also saved on the corresponding
+Blender collections. Perspective, configuration and focal length vary.
+
+For the F-16C, check the [profile](https://skywarriors-gallery.com/usaf%2036fs-f16-10.html),
+[canopy and pilot](https://www.dvidshub.net/image/8482522/edwards-afb-50th-anniversary-f-16-fighting-falcon-flies-over-desert-southern-california), [plan view](https://www.dvidshub.net/image/8321255/f-16-viper-demonstration-team-attends-2024-heritage-flight-training-course),
+[front view](https://www.dvidshub.net/image/9514727/allied-aircraft-train-during-red-flag-nellis-26-1) and [exhaust](https://www.dvidshub.net/image/8392265/balikatan-24-13th-fighter-squadron-maritime-strike).
+The [older three-view](https://commons.wikimedia.org/wiki/File:General_Dynamics_F-16_Fighting_Falcon_3-view_line_drawing.svg) has a different fin and wingtip
+outline. The chequers, crest and block lettering follow this
+[close-up of the Hill fin](https://www.f-16.net/g3/f-16-photos/album38/album64/88-0419_005).
+
+The F/A-18C follows 164251, AC 301, photographed at Leeuwarden in 1995.
+Compare the [profile](https://www.flickr.com/photos/109661044%40N07/50548097398)
+and [forward quarter](https://www.flickr.com/photos/109661044%40N07/50548826516/)
+for the fin code, canopy frame, nose and squadron markings. The
+[three-view](https://www.aviastar.org/air/usa/mcdonnel_hornet.php) gives the
+general planform. Check the [head-on photo](https://www.fle-photography.com/fotos/2024-1/aviatik-5/militaerflugplatz-emmen),
+[underside](https://koyapop01.livedoor.blog/archives/2018-07.html) and
+[exhausts and stowed hook](https://www.simmentalzeitung.ch/Simmental/St-Stephan/Uebungen-mit-FA-18-Jets-als-Hoehepunkt-42133.html)
+for details that are hard to see in the profile.
+The [Axalp underside photographs](https://www.fulldiscaviation.com/stories/axalp-21)
+show the hinge fairings and outer wing panels. Both ailerons use the
+model's own canted axes. The Hornet faces the opposite direction in
+Blender, so both the audit and viewer check the pivots in aircraft
+coordinates. Deflection is a visual estimate from the simulated roll
+actuator. Each outboard underside has its own UV island, and the two
+inboard panels share a third island.
+
+The F-5E wears the black 53 with a yellow outline from these two
+[profile](https://commons.wikimedia.org/wiki/File:527th_Tactical_Fighter_Training_Aggressor_Squadron_-_Northrop_F-5E_Tiger_II_-_74-01553.jpg)
+and [rear quarter](https://commons.wikimedia.org/wiki/File:Northup_F-5E_74-1553.jpg)
+photos of Alconbury 74-1553. The two sides have separate texture islands so
+the serial and nose code read forwards on both. The camouflage continues
+around the spine and fin. The wing pattern and unphotographed side are
+approximations. The [formation photograph](https://commons.wikimedia.org/wiki/File:Three_F-5E_Tiger_II_from_527th_Tactical_Fighter_Training_Aggressor_Squadron.jpg)
+shows another scheme with red numbers. Check the intake lips, fin and
+tapered metal fairings against the [Swiss side views](https://www.targeta.co.uk/meiringen_2005.htm)
+and [underside at Axalp](https://www.flying-wings.com/airshows/axalp-fliegerschiessen-airshow-shooting-swiss-2017/).
+
+The Tiger's ailerons sit between the inboard flap and a fixed tip. Compare
+the [three-view](https://commons.wikimedia.org/wiki/File:Northrop_F-5E_Tiger_II_3-view.svg)
+and the [underside](https://aerospaceweb.org/aircraft/fighter/f5/f5_10.jpg).
+Both moving skins have closed ribs and a local `hingeAxis`. The animation
+follows roll independently from the tail and stays with the parent wing
+through damage and playback. Hinge locations and travel are estimates.
+
+On the F-5E, F-15C and F-16C check the star and bars on the port upper
+and starboard lower wings against the
+[Air Force marking history](https://media.defense.gov/2011/Mar/07/2001329906/-1/-1/0/Worman%20Evolution%20Markings.pdf#page=32).
+The marking on the lower wing has its own patch of the 2048 sheet.
+Keep its UV island aligned with the square texels of `wingPatches` in
+`studio/livery.mjs` when changing the wing. The plain belly strip has
+too little resolution across the span for small painted details.
+
+For the F-15C, check the [profile](https://www.aviationsmilitaires.net/v2/base/view/Model/445.html),
+[plan view](https://drawingdatabase.com/mcdonnell-douglas-f-15-eagle/) and
+[brake photos](http://www.clubhyper.com/reference/f15cspeedbrake/F-15_SpeedBrake.htm).
+The Lakenheath markings follow [86-0154 in formation](https://commons.wikimedia.org/wiki/File:493rd_Fighter_Squadron_supports_Bomber_Task_Force_(6141683).jpg)
+and [a close-up of its fin](https://commons.wikimedia.org/wiki/File:86-0154_LN_F-15C_Eagle_(4542952203).jpg).
+The LN codes and serials use separate outer islands. The two caps have
+different sections, so the ground contact check uses each cap independently.
+Compare the [rear view](https://www.dvidshub.net/image/5209424/raf-lakenheath-f-15-operations)
+and [underside of 86-0156](https://commons.wikimedia.org/wiki/File:20210803_F-15C_Eagle_Tail_86-0156_RAF_Lakenheath-1.jpg)
+for the clipped wing tips, intakes and metalwork. The upper camouflage is
+an approximation based on [other Lakenheath Eagles](https://aviationweek.com/defense/budget-policy-operations/usaf-ends-f-15cd-operations-europe).
+
+### HUD lettering
+
+The three original stroke alphabets are drawn in [lettering.py](../hud/lettering.py).
+Run `uv run tools/hud/lettering.py` from the repository root to rebuild the
+WOFF2 files. The game uses a darker green than the photographed light to
+retain contrast over sunlit terrain without adding shadows. The Gripen
+composition also uses this [cockpit view](https://faq-fra.aviatechno.net/militaire/gripen.php)
+and [runway photograph](https://forum.warthunder.com/t/saaf-jas-39c-technical-data-and-discussion/51757?page=231)
+for visual reference. The game lettering and displays are interpretations.
+
+## Airfield
+
+[apron.svg](apron.svg) is the original texture sheet for the airfield. The
+[mesh](../../src/viewer/apron.ts) uses pixel coordinates measured from its
+upper left corner. Keep the gutters around the individual panels so filtered
+texture samples stay inside the right panel. Rasterize the sheet at 1024 by
+1024, then export it as lossless WebP. With resvg and cwebp installed, run
+
+```sh
+resvg tools/models/apron.svg /tmp/apron.png
+cwebp -z 9 /tmp/apron.png -o src/viewer/apron.webp
+```
+
+The [St. John's and Savannah photographs](https://aircrafthangardoors.com/wp-content/uploads/2025/08/Spec-Dor-Catalogue-A4.pdf#page=11)
+show sliding leaves, windows, numbered side pockets and tracks.
+The [Barkley Regional Airport photos B-20 and B-21](https://www.faa.gov/sites/faa.gov/files/PAH%20ATCT%20Final%20EA%2008April2025signed.pdf#page=76)
+show the tapered control cab, deck rails and smaller adjoining building.
+The fictional field combines those details at its own scale.
+
+Run `npm run check:viewer` to compare all three baked shadow channels
+against the actual shapes viewed from the sun. The mesh tests cover the
+folds, roofline and door openings.
 
 ## Icons
 
-The hangar's aircraft icons are traced from the models themselves, all at one
-scale:
+Regenerate the hangar thumbnails after changing a model or its paint. Run
+`node tools/models/previews.mjs` from the repository root with Playwright
+Chromium installed. It writes transparent WebP images to `public/previews/`.
+
+The lobby uses vector silhouettes traced from the same models at one scale.
 
 ```sh
 $BLENDER -b --python tools/models/icons.py -- /tmp/icons f16c=public/F16_Clean.glb fa18c=public/aircraft/fa18c.glb@180 ...

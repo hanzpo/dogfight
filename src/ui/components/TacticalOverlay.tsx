@@ -1,3 +1,7 @@
+import { forwardView, leadLayout, visibleMark } from "../cueLayout";
+import { airAction, airPrimary } from "../flightCues";
+import type { PilotInput } from "../input/pilot-input";
+import { applyHudStyle } from "../hudStyles";
 import { useEffect, useRef, type RefObject } from "react";
 import { airframe, missileSpec } from "../../sim/airframes";
 import { bodyAxes } from "../../sim/flight-model";
@@ -9,21 +13,27 @@ import { radians } from "../../math";
 import { clamp } from "../../math";
 
 export function TacticalOverlay({
+  pilot,
   stateRef,
   viewerRef,
   followId,
 }: {
+  pilot?: PilotInput;
   stateRef: RefObject<MatchState | undefined>;
   viewerRef: RefObject<DogfightViewer | undefined>;
   followId: string;
 }) {
   const root = useRef<SVGSVGElement>(null);
+  const lead = useRef<SVGGElement>(null);
+  const leadRing = useRef<SVGGElement>(null);
+  const leadLine = useRef<SVGPathElement>(null);
   const reticle = useRef<SVGGElement>(null);
   const reticleRing = useRef<SVGCircleElement>(null);
   const targetBox = useRef<SVGGElement>(null);
   const boxRect = useRef<SVGRectElement>(null);
   const rangeLabel = useRef<SVGTextElement>(null);
   const arrow = useRef<SVGGElement>(null);
+  const triggerLabel = useRef<SVGTextElement>(null);
   const shootCue = useRef<SVGGElement>(null);
   const seekerCircle = useRef<SVGCircleElement>(null);
   const lockDiamond = useRef<SVGGElement>(null);
@@ -49,6 +59,7 @@ export function TacticalOverlay({
 
       if (!own.alive || !bandit.alive) {
         for (const element of [
+          lead.current,
           reticle.current,
           targetBox.current,
           arrow.current,
@@ -63,6 +74,7 @@ export function TacticalOverlay({
 
       const range = own.position.distanceTo(bandit.position);
       const jet = airframe(own.airframe);
+      applyHudStyle(svg, jet.id);
       const gun = jet.gun;
       const solution = solveGunsight({
         position: own.position,
@@ -74,15 +86,38 @@ export function TacticalOverlay({
         gun,
       });
 
-      const impact = bulletImpactPoint(own.position, own.velocity, own.orientation, range, gun);
-      const aim = viewer.project(impact);
+      const gunActive = airPrimary(own, pilot) === "gun";
+      const target = viewer.project(bandit.position);
+      const screenTarget = visibleMark(target, width, height, 2);
+      const onScreen = !!screenTarget;
+      const canHit = gunActive && wouldConnect(solution, gun) && own.ammo > 0;
+      const half = clamp(Math.atan2(16, Math.max(range, 1)) / radians(viewer.camera.fov) * height, 11, 220);
+      // Render the game's existing sight solution in the same projection as
+      // the aircraft. Nothing in the HUD writes back to the simulation.
+      const assisted = pilot?.settings.showLead !== false && gunActive && own.ammo > 0 &&
+        solution.inLethalRange && forwardView(viewer.viewMode);
+      const mark = assisted && screenTarget
+        ? visibleMark(viewer.project(own.position.clone().addScaledVector(solution.direction, range)), width, height, 17)
+        : undefined;
+      const cue = mark && screenTarget ? leadLayout(screenTarget, mark, half) : undefined;
+      if (cue) {
+        show(lead.current);
+        leadRing.current?.setAttribute("transform", cue.centre);
+        leadLine.current?.setAttribute("d", cue.path);
+      } else hide(lead.current);
+
+      // In the assisted display the movable lead symbol carries the offset.
+      // Keep the stick reference steady so it isn't counted a second time.
+      const point = mark ? own.position.clone().addScaledVector(bodyAxes(own.orientation).nose, range)
+        : bulletImpactPoint(own.position, own.velocity, own.orientation, range, gun);
+      const aim = viewer.project(point);
       const aimX = aim.x * width;
       const aimY = aim.y * height;
-      if (aim.behind) {
+      if (!visibleMark(aim, width, height, 0) || !gunActive || !own.ammo) {
         hide(reticle.current);
       } else {
         show(reticle.current);
-        reticle.current?.setAttribute("transform", `translate(${aimX.toFixed(1)} ${aimY.toFixed(1)})`);
+        reticle.current?.setAttribute("transform", 'translate(' + aimX.toFixed(1) + ' ' + aimY.toFixed(1) + ')');
         const spreadRadians = Math.atan2(hitThresholdM(range, gun), Math.max(range, 1));
         const fieldOfView = radians(viewer.camera.fov);
         const radius = clamp((spreadRadians / fieldOfView) * height, 6, 140);
@@ -96,15 +131,15 @@ export function TacticalOverlay({
        */
       const drawSeeker = () => {
         const seeker = own.seeker;
-        if (own.stores.missiles <= 0 || seeker.tone === "off") {
+        if (own.stores.missiles <= 0 || seeker.tone === "off" || canHit || (gunActive && seeker.tone !== "lock")) {
           hide(seekerCircle.current);
           hide(lockDiamond.current);
           return;
         }
         if (seeker.tone === "lock") {
           hide(seekerCircle.current);
-          const locked = viewer.project(bandit.position);
-          if (locked.behind) {
+          const locked = target;
+          if (!onScreen || cue) {
             hide(lockDiamond.current);
             return;
           }
@@ -116,9 +151,13 @@ export function TacticalOverlay({
           const zone = missileLaunchZone(own, bandit);
           const inRange = range >= zone.minM && range <= zone.maxM;
           if (lockLabel.current) {
-            const label = inRange ? "SHOOT" : range > zone.maxM ? "LOCK · OUT OF RANGE" : "LOCK · TOO CLOSE";
+            const ready = inRange && own.stores.launchCooldownS <= 0;
+            const key = airAction(pilot, gunActive);
+            const label = own.stores.launchCooldownS > 0 ? "WAIT" :
+              ready ? (key ? key + "  MSL" : "MSL") : range > zone.maxM ? "LONG" : "CLOSE";
             if (lockLabel.current.textContent !== label) lockLabel.current.textContent = label;
-            lockLabel.current.setAttribute("class", inRange ? "lock-label in-range" : "lock-label");
+            lockLabel.current.setAttribute("class", ready ? "lock-label in-range" : "lock-label");
+            lockLabel.current.setAttribute("y", locked.y * height < 42 ? "36" : "-22");
           }
           return;
         }
@@ -139,23 +178,20 @@ export function TacticalOverlay({
         seekerCircle.current?.setAttribute("class", `seeker-circle ${seeker.tone}`);
       };
 
-      const target = viewer.project(bandit.position);
-      const onScreen = !target.behind && target.x > 0 && target.x < 1 && target.y > 0 && target.y < 1;
       const targetX = target.x * width;
       const targetY = target.y * height;
 
       if (onScreen) {
         show(targetBox.current);
         hide(arrow.current);
-        const apparent = Math.atan2(16, Math.max(range, 1));
-        const fieldOfView = radians(viewer.camera.fov);
-        const half = clamp((apparent / fieldOfView) * height, 11, 220);
         boxRect.current?.setAttribute("x", (-half).toFixed(1));
         boxRect.current?.setAttribute("y", (-half).toFixed(1));
         boxRect.current?.setAttribute("width", (half * 2).toFixed(1));
         boxRect.current?.setAttribute("height", (half * 2).toFixed(1));
         targetBox.current?.setAttribute("transform", `translate(${targetX.toFixed(1)} ${targetY.toFixed(1)})`);
-        rangeLabel.current?.setAttribute("x", (half + 6).toFixed(1));
+        const left = targetX + half + 84 > width || (!!cue?.labelLeft && targetX > half + 84);
+        rangeLabel.current?.setAttribute("text-anchor", left ? "end" : "start");
+        rangeLabel.current?.setAttribute("x", ((left ? -1 : 1) * (half + 6)).toFixed(1));
         rangeLabel.current?.setAttribute("y", (half + 4).toFixed(1));
         if (rangeLabel.current) {
           rangeLabel.current.textContent =
@@ -176,53 +212,65 @@ export function TacticalOverlay({
 
       drawSeeker();
 
-      const canHit = wouldConnect(solution, gun) && own.ammo > 0;
-      if (canHit) {
+      if (canHit && onScreen && !aim.behind) {
+        if (triggerLabel.current) {
+          const label = airAction(pilot, false) || "GUN";
+          if (triggerLabel.current.textContent !== label) triggerLabel.current.textContent = label;
+        }
         show(shootCue.current);
         const onScreenAim =
           !aim.behind && aimX > 30 && aimX < width - 30 && aimY > 70 && aimY < height - 130;
         const cueX = onScreenAim ? aimX : width / 2;
         const cueY = onScreenAim ? aimY - 46 : height * 0.74;
         shootCue.current?.setAttribute("transform", `translate(${cueX.toFixed(1)} ${cueY.toFixed(1)})`);
-        reticleRing.current?.setAttribute("stroke", "var(--shoot)");
+        reticleRing.current?.setAttribute("stroke-width", "2");
       } else {
         hide(shootCue.current);
-        reticleRing.current?.setAttribute("stroke", "var(--hud)");
+        reticleRing.current?.removeAttribute("stroke-width");
       }
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [stateRef, viewerRef, followId]);
+  }, [stateRef, viewerRef, followId, pilot]);
 
   return (
     <svg ref={root} className="tactical" aria-hidden>
+      <g ref={lead} className="lead-guide" visibility="hidden">
+        <path ref={leadLine} strokeDasharray="3 4" />
+        <g ref={leadRing}>
+          <circle className="lead-ring" pathLength="100" r="8" />
+          <path d="M-13 0H-7M7 0H13M0 -13V-8" />
+          <circle r="1.5" className="lead-dot" />
+        </g>
+      </g>
       <g ref={reticle} className="reticle" visibility="hidden">
-        <circle ref={reticleRing} r="26" />
+        <circle className="reticle-ring" pathLength="100" ref={reticleRing} r="26" />
         <circle className="pip" r="1.6" />
       </g>
 
       <g ref={targetBox} className="target-box" visibility="hidden">
-        <rect ref={boxRect} x="-18" y="-18" width="36" height="36" />
+        <rect pathLength="100" ref={boxRect} x="-18" y="-18" width="36" height="36" />
         <text ref={rangeLabel} y="33">
           0 M
         </text>
       </g>
 
       <g ref={arrow} className="bandit-arrow" visibility="hidden">
-        <path d="M -9 -7 L 0 0 L -9 7" />
+        <path />
       </g>
 
       <circle ref={seekerCircle} className="seeker-circle" r="40" visibility="hidden" />
 
       <g ref={lockDiamond} className="lock-diamond" visibility="hidden">
-        <path d="M 0 -14 L 14 0 L 0 14 L -14 0 Z" />
+        <path />
         <text ref={lockLabel} className="lock-label" y="-20" textAnchor="middle">
           LOCK
         </text>
       </g>
 
       <g ref={shootCue} className="shoot-cue" visibility="hidden">
-        <text textAnchor="middle">SHOOT</text>
+        <path className="cue-frame" />
+        <text ref={triggerLabel} textAnchor="middle">GUN</text>
       </g>
     </svg>
   );

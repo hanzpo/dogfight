@@ -116,8 +116,12 @@ describe("dogfight simulation", () => {
     const blue = sim.state.aircraft[0]!;
     blue.position.x = neutralMerge.arenaRadiusM + 5_000;
     for (let i = 0; i < 120 * 6; i += 1) sim.step();
-    expect(blue.alive).toBe(false);
-    expect(blue.destroyedReason).toBe("left the arena");
+    expect(blue.alive).toBe(true);
+    expect(blue.forfeitReason).toBe("left the arena");
+    expect(blue.destroyedReason).toBeUndefined();
+    expect(blue.damage.integrity).toBe(1);
+    expect(sim.state.winnerId).toBe("red-1");
+    expect(sim.state.finishReason).toBe("opponent forfeited");
   });
 
   it("generates reproducible scenario variants that differ from each other", () => {

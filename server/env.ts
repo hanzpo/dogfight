@@ -33,9 +33,6 @@ export const env = {
   typesafeModel: process.env["TYPESAFE_MODEL"] ?? "jev-latest",
   typesafeUrl: process.env["TYPESAFE_URL"] ?? "https://api.typesafe.ai/v1/systemone",
 
-  supabaseUrl: process.env["SUPABASE_URL"],
-  supabaseServiceRoleKey: process.env["SUPABASE_SERVICE_ROLE_KEY"],
-  supabaseAnonKey: process.env["SUPABASE_ANON_KEY"],
 
   liveMatchMinimumDecisions: Number(process.env["DOGFIGHT_LIVE_MIN_DECISIONS"] ?? 8),
   liveMatchesPerDay: Number(process.env["DOGFIGHT_LIVE_MATCHES_PER_DAY"] ?? 60),
@@ -70,7 +67,6 @@ export function redactSecrets(text: string, ...extra: Array<string | undefined>)
     env.anthropicApiKey,
     env.openaiApiKey,
     env.typesafeApiKey,
-    env.supabaseServiceRoleKey,
     env.apiToken,
   ];
   for (const secret of secrets) {

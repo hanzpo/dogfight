@@ -1,4 +1,8 @@
 import { radians } from "../math";
+import { F16_LOW_SPEED_RATES } from "./f16-rates";
+
+export const FLIGHT_HZ = 120;
+export const FLIGHT_DT = 1 / FLIGHT_HZ;
 
 export const GEOMETRY = {
   wingAreaM2: 27.87,
@@ -55,15 +59,17 @@ export const AERO = {
   clZero: 0.09,
   clMaxAlphaRad: radians(27),
   clMax: 1.95,
-  clStallFloor: 0.42,
+  clSeparated: 0.42,
   cd0: 0.0215,
   inducedK: 0.1235,
-  cdSeparation: 0.85,
+  cdBroadside: 1.5,
   waveDragOnsetMach: 0.86,
   waveDragPeakMach: 1.08,
   waveDragPeak: 0.0345,
   waveDragSupersonicFloor: 0.0205,
   cyBeta: -1.05,
+  // Body-axis force increments per nondimensional rotation rate.
+  cxQ: 0, cyP: 0, cyR: 0, czQ: 0,
   cmZero: 0.02,
   cmAlpha: -0.34,
   cmQ: -5.2,
@@ -91,15 +97,32 @@ export const SURFACES = {
   rudderRateRadS: radians(120),
 } as const;
 
+/** A linkage carries pilot input directly. An optional series servo
+ * can add a bounded correction. A command channel has full authority. */
+export type AxisControl =
+  | { readonly type: "command" }
+  | { readonly type: "linkage"; readonly servoTravel: number; readonly gearingPa: number; readonly damping: number };
+
 export const FLCS = {
+  pitchControl: { type:"command" } as AxisControl,
+  rollControl: { type:"command" } as AxisControl,
+  yawControl: { type:"command" } as AxisControl,
   maxLoadFactor: 9.0,
   minLoadFactor: -3.0,
   alphaLimitRad: radians(25),
   maxRollRateRadS: radians(308),
   rollAlphaFadeStartRad: radians(15),
+  // Approximate authority schedules. The flight controller commands
+  // surfaces only. Travel, rate limits and air loads act independently.
+  slowTrimAlphaRad: radians(12),
+  approachRollFraction: .52,
+  approachPitchGain: .84,
+  loadedRollReduction: .55,
+  coordinationGain: 1,
   pitchRateGain: 0.28,
   pitchRateDamping: 0.06,
   alphaTrackingGain: 3.6,
+  loadFeedbackGain: 2.6,
   alphaIntegralGain: 0.55,
   alphaIntegralLimitRad: radians(4),
   negativeAlphaLimitFraction: 0.5,
@@ -227,7 +250,15 @@ type Numbers<T> = { readonly [K in keyof T]: Widen<T[K]> };
 export type GeometrySpec = Numbers<typeof GEOMETRY>;
 export type MassSpec = Numbers<typeof MASS>;
 export type EngineSpec = Numbers<typeof ENGINE>;
-export type AeroSpec = Numbers<typeof AERO>;
+type RateSample = readonly [
+  alphaDeg:number, cxQ:number, cyP:number, cyR:number, czQ:number,
+  clP:number, clR:number, cmQ:number, cnP:number, cnR:number,
+];
+export interface RateTable {
+  readonly fullThroughMach: number;
+  readonly rows: readonly [RateSample, RateSample, ...RateSample[]];
+}
+export type AeroSpec = Numbers<typeof AERO> & { readonly rateTable?: RateTable };
 export type SurfaceSpec = Numbers<typeof SURFACES>;
 export type FlcsSpec = Numbers<typeof FLCS>;
 export type GunSpec = Numbers<typeof GUN>;
@@ -247,7 +278,7 @@ export const F16_FLIGHT: FlightSpec = {
   geometry: GEOMETRY,
   mass: MASS,
   engine: ENGINE,
-  aero: AERO,
+  aero: { ...AERO, rateTable:F16_LOW_SPEED_RATES },
   surfaces: SURFACES,
   flcs: FLCS,
 };

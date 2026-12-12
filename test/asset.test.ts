@@ -1,8 +1,16 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { AirframeDamage } from "../src/viewer/airframe-damage";
+import type { ViewerAircraft } from "../src/viewer/types";
+import { AirframeSections } from "../src/viewer/fracture";
+import { SECTIONS, type Section } from "../src/sim/structure";
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, Triangle, Vector3 } from "three";
+import { ConvexHull } from "three/examples/jsm/math/ConvexHull.js";
+import { GEAR_LAYOUT, wheelStations } from "../src/sim/gear-geometry";
 import { NOZZLE } from "../src/sim/config";
 import { AIRFRAMES, fromModel, type Airframe } from "../src/sim/airframes";
-import { hitVolumesFor } from "../src/sim/damage";
+import { contactProbes } from "../src/sim/landing-gear";
+import { createDamageState, hitVolumesFor } from "../src/sim/damage";
 
 interface Primitive {
   name: string;
@@ -263,9 +271,213 @@ function slice(mesh: ReturnType<typeof modelMesh>, at: number, axis: 0 | 1 | 2 =
   return out;
 }
 
+// Maximum distance to the convex hull, in metres. A linear functional
+// (signed clearance above a plane) has the same extrema on a mesh as on
+// its convex hull. By Cauchy-Schwarz the two directed distances bound
+// clearance error for every pitch and bank, including inverted attitudes.
+function maxGap(from: Vector3[], to: Vector3[]) {
+  const hull = new ConvexHull().setFromPoints(to);
+  const faces = hull.faces.map(({edge}) => new Triangle(
+    edge.vertex.point, edge.next.vertex.point, edge.prev.vertex.point,
+  ));
+  const closest = new Vector3();
+  let worst = 0;
+  for (const p of from) {
+    if (hull.containsPoint(p)) continue;
+    let d = Infinity;
+    for (const f of faces) d = Math.min(d, p.distanceToSquared(f.closestPointToPoint(p, closest)));
+    worst = Math.max(worst, d);
+  }
+  return Math.sqrt(worst);
+}
+
 describe.each([AIRFRAMES.f16c, AIRFRAMES.fa18c, AIRFRAMES.f15c, AIRFRAMES.mig29a, AIRFRAMES.f5e, AIRFRAMES.su27s, AIRFRAMES.m2000c, AIRFRAMES.jas39c])("the $name model, calibrated", (frame) => {
   const mesh = modelMesh(frame);
   const vertices = mesh.vertices;
+
+  function skinMesh() {
+    const geo = new BufferGeometry();
+    geo.setAttribute("position", new Float32BufferAttribute(vertices.flatMap(([x,y,z]) => [-x,y,z]),3));
+    geo.setIndex(mesh.triangles.flat());
+    geo.computeVertexNormals();
+    const skin = new Mesh(geo, new MeshStandardMaterial({name:"Airframe paint"}));
+    skin.position.set(frame.cg[0],-frame.cg[1],-frame.cg[2]);
+    return skin;
+  }
+
+  it("keeps every square metre of the aircraft through a breakup", () => {
+    const skin = skinMesh();
+    const geo = skin.geometry;
+    const area = (g: BufferGeometry) => {
+      const p = g.getAttribute("position");
+      const t = new Triangle();
+      let total = 0;
+      for (let i=0; i<(g.index?.count ?? p.count); i+=3) {
+        t.a.fromBufferAttribute(p,g.index?.getX(i) ?? i);
+        t.b.fromBufferAttribute(p,g.index?.getX(i+1) ?? i+1);
+        t.c.fromBufferAttribute(p,g.index?.getX(i+2) ?? i+2);
+        total += t.getArea();
+      }
+      return total;
+    };
+    const pristine = area(geo);
+    const pieces = new AirframeSections(skin, frame, true);
+    expect(pieces.prepare(0)).toBe(false);
+    expect(pieces.root.parent).toBe(null);
+    expect(skin.visible).toBe(true);
+    expect(pieces.prepare(Infinity)).toBe(true);
+    let all = 0;
+    expect(pieces.parts.size).toBe(SECTIONS.length + frame.placeholder.fins - 1);
+    expect(pieces.parts.has("finRight")).toBe(frame.placeholder.fins === 2);
+    for (const part of pieces.parts.keys()) {
+      const group = pieces.parts.get(part)!;
+      expect(group,part).toBeDefined();
+      if (part !== "body") {
+        const anchor = pieces.joints.get(part)!;
+        expect(anchor,part + " should have a measured fracture contour").toBeDefined();
+        expect(anchor.length()).toBeLessThan(frame.geometry.lengthM);
+        if (part === "left" || part === "right") {
+          expect(Math.sign(anchor.x)).toBe(Math.sign(group.position.x));
+          expect(Math.abs(anchor.x)).toBeLessThan(Math.abs(group.position.x));
+        }
+      }
+      let surface = 0;
+      const local = new Vector3(), original = new Vector3();
+      let worst = 0;
+      for (const m of group.children) {
+        if (!(m instanceof Mesh) || !m.visible) continue;
+        surface += area(m.geometry);
+        const points = m.geometry.getAttribute("position");
+        const skinPoints = m.geometry.getAttribute("skinPoint");
+        expect(skinPoints.count).toBe(points.count);
+        for (let i=0; i<points.count; i++) {
+          local.fromBufferAttribute(points,i).add(group.position);
+          original.fromBufferAttribute(skinPoints,i).applyMatrix4(skin.matrix);
+          worst = Math.max(worst,local.distanceTo(original));
+        }
+      }
+      expect(worst, "Material coordinates must remain fixed to the original skin").toBeLessThan(2e-6);
+      expect(surface).toBeGreaterThan(.1);
+      all += surface;
+      pieces.scorch(part,1);
+    }
+    for (const name of ["left","right","aft","nose"] as const) {
+      pieces.expose(name);
+      expect(pieces.parts.get(name)!.children.some(m => m.userData["cut"] && m.visible),name).toBe(true);
+    }
+    expect(Math.abs(all/pristine-1)).toBeLessThan(1e-5);
+    expect(pieces.parts.get("left")!.position.x).toBeGreaterThan(0);
+    expect(pieces.parts.get("right")!.position.x).toBeLessThan(0);
+    pieces.dispose();
+    expect(skin.geometry.hasAttribute("color")).toBe(false);
+    expect(skin.material.vertexColors).toBe(false);
+    expect(area(geo)).toBe(pristine);
+  });
+
+  it("bounds airframe contact error against any plane to 5 cm", () => {
+    const points = vertices.map(([x,y,z]) => new Vector3(x-frame.cg[0], y-frame.cg[1], z-frame.cg[2]));
+    const probes = GEAR_LAYOUT[frame.id].probes.map(p => new Vector3(...p));
+    // No part of the airframe can reach more than 5 cm beyond the probes.
+    expect(maxGap(points, probes)).toBeLessThan(.05);
+    // Conversely each individual probe has an actual mesh vertex within 5 cm.
+    for (const p of probes) expect(points.some(v => p.distanceTo(v) < .05)).toBe(true);
+  });
+
+  it("bounds contact error to 5 cm in all seven damaged configurations", () => {
+    const pieces = new AirframeSections(skinMesh(), frame);
+    const bit: Partial<Record<Section,number>> = {left:1,right:2,fin:4,finRight:4};
+    const regions = [...pieces.parts].flatMap(([name,part]) => {
+      return part.children.map(face => {
+        const points: Vector3[] = [];
+        const cut = face.userData["cut"] as Section | undefined;
+        const a = (face as Mesh).geometry.getAttribute("position");
+        for (let i=0; i<a.count; i++) {
+          const p = new Vector3().fromBufferAttribute(a,i).add(part.position);
+          p.x *= -1;
+          points.push(p);
+        }
+        return {flag:bit[name] ?? 0, visibleWhen:cut ? bit[cut] ?? 0 : -1,points};
+      });
+    });
+    for (let mask=1; mask<8; mask++) {
+      const damage = createDamageState();
+      if (mask & 1) damage.subsystems["left-wing"] = 0;
+      if (mask & 2) damage.subsystems["right-wing"] = 0;
+      if (mask & 4) damage.subsystems.tail = 0;
+      const points = regions.filter(r => !(mask & r.flag) && (mask & r.visibleWhen)).flatMap(r => r.points);
+      const probes = contactProbes(frame,damage).map(p => new Vector3(...p));
+      const label = frame.id + " missing mask " + mask;
+      expect(maxGap(points,probes),label).toBeLessThan(.05);
+      for (const p of probes) expect(points.some(v => p.distanceToSquared(v) < .05**2),label).toBe(true);
+    }
+    pieces.dispose();
+  });
+
+  it("settles every visible piece on an inclined plane without penetration", () => {
+    const floor = (x:number,z:number) => 120 + .1*x + .021*z;
+    const world = new Group(), jet = new Group();
+    const skin = skinMesh();
+    jet.add(skin);
+    world.add(jet);
+    jet.position.set(0,1200,0);
+    const crash: ViewerAircraft = {
+      id:"blue-1", airframe:frame.id, team:"blue", alive:false, loss:"breakup",
+      velocity:[0,0,205],angularVelocity:[.05,.01,0],position:[0,1200,0],orientation:[0,0,0,1],
+      integrity:0, condition:[.79,.12,.2,.34,.44,.7,1.1,.39],
+    };
+    const render = new AirframeDamage(jet,world,crash,0,floor);
+    for (let i=0; i<=60*30; i++) render.update(crash,i/30,true);
+    world.updateMatrixWorld(true);
+    expect(render.impactTime).toBeDefined();
+    expect(render.separated.size).toBeGreaterThan(2);
+    for (const piece of [...render.separated.values(),render.wreck!]) {
+      expect(piece.velocity.lengthSq()).toBe(0);
+      expect(piece.spin.lengthSq()).toBe(0);
+    }
+    for (const [name,part] of render.sections.parts) {
+      let gap = Infinity;
+      const point = new Vector3();
+      for (const child of part.children) {
+        if (!(child instanceof Mesh) || !child.visible) continue;
+        const pos = child.geometry.getAttribute("position");
+        for (let i=0; i<pos.count; i++) {
+          point.fromBufferAttribute(pos,i).applyMatrix4(child.matrixWorld);
+          gap = Math.min(gap,point.y - floor(point.x,point.z));
+        }
+      }
+      expect(gap,name).toBeGreaterThan(-1e-6);
+      if (render.separated.has(name)) expect(gap,name).toBeLessThan(1e-6);
+    }
+    render.dispose();
+    expect(world.children).toEqual([jet]);
+    expect(jet.children).toEqual([skin]);
+    expect(skin.visible).toBe(true);
+  });
+
+  it("anchors each deployed strut inside the model", () => {
+    for (const wheel of wheelStations(frame.id)) {
+      const x = frame.cg[0] + wheel.mountRight;
+      const z = frame.cg[2] + wheel.forward;
+      const up = frame.cg[1] + wheel.mountUp;
+      // Intersect a vertical line with each triangle in the x,z projection.
+      let bottom = Infinity;
+      let top = -Infinity;
+      for (const [i, j, k] of mesh.triangles) {
+        const a = vertices[i]!, b = vertices[j]!, c = vertices[k]!;
+        const bx = b[0]-a[0], bz = b[2]-a[2], cx = c[0]-a[0], cz = c[2]-a[2];
+        const det = bx*cz - bz*cx;
+        if (Math.abs(det) < 1e-10) continue;
+        const u = ((x-a[0])*cz - (z-a[2])*cx) / det;
+        const v = ((z-a[2])*bx - (x-a[0])*bz) / det;
+        if (u < 0 || v < 0 || u + v > 1) continue;
+        const y = a[1] + u*(b[1]-a[1]) + v*(c[1]-a[1]);
+        bottom = Math.min(bottom, y);
+        top = Math.max(top, y);
+      }
+      expect(up).toBeGreaterThan(bottom);
+      expect(up).toBeLessThan(top);
+    }
+  });
 
   it("has its centre of gravity inside the wing's root chord", () => {
     // The inner wing panel, clear of the fuselage and its strakes, near the

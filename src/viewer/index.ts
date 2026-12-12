@@ -1,21 +1,41 @@
+import { CourseEffects } from "./course-effects";
+import { copyItem } from "../sim/flight-items";
+import { DamageTrail, leakSource } from "./damage-trail";
+import { AdaptiveResolution, type FlightPixels } from "./resolution";
+import { frameHangar, hangarFov, hangarHeading, hangarViewport, hangarPixelRatio, type HangarCrop } from "./hangar";
+import { FIT, hangarControls } from "./hangar-controls";
+import { batchRigid } from "./static-batch";
+import { mountFlightSurfaces, type SurfacePose } from "./flight-surfaces";
+import { mountSpeedbrake } from "./speedbrake";
+import { AirframeSections } from "./fracture";
+import { AirframeDamage } from "./airframe-damage";
+import { condition, lossKind } from "../sim/damage";
+import { Airfield } from "./airfield";
+import { apronShadow } from "./apron-shadow";
+import { runwayMaps } from "./runway-paint";
+import { fieldElevation, groundAt } from "../sim/airfield";
+import { destination } from "../sim/sortie";
+import { finishAircraft } from "./finish";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { airframe, fromModel, type Airframe, type AirframeId } from "../sim/airframes";
+import { Exhaust } from "./exhaust";
 import { buildPlaceholder } from "./placeholder";
+import { CloudRenderer, SCENERY, SUN_DIRECTION } from "./clouds";
 import { AIM9_LENGTH_M, aim9Materials, createAim9 } from "./aim9";
 import {
-  SEA_LEVEL_M,
   TERRAIN_CHUNKS,
   TERRAIN_CHUNK_SEGMENTS,
   TERRAIN_EXTENT_M,
-  elevationNormal,
   terrainElevation,
   terrainHeight,
 } from "../sim/terrain";
-import { fractal } from "../sim/noise";
+import { landscape } from "./landscape";
+import { landGeometry } from "./terrain-geometry";
+import { skyMaterial } from "./sky";
 import { TRACER_TRAIL_SECONDS } from "../sim/tracer";
-import { CameraDirector } from "./cameras";
+import { CameraDirector, mountCameraTarget } from "./cameras";
 import type { ViewMode } from "./cameras";
 import type { ViewerAircraft, ViewerBurst, ViewerSnapshot } from "./types";
 import type { MatchState, SimEvent } from "../sim/types";
@@ -45,12 +65,31 @@ export function snapshotFromMatch(
   const impacts: Array<[number, number, number]> = [];
   const fresh = events.slice(sinceEventIndex);
   for (const event of fresh) {
-    if (event.type !== "hit" && event.type !== "kill" && event.type !== "ground-impact") continue;
+    if (event.type !== "scene-impact" && event.type !== "hit" && event.type !== "kill" && event.type !== "ground-impact") continue;
+    if (state.sortie && event.type === "ground-impact") continue;
+    if (event.position) {
+      impacts.push([...event.position]);
+      continue;
+    }
     const target = byId.get(event.targetId ?? event.actorId ?? "");
     if (target) impacts.push(target.position.toArray() as [number, number, number]);
   }
   return {
     time: state.time,
+    sortie: state.sortie && {
+      ...state.sortie,
+      freeFlight: state.sortie.freeFlight && {...state.sortie.freeFlight},
+      compression: state.sortie.compression.slice(),
+      rimSpeed: state.sortie.rimSpeed.slice(),
+      wheelAngle: state.sortie.wheelAngle.slice(),
+      items: state.sortie.items.map(copyItem),
+      vehicles: state.sortie.vehicles.map(v => ({...v})),
+      stores: {
+        ...state.sortie.stores,
+        slots: [...state.sortie.stores.slots], remaining: [...state.sortie.stores.remaining],
+      },
+      particles: state.sortie.particles.map(copyItem),
+    },
     aircraft: state.aircraft.map((aircraft) => ({
       id: aircraft.id,
       team: aircraft.team,
@@ -60,6 +99,13 @@ export function snapshotFromMatch(
       alive: aircraft.alive,
       afterburner: aircraft.engine.afterburner,
       integrity: aircraft.damage.integrity,
+      fuelKg: aircraft.engine.fuelKg,
+      condition: condition(aircraft.damage),
+      loss: lossKind(aircraft),
+      disabled: !aircraft.alive && aircraft.damage.pilotIncapacitated ? aircraft : undefined,
+      velocity: aircraft.velocity.toArray(),
+      angularVelocity: aircraft.angularVelocity.toArray(),
+      surfaces: { pitch: aircraft.flcs.pitch, roll: aircraft.flcs.roll, yaw: aircraft.flcs.yaw },
       rails: railsLoaded(aircraft.stores.missileStations, aircraft.stores.missiles),
     })),
     tracers: state.projectiles.slice(-MAX_TRACERS).map((shot) => {
@@ -93,7 +139,7 @@ export function railsLoaded(stations: number, remaining: number): boolean[] {
  * is where the simulation's position is: the jet then turns about the point
  * it really turns about.
  */
-function aboutCentreOfGravity(frame: Airframe, model: THREE.Object3D): THREE.Group {
+export function aboutCentreOfGravity(frame: Airframe, model: THREE.Object3D): THREE.Group {
   const group = new THREE.Group();
   model.position.copy(modelPoint(frame.cg).negate());
   group.add(model);
@@ -107,6 +153,42 @@ function modelPoint([right, up, nose]: readonly [number, number, number]): THREE
   return new THREE.Vector3(-right, up, nose);
 }
 
+// Keep references to the parts when cloning a jet. Looking them up by
+// name every frame walks through the entire airframe and damaged skin.
+export function mountWingDetails(mesh: THREE.Object3D, frame: Airframe, template: THREE.Object3D) {
+  const parts = frame.rails.map((mount, i) => {
+    const carried = template.clone(true);
+    carried.name = `rail-${i}`;
+    carried.position.copy(modelPoint(fromModel(frame, mount)));
+    carried.visible = false;
+    mesh.add(carried);
+    let carrier: THREE.Mesh | undefined;
+    if (frame.pylonHeightM) {
+      const height = frame.pylonHeightM + 0.04;
+      carrier = new THREE.Mesh(new THREE.BoxGeometry(0.08, height, 1.6), PYLON_MATERIAL);
+      carrier.name = "carrier";
+      carrier.position.copy(carried.position);
+      carrier.position.y += 0.05 + height / 2;
+      carrier.position.z += 0.1;
+      carrier.visible = false;
+      mesh.add(carrier);
+    }
+    const side: "left" | "right" = mount[0] < 0 ? "left" : "right";
+    return { carried, carrier, side };
+  });
+
+  // The array length records which mounts were fitted at the start. An
+  // empty array means clean wings. A false entry leaves its mount visible.
+  return (rails: readonly boolean[] | undefined, separated?: { has(side: "left" | "right"): boolean }) => {
+    for (let i = 0; i < parts.length; ++i) {
+      const { carried, carrier, side } = parts[i]!;
+      const fitted = i < (rails?.length ?? 0) && !separated?.has(side);
+      if (carrier) carrier.visible = fitted;
+      carried.visible = fitted && rails?.[i] === true;
+    }
+  };
+}
+
 export function burstsFrom(events: MatchState["events"]): ViewerBurst[] {
   const bursts: ViewerBurst[] = [];
   for (const event of events) {
@@ -117,30 +199,6 @@ export function burstsFrom(events: MatchState["events"]): ViewerBurst[] {
     }
   }
   return bursts;
-}
-
-/** A tiling sheet of soft blobs, thin enough to fly through. */
-function cloudTexture(size = 512): THREE.Texture {
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d")!;
-  const image = context.createImageData(size, size);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const density = Math.max(0, fractal((x / size) * 4, (y / size) * 4, 5, 4) - 0.42) / 0.58;
-      const index = (y * size + x) * 4;
-      image.data[index] = 255;
-      image.data[index + 1] = 255;
-      image.data[index + 2] = 255;
-      image.data[index + 3] = Math.min(255, Math.round(density * 300));
-    }
-  }
-  context.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  return texture;
 }
 
 function makePuffTexture(): THREE.Texture {
@@ -160,17 +218,12 @@ function makePuffTexture(): THREE.Texture {
 
 const MAX_TRACERS = 420;
 
-const RENDER_SCALE_RAISE_MS = 17.5;
-const RENDER_SCALE_DROP_MS = 26;
-
 function pinnedRenderScale(): number | undefined {
   if (typeof location === "undefined") return undefined;
   const raw = new URLSearchParams(location.search).get("render-scale");
   const value = raw === null ? Number.NaN : Number(raw);
   return Number.isFinite(value) && value > 0 && value <= 1 ? value : undefined;
 }
-
-const PLUME_LENGTH_M = 7;
 
 /** Smoke is laid by distance, not by frame, so a slow frame rate leaves no gaps. */
 const SMOKE_SPACING_M = 9;
@@ -185,13 +238,34 @@ export class DogfightViewer {
   readonly camera = new THREE.PerspectiveCamera(55, 1, 0.3, 400_000);
   readonly controls: OrbitControls;
   private readonly director: CameraDirector;
+  private readonly clouds: CloudRenderer;
+  private readonly ground: ReturnType<typeof landscape>;
+  private preview = false;
+  private stage?: HTMLElement;
+  private reducedMotion?: MediaQueryList;
+  private stageWidth = 0;
+  private stageHeight = 0;
+  private readonly crop: HangarCrop = { view: FIT, offsetX: 0, offsetY: 0 };
+  private clearInspection?: () => void;
+  private bearing = 1.02;
+  private elevation = .165;
+  private readonly dragEvents = new AbortController();
+  private lastStill?: ViewerSnapshot;
+  private readonly damage = new Map<string,AirframeDamage>();
+  private readonly prepared = new Map<string,AirframeSections>();
+  private aftermathClock?: { previous: number; elapsed: number };
+  private readonly cameraTargets = new WeakMap<THREE.Object3D, ReturnType<typeof mountCameraTarget>>();
+  private readonly wingDetails = new WeakMap<THREE.Object3D, ReturnType<typeof mountWingDetails>>();
+  private readonly surfaces = new WeakMap<THREE.Object3D, SurfacePose>();
+  private readonly speedbrakes = new WeakMap<THREE.Object3D, (ticks: number) => void>();
   private readonly aircraftMeshes = new Map<string, THREE.Object3D>();
   private readonly tracerGeometry = new THREE.BufferGeometry();
   private readonly tracerPositions = new Float32Array(MAX_TRACERS * 6);
   private readonly tracerLines: THREE.LineSegments;
   private readonly effectGroup = new THREE.Group();
+  private readonly course?: CourseEffects;
   private sky?: THREE.Mesh;
-  private readonly plumes = new Map<string, THREE.Mesh[]>();
+  private readonly plumes = new Map<string, Exhaust[]>();
   private readonly effects: Array<{
     mesh: THREE.Sprite;
     born: number;
@@ -199,8 +273,12 @@ export class DogfightViewer {
     grow: number;
     size: number;
     peak: number;
+    rise?: number;
   }> = [];
-  private lastEffectTime = 0;
+  private lastFrameTime = -Infinity;
+  private lastImpactTime = -Infinity;
+  private damageTrail?: DamageTrail;
+  private lastSortieTime = 0;
   private readonly smokeFrom = new Map<number, { position: THREE.Vector3; time: number }>();
   private lastFlareSmokeTime = 0;
   private readonly missileMeshes: THREE.Group[] = [];
@@ -217,16 +295,9 @@ export class DogfightViewer {
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
-  private readonly plumeMaterial = new THREE.MeshBasicMaterial({
-    color: 0x7fc4ff,
-    transparent: true,
-    opacity: 0.55,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
   private readonly puffTexture = makePuffTexture();
   private readonly aim9Materials = aim9Materials();
-  private readonly aim9Template = createAim9(this.aim9Materials);
+  private readonly aim9Template = batchRigid(createAim9(this.aim9Materials));
   private readonly missileFlameMaterial = new THREE.SpriteMaterial({
     map: this.puffTexture,
     color: 0xffc27a,
@@ -265,24 +336,32 @@ export class DogfightViewer {
 
   private readonly onResize = () => this.resize();
   private resizeObserver?: ResizeObserver;
-  private frameTime = 16;
-  private lastFrameAt = 0;
-  private renderScale = 1;
-  private readonly maxScale = typeof devicePixelRatio === "number" && devicePixelRatio >= 1.5 ? 1 : 1.5;
+  private resolution = new AdaptiveResolution();
+  private flightPixels?: FlightPixels;
+  private scenerySize?: THREE.Vector2;
   private readonly pinnedScale = pinnedRenderScale();
-  private lastScaleChangeAt = 0;
   private pixelRatioQuery?: MediaQueryList;
 
-  constructor(private readonly host: HTMLElement) {
+  private field?: Airfield;
+
+  constructor(private readonly host: HTMLElement, sortie = false) {
     this.renderer = new THREE.WebGLRenderer({
       antialias: false,
       powerPreference: "high-performance",
       logarithmicDepthBuffer: true,
     });
-    this.applyPixelRatio();
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
+    this.renderer.info.autoReset = false;
+    const paint = sortie ? runwayMaps() : undefined;
+    this.clouds = new CloudRenderer(this.renderer, paint);
+    this.ground = landscape(this.clouds.weather, paint);
+    if (sortie) {
+      this.field = new Airfield();
+      this.ground.structures.value = apronShadow(this.field.structures.geometry);
+      this.scene.add(this.field);
+    }
     host.appendChild(this.renderer.domElement);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -295,22 +374,22 @@ export class DogfightViewer {
     this.controls.maxPolarAngle = Math.PI - 0.08;
     this.controls.rotateSpeed = 0.65;
     this.controls.enableZoom = false;
-    this.director = new CameraDirector(this.camera, this.controls);
+    this.director = new CameraDirector(this.camera, this.controls, sortie ? groundAt : terrainHeight);
 
     this.scene.fog = new THREE.FogExp2(0x9fbdd0, 0.0000195);
     this.scene.add(new THREE.HemisphereLight(0xdfefff, 0x6b5a3a, 1.6));
     const sun = new THREE.DirectionalLight(0xfff1d0, 3.0);
-    sun.position.set(-9_000, 11_000, 6_000);
+    sun.position.copy(SUN_DIRECTION);
     this.scene.add(sun);
-    this.scene.add(new THREE.AmbientLight(0x9ab2c4, 0.8));
+    this.scene.add(new THREE.AmbientLight(0xadc6dc, 1.0));
     this.tracerGeometry.setAttribute("position", new THREE.BufferAttribute(this.tracerPositions, 3));
     this.tracerLines = new THREE.LineSegments(this.tracerGeometry, this.tracerMaterial);
     this.tracerLines.frustumCulled = false;
     this.scene.add(this.tracerLines);
+    if (sortie) this.scene.add(this.course=new CourseEffects());
     this.scene.add(this.effectGroup);
     this.createSky();
     this.createTerrain();
-    this.createClouds();
     this.resize();
     addEventListener("resize", this.onResize);
 
@@ -325,11 +404,6 @@ export class DogfightViewer {
     canvas.addEventListener("webglcontextrestored", this.onContextRestored);
   }
 
-  /** The F-16's model, which everything waits for; the rest arrive as they are asked for. */
-  async loadAircraft(): Promise<void> {
-    await this.loadModel(airframe("f16c"));
-  }
-
   /**
    * A real model where the airframe names one, a placeholder where it does
    * not, and a placeholder too when the file will not load -- a missing
@@ -339,40 +413,112 @@ export class DogfightViewer {
     if (this.models.has(frame.id) || this.loading.has(frame.id)) return;
     if (!frame.model) {
       this.models.set(frame.id, aboutCentreOfGravity(frame, buildPlaceholder(frame)));
+      this.lastStill = undefined;
       return;
     }
     this.loading.add(frame.id);
     try {
       const gltf = await new GLTFLoader().loadAsync(frame.model);
+      if (this.dragEvents.signal.aborted) return;
       const model = extractAirframe(gltf.scene);
+      model.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const material = object.material;
+        if (!(material instanceof THREE.MeshStandardMaterial)) return;
+        if (material.map) material.map.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+        finishAircraft(material, this.clouds, this.ground.shadow);
+      });
       model.rotation.y = ((frame.modelYawDeg ?? 0) * Math.PI) / 180;
       this.models.set(frame.id, aboutCentreOfGravity(frame, model));
     } catch {
       this.models.set(frame.id, aboutCentreOfGravity(frame, buildPlaceholder(frame)));
     } finally {
       this.loading.delete(frame.id);
+      this.lastStill = undefined;
     }
   }
 
   setFollow(id: string): void {
+    this.lastStill = undefined;
     this.followId = id;
     this.director.reset();
   }
 
+  /** Start a new timeline even if restoring forward or by a single tick.
+   * Effects that already happened at the checkpoint must stay in the past. */
+  beginFlight(time: number): void {
+    this.lastStill = undefined;
+    this.aftermathClock = undefined;
+    this.director.stopInspecting();
+    this.director.reset();
+    this.resetEffects();
+    this.lastSortieTime = time;
+    for (const part of this.damage.values()) part.dispose();
+    this.damage.clear();
+  }
+
+  showHangar(stage: HTMLElement): void {
+    this.stage = stage;
+    this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    this.controls.enabled = false;
+    this.resizeObserver?.observe(stage);
+    this.showPreview();
+    // Soft fill for the aircraft selector. Only the sun casts a directional shadow.
+    this.scene.add(new THREE.HemisphereLight(0xfffaf4, 0x8b8174, 1.12));
+    this.clearInspection = hangarControls(stage, this.dragEvents.signal, (dx, dy) => {
+      this.bearing += dx * .008;
+      this.elevation = THREE.MathUtils.clamp(this.elevation + dy * .004, -.38, 1.05);
+      this.lastStill = undefined;
+    }, (view, reset) => {
+      this.crop.view = view;
+      if (reset) {
+        this.bearing = 1.02;
+        this.elevation = .165;
+      }
+      this.lastStill = undefined;
+    });
+  }
+
+  showPreview(): void {
+    this.preview = true;
+    this.resize();
+  }
+
+  get wreckMotion() {
+    const damage = this.damage.get(this.followId);
+    const jet = damage?.disabled;
+    if (jet) return {
+      speed:jet.velocity.length(), impacted:false, severity:0,
+      power: jet.engine.fuelKg ? jet.damage.subsystems.engine * Math.min(1,jet.engine.power) : 0,
+    };
+    if (damage?.wreck) return {
+      speed: damage.wreck.velocity.length(), impacted: damage.wreck.impacted, severity: damage.impactSeverity, power: 0,
+    };
+  }
+
   setView(view: ViewMode): void {
+    this.lastStill = undefined;
     this.director.setView(view);
   }
 
-  setPointerCaptured(captured: boolean): void {
-    this.director.setPointerCaptured(captured);
+  setMouseSteering(steering: boolean): void {
+    this.director.setMouseSteering(steering);
   }
 
   orbitBy(deltaXPixels: number, deltaYPixels: number): void {
     this.director.orbitBy(deltaXPixels, deltaYPixels);
   }
 
+  holdLook(held: boolean, dx: number, dy: number): void {
+    this.director.holdLook(held, dx, dy);
+  }
+
   zoomBy(factor: number): void {
     this.director.zoomBy(factor);
+  }
+
+  resetView(): void {
+    this.director.resetView();
   }
 
   get viewMode(): ViewMode {
@@ -380,44 +526,25 @@ export class DogfightViewer {
   }
 
   private createSky(): void {
-    const material = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        zenith: { value: new THREE.Color(0x2b6ea8) },
-        horizon: { value: new THREE.Color(0xbcd6e4) },
-        ground: { value: new THREE.Color(0x9fbdd0) },
-      },
-      vertexShader: `
-        varying vec3 vDirection;
-        void main() {
-          vDirection = normalize(position);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }`,
-      fragmentShader: `
-        uniform vec3 zenith;
-        uniform vec3 horizon;
-        uniform vec3 ground;
-        varying vec3 vDirection;
-        void main() {
-          float height = normalize(vDirection).y;
-          vec3 sky = mix(horizon, zenith, pow(clamp(height, 0.0, 1.0), 0.55));
-          vec3 colour = mix(ground, sky, smoothstep(-0.12, 0.05, height));
-          gl_FragColor = vec4(colour, 1.0);
-        }`,
-    });
-    this.sky = new THREE.Mesh(new THREE.SphereGeometry(40_000, 48, 32), material);
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(40_000, 48, 32), skyMaterial());
+    this.camera.layers.enable(SCENERY);
+    this.sky.layers.set(SCENERY);
     this.sky.frustumCulled = false;
     this.sky.renderOrder = -1;
     this.scene.add(this.sky);
   }
 
   private createTerrain(): void {
-    this.scene.add(
-      this.buildTerrainMesh(
-        new THREE.RingGeometry(TERRAIN_EXTENT_M * 0.48, 260_000, 96, 28).rotateX(-Math.PI / 2),
-      ),
-    );
+    const elevation = this.field ? fieldElevation : terrainElevation;
+    const horizon = new THREE.RingGeometry(TERRAIN_EXTENT_M * .48, 260_000, 96, 28).rotateX(-Math.PI / 2);
+    const distant = landGeometry(horizon, elevation);
+    const addPatch = (geometry?: THREE.BufferGeometry) => {
+      if (!geometry) return;
+      const patch = new THREE.Mesh(geometry, this.ground.terrain);
+      patch.layers.set(SCENERY);
+      this.scene.add(patch);
+    };
+    addPatch(distant);
 
     const chunksPerSide = TERRAIN_CHUNKS;
     const segmentsPerChunk = TERRAIN_CHUNK_SEGMENTS;
@@ -429,106 +556,16 @@ export class DogfightViewer {
         const geometry = new THREE.PlaneGeometry(chunkExtent, chunkExtent, segmentsPerChunk, segmentsPerChunk)
           .rotateX(-Math.PI / 2)
           .translate(centreX, 0, centreZ);
-        this.scene.add(this.buildTerrainMesh(geometry));
+        addPatch(landGeometry(geometry, elevation, this.ground.recordDepth));
       }
     }
 
-    const water = new THREE.Mesh(
-      new THREE.PlaneGeometry(520_000, 520_000).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({
-        color: 0x1d4763,
-        roughness: 0.18,
-        metalness: 0.55,
-        transparent: true,
-        opacity: 0.88,
-      }),
-    );
-    water.position.y = SEA_LEVEL_M;
+    // The sea shader intersects the view ray with the ocean plane.
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.ground.water);
+    water.layers.set(SCENERY);
+    water.frustumCulled = false;
     water.renderOrder = 1;
     this.scene.add(water);
-  }
-
-  private buildTerrainMesh(geometry: THREE.BufferGeometry): THREE.Mesh {
-    const positions = geometry.attributes["position"]!;
-    for (let i = 0; i < positions.count; i++) {
-      positions.setY(i, terrainElevation(positions.getX(i), positions.getZ(i)));
-    }
-
-    const normalValues = new Float32Array(positions.count * 3);
-    for (let i = 0; i < positions.count; i++) {
-      const [nx, ny, nz] = elevationNormal(positions.getX(i), positions.getZ(i));
-      normalValues[i * 3] = nx;
-      normalValues[i * 3 + 1] = ny;
-      normalValues[i * 3 + 2] = nz;
-    }
-    geometry.setAttribute("normal", new THREE.BufferAttribute(normalValues, 3));
-
-    const normals = geometry.attributes["normal"]!;
-    const colours = new Float32Array(positions.count * 3);
-    const seabed = new THREE.Color(0x24384a);
-    const shore = new THREE.Color(0xa99a72);
-    const lowland = new THREE.Color(0x55703f);
-    const upland = new THREE.Color(0x6d6f4a);
-    const rock = new THREE.Color(0x6b6560);
-    const snow = new THREE.Color(0xd8dde0);
-    const shade = new THREE.Color();
-
-    for (let i = 0; i < positions.count; i++) {
-      const elevation = positions.getY(i);
-      const steepness = 1 - Math.min(1, Math.max(0, normals.getY(i)));
-      if (elevation < SEA_LEVEL_M) {
-        shade.copy(seabed).lerp(shore, Math.max(0, 1 + elevation / 220));
-      } else {
-        shade.copy(shore);
-        shade.lerp(lowland, Math.min(1, elevation / 130));
-        shade.lerp(upland, Math.min(1, Math.max(0, (elevation - 420) / 700)));
-        shade.lerp(rock, Math.min(1, steepness * 2.6));
-        shade.lerp(snow, Math.min(1, Math.max(0, (elevation - 1_500) / 500)));
-      }
-      colours[i * 3] = shade.r;
-      colours[i * 3 + 1] = shade.g;
-      colours[i * 3 + 2] = shade.b;
-    }
-    geometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
-
-    return new THREE.Mesh(
-      geometry,
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0 }),
-    );
-  }
-
-  private createClouds(): void {
-    const texture = cloudTexture();
-    const decks: Array<{ altitude: number; repeat: number; opacity: number; colour: number }> = [
-      { altitude: 1_500, repeat: 26, opacity: 0.5, colour: 0xf2f6f8 },
-      { altitude: 3_400, repeat: 16, opacity: 0.42, colour: 0xe9f0f5 },
-      { altitude: 6_200, repeat: 9, opacity: 0.3, colour: 0xdfe9f2 },
-    ];
-
-    for (const deck of decks) {
-      const layer = texture.clone();
-      layer.needsUpdate = true;
-      layer.wrapS = THREE.RepeatWrapping;
-      layer.wrapT = THREE.RepeatWrapping;
-      layer.repeat.set(deck.repeat, deck.repeat);
-      layer.offset.set(deck.altitude / 1_000, deck.altitude / 700);
-
-      const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(150_000, 150_000).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({
-          map: layer,
-          color: deck.colour,
-          transparent: true,
-          opacity: deck.opacity,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-          fog: true,
-        }),
-      );
-      mesh.position.y = deck.altitude;
-      mesh.renderOrder = 2;
-      this.scene.add(mesh);
-    }
   }
 
   private ensureAircraft(snapshot: ViewerSnapshot): void {
@@ -543,61 +580,141 @@ export class DogfightViewer {
         continue;
       }
       if (existing) {
+        this.clearInspection?.();
+        this.damage.get(aircraft.id)?.dispose();
+        this.damage.delete(aircraft.id);
+        this.prepared.get(aircraft.id)?.dispose();
+        this.prepared.delete(aircraft.id);
+        // The GLB and carried meshes borrow template resources. Only
+        // gear and carrier geometry belong to this instance.
+        for (const child of existing.children) {
+          if (child instanceof THREE.Mesh && child.name === "carrier") child.geometry.dispose();
+          if (child.name === "landing-gear") child.traverse(part => {
+            if (!(part instanceof THREE.Mesh)) return;
+            part.geometry.dispose();
+            part.material.dispose();
+          });
+        }
         this.scene.remove(existing);
         this.aircraftMeshes.delete(aircraft.id);
       }
       const mesh = template.clone(true);
       mesh.userData["airframe"] = frame.id;
       mesh.name = aircraft.id;
-      // The models come clean of stores, so a rail under the wing gets its pylon here.
-      if (frame.pylonHeightM) {
-        const height = frame.pylonHeightM + 0.04;
-        for (const mount of frame.rails) {
-          const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.08, height, 1.6), PYLON_MATERIAL);
-          pylon.position.copy(modelPoint(fromModel(frame, mount))).add(new THREE.Vector3(0, 0.05 + height / 2, 0.1));
-          mesh.add(pylon);
-        }
-      }
-      const tint = aircraft.team === "red" ? new THREE.Color(1.3, 0.62, 0.58) : new THREE.Color(0.66, 0.84, 1.28);
-      const glow = aircraft.team === "red" ? 0x2a0806 : 0x04162c;
-      mesh.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return;
-        object.frustumCulled = true;
-        const source = Array.isArray(object.material) ? object.material[0] : object.material;
-        if (!source || !("color" in source)) return;
-        const material = (source as THREE.MeshStandardMaterial).clone();
-        material.color.multiply(tint);
-        material.emissive = new THREE.Color(glow);
-        object.material = material;
-      });
-      frame.rails.forEach((mount, rail) => {
-        const carried = this.aim9Template.clone(true);
-        carried.name = `rail-${rail}`;
-        carried.position.copy(modelPoint(fromModel(frame, mount)));
-        carried.visible = false;
-        mesh.add(carried);
-      });
+      this.cameraTargets.set(mesh, mountCameraTarget(mesh));
+      const brake = mountSpeedbrake(mesh);
+      if (brake) this.speedbrakes.set(mesh, brake);
+      const surfaces = mountFlightSurfaces(mesh, frame);
+      if (surfaces) this.surfaces.set(mesh, surfaces);
+      this.wingDetails.set(mesh, mountWingDetails(mesh, frame, this.aim9Template));
       this.aircraftMeshes.set(aircraft.id, mesh);
       this.scene.add(mesh);
     }
   }
 
-  render(snapshot: ViewerSnapshot): void {
+  render(snapshot: ViewerSnapshot, inspection?: "watch" | "hold", paused = false): void {
     if (this.contextLost) return;
-    this.adaptResolution();
+    // A paused local session and a still preview both reuse their snapshot.
+    // Keep the last completed frame until a model arrives, the camera changes,
+    // or the viewport moves. Inspection and online play can keep advancing.
+    const still = paused || this.preview;
+    if (still && snapshot === this.lastStill) {
+      this.resolution.pause();
+      return;
+    }
+    if (paused) this.resolution.pause();
+    else if (!this.reducedMotion?.matches &&
+        this.resolution.sample(performance.now(), devicePixelRatio, this.pinnedScale !== undefined, this.flightPixels)) this.resize();
+    this.lastStill = still ? snapshot : undefined;
+    const aftermath = !!inspection && !!snapshot.aircraft.find(a => a.id === this.followId)?.loss;
+    const holdCamera = aftermath && inspection === "hold" && this.aftermathClock !== undefined;
+    // Post-loss time belongs to this view only. Never advance the scored
+    // session, emit new match events, or repeat the terminal tracers.
+    if (aftermath) {
+      const now = performance.now();
+      const clock = this.aftermathClock ??= {previous: now, elapsed: 0};
+      if (inspection === "watch") clock.elapsed += Math.min(.1,(now - clock.previous)/1000);
+      clock.previous = now;
+      snapshot = {...snapshot, time: snapshot.time + clock.elapsed, tracers:[], missiles:[], flares:[],
+        impacts: clock.elapsed || snapshot.aircraft.some(a => a.id === this.followId && a.loss === "impact") ? [] : snapshot.impacts,
+        bursts: clock.elapsed ? [] : snapshot.bursts };
+    } else if (this.aftermathClock) {
+      this.aftermathClock = undefined;
+      this.director.stopInspecting();
+      this.resetEffects();
+    }
+    if (snapshot.time < this.lastFrameTime && (snapshot.time === 0 || snapshot.time + .4 < this.lastFrameTime)) {
+      this.resetEffects();
+      this.lastSortieTime = snapshot.time;
+    }
+    this.lastFrameTime = snapshot.time;
     this.ensureAircraft(snapshot);
+    let canPrepare = !this.stage && !this.preview && !aftermath;
     for (const aircraft of snapshot.aircraft) {
       const mesh = this.aircraftMeshes.get(aircraft.id);
       if (!mesh) continue;
+      // Keep the previous model and its exhaust paired while the next model loads.
+      if (mesh.userData["airframe"] !== airframe(aircraft.airframe).id) continue;
+      this.speedbrakes.get(mesh)?.(snapshot.sortie?.airbrakeTicks ?? 0);
+      this.surfaces.get(mesh)?.(aircraft.surfaces);
       mesh.position.fromArray(aircraft.position);
       mesh.quaternion.fromArray(aircraft.orientation);
-      mesh.visible = aircraft.alive;
-      airframe(aircraft.airframe).rails.forEach((_mount, rail) => {
-        const carried = mesh.getObjectByName(`rail-${rail}`);
-        if (carried) carried.visible = aircraft.rails?.[rail] === true;
-      });
-      this.updatePlume(aircraft);
+      const watching = aftermath && aircraft.id === this.followId;
+      mesh.visible = aircraft.alive || !!aircraft.loss;
+      if (this.aftermathClock && !watching && aircraft.velocity) {
+        mesh.position.addScaledVector(new THREE.Vector3().fromArray(aircraft.velocity),this.aftermathClock.elapsed);
+      }
+      let damage = this.damage.get(aircraft.id);
+      if (damage && (!aircraft.condition && !watching || damage.stale(aircraft,mesh,snapshot.time,watching))) {
+        damage.dispose();
+        this.damage.delete(aircraft.id);
+        damage = undefined;
+      }
+      if (!damage && (aircraft.condition || watching)) {
+        damage = new AirframeDamage(mesh,this.effectGroup,aircraft,snapshot.time,
+          this.field ? groundAt : terrainHeight,this.prepared.get(aircraft.id));
+        this.prepared.delete(aircraft.id);
+        this.damage.set(aircraft.id,damage);
+      } else if (!damage && canPrepare) {
+        let sections = this.prepared.get(aircraft.id);
+        if (!sections) {
+          sections = new AirframeSections(mesh.children[0]!,airframe(aircraft.airframe),true);
+          this.prepared.set(aircraft.id,sections);
+        }
+        canPrepare = sections.prepare(.65);
+      }
+      const impacted = damage?.impactTime;
+      damage?.update(aircraft,snapshot.time,watching);
+      if (damage?.impactTime !== undefined && impacted === undefined) {
+        const severity = damage.impactSeverity;
+        if (severity > .1) {
+          this.addEffect(this.sparkMaterial,mesh.position,snapshot.time,{life:.58,grow:3,size:8*severity,peak:.92*severity});
+        }
+        this.addEffect(this.smokeMaterial,mesh.position,snapshot.time,{
+          life:1+4*severity,grow:2+2*severity,size:1+8*severity,peak:.14+.54*severity,
+        });
+      }
+      this.wingDetails.get(mesh)?.(watching ? undefined : aircraft.rails, damage?.separated);
+      const continued = damage?.disabled;
+      if (!this.stage) this.updatePlume(continued ? {
+        ...aircraft, alive:true, afterburner:continued.engine.afterburner,fuelKg:continued.engine.fuelKg,
+        condition:condition(continued.damage),
+      } : aircraft, snapshot.time);
     }
+    this.renderer.info.reset();
+    if (snapshot.sortie && this.field) {
+      const jet = this.aircraftMeshes.get("blue-1");
+      const damage = this.damage.get("blue-1");
+      this.field.update(snapshot.sortie, jet, damage?.impactTime !== undefined, damage?.separated.has("nose"));
+      for (const unit of snapshot.sortie.vehicles) {
+        if (unit.kind === "Ring" || unit.cleared === undefined || unit.cleared <= this.lastSortieTime || unit.cleared > snapshot.time) continue;
+        const point = new THREE.Vector3(unit.x,unit.y+4,unit.z);
+        this.addEffect(this.sparkMaterial, point, snapshot.time, {life:.7, grow:2.5, size:16, peak:1});
+        this.addEffect(this.smokeMaterial, point, snapshot.time, {life:6, grow:3.6, size:18, peak:.9});
+      }
+      this.lastSortieTime = snapshot.time;
+    }
+    this.course?.update(aftermath ? undefined : snapshot.sortie);
     this.spawnEffects(snapshot);
     this.drawMissiles(snapshot);
     this.drawFlares(snapshot);
@@ -620,36 +737,59 @@ export class DogfightViewer {
     this.tracerGeometry.setDrawRange(0, vertex / 3);
     this.tracerGeometry.attributes["position"]!.needsUpdate = true;
 
-    this.positionCamera(snapshot);
+    const focus = this.aircraftMeshes.get(this.field ? "blue-1" : this.followId);
+    const caster = focus?.visible ? focus : undefined;
+    if (!holdCamera) this.positionCamera(snapshot);
+    this.ground.shadow.update(this.renderer, caster, this.camera.position);
     this.sky?.position.copy(this.camera.position);
-    this.renderer.render(this.scene, this.camera);
+    this.ground.seconds.value = snapshot.time;
+    this.clouds.render(this.scene, this.camera, snapshot.time, this.pinnedScale ?? this.resolution.scale, this.scenerySize);
   }
 
   private positionCamera(snapshot: ViewerSnapshot): void {
     const follow = snapshot.aircraft.find((aircraft) => aircraft.id === this.followId) ?? snapshot.aircraft[0];
     if (!follow) return;
     const mesh = this.aircraftMeshes.get(follow.id);
-    // Centre of the airframe rather than its origin: the model's origin sits at
-    // the nose, and a camera aimed there frames the jet off to one side.
+    if (this.aftermathClock && mesh) {
+      this.director.inspectWreck(follow,mesh.position,this.field ? groundAt : terrainHeight);
+      return;
+    }
+    if (this.stage) {
+      this.camera.rotation.set(-this.elevation, hangarHeading(snapshot.time) + this.bearing, 0, "YXZ");
+      if (mesh) frameHangar(this.camera, mesh, this.stageWidth, this.stageHeight, this.camera.view!.fullHeight, this.crop);
+      else this.camera.position.fromArray(follow.position);
+      return;
+    }
     const centre = mesh
-      ? new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())
+      ? this.cameraTargets.get(mesh)!()
       : new THREE.Vector3().fromArray(follow.position);
+    if (this.preview) {
+      const available = this.camera.aspect * (this.host.clientWidth > 720 ? .48 : 1);
+      const distance = airframe(follow.airframe).geometry.lengthM * Math.max(.98, .72 / available);
+      const orientation = new THREE.Quaternion().fromArray(follow.orientation);
+      this.camera.position.set(.73, .46, .83).multiplyScalar(distance).applyQuaternion(orientation).add(centre);
+      this.camera.up.set(0, 1, 0).applyQuaternion(orientation);
+      this.camera.lookAt(centre);
+      return;
+    }
     const other = snapshot.aircraft.find((aircraft) => aircraft.id !== follow.id);
-    const bandit = other ? new THREE.Vector3().fromArray(other.position) : undefined;
+    const bandit = other ? new THREE.Vector3().fromArray(other.position)
+      : snapshot.sortie ? new THREE.Vector3().copy(destination(snapshot.sortie, follow.position[2])) : undefined;
 
     if (this.director.update(follow, centre, bandit) && mesh) mesh.visible = false;
+    if (this.field) {
+      const eye = this.camera.position;
+      eye.y = Math.max(eye.y, groundAt(eye.x,eye.z) + 1);
+    }
   }
 
-  private updatePlume(aircraft: ViewerAircraft): void {
+  private updatePlume(aircraft: ViewerAircraft, time: number): void {
     const frame = airframe(aircraft.airframe);
     let plumes = this.plumes.get(aircraft.id);
     if (!plumes || plumes.length !== frame.nozzles.length || plumes[0]?.userData["airframe"] !== frame.id) {
-      for (const old of plumes ?? []) this.effectGroup.remove(old);
-      plumes = frame.nozzles.map(() => {
-        const geometry = new THREE.ConeGeometry(frame.nozzleRadiusM, PLUME_LENGTH_M, 12, 1, true);
-        geometry.rotateX(-Math.PI / 2);
-        geometry.translate(0, 0, -PLUME_LENGTH_M / 2);
-        const plume = new THREE.Mesh(geometry, this.plumeMaterial.clone());
+      for (const old of plumes ?? []) old.dispose();
+      plumes = frame.nozzles.map((_, index) => {
+        const plume = new Exhaust(frame.nozzleRadiusM, this.clouds.noise, index * .37, frame.id);
         plume.userData["airframe"] = frame.id;
         this.effectGroup.add(plume);
         return plume;
@@ -657,42 +797,62 @@ export class DogfightViewer {
       this.plumes.set(aircraft.id, plumes);
     }
 
-    const lit = aircraft.alive && aircraft.afterburner === true;
+    const working = aircraft.alive && (aircraft.fuelKg ?? 1) > 0 && (aircraft.condition?.[3] ?? 1) > .02;
+    const lit = working && aircraft.afterburner === true;
     plumes.forEach((plume, index) => {
-      plume.visible = lit;
-      if (!lit) return;
-      plume.quaternion.fromArray(aircraft.orientation);
+      plume.update(time, lit, working);
+      if (!working) return;
+      const jet = this.aircraftMeshes.get(aircraft.id)!;
+      plume.quaternion.copy(jet.quaternion);
       plume.position
-        .fromArray(aircraft.position)
+        .copy(jet.position)
         .add(modelPoint(fromModel(frame, frame.nozzles[index]!)).applyQuaternion(plume.quaternion));
-      const material = plume.material as THREE.MeshBasicMaterial;
-      material.opacity = 0.42 + Math.random() * 0.22;
-      plume.scale.setZ(0.85 + Math.random() * 0.3);
     });
   }
 
+  private resetEffects() {
+    for (const effect of this.effects) {
+      effect.mesh.removeFromParent();
+      effect.mesh.material.dispose();
+    }
+    this.effects.length = 0;
+    this.drawnBursts.clear();
+    this.smokeFrom.clear();
+    this.damageTrail?.reset();
+    this.lastSortieTime = this.lastFlareSmokeTime = 0;
+    this.lastFrameTime = this.lastImpactTime = -Infinity;
+  }
+
   private spawnEffects(snapshot: ViewerSnapshot): void {
-    for (const impact of snapshot.impacts ?? []) {
-      const spark = new THREE.Sprite(this.sparkMaterial.clone());
-      spark.position.fromArray(impact);
-      this.effectGroup.add(spark);
-      this.effects.push({ mesh: spark, born: snapshot.time, life: 0.55, grow: 9, size: 3, peak: 0.9 });
+    if (snapshot.impacts?.length && this.lastImpactTime !== snapshot.time) {
+      this.lastImpactTime = snapshot.time;
+      for (const impact of snapshot.impacts) {
+        this.addEffect(this.sparkMaterial,impact,snapshot.time,{life:.55,grow:9,size:3,peak:.9});
+      }
     }
 
-    const elapsed = snapshot.time - this.lastEffectTime;
-    if (elapsed < 0.05) return;
-    this.lastEffectTime = snapshot.time;
+    this.damageTrail?.update(snapshot.time);
     for (const aircraft of snapshot.aircraft) {
-      if (!aircraft.alive || (aircraft.integrity ?? 1) > 0.7) continue;
-      const puff = new THREE.Sprite(this.smokeMaterial.clone());
-      puff.position
-        .fromArray(aircraft.position)
-        .addScaledVector(
-          new THREE.Vector3(0, 0, 1).applyQuaternion(new THREE.Quaternion().fromArray(aircraft.orientation)),
-          -5,
-        );
-      this.effectGroup.add(puff);
-      this.effects.push({ mesh: puff, born: snapshot.time, life: 2.6, grow: 5, size: 6, peak: 0.34 });
+      const damage = this.damage.get(aircraft.id);
+      if (!damage) continue;
+      const info = damage.disabled ? condition(damage.disabled.damage) : aircraft.condition;
+      const grounded = damage.impactTime !== undefined;
+      const cooling = grounded ? Math.exp(-(snapshot.time-damage.impactTime!)/8) : 1;
+      const heat = Math.max(info?.[7] ?? 0,damage.broken ? .83 : 0,.9*damage.impactSeverity) * cooling;
+      const leaking = !!info?.[6] && (damage.disabled?.engine.fuelKg ?? aircraft.fuelKg ?? 1) > 0;
+      if (cooling < .02 || (heat < .01 && !leaking)) continue;
+      if (!this.damageTrail) {
+        this.damageTrail = new DamageTrail(this.clouds.noise);
+        this.effectGroup.add(this.damageTrail);
+        this.damageTrail.update(snapshot.time);
+      }
+      const source = grounded || damage.broken ? "body" : heat > .02 || !info ? "aft" : leakSource(info);
+      const point = damage.sections.emitter(source);
+      this.damageTrail.emit(aircraft.id,point,snapshot.time,heat,.12*cooling+.55*heat,grounded);
+      const aft = damage.separated.get("aft");
+      if (aft && heat > .35 && !aft.impacted) {
+        this.damageTrail.emit(aircraft.id+"-aft",aft.position,snapshot.time,heat*.72,.35*heat,false);
+      }
     }
   }
 
@@ -700,13 +860,14 @@ export class DogfightViewer {
     material: THREE.SpriteMaterial,
     position: THREE.Vector3 | [number, number, number],
     time: number,
-    shape: { life: number; grow: number; size: number; peak: number },
+    shape: { life: number; grow: number; size: number; peak: number; rise?: number },
   ): void {
     if (this.effects.length >= MAX_EFFECTS) return;
     const sprite = new THREE.Sprite(material.clone());
     if (Array.isArray(position)) sprite.position.fromArray(position);
     else sprite.position.copy(position);
     sprite.scale.setScalar(shape.size);
+    if (shape.rise) sprite.userData["startHeight"] = sprite.position.y;
     this.effectGroup.add(sprite);
     this.effects.push({ mesh: sprite, born: time, ...shape });
   }
@@ -834,58 +995,21 @@ export class DogfightViewer {
         this.effects.splice(index, 1);
         continue;
       }
+      if (effect.rise) effect.mesh.position.y = effect.mesh.userData["startHeight"] + age * effect.rise;
       const progress = age / effect.life;
       effect.mesh.scale.setScalar(effect.size * (1 + progress * effect.grow));
       (effect.mesh.material as THREE.SpriteMaterial).opacity = (1 - progress) * effect.peak;
     }
   }
 
-  private adaptResolution(): void {
-    const now = performance.now();
-    if (this.pinnedScale !== undefined) {
-      if (this.lastFrameAt > 0) {
-        const delta = now - this.lastFrameAt;
-        if (delta < 500) this.frameTime += (delta - this.frameTime) * 0.1;
-      }
-      this.lastFrameAt = now;
-      return;
-    }
-    if (this.lastFrameAt > 0) {
-      const delta = now - this.lastFrameAt;
-      if (delta < 500) this.frameTime += (delta - this.frameTime) * 0.1;
-    }
-    this.lastFrameAt = now;
-
-    if (now - this.lastScaleChangeAt < 1_500) return;
-    const previous = this.renderScale;
-
-    if (this.frameTime > RENDER_SCALE_DROP_MS && this.renderScale > 0.5) {
-      this.renderScale = Math.max(0.5, this.renderScale - 0.25);
-    } else if (this.frameTime < RENDER_SCALE_RAISE_MS && this.renderScale < this.maxScale) {
-      this.renderScale = Math.min(this.maxScale, this.renderScale + 0.25);
-    }
-
-    if (this.renderScale !== previous) {
-      this.lastScaleChangeAt = now;
-      this.frameTime = 16;
-      this.applyPixelRatio();
-      this.resize();
-    }
-  }
-
   get stats(): { frameTimeMs: number; renderScale: number; drawCalls: number; triangles: number; programs: number } {
     return {
-      frameTimeMs: this.frameTime,
-      renderScale: this.renderScale,
+      frameTimeMs: this.resolution.frameTimeMs,
+      renderScale: this.resolution.scale,
       drawCalls: this.renderer.info.render.calls,
       triangles: this.renderer.info.render.triangles,
       programs: this.renderer.info.programs?.length ?? 0,
     };
-  }
-
-  private applyPixelRatio(): void {
-    const scale = this.pinnedScale ?? this.renderScale;
-    this.renderer.setPixelRatio(Math.max(0.5, Math.min(Math.min(devicePixelRatio, 2) * scale, 2)));
   }
 
   project(point: THREE.Vector3): { x: number; y: number; behind: boolean } {
@@ -939,6 +1063,11 @@ export class DogfightViewer {
   }
 
   dispose(): void {
+    for (const damage of this.damage.values()) damage.dispose();
+    this.damage.clear();
+    this.damageTrail?.dispose();
+    for (const sections of this.prepared.values()) sections.dispose();
+    this.prepared.clear();
     for (const effect of this.effects) {
       effect.mesh.geometry.dispose();
       (effect.mesh.material as THREE.Material).dispose();
@@ -948,7 +1077,40 @@ export class DogfightViewer {
       if (object instanceof THREE.Mesh) object.geometry.dispose();
     });
     for (const material of Object.values(this.aim9Materials)) material.dispose();
+    this.dragEvents.abort();
     this.controls.dispose();
+    const materials = new Set<THREE.Material>();
+    const geometries = new Set<THREE.BufferGeometry>();
+    const textures = new Set<THREE.Texture>();
+    const collect = (object: THREE.Object3D) => {
+      if (!(object instanceof THREE.Mesh || object instanceof THREE.Points)) return;
+      if (object instanceof THREE.InstancedMesh) object.dispose();
+      geometries.add(object.geometry);
+      for (const material of [object.material].flat()) {
+        materials.add(material);
+        for (const value of Object.values(material)) {
+          if (value instanceof THREE.Texture) textures.add(value);
+        }
+      }
+    };
+    this.field?.traverse(collect);
+    for (const model of this.models.values()) model.traverse(collect);
+    for (const mesh of this.aircraftMeshes.values()) mesh.traverse(collect);
+    for (const texture of textures) texture.dispose();
+    for (const material of materials) material.dispose();
+    for (const geometry of geometries) geometry.dispose();
+    for (const group of this.plumes.values()) for (const plume of group) plume.dispose();
+    this.course?.dispose();
+    this.tracerGeometry.dispose();
+    this.tracerMaterial.dispose();
+    this.puffTexture.dispose();
+    this.sparkMaterial.dispose();
+    this.smokeMaterial.dispose();
+    this.flareMaterial.dispose();
+    this.missileFlameMaterial.dispose();
+    this.missileSmokeMaterial.dispose();
+    this.ground.dispose();
+    this.clouds.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.renderer.domElement.removeEventListener("webglcontextlost", this.onContextLost);
@@ -974,25 +1136,48 @@ export class DogfightViewer {
 
   private readonly onContextRestored = () => {
     this.contextLost = false;
+    this.lastStill = undefined;
+    this.ground.shadow.invalidate();
     this.resize();
   };
 
   private readonly onPixelRatioChange = () => {
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.resolution = new AdaptiveResolution();
     this.resize();
     this.watchPixelRatio();
-
-    const canvas = this.renderer.domElement;
-    canvas.addEventListener("webglcontextlost", this.onContextLost);
-    canvas.addEventListener("webglcontextrestored", this.onContextRestored);
   };
 
   private resize(): void {
+    this.lastStill = undefined;
     const width = this.host.clientWidth;
     const height = this.host.clientHeight;
     if (width <= 0 || height <= 0) return;
-    this.renderer.setSize(width, height);
-    this.camera.aspect = width / Math.max(height, 1);
+    const scale = this.pinnedScale ?? this.resolution.scale;
+    const ratio = Math.max(.5, Math.min(Math.min(devicePixelRatio, 2) * scale, 2));
+    const adaptive = this.pinnedScale === undefined;
+    const flight = this.flightPixels = adaptive && !this.stage
+      ? this.resolution.flightPixels(width, height, ratio) : undefined;
+    const output = adaptive && this.stage ? hangarPixelRatio(width, height, ratio) : flight?.output ?? ratio;
+    this.scenerySize = flight && flight.output > flight.scenery
+      ? new THREE.Vector2(Math.max(1, Math.floor(width * flight.scenery)), Math.max(1, Math.floor(height * flight.scenery)))
+      : undefined;
+    this.renderer.setDrawingBufferSize(width, height, output);
+    this.director.setViewport(width, height);
+    this.camera.aspect = width / height;
+    if (this.stage) {
+      const rect = this.stage.getBoundingClientRect();
+      this.stageWidth = Math.max(1, rect.width);
+      this.stageHeight = Math.max(1, rect.height);
+      const host = this.host.getBoundingClientRect();
+      this.camera.fov = hangarFov(this.stageWidth, Math.max(height, window.innerHeight));
+      hangarViewport(this.camera, width, height, window.innerHeight,
+        rect.left - host.left + rect.width / 2, rect.top - host.top + rect.height / 2);
+      this.crop.offsetX = this.camera.view!.offsetX;
+      this.crop.offsetY = this.camera.view!.offsetY;
+    } else if (this.preview) {
+      const shift = width > 720 ? Math.min(width * .27, 292) : 0;
+      this.camera.setViewOffset(width, height, -shift, 0, width, height);
+    }
     this.camera.updateProjectionMatrix();
   }
 }

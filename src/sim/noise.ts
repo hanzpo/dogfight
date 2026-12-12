@@ -1,4 +1,4 @@
-/** Value noise, shared by the terrain field and the cloud texture. */
+/** Value noise for the terrain field. */
 function hash(ix: number, iy: number): number {
   let h = Math.imul(ix | 0, 374_761_393) + Math.imul(iy | 0, 668_265_263);
   h = Math.imul(h ^ (h >>> 13), 1_274_126_177);

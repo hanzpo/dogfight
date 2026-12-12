@@ -1,6 +1,12 @@
+import { AirframeStatus, EndFlight, useFlightEnd } from "../FlightEnd";
+import { Volume } from "../Volume";
+import { TouchControls } from "../TouchControls";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { List } from "@phosphor-icons/react";
-import { ChoiceGroup } from "../ChoiceGroup";
+import { FlightTools } from "../FlightTools";
+import { DisplayControls } from "../FlightMenu";
+import { useFlightDialog } from "../../hooks/useFlightDialog";
+import { ControlOptions } from "../ControlOptions";
+import { StickIndicator } from "../StickIndicator";
 import { Dialog } from "../Dialog";
 import { FlightDisplay } from "../FlightDisplay";
 import { TacticalOverlay } from "../TacticalOverlay";
@@ -8,12 +14,9 @@ import { ViewerCanvas } from "../ViewerCanvas";
 import { useCockpitAudio } from "../../hooks/useCockpitAudio";
 import type { OnlineMatch } from "../../hooks/useOnlineMatch";
 import { outcomeOf } from "../../outcome";
-import { SCHEMES } from "../../setup";
 import { useFlightView } from "../../hooks/useFlightView";
-import type { ControlScheme } from "../../input/pilot-input";
 import { airframe } from "../../../sim/airframes";
 import type { DogfightViewer } from "../../../viewer";
-
 
 /**
  * The fight itself, and its result: the offline game's view, HUD and menus,
@@ -31,84 +34,96 @@ export function OnlineFlight({
   const viewer = useRef<DogfightViewer>(undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const finished = match.lobby?.phase === "finished";
+  const end = useFlightEnd(finished ? match.state : undefined, seat, match.inputRef, viewer);
   const you = match.lobby?.players.find((player) => player.seat === seat);
   const other = match.lobby?.players.find((player) => player.seat !== seat);
   // Who it was, for the result, even after they have gone.
   const opponentName = useRef<string>(undefined);
   if (other) opponentName.current = other.name;
 
-  useCockpitAudio(match.liveStateRef, seat, !finished);
+  const audio = useCockpitAudio(match.liveStateRef, seat, !finished, end.watching ? viewer : undefined);
 
   const openMenu = useCallback(() => setMenuOpen(true), []);
-  const { view } = useFlightView({ viewerRef: viewer, inputRef: match.inputRef, enabled: true, menu: !finished, onMenu: openMenu });
-  const pointerFlying = match.scheme === "mouse";
-  useEffect(() => viewer.current?.setPointerCaptured(pointerFlying), [pointerFlying]);
+  const display = useFlightView({ viewerRef: viewer, inputRef: match.inputRef, enabled: !finished && !menuOpen, menu: !finished, onMenu: openMenu });
+  const { view, setView, instruments } = display;
+  const pointerFlying = match.scheme === "desktop";
+  useEffect(() => viewer.current?.setMouseSteering(pointerFlying), [pointerFlying]);
 
   // The fight goes on while the menu is open: there is no pausing someone else's match.
 
   useEffect(() => {
-    if (finished) match.inputRef.current.releasePointerLock();
-  }, [finished, match.inputRef]);
-
+    if (finished) setMenuOpen(false);
+    if (finished || menuOpen) {
+      match.inputRef.current.releaseControls();
+    }
+  }, [finished, menuOpen, match.inputRef]);
 
   const resume = useCallback(() => {
     setMenuOpen(false);
     (document.activeElement as HTMLElement | null)?.blur();
-    if (match.scheme === "mouse") void match.inputRef.current.requestPointerLock();
-  }, [match.scheme, match.inputRef]);
+  }, []);
 
   const outcome = useMemo(
-    () => (finished && match.state ? outcomeOf(match.state, seat) : undefined),
-    [finished, match.state, seat],
+    () => (end.results && match.state ? outcomeOf(match.state, seat) : undefined),
+    [end.results, match.state, seat],
   );
   const jets = match.state?.aircraft.map((aircraft) => airframe(aircraft.airframe).name) ?? [];
+  useFlightDialog(outcome ? "results" : menuOpen ? "pause" : undefined, match.inputRef.current,
+    outcome ? other ? () => match.setReady(!you?.ready) : onLeave : resume, outcome ? onLeave : resume);
 
   return (
     <div className="game">
       <ViewerCanvas
+        aftermath={end.inspection}
         snapshotRef={match.snapshotRef}
         followId={seat}
         onReady={(instance) => {
           viewer.current = instance;
           instance.setView(view);
-          instance.setPointerCaptured(pointerFlying);
+          instance.setMouseSteering(pointerFlying);
         }}
       />
-      <FlightDisplay stateRef={match.liveStateRef} viewerRef={viewer} followId={seat} detailsOpen={false} />
-      <TacticalOverlay stateRef={match.liveStateRef} viewerRef={viewer} followId={seat} />
+      {end.watching && <EndFlight scheme={match.scheme} onEnd={end.reveal} />}
+      {!finished && (
+        <>
+          {!menuOpen && instruments && <>
+            <AirframeStatus jet={match.state?.aircraft.find(jet => jet.id === seat)} />
+            <FlightDisplay pilot={match.inputRef.current} stateRef={match.liveStateRef} viewerRef={viewer} followId={seat} detailsOpen={false} />
+            <TacticalOverlay pilot={match.inputRef.current} stateRef={match.liveStateRef} viewerRef={viewer} followId={seat} />
+            {pointerFlying && <StickIndicator input={match.inputRef.current} />}
+          </>}
+          {match.scheme === "touch" && !menuOpen && (
+            <TouchControls viewer={viewer} input={match.inputRef.current} extra={!!match.lobby && match.lobby.weapons !== "guns"} view={view} setView={setView} />
+          )}
 
-      <button className="hud-menu" onClick={() => setMenuOpen(true)} aria-label="Menu (Esc)" title="Menu (Esc)">
-        <List aria-hidden />
-      </button>
-      {match.pingMs !== undefined ? <span className="online-ping in-flight">{match.pingMs} ms</span> : null}
-      {(match.status === "closed" || match.status === "reconnecting") && !finished ? (
-        <p className="online-lost" role="alert">
-          {match.status === "reconnecting" ? "Connection dropped. Reconnecting…" : "Connection lost"}
-        </p>
-      ) : null}
+          {!menuOpen && <FlightTools open={openMenu} input={match.inputRef.current}/>}
+          {(match.status === "closed" || match.status === "reconnecting") ? (
+            <p className="online-lost" role="alert">
+              {match.status === "reconnecting" ? "Connection dropped. Reconnecting…" : "Connection lost"}
+            </p>
+          ) : null}
 
-      {pointerFlying && match.canCapturePointer && !menuOpen && !finished ? (
-        <button className="capture-hint" onClick={() => void match.inputRef.current.requestPointerLock()}>
-          Click to fly with the mouse
-        </button>
-      ) : null}
-
-      <Dialog open={menuOpen} onClose={resume} title="Menu" description="The fight carries on while this is open." className="menu">
+        </>
+      )}
+      <Dialog open={menuOpen && !finished} onClose={resume} title="Online" description={"Match in progress" +
+        (match.pingMs !== undefined ? " · " + match.pingMs + " ms" : "")} className="menu">
         <div className="menu-primary">
-          <button className="primary large" onClick={resume} autoFocus>
-            Back to the fight
+          <button className="primary large" onClick={resume} data-initial-focus>
+            Resume
           </button>
           <button className="large" onClick={onLeave}>
             Leave match
           </button>
         </div>
-        <ChoiceGroup
-          legend="Controls"
-          name="controls"
-          choices={SCHEMES}
-          value={match.scheme}
-          onChange={(scheme: ControlScheme) => match.setScheme(scheme)}
-        />
+        <div className="menu-utilities">
+          <DisplayControls display={display} hudKey={pointerFlying ? match.inputSettings.bindings.hud : undefined}/>
+          <Volume {...audio}/>
+        </div>
+        <details className="brief-keys">
+          <summary>Controls</summary>
+          <ControlOptions scheme={match.scheme} setScheme={match.setScheme}
+            inputSettings={match.inputSettings} setInputSettings={match.setInputSettings} />
+        </details>
       </Dialog>
 
       <Dialog
@@ -133,7 +148,7 @@ export function OnlineFlight({
         <div className="dialog-actions">
           {other ? (
             <>
-              <button className={`large ${you?.ready ? "" : "primary"}`} onClick={() => match.setReady(!you?.ready)} autoFocus>
+              <button className={`large ${you?.ready ? "" : "primary"}`} onClick={() => match.setReady(!you?.ready)} data-initial-focus>
                 {you?.ready ? `Waiting for ${other.name}…` : other.ready ? `${other.name} wants a rematch` : "Rematch"}
               </button>
               <button className="quiet" onClick={onLeave}>
@@ -141,7 +156,7 @@ export function OnlineFlight({
               </button>
             </>
           ) : (
-            <button className="primary large" onClick={onLeave} autoFocus>
+            <button className="primary large" onClick={onLeave} data-initial-focus>
               Back to the menu
             </button>
           )}

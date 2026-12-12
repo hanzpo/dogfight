@@ -1,9 +1,10 @@
+import { airStores } from "../../sim/loadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Quaternion, Vector3 } from "three";
 import { atmosphere } from "../../sim/atmosphere";
 import { MISSILE } from "../../sim/config";
 import { airframe } from "../../sim/airframes";
-import { createDamageState } from "../../sim/damage";
+import { readCondition } from "../../sim/damage";
 import { createFlcsState } from "../../sim/flcs";
 import { heightAboveGround } from "../../sim/terrain";
 import { SEEKER_TONES, type ReplayFile, type ReplayFrame } from "../../sim/replay";
@@ -90,11 +91,16 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
         team: aircraft.id.startsWith("red") ? ("red" as const) : ("blue" as const),
         airframe: frame.id,
         position: lerp3(aircraft.p, later.p, blend),
+        surfaces: surfacesAt(aircraft.u, later.u, blend),
         orientation: slerpish(aircraft.q, later.q, blend),
         alive: aircraft.alive,
         integrity: aircraft.health,
+        fuelKg: aircraft.s?.[2],
+        condition: aircraft.d,
+        loss: aircraft.loss,
+        velocity: aircraft.v,
         afterburner: (aircraft.s?.[4] ?? 0) === 1,
-        rails: railsLoaded(aircraft.m ? Math.min(MISSILE.carried, frame.rails.length) : 0, aircraft.m?.[0] ?? 0),
+        rails: railsLoaded(aircraft.m ? Math.min(airStores(replay.scenario.weapons ?? "fox2"), frame.rails.length) : 0, aircraft.m?.[0] ?? 0),
       };
     }),
     tracers: (current.projectiles ?? []).map((segment) => ({
@@ -128,7 +134,7 @@ function bracket(replay: ReplayFile, time: number): { current: ReplayFrame; next
     if (frames[middle]!.t < time) low = middle + 1;
     else high = middle;
   }
-  const index = Math.max(0, low - 1);
+  const index = frames[low]!.t <= time ? low : Math.max(0, low - 1);
   const current = frames[index]!;
   const next = frames[Math.min(index + 1, frames.length - 1)]!;
   const span = next.t - current.t;
@@ -189,7 +195,7 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
         angularVelocity: new Vector3(),
         controls: { pitch: 0, roll: 0, yaw: 0, throttle, fire: false },
         commandedControls: { pitch: 0, roll: 0, yaw: 0, throttle, fire: false },
-        flcs: { ...createFlcsState(), limiterActive: limiter === 1, departed: departed === 1 },
+        flcs: { ...createFlcsState(), ...surfacesAt(frame.u, later.u, blend), limiterActive: limiter === 1, departed: departed === 1 },
         engine: {
           power: throttle,
           fuelKg,
@@ -209,7 +215,7 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
         gunSpin: 0,
         roundsThisBurst: 0,
         stores: {
-          missileStations: frame.m ? Math.min(MISSILE.carried, spec.rails.length) : 0,
+          missileStations: frame.m ? Math.min(airStores(replay.scenario.weapons ?? "fox2"), spec.rails.length) : 0,
           missiles,
           flares,
           missileHeld: false,
@@ -219,13 +225,20 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
           launchCooldownS: 0,
         },
         seeker: { tone: SEEKER_TONES[tone] ?? "off", signal: 0, flaresSeen: [] },
-        damage: { ...createDamageState(), integrity: frame.health },
-        health: frame.health,
+        damage: readCondition(frame.d, frame.health),
         alive: frame.alive,
       };
       return aircraft;
     }),
   };
+}
+
+type Actuators = [number, number, number];
+function surfacesAt(current: Actuators | undefined, next: Actuators | undefined, blend: number) {
+  if (!current) return;
+  const [pitch, roll, yaw] = lerp3(current, next ?? current, blend);
+  if (![pitch, roll, yaw].every(v => Number.isFinite(v) && Math.abs(v) <= 1)) return;
+  return { pitch, roll, yaw };
 }
 
 function lerp3(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
