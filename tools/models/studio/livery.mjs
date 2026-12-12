@@ -25,7 +25,7 @@ try {
    f16c:[15.2,9.9,-5.11,'#636a74','#a3a9ad','#797d80',[1.35,-.41,3.38],[4.7,2.28,3.58]],
    f15c:[19.7,13.3,-7.51,'#939ca6','#a4acb3','#5e626a',[1.95,-.42,4.92],[6.48,4.12,5.79]],
    fa18c:[17.3,11.9,-6.8,...(variant==='cf18'?['#84929e','#b0bac2','#bbc3c8']:['#879299','#a4adb2','#9ca5aa']),[1.5,.32,4.16],[5.7,2.27,4.16]],
-   f5e:[14.6,8.25,-5.485,'#d2b996','#b5b1a2','#191b20',[1,.735,3.38],[3.95,2.25,3.17]],
+   f5e:[14.6,8.25,-5.485,...(variant==='suisse'?['#e8e9e7','#c91725','#ebe8df']:['#d2b996','#b5b1a2','#191b20']),[1,.735,3.38],[3.95,2.25,3.17]],
    jas39c:[14.7,8.3,-4.44,'#939ca6','#b0b7bf','#7e868b',[1.1,.12,4.97],[4,3.64,4.8]],
    mig29a:[17.6,11.6,-5.32,'#9ca6a3','#b5bcba','#505963',[1.97,.22,4.41],[5.64,3.88,5.12]],
    su27s:[22.2,15,-8.1,'#a6bdce','#b5c7d2','#cecfca',[2.8,.03,5.08],[7.2,4.1,6.45]],
@@ -84,7 +84,7 @@ try {
  }
  // Broad pigment boundaries. Keep the strokes away from the fin codes.
  function camouflage(side){
-   if(id==='f5e')tigerWings();
+   if(id==='f5e' && variant!=='suisse')tigerWings();
    if(id==='f15c'&&!side)eaglePlan();
    if(id==='f16c') {
      if (side) {
@@ -709,10 +709,67 @@ try {
    }
  }
 
+ // Patrouille Suisse, J-3081. Both red ribbons taper at the nose and
+ // open into the curved white band above the fin cross.
+ const swissRed='#c91725', swissWhite='#e8e9e7';
+ function swissCross(x,y,r,ink,lean=0){
+   c.save();c.translate(x,y);c.transform(r,0,lean*r,r,0,0);
+   path('M-.30 1H.30V.30H1V-.30H.30V-1H-.30V-.30H-1V.30H-.30Z',ink);
+   c.restore();
+ }
+ function swissSide(){
+   const red=swissRed, white=swissWhite;
+   rect(-8,-1,16,5,white);
+   path('M-5.992 -.37Q-5.916 -.065 -5.302 .024C-3.977 .238 -2.29 .402 -.877 .505C1.006 .593 3.548 .596 6.789 .565V-.92H-5.992Z',red);
+   path('M-5.523 .103C-4.394 .322 -2.468 .628 -.842 .694C1.365 .761 3.882 .761 6.221 .681L6.544 .574C3.299 .698 1.618 .677 -.854 .562C-2.402 .490 -4.692 .245 -5.523 .103Z',red);
+   // Radome, its dielectric break and the thin anti-glare louvers.
+   path('M-7.35 1H-5.541V.32Q-5.805 .228 -5.928 -.142H-7.35Z','#ebe8df');
+   line('M-5.488 -.277V.374M-4.845 .284L-4.28 .321',.009,'#8f8d87a1');
+   path('M-5.075 .333Q-4.936 .372 -4.797 .372L-4.838 .337 -5.049 .312Z','#303544');
+   // The red field blends into the spine at the root. The leading
+   // edge of the cross leans forward on each face of the fin.
+   path('M3.095 .687C4.484 .714 5.627 1.504 6.365 2.353L6.648 .634Z',red);
+   path('M3.144 .687C4.629 .943 5.676 2.223 6.047 2.947L6.375 2.887C5.63 1.673 4.697 .833 3.144 .687Z',red);
+   swissCross(5.784,1.198,.313,white,-.414);
+   text(4.189,.395,'J-3081',.165,white,.728);
+   rect(4.084,.043,.217,.195,'#ecebe8');
+   rect(4.171,.041,.023,.185,'#8b413c');
+   rect(4.096,.015,.187,.014,'#e5d9c2');
+   path('M5.29 .035L5.345 .149 5.409 .035Z','#2f292b');
+   for(const [x,y] of [[2.898,.483],[-.987,.246],[-3.627,.362]]){
+     disc(x,y,.024,'#fbc670','#8d483e',.009);
+     disc(x,y-.071,.021,'#ede0bd','#782935',.008);
+   }
+   text(-.127,.351,'www.patrouille-suisse.ch',.081,'#fffbef',.656);
+   text(-.202,.99,'patrouille suisse',.067,'#ac2734',.651);
+   c.save();c.translate(-.202,.997);c.scale(mirror?-1:1,1);
+   for (const [x,y,a] of [[-.04,.149,-.6],[.116,.104,-.48],[.242,.021,-.22],[.198,-.104,.04]]){
+     c.save();c.translate(x,y);c.rotate(a);
+     path('M-.075 .047Q.016 .032 .059 -.048L.107 -.038 .057 -.083Z','#ad2734');
+     c.restore();
+   }
+   c.restore();
+   path('M-2.846 .632H-2.488L-2.651 .313Z','#a92332',white,.013);
+   for(const [y,w] of [[.597,.227],[.561,.17],[.525,.135],[.452,.067]])rect(-2.659-w/2,y,w,.012,white);
+   path('M-3.517 .313V.407H-3.372V.315Z',null,'#737e86ad',.011);
+   line('M-3.501 .378H-3.39M-3.5 .349H-3.412',.011,'#7b8288ae');
+ }
+ function swissBelly(){
+   // Lower view looking up. The team cross runs diagonally over
+   // the belly and the roots of both wings. Both share this projection.
+   path('M1.977 -1.343H3.014L2.54 -.435H3.538L3.035 .449H2.028L1.545 1.345H.493L.982 .449H-.075L.438 -.435H1.48Z',swissWhite);
+   for (const side of [-1,1]){
+     c.save();c.scale(1,side);
+     rect(1.55,3.857,2.264,.293,swissWhite);
+     line('M-.297 .323L-.04 .072H1.35V.276M1.66 .06H3.5M3.654 .015V.552L4.269 .568 4.729 .42 5.443 .41',.011,'#3d27294b');
+     for(let i=0;i<5;i++)rect(4.105+i*.195,.078,.087,.052,'#6b242b8c');
+     c.restore();
+   }
+ }
+
  // Alconbury 74-1553. The fin and both nose codes are independent, upright side projections.
- function tigerFuselage(){
-   const sand='#d2b996', olive='#80805e', earth='#664536', soot='#1e1c1b';
-   const joint='#18161446', fine='#24180e26', fade='#eee8cf42';
+ function tigerCamo(){
+   const sand='#d2b996', olive='#80805e', earth='#664536';
    rect(-8,-1,16,5,sand);
    c.save();c.filter='blur(6px)';
    path('M-5.98 -.7V2H-4.687C-4.572 1.36 -4.439 .64 -4.307 .413S-4.154 -.095 -4.168 -.606Z',olive);
@@ -738,6 +795,12 @@ try {
    const digits='M-.406 .224H-.053V.149H-.331L-.337 .047 -.312 .062H-.129L-.052 -.016V-.139L-.135 -.223H-.337L-.418 -.142V-.084H-.337V-.114L-.303 -.149H-.17L-.13 -.112V-.045L-.165 -.011H-.311L-.333 -.034H-.406Z'+
      'M.057 .146L.139 .224H.329L.407 .144V.051L.354 .001 .416 -.052V-.145L.334 -.223H.126L.048 -.141V-.078H.13V-.114L.165 -.149H.301L.338 -.111V-.073L.295 -.034H.193V.039H.287L.329 .081V.115L.293 .149H.172L.137 .114V.086H.057Z';
    c.lineJoin='round';line(digits,.043,'#dbad42');path(digits,'#19191a');c.restore();
+ }
+ function tigerFuselage(){
+   const swiss=variant==='suisse', soot='#1e1c1b';
+   const joint=swiss?'#36293032':'#18161446', fine=swiss?'#5426321e':'#24180e26', fade='#eee8cf42';
+   if(swiss)swissSide();
+   else tigerCamo();
    // Radome band, rescue arrow, vents and forward access doors
    line('M-5.485 -.24V.389M-4.427 -.23V.671M-3.066 -.23V.716M-2.902 -.23V.702M-1.758 -.229V.718',.009,joint);
    line('M-5.48 .208L-4.682 .354H-4.097M-3.125 .364L-2.89 .495H-1.797M-4.372 -.103H-2.896M-1.636 -.127V.643H-2.19L-2.299 .544H-2.788L-2.887 .412',.008,fine);
@@ -745,12 +808,14 @@ try {
    for(const x of [-4.78,-4.55,-4.36,-4.117,-2.867,-2.648,-2.112,-1.838]){
      rect(x,.353,.036,.047,joint);rect(x,.355,.028,.031,fade);
    }
-   for(const x of [-2.819,-2.736,-2.653])rect(x,.021,.028,.111,soot+'96');
-   path('M-2.88 .457L-2.783 .515V.481H-2.482V.431H-2.783V.399Z',soot+'a9');
-   path('M-2.176 .678H-1.982L-2.081 .498Z',null,'#492922b9',.012);
-   path('M-2.148 .658H-2.014L-2.08 .545Z',null,'#391c19a3',.01);
-   for (const z of [.374,.345,.318]) rect(-1.865,z,.258,.011,soot+'83');
-   path('M-2.93 .745L-2.722 .694H-2.155L-1.663 .728H-1.185L-1.082 .954 -1.004 1.296 -1.109 1.302 -1.251 .785 -2.18 .739Z','#4e432eaf',joint);
+   if(!swiss){
+     for(const x of [-2.819,-2.736,-2.653])rect(x,.021,.028,.111,soot+'96');
+     path('M-2.88 .457L-2.783 .515V.481H-2.482V.431H-2.783V.399Z',soot+'a9');
+     path('M-2.176 .678H-1.982L-2.081 .498Z',null,'#492922b9',.012);
+     path('M-2.148 .658H-2.014L-2.08 .545Z',null,'#391c19a3',.01);
+     for (const z of [.374,.345,.318]) rect(-1.865,z,.258,.011,soot+'83');
+     path('M-2.93 .745L-2.722 .694H-2.155L-1.663 .728H-1.185L-1.082 .954 -1.004 1.296 -1.109 1.302 -1.251 .785 -2.18 .739Z','#4e432eaf',joint);
+   }
    line('M-3.124 .684H-2.834L-2.545 .661H-1.138L-.738 1.33M-1.304 .82H-.876V.4',.011,joint);
    // Engine bay and the short black placards
    line('M-1.23 .556L-.293 .614 3.615 .676 5.169 .678 5.766 .647M-.881 -.1H2.474L3.198 .017H5.771',.009,joint);
@@ -761,8 +826,10 @@ try {
      line('M'+x+' .13h.186l.033 .036v.144l-.033 .024h-.186Z',.008,fine);
      rect(x+.034,.196,.04,.02,joint);
    }
-   text(1.442,.342,'U.S. AIR FORCE',.143,soot,.752);
-   usa(2.744,.33,.155,false);
+   if(!swiss){
+     text(1.442,.342,'U.S. AIR FORCE',.143,soot,.752);
+     usa(2.744,.33,.155,false);
+   }
    path('M3.21 .086H3.765V.64H3.208Z','#49383055',joint,.018);
    for(let i=0;i<6;i++){
      rect(3.247,.123+i*.084,.483,.05,'#17191ceb');
@@ -777,9 +844,11 @@ try {
    rect(5.021,2.136,.152,.078,'#321f1d');rect(5.053,2.155,.101,.05,'#a53122');
    path('M5.377 2.1H5.52V2.178H5.377Z',null,joint);
    disc(5.588,2.427,.049,soot+'b7');disc(5.589,2.433,.027,'#e5ddba');
-   for(let i=0;i<5;i++)rect(5.869+.029*i,2.563-.106*i,.25,.017,'#dccba4b0');
-   text(5.116,1.482,'USAF',.14,soot,.778);
-   text(5.104,1.279,'01553',.138,soot,.737);
+   if(!swiss){
+     for(let i=0;i<5;i++)rect(5.869+.029*i,2.563-.106*i,.25,.017,'#dccba4b0');
+     text(5.116,1.482,'USAF',.14,soot,.778);
+     text(5.104,1.279,'01553',.138,soot,.737);
+   }
    for(let n=0;n<25;n++){
      disc(5.712,1.043+n*.064,.0055,joint);
      disc(-2.896,-.125+n*.028,.006,joint);
@@ -1879,6 +1948,7 @@ try {
      if(id!=='f16c')line('M5 .98L5.74 3.6M4.14 1.24L8.6 1.24');
      hillFuselage();
    }else{
+     if(variant==='suisse' && view==='belly')swissBelly();
      if(id==='f16c' && view==='top')hillSpine();
      for (const sign of [-1,1]){
        function wing(t,chord){
@@ -1954,7 +2024,12 @@ try {
        // belongs on the upper port and lower starboard wings.
        const [z,x]=id==='f5e' ? [2.478,sign*3.285] : wing(.62,.393);
        c.save();c.translate(z,x);c.rotate(Math.PI/2);
-       if(sign===(view==='top'?-1:1))usa(0,0,id==='f5e'?.149:.221,id!=='f5e');
+       if(variant==='suisse'){
+         if(view==='top'){
+           disc(0,0,.277,swissRed);
+           swissCross(0,0,.212,swissWhite);
+         }
+       }else if(sign===(view==='top'?-1:1))usa(0,0,id==='f5e'?.149:.221,id!=='f5e');
        c.restore();
      }
    }

@@ -14,7 +14,10 @@ export const LIVERIES: Record<AirframeId, readonly [Livery, ...Livery[]]> = {
     { id: "", name: "VFA-37 Ragin’ Bulls", colors: ["#879299", "#a4adb2", "#202933"] },
     { id: "cf18", name: "CF-18 · RCAF 188774", colors: ["#84929e", "#bbc3c8", "#545f69"] },
   ],
-  f5e: [{ id: "", name: "Alconbury", colors: ["#d2b996", "#80805e", "#664536"] }],
+  f5e: [
+    { id: "", name: "Alconbury · 74-1553", colors: ["#d2b996", "#80805e", "#664536"] },
+    { id: "suisse", name: "Patrouille Suisse", colors: ["#f5f4ef", "#cd1428", "#e9eae7"] },
+  ],
   jas39c: [
     { id: "", name: "Sweden · 39223", colors: ["#939ca6", "#b0b7bf", "#484d53"] },
     { id: "puma", name: "Puma · Tiger Meet 2023", colors: ["#25252d", "#b12d28", "#d3a34f"] },

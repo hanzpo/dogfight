@@ -117,6 +117,13 @@ on the French 2000C mesh. Compare the [port side](https://www.blogbeforeflight.n
 and the [upper pattern](https://www.avionslegendaires.net/2023/09/actu/lelegance-et-la-finesse-du-mirage-2000/)
 for the lettering, wing roundels and pale grey patches.
 
+The Patrouille Suisse F-5E uses [J-3081 in profile](https://eastwings.blogspot.com/2020/05/f-5e-tiger-ii-swiss-air-force_12.html)
+and its [front quarter at Payerne](https://www.flugzeug-bild.de/bild/militaerflugzeuge~northrop~f-5/71052/swiss-air-force-j-3081-northrop-f-5e.html).
+The [team in formation](https://www.retotwerenbold.ch/flugzeuge/patrouille-suisse)
+shows how the angled white cross wraps over the wing roots. Compare the
+[Swiss Air Force page](https://www.vtg.admin.ch/en/patrouille-suisse-en)
+for the upper and lower colours.
+
 ### Drawing comparisons
 
 ```sh
