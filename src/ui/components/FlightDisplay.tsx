@@ -10,6 +10,8 @@ import { atmosphere, equivalentAirspeed } from "../../sim/atmosphere";
 import { bodyAxes } from "../../sim/flight-model";
 import { rwrContacts, type RwrContact } from "../../sim/rwr";
 import { airframe, missileSpec } from "../../sim/airframes";
+import { selectedMissile } from "../../sim/missile";
+import { weaponCueMarkup } from "../weaponCues";
 import type { MatchState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
 import { clamp, radians } from "../../math";
@@ -55,6 +57,7 @@ export function FlightDisplay({
   const hudField = useRef<SVGEllipseElement>(null);
   const rwrContactsGroup = useRef<SVGGElement>(null);
   const missileWarning = useRef<SVGGElement>(null);
+  const weaponCues = useRef<SVGGElement>(null);
   const groups = useRef<Record<string, SVGGElement | null>>({});
   const rendered = useRef<Record<string, string>>({});
   const details = useRef(detailsOpen);
@@ -111,7 +114,7 @@ export function FlightDisplay({
 
       const mission = state.sortie;
       const armed = own.stores.missileStations > 0;
-      const showStations = !!mission?.stores.selected;
+      const showStations = !!mission?.stores.groups.length;
       const selected = mission?.stores.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
       text.current["ammo"]?.setAttribute("data-selection", String(selected));
       groups.current["active"]?.setAttribute("transform", "translate(0 " + selected * 15 + ")");
@@ -124,12 +127,12 @@ export function FlightDisplay({
       set("fieldAlert", mission ? fieldAlert(mission, own) : "");
       set("ammo", "GUN " + own.ammo);
       if (mission && showStations) {
-        set("missiles", missionStation(mission.stores, 0));
-        set("flares", missionStation(mission.stores, 1));
+        set("missiles", missionStation(mission.stores, 1));
+        set("flares", missionStation(mission.stores, 2));
       }
       if (armed) {
         const tone = !own.stores.missiles ? "EMPTY" : own.stores.launchCooldownS > 0 ? "WAIT" : SEEKER_LABEL[own.seeker.tone];
-        set("missiles", missileSpec(frameSpec.missile).name.toUpperCase() + " " + own.stores.missiles + (tone ? " " + tone : ""));
+        set("missiles", missileSpec(selectedMissile(own)).name.toUpperCase() + " " + own.stores.missiles + (tone ? " " + tone : ""));
         set("flares", "FLR " + own.stores.flares);
         const contacts = rwrContacts(state, own.id);
         drawRwr(rwrContactsGroup.current, rendered.current, contacts);
@@ -158,6 +161,14 @@ export function FlightDisplay({
         rudderBar.current?.setAttribute("x", Math.min(0, rudder).toFixed(1));
         rudderBar.current?.setAttribute("width", Math.abs(rudder).toFixed(1));
       }
+
+      const cues = weaponCueMarkup({ state, own, project: (point) => viewer.project(point), width, height });
+      if (weaponCues.current) {
+        setMarkup(weaponCues.current, rendered.current, "weapon-cues", cues.markup);
+        if (cockpit) weaponCues.current.setAttribute("clip-path", "url(#hud-field)");
+        else weaponCues.current.removeAttribute("clip-path");
+      }
+      set("weaponMode", cues.readout);
 
       const scales = style.readout === "rail" || style.readout === "tape";
       const showTapes = scales && width >= 620 && box.scales;
@@ -234,6 +245,8 @@ export function FlightDisplay({
         </g>
       </g>
 
+      <g ref={weaponCues} className="weapon-cues" />
+
       <g ref={group("speed")} className="tape-group speed-group">
         <g ref={speedTicks} className="tape-ticks" />
         <text ref={label("speedUnit")} className="hud-unit" x="-25.5" y="-16" textAnchor="middle" />
@@ -294,6 +307,7 @@ export function FlightDisplay({
           <text ref={label("missiles")} className="hud-sub" y="15" />
           <text ref={label("flares")} className="hud-sub" y="30" />
         </g>
+        <text ref={label("weaponMode")} className="hud-sub" y="45" />
       </g>
 
       <g ref={group("engine")} className="engine-group">

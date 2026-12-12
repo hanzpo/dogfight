@@ -14,6 +14,7 @@ import type { ControlInput } from "../src/sim/types";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 import { BASE } from "../src/sim/airfield";
 import { SORTIE_HZ } from "../src/sim/runway";
+import { weaponCueMarkup } from "../src/ui/weaponCues";
 
 describe("loadouts", () => {
   it.each(AIRFRAME_IDS)("%s presets only use stations and stores the aircraft has", (id) => {
@@ -201,5 +202,58 @@ describe("ground attack", () => {
     const { state, mark } = run("ccip", 25);
     expect(state.events.some((event) => event.detail?.includes("dud"))).toBe(true);
     expect(mark.cleared).toBeUndefined();
+  });
+});
+
+describe("HUD weapon cues", () => {
+  const project = (own: { position: Vector3 }) => (point: Vector3) => {
+    const d = point.clone().sub(own.position);
+    return { x: 0.5 + d.x / Math.max(1, -d.z), y: 0.5 - d.y / Math.max(1, -d.z), behind: d.z >= 0 };
+  };
+
+  function diving() {
+    const state = createFreeFlight("f16c", [], { preset: "cas" }, "airborne");
+    const jet = state.aircraft[0]!;
+    jet.position.set(0, 1_500, 0);
+    jet.orientation.setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
+    jet.velocity.set(0, -60, -220);
+    return { state, jet };
+  }
+
+  it("shows a CCIP pipper with a fall line for bombs and without one for rockets", () => {
+    const { state, jet } = diving();
+    state.sortie.stores.selected = 2;
+    const bombs = weaponCueMarkup({ state, own: jet, project: project(jet), width: 800, height: 600 });
+    expect(bombs.markup).toContain("ccip-pipper");
+    expect(bombs.markup).toContain("fall-line");
+    expect(bombs.readout).toMatch(/^CCIP /);
+    state.sortie.stores.selected = 1;
+    const rockets = weaponCueMarkup({ state, own: jet, project: project(jet), width: 800, height: 600 });
+    expect(rockets.markup).toContain("ccip-pipper");
+    expect(rockets.markup).not.toContain("fall-line");
+  });
+
+  it("asks for a designation in CCRP, then shows the steering line and release cue", () => {
+    const { state, jet } = diving();
+    const stores = state.sortie.stores;
+    stores.selected = 2;
+    stores.mode = "ccrp";
+    expect(weaponCueMarkup({ state, own: jet, project: project(jet), width: 800, height: 600 }).readout).toBe("CCRP DESIG");
+    stores.designation = [0, 0, -9_000];
+    const cue = weaponCueMarkup({ state, own: jet, project: project(jet), width: 800, height: 600 });
+    expect(cue.markup).toContain("target-diamond");
+    expect(cue.markup).toContain("steering-line");
+    expect(cue.readout).toMatch(/^REL/);
+  });
+
+  it("boxes the target the radar holds", () => {
+    const sim = new DogfightSimulation({ ...neutralMerge, startSeparationM: 20_000, weapons: "full", airframes: { "blue-1": "f15c", "red-1": "f16c" } });
+    const blue = sim.state.aircraft[0]!;
+    blue.radar = { targetId: "red-1" };
+    const flipped = (point: Vector3) => {
+      const d = point.clone().sub(blue.position);
+      return { x: 0.5, y: 0.5, behind: d.z <= 0 };
+    };
+    expect(weaponCueMarkup({ state: sim.state, own: blue, project: flipped, width: 800, height: 600 }).markup).toContain("lock-box");
   });
 });

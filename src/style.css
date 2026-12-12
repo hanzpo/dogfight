@@ -312,6 +312,11 @@ button.recording:hover { border-color: var(--line-strong); color: var(--text); b
 .flight-display .conformal .rung-label { font-size: 11px; }
 .conformal path, .flight-marker { fill: none; stroke: var(--hud); stroke-width: 1.4; }
 .aoa-bracket path { fill: none; stroke: var(--hud); stroke-width: 1.4; }
+.weapon-cues :is(circle, line, path, rect) { fill: none; stroke: var(--hud); stroke-width: 1.4; }
+.weapon-cues .ccip-dot { fill: var(--hud); stroke: none; }
+.weapon-cues .fall-line, .weapon-cues .steering-line { stroke-width: 1.1; }
+.weapon-cues .release-cue { stroke-width: 2.2; }
+.flight-display .weapon-cues .lock-range { font-size: 11px; fill: var(--hud); }
 
 .reticle { stroke: var(--hud); stroke-width: 1.1; fill: none; }
 
