@@ -124,7 +124,7 @@ function FlightSession({ search }: {search: string}) {
     navigate("/fly" + setupToSearch(next), { replace:true });
   };
   const restart = (start:StartPosition) => {
-    if (free && start !== setup.start) {
+    if (runwayMode(setup.mode) && start !== setup.start) {
       switchSetup({...setup, start, scheme});
       return;
     }

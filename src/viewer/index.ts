@@ -845,7 +845,7 @@ export class DogfightViewer {
     }
     const other = snapshot.aircraft.find((aircraft) => aircraft.id !== follow.id);
     const bandit = other ? new THREE.Vector3().fromArray(other.position)
-      : snapshot.sortie ? new THREE.Vector3().copy(destination(snapshot.sortie, follow.position[2])) : undefined;
+      : snapshot.sortie ? new THREE.Vector3().copy(destination(snapshot.sortie, {x:follow.position[0], z:follow.position[2]})) : undefined;
 
     if (this.director.update(follow, centre, bandit) && mesh) mesh.visible = false;
     if (this.field) {

@@ -216,7 +216,7 @@ const dam: Feature = {
   box: [DAM.x - 140, DAM.z0 - 10, DAM.x + 140, DAM.z1 + 10], label: [DAM.x - 400, DAM.z1 + 700],
   shape(h, x, z) {
     if (Math.abs(x - DAM.x) > 131 || z < DAM.z0 - 1 || z > DAM.z1 + 1) return h;
-    return Math.max(DAM.crest, h);
+    return DAM.crest;
   },
 };
 

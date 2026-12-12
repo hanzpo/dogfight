@@ -1,6 +1,6 @@
 import { GearSix } from "@phosphor-icons/react";
 import { loadoutSummary } from "../loadoutSummary";
-import { ENEMY_AIRCRAFT, OPPONENTS, STARTS, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
+import { BASES, ENEMY_AIRCRAFT, OPPONENTS, STARTS, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
 
 const ACTIVITIES = [
   {value:"free", label:"Free flight"},
@@ -75,9 +75,14 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
     </div>
     <div className="plan-row">
       <div className="plan-options">
-        {current === "free" && <FlightSelector name="start" legend="Starting position" choices={STARTS}
-          value={setup.start} change={start => update({...setup,start})}/>}
-        {current === "sortie" && <p className="plan-task">Clear five objectives along the coast road and return to base.</p>}
+        {(current === "free" || current === "sortie") && <>
+          <FlightSelector name="start" legend="Starting position" choices={STARTS}
+            value={setup.start} change={start => update({...setup,start})}/>
+          <select aria-label="Home base" value={setup.base} onChange={e => update({...setup, base:e.target.value})}>
+            {BASES.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+          </select>
+        </>}
+        {current === "sortie" && <p className="plan-task">Clear five objectives along the coast road and land at any base.</p>}
         {current === "airquake" && <>
           <FlightSelector name="format" legend="AI duel format"
             choices={[{value:"airquake",label:"Rounds"},{value:"training",label:"Training"}]}

@@ -1,5 +1,6 @@
 import type { ThumbZones } from "./input/touch";
-import { BASE, runwayPoint } from "../sim/airfield";
+import { nearestBase } from "../sim/airfield";
+import { designators, toLocal, WORLD } from "../sim/world";
 import { clamp, degrees } from "../math";
 import { FLIGHT_RADIUS } from "../sim/practice";
 import { GEAR_TICKS } from "../sim/runway";
@@ -48,25 +49,30 @@ export function instrumentColumns(width:number, halfWidth:number, wideTouch:bool
 
 export function fieldAlert(s: Sortie, jet: AircraftState) {
   const {x, y, z} = jet.position;
-  const dx = x - BASE.x, dz = z - BASE.z;
-  const margin = (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS) - Math.hypot(dx, dz);
-  if (margin < 5000 && dx * jet.velocity.x + dz * jet.velocity.z > 0)
+  const cx = x - WORLD.x, cz = z - WORLD.z;
+  const margin = (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS) - Math.hypot(cx, cz);
+  if (margin < 5000 && cx * jet.velocity.x + cz * jet.velocity.z > 0)
     return "LIMIT " + Math.max(0, margin / 1000).toFixed(1) + " KM";
-  if (s.phase === "flight" && !s.gearDown && jet.velocity.y < -.5 && y < BASE.height + 120 &&
-      Math.abs(dx) < 180 && Math.abs(dz) < BASE.halfLength + 2200 &&
-      Math.abs(jet.velocity.z) > Math.abs(jet.velocity.x) * 3 &&
-      (dz * jet.velocity.z < 0 || Math.abs(dz) < BASE.halfLength)) return "CHECK GEAR";
+  const base = nearestBase(x, z);
+  const {u, v} = toLocal(base, x, z);
+  const along = jet.velocity.x * base.sin + jet.velocity.z * base.cos;
+  const across = jet.velocity.x * base.cos - jet.velocity.z * base.sin;
+  if (s.phase === "flight" && !s.gearDown && jet.velocity.y < -.5 && y < base.height + 120 &&
+      Math.abs(u) < 180 && Math.abs(v) < base.halfLength + 2200 &&
+      Math.abs(along) > Math.abs(across) * 3 &&
+      (v * along < 0 || Math.abs(v) < base.halfLength)) return "CHECK GEAR";
   return "";
 }
 
 export function navCaption(s: Sortie, jet: AircraftState) {
-  const target = destination(s, jet.position.z);
+  const target = destination(s, jet.position);
   const distance = jet.position.distanceTo(target);
   const range = distance < 995 ? Math.round(distance / 10) * 10 + " M" : (distance / 1000).toFixed(1) + " KM";
   const objective = s.vehicles[s.focus];
   if (!objective) {
-    const end = runwayPoint(jet.position.z).z < BASE.z ? "18" : "36";
-    return "RWY " + end + "  " + range;
+    const base = nearestBase(jet.position.x, jet.position.z);
+    const end = designators(base)[toLocal(base, target.x, target.z).v < 0 ? 0 : 1];
+    return (base.kind === "main" ? "RWY " : base.name.toUpperCase() + " ") + end + "  " + range;
   }
   const label = objective.kind === "Ring" ? "RING" : "PT";
   return label + " " + (s.focus + 1) + "  " + range;
@@ -77,8 +83,10 @@ export function navCaption(s: Sortie, jet: AircraftState) {
  * threshold, or reappear as the nearest end changes during a low pass. */
 export function runwayCueOpacity(jet: AircraftState) {
   const {x,y,z} = jet.position;
-  const along = Math.max(0,Math.abs(z - BASE.z) - BASE.halfLength);
-  const range = Math.hypot(along, 3*(x - BASE.x), 4*(y - BASE.height));
+  const base = nearestBase(x, z);
+  const {u, v} = toLocal(base, x, z);
+  const along = Math.max(0,Math.abs(v) - base.halfLength);
+  const range = Math.hypot(along, 3*u, 4*(y - base.height));
   return clamp((range - 320) / 650, 0, 1);
 }
 

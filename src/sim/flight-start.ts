@@ -1,6 +1,7 @@
 import { approachSpeed, startInFlight } from "./trim";
 import { airframe } from "./airframes";
-import { BASE, TOUCHDOWN } from "./airfield";
+import { touchdownDistance } from "./airfield";
+import { baseById, toWorld } from "./world";
 import { atmosphere, GRAVITY_MPS2 } from "./atmosphere";
 import { groundEnvironment } from "./landing-gear";
 import type { SortieState } from "./sortie";
@@ -21,11 +22,13 @@ export function airStart(state: SortieState, start: AirStart) {
   s.flapCommand = undefined;
   const approach = start === "final";
   const path = approach ? -Math.atan(FINAL_SLOPE) : 0;
-  const yaw = approach ? 0 : Math.PI;
+  const base = baseById(s.homeBase);
+  const yaw = approach ? base.yaw : base.yaw + Math.PI;
   if (approach) {
-    jet.position.set(BASE.x, BASE.height + FINAL_DISTANCE * FINAL_SLOPE, BASE.z - TOUCHDOWN - FINAL_DISTANCE);
+    const p = toWorld(base, 0, touchdownDistance(base) - base.halfLength - FINAL_DISTANCE);
+    jet.position.set(p.x, base.height + FINAL_DISTANCE * FINAL_SLOPE, p.z);
   } else {
-    jet.position.set(BASE.x, CRUISE_HEIGHT, BASE.z);
+    jet.position.set(base.x, Math.max(CRUISE_HEIGHT, base.height + 1500), base.z);
     s.gearDown = false;
     s.gearTicks = 0;
   }

@@ -31,7 +31,8 @@ export function FlightMap({flight,jet,save,cancel,input,brief,track}:Props) {
   // Use the launch state itself so the aircraft marker and its heading match
   // the selected start. A planning map never writes to the active simulation.
   const [planned] = useState(()=>brief && (brief.mode === "free" ?
-    createFreeFlight(brief.aircraft,[],brief.mission,brief.start) : createSortie(brief.aircraft,brief.mission)));
+    createFreeFlight(brief.aircraft,[],brief.mission,brief.start,brief.base) :
+    createSortie(brief.aircraft,brief.mission,brief.start,brief.base)));
   const mission = flight ?? planned?.sortie;
   const route = mission && !mission.freeFlight ? mission.vehicles : undefined;
   const [original] = useState(()=>flight ? placedObjects(flight) : []);

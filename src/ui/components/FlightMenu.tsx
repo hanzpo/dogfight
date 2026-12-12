@@ -8,6 +8,7 @@ import { clockTime, progress, type Series } from "../flightSession";
 import { keyLabel } from "../input/bindings";
 import { MODES, STARTS, type Setup } from "../setup";
 import { Volume } from "./Volume";
+import { baseById } from "../../sim/world";
 
 export function SeriesLine({score}: {score:Series}) {
   return <span className="series-line" aria-label={"You " + score.won + ", AI " + score.lost + ", draws " + score.drawn}>
@@ -23,6 +24,8 @@ export function LandingLog({log}:{log:FlightLog}) {
   return <section className="landing-log" aria-label="Last touchdown">
     <div><span>Landing {log.landings}</span>
       <strong>{touchdown.runway ? "RWY " + touchdown.runway : "Off strip"}</strong></div>
+    {touchdown.base && <div><span>{log.recovered ? "Landed at" : "Base"}</span>
+      <strong>{baseById(touchdown.base).name}</strong></div>}
     <div><span>Sink rate</span><strong>{touchdown.sinkMps.toFixed(1)} m/s</strong></div>
     {touchdown.runway ? <>
       <div><span>Centreline</span><strong>{Math.abs(offset)} m{offset === 0 ? "" : offset > 0 ? " R" : " L"}</strong></div>
@@ -114,7 +117,7 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
       <Volume {...audio}/>
     </div>
     <div className="menu-exit">
-      {s?.freeFlight && <select aria-label="Restart from" value={start}
+      {s && <select aria-label="Restart from" value={start}
         onChange={e=>setStart(e.target.value as StartPosition)}>
         {STARTS.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
       </select>}

@@ -38,7 +38,7 @@ export function GroundCue({sortie, jet, viewer}: {
       const opacity = sortie.focus < 0 ? runwayCueOpacity(jet) : 1;
       layer.style.opacity = String(opacity);
       if (opacity === 0) return;
-      const target = destination(sortie, jet.position.z);
+      const target = destination(sortie, jet.position);
       const projected = scene.project(scratch.set(target.x, target.y + (sortie.freeFlight ? 0 : 4), target.z));
       const centre = visibleMark(projected, width, height, 24);
       layer.dataset.symbol = missionCue(sortie);

@@ -1,3 +1,4 @@
+import { WORLD } from "../src/sim/world";
 import { selectionLabel } from "../src/sim/loadout";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -71,7 +72,8 @@ describe("hangar",()=>{
     expect(html.includes("Opponent aircraft")).toBe(value==="airquake" || value==="training");
     expect(html.includes("Flight map")).toBe(value==="free");
     expect(html.includes("Briefing")).toBe(value==="sortie");
-    expect(html.includes("On final")).toBe(value==="free");
+    expect(html.includes("On final")).toBe(value==="free" || value==="sortie");
+    expect(html.includes("Home base")).toBe(value==="free" || value==="sortie");
     expect(html.includes("Take off")).toBe(value==="free");
   });
 
@@ -256,7 +258,7 @@ describe("quiet cockpit",()=>{
       const radius=s.freeFlight?FLIGHT_RADIUS:MISSION_RADIUS;
       for (let i=0;i<72;i++) {
         const a=2*Math.PI*i/72;
-        jet.position.set(BASE.x+(radius-2300)*Math.cos(a),1300,BASE.z+(radius-2300)*Math.sin(a));
+        jet.position.set(WORLD.x+(radius-2300)*Math.cos(a),1300,WORLD.z+(radius-2300)*Math.sin(a));
         jet.velocity.set(120*Math.cos(a),0,120*Math.sin(a));
         expect(fieldAlert(s,jet)).toBe("LIMIT 2.3 KM");
         jet.velocity.negate();
@@ -319,7 +321,7 @@ describe("flight menus and bindings",()=>{
       expect(html).not.toContain('data-menu-key="KeyX"');
       expect(html.includes("Instant replay")).toBe(mode==="airquake"||mode==="training");
       expect(html.includes("Restore 0:12")).toBe(mode==="free");
-      expect(html.includes("Restart from")).toBe(mode==="free");
+      expect(html.includes("Restart from")).toBe(mode==="free" || mode==="sortie");
       expect(html.includes("series-line")).toBe(mode==="airquake");
     }
   });
