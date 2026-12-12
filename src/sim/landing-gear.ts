@@ -16,6 +16,8 @@ export interface Undercarriage extends Gear {
   rimSpeed: number[];
   wheelAngle: number[];
   steering: number;
+  /** With no manual selection use the gear handle as the pilot assist. */
+  flapCommand?: number;
   weightOnWheels: boolean;
   contactFailure?: "terrain" | "wheels" | "hard" | "strike";
 }
@@ -83,7 +85,7 @@ export function groundEnvironment(jet: AircraftState, gear: Undercarriage, brake
   const {geometry, mass} = frame;
   const env: FlightEnvironment = {
     groundHeightM, weightOnWheels: false, gearFraction:extension,
-    dragAreaM2: geometry.wingAreaM2 * .018 * extension,
+    flapCommand: gear.flapCommand ?? (gear.gearDown ? 1 : 0),
   };
   gear.compression.fill(0);
   gear.weightOnWheels = false;

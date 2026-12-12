@@ -90,6 +90,7 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
     id:"blue-1", team:"blue", headingDeg:180,
     position:new Vector3(BASE.x, BASE.height + GEAR_LAYOUT[id].height, BASE.z + BASE.halfLength - 110),
   }, id, { fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:BASE.height });
+  if (airframe(id).aero.highLift) jet.flcs.flapFraction = 1;
   return {
     ...createWorld([jet]),
     sortie: {

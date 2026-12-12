@@ -12,6 +12,10 @@ export interface SurfaceCommands {
 export interface FlcsState extends SurfaceCommands {
   /** Neutral elevator displacement of a trimmed mechanical linkage. */
   pitchDatum: number;
+  /** High-lift actuator position, stored separately from wheel or gear state. */
+  flapFraction?: number;
+  /** Fixed elevator trim for a start inside ground effect. */
+  pitchBias?: number;
   /** Low-speed neutral incidence if trimmed away from the default schedule. */
   slowTrimAlphaRad?: number;
   /** Filtered wheel switch for the elevator command path. */
@@ -113,11 +117,13 @@ function equilibriumPitch(alpha: number, qHat: number, { aero }: FlightSpec) {
 }
 
 /** Initialize the same zero-rate solution that the neutral control law sees. */
-export function trimFlcs(alpha: number, qbar: number, massKg: number, flight: FlightSpec) {
+export function trimFlcs(alpha: number, qbar: number, massKg: number, flight: FlightSpec, groundCm = 0) {
   const liftPerWeight = qbar * flight.geometry.wingAreaM2 / (massKg * GRAVITY_MPS2);
   const reference = pitchDemand(0,liftPerWeight,flight);
   const state = createFlcsState();
-  state.pitch = clamp(equilibriumPitch(alpha,0,flight),pitchMinimum(flight.surfaces),1);
+  if (flight.aero.highLift) state.flapFraction = flight.aero.flapFraction ?? 0;
+  if (groundCm) state.pitchBias = -groundCm / flight.aero.cmPitchCommand;
+  state.pitch = clamp(equilibriumPitch(alpha,0,flight) + (state.pitchBias ?? 0),pitchMinimum(flight.surfaces),1);
   state.pitchDatum = state.pitch;
   state.commandedAlphaRad = alpha;
   // In the incidence regime the load integrator must be free to unwind.
@@ -197,7 +203,7 @@ function longitudinal(
   // As the nose wheel unloads, the main gear reaction still resists
   // rotation. Dampen the transient rate in the direct elevator path.
   const ground = input.pitchStick + equilibriumPitch(0,0,flight) - feedback*(input.q+rate);
-  const air = pitchTrim + feedback * (qCommand - input.q);
+  const air = pitchTrim + feedback * (qCommand - input.q) + (state.pitchBias ?? 0);
   // Only filter the switch for command mixing. Use one centre-to-stop
   // actuator transit as the filter time constant in both directions.
   // Contact impulses, wheel loads and indicated gear state stay immediate.

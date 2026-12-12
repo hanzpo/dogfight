@@ -5,12 +5,36 @@ export interface AeroCoefficients {
   cl: number;
   cd: number;
   cy: number;
+  groundCm: number;
   stalled: boolean;
 }
 
 function smooth(t: number) {
   const x = clamp(t, 0, 1);
   return x * x * (3 - 2 * x);
+}
+
+/** Limit extension by hinge load. Once the actuator reaches its capacity,
+ * the available angle falls approximately as the inverse of dynamic pressure. */
+export function flapTarget(aero: AeroSpec, command: number, qbar: number) {
+  const flap = aero.highLift;
+  if (!flap) return 0;
+  const limit = qbar > flap.fullThroughPa ? flap.fullThroughPa / qbar : 1;
+  return clamp(command,0,limit);
+}
+
+/** Both trim and the force solver consume the same polar. The configuration
+ * here is actual travel, independent of what the pilot selected. */
+export function configuredAero(aero: AeroSpec, gearFraction = 0, flapFraction = 0): AeroSpec {
+  const flap = aero.highLift;
+  const cd0 = aero.cd0 + gearFraction * aero.gearCd;
+  if (!flap || !flapFraction) return gearFraction ? {...aero,cd0} : aero;
+  return {
+    ...aero, cd0, flapFraction,
+    clZero:lerp(aero.clZero,flap.clZero,flapFraction),
+    clAlpha:lerp(aero.clAlpha,flap.clAlpha,flapFraction),
+    inducedK:lerp(aero.inducedK,flap.inducedK,flapFraction),
+  };
 }
 
 /** Sample once per step. The table is for longitudinal flow. Its influence
@@ -98,16 +122,9 @@ export function inducedFactor(mach: number, aero: AeroSpec = AERO): number {
   return aero.inducedK * (1 + 1.9 * Math.min(mach - 0.9, 0.8));
 }
 
-export interface GroundEffect {
-  liftFactor: number;
-  inducedFactor: number;
-}
-
-export function groundEffect(heightAboveGroundM: number, spanM: number = GEOMETRY.wingSpanM): GroundEffect {
-  const ratio = Math.max(heightAboveGroundM, 0) / spanM;
-  if (ratio >= 1) return { liftFactor: 1, inducedFactor: 1 };
-  const proximity = (1 - ratio) ** 2;
-  return { liftFactor: 1 + 0.08 * proximity, inducedFactor: 1 - 0.30 * proximity };
+/** Smoothly lose the ground increment by one span above the surface. */
+function groundProximity(heightAboveGroundM: number, spanM: number) {
+  return (1 - clamp(heightAboveGroundM/spanM,0,1)) ** 2;
 }
 
 function dragFromLiftCoefficient(cl: number, mach: number, aero: AeroSpec = AERO, groundFactor = 1): number {
@@ -122,17 +139,29 @@ export function coefficients(
   aero: AeroSpec = AERO,
   spanM: number = GEOMETRY.wingSpanM,
 ): AeroCoefficients {
-  const ground = groundEffect(heightAboveGroundM, spanM);
+  const proximity = groundProximity(heightAboveGroundM,spanM);
   const attached = 1 - separation(alphaRad, aero.clMaxAlphaRad);
   // Alpha is undefined in pure lateral flow. Remove all dependence on
   // its value as the longitudinal flow approaches zero.
   const longitudinal = Math.cos(betaRad) ** 2;
-  const cl = liftCoefficient(alphaRad, aero) * ground.liftFactor * longitudinal;
+  const free = liftCoefficient(alphaRad,aero);
+  const ground = aero.highLift?.ground;
+  const deployed = ground ? aero.flapFraction ?? 0 : 0;
+  const liftFactor = 1 + .08 * (1-deployed) * proximity;
+  const liftIncrement = (ground?.clIncrement ?? 0) * proximity * deployed * attached;
+  const cl = (free * liftFactor + liftIncrement) * longitudinal;
+  const induced = 1 - lerp(.30,ground?.inducedRelief ?? .30,deployed) * proximity;
+  // Increased static margin near the surface gives a nose-down moment at
+  // positive lift. The extra term fades out with attached longitudinal flow.
+  const groundCm = ground && deployed && proximity
+    ? -ground.marginChange * Math.max(0,free-ground.pivotCl) * Math.min(1,proximity/ground.referenceProximity)
+      * deployed * longitudinal * attached
+    : 0;
   const pressureDrag = aero.cdBroadside * Math.sin(alphaRad) ** 2 * (1 - attached) * longitudinal;
   const sideslipDrag = 1.35 * (1 - longitudinal);
-  const cd = dragFromLiftCoefficient(cl, mach, aero, ground.inducedFactor) + pressureDrag + sideslipDrag;
+  const cd = dragFromLiftCoefficient(cl, mach, aero, induced) + pressureDrag + sideslipDrag;
   const cy = aero.cyBeta * Math.sin(betaRad) * Math.cos(betaRad);
-  return { cl, cd, cy, stalled: Math.abs(alphaRad) > aero.clMaxAlphaRad };
+  return { cl, cd, cy, groundCm, stalled: Math.abs(alphaRad) > aero.clMaxAlphaRad };
 }
 
 export interface MomentCoefficients {

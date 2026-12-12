@@ -54,6 +54,7 @@ export const AERO = {
   clMax: 1.95,
   clSeparated: 0.42,
   cd0: 0.0215,
+  gearCd: .018,
   inducedK: 0.1235,
   cdBroadside: 1.5,
   waveDragOnsetMach: 0.86,
@@ -257,7 +258,29 @@ export interface RateTable {
   readonly cmAlphaDot?: number;
   readonly rows: readonly [RateSample, RateSample, ...RateSample[]];
 }
-export type AeroSpec = Numbers<typeof AERO> & { readonly rateTable?: RateTable };
+/** Full travel values for a high-lift configuration, referenced to the
+ * same aerodynamic area as the clean aircraft. */
+export interface HighLiftSpec {
+  readonly travelRad: number;
+  readonly strokeS: number;
+  readonly fullThroughPa: number;
+  readonly clZero: number;
+  readonly clAlpha: number;
+  readonly inducedK: number;
+  readonly ground?: {
+    readonly clIncrement: number;
+    readonly inducedRelief: number;
+    readonly marginChange: number;
+    readonly pivotCl: number;
+    readonly referenceProximity: number;
+  };
+}
+
+export type AeroSpec = Numbers<typeof AERO> & {
+  readonly rateTable?: RateTable;
+  readonly highLift?: HighLiftSpec;
+  readonly flapFraction?: number;
+};
 export type SurfaceSpec = Numbers<typeof SURFACES> & {
   /** Small-signal time constants in seconds, before reaching the slew limit. */
   readonly actuatorLag?: { readonly pitch: number; readonly roll: number; readonly yaw: number };

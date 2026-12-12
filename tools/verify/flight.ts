@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Euler, Quaternion, Vector3 } from "three";
 import { AIRFRAME_IDS, airframe } from "../../src/sim/airframes";
-import { alphaForLiftCoefficient, coefficients, liftCoefficient } from "../../src/sim/aero";
+import { alphaForLiftCoefficient, coefficients, configuredAero, liftCoefficient } from "../../src/sim/aero";
 import { relativeFlow, windForce } from "../../src/sim/air-data";
 import { bodyAxes } from "../../src/sim/rigid-body";
 import { FLIGHT_DT, FLIGHT_HZ } from "../../src/sim/config";
@@ -24,6 +24,19 @@ for (const id of AIRFRAME_IDS) {
   assert(aero.clMax > Math.abs(aero.clZero));
   assert(aero.clMaxAlphaRad > 0 && aero.clMaxAlphaRad < Math.PI/3);
   assert(aero.clAlpha > 0 && aero.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(aero.clZero)));
+  if (aero.highLift) {
+    const flap = aero.highLift;
+    assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0);
+    assert(flap.clAlpha > 0 && flap.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(flap.clZero)));
+    for (let i=1; i<=20; i++) {
+      const wing = configuredAero(aero,1,i/20);
+      for (let j=-128; j<=128; j++) {
+        const a = wing.clMaxAlphaRad * j/128;
+        const cl = liftCoefficient(a,wing);
+        maxInverseError = Math.max(maxInverseError,Math.abs(a-alphaForLiftCoefficient(cl,wing)));
+      }
+    }
+  }
   let previous = -Infinity;
   for (let i = -4096; i <= 4096; i++) {
     const alpha = i * aero.clMaxAlphaRad / 4096;

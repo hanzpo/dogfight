@@ -18,7 +18,7 @@ import {
   type MissileSpec,
 } from "./config";
 import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
-import { GRAVITY_MPS2 } from "./atmosphere";
+import { GRAVITY_MPS2, SEA_LEVEL_DENSITY } from "./atmosphere";
 import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
@@ -423,15 +423,30 @@ const MIG29A: Airframe = {
   id: "mig29a",
   name: "MiG-29A",
   role: "Brawler",
-  geometry: geometry(38, 11.36, 17.32, 3.6),
+  geometry: geometry(38, 11.36, 17.32, 3.768),
   mass: scaledMass(11_000, 3_380, 0.6, 11.36, 17.32),
   engine: engine(98_800, 162_600, 2.2e-5, 5.9e-5, 0.8),
   aero: aero({
     cmAlpha:-.60, cmQ:-9.8, cmPitchCommand:1.02,
-    clAlpha: 4.1, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.5,
-    cd0: 0.026, inducedK: inducedK(11.36, 38, 0.64), alphaDepartureRad: radians(38),
+    // Practical Aerodynamics, figs. 2.2, 8.2–8.4. Fit the attached-flow
+    // branch through 24°. The peak and stroke time are estimates.
+    clZero:.06, clAlpha:4.10, clMax:1.61, clMaxAlphaRad:radians(35), clSeparated:.5,
+    cd0:.026, gearCd:.030, inducedK:inducedK(11.36,38,.64), alphaDepartureRad:radians(38),
+    highLift:{
+      travelRad:radians(25), strokeS:3, fullThroughPa:.5*SEA_LEVEL_DENSITY*(450/3.6)**2,
+      clZero:.24, clAlpha:3.80, inducedK:.16,
+      ground:{
+        clIncrement:.15, inducedRelief:.60,
+        // Approximate change from 9% to 26% static margin at half a
+        // metre of tyre clearance in the MiG-29 CFD comparison.
+        marginChange:.17, pivotCl:.45, referenceProximity:.57,
+      },
+    },
   }),
-  surfaces: SURFACES,
+  surfaces: {
+    ...SURFACES, elevatorMaxRad:radians(35), elevatorDownRad:radians(15),
+    differentialTailRad:radians(5), rudderMaxRad:radians(25),
+  },
   flcs: flcs(9, 28, 250, {
     pitchControl:linkage(.3,9600,.23), rollControl:linkage(.19,8200,.05), yawControl:linkage(.42,14000,.43),
     slowTrimAlphaRad:radians(13), loadedRollReduction:.36, coordinationGain:.78,

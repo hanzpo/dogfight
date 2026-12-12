@@ -258,6 +258,22 @@ derivatives, servo travel and approach schedules are estimates for this
 simulation. The checks below establish properties of the implementation.
 Validation against measured flight traces remains open.
 
+### High lift and ground effect
+
+The MiG-29 uses separate [clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp)
+and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves.
+They interpolate with actual flap travel. The default assist selects flaps
+with the gear handle. The actuator has its own estimated travel time and
+[pressure-dependent extension](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/280.webp).
+The lift peak is extrapolated beyond the clean chart's 24° data.
+
+The [landing polar](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/283.webp)
+includes the wheels. Gear drag is counted once. Approaching the surface
+with flaps down changes lift, induced drag and the pitching moment.
+The [CFD study, pp. 2–3](https://www.digitalcombatsimulator.com/upload/medialibrary/2e0/MiG-29%20CFD%20Case%20Study%20EN.pdf#page=2)
+informs the extra static margin. Its variation with height and lift is an
+estimate. Air starts solve the same force and moment balance as live flight.
+
 ### Airbrakes
 
 Hold **B** or **Brake** to extend. The same input also applies the wheel

@@ -39,6 +39,7 @@ export function airStart(state: SortieState, start: AirStart) {
   // Start at a comparable lift margin across the fleet, including light fuel.
   const speed = approach ? Math.sqrt(2 * weight / (.76 * air.densityKgM3 * area)) : 185;
   return startInFlight(jet,speed,{
-    pathRad:path, headingRad:yaw, heightAboveGroundM:agl, dragAreaM2:env.dragAreaM2,
+    pathRad:path, headingRad:yaw, heightAboveGroundM:agl,
+    gearFraction:env.gearFraction, flapCommand:env.flapCommand, dragAreaM2:env.dragAreaM2,
   });
 }

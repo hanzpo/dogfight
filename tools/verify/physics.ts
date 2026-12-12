@@ -280,6 +280,17 @@ prove("Attached lift is invertible with a horizontal tangent only at the peak", 
         (= d (* (- 1 x) (+ m (* (- 6 (* 3 m)) x))))
         (=> (< x 1) (> d 0)) (=> (= x 1) (= d 0)))`);
 
+// At one lift-curve branch, y is the distance from intercept to peak
+// and m is the initial slope times the peak angle. The same peak angle
+// on both configurations makes these linear in actual flap travel.
+prove("Every intermediate flap setting preserves the lift inversion bounds", "a b u v t", `
+  (assert (and (< 0 a) (< 0 b) (< 0 u) (< 0 v)
+               (<= u (* 3 a)) (<= v (* 3 b)) (<= 0 t 1)))
+  (define-fun mix ((x Real) (y Real)) Real (+ x (* t (- y x))))
+  (define-fun y () Real (mix a b))
+  (define-fun m () Real (mix u v))`,
+  "(and (> y 0) (> m 0) (<= m (* 3 y)))");
+
 // Let h be the midpoint angular momentum and j the applied impulse.
 // The change in kinetic energy is the midpoint rate dotted with dh.
 // The change in half the squared momentum is h dotted with dh.

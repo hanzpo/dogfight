@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep } from "./rigid-body";
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
-import { aeroAtFlow, coefficients, momentCoefficients } from "./aero";
+import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { airData, incidenceHoldRate, incidenceRate, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
@@ -68,7 +68,9 @@ export interface FlightEnvironment {
   groundHeightM: number;
   windMps?: Vector3;
   gearFraction?: number;
-  dragAreaM2: number;
+  flapCommand?: number;
+  /** Additional drag area excluding the landing gear and speedbrake. */
+  dragAreaM2?: number;
   weightOnWheels: boolean;
   noseCompressed?: boolean;
   // Resolve tyre impulses after unconstrained acceleration and before the
@@ -112,7 +114,13 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
     aircraft.damage.subsystems.engine, aircraft.damage.fuelLeakKgS);
   const thrustN = engine.thrustN;
   const tensor = inertia(aircraft.engine.fuelKg, frame.mass);
-  const model = aeroAtFlow(frame.aero,alpha,beta,mach);
+  const flap = frame.aero.highLift;
+  if (flap) {
+    const target = flapTarget(frame.aero,environment?.flapCommand ?? 0,qbar);
+    aircraft.flcs.flapFraction = moveToward(aircraft.flcs.flapFraction ?? 0,target,dt/flap.strokeS);
+  }
+  const wing = configuredAero(frame.aero,environment?.gearFraction,aircraft.flcs.flapFraction);
+  const model = aeroAtFlow(wing,alpha,beta,mach);
   stepFlcs(
     aircraft.flcs,
     {
@@ -183,7 +191,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const asymmetricYaw = damage.differential * .007;
 
   const rollMoment = scale * geometry.referenceSpanM * (moments.roll + asymmetricRoll);
-  const pitchMoment = scale * geometry.meanChordM * moments.pitch;
+  const pitchMoment = scale * geometry.meanChordM * (moments.pitch + aero.groundCm);
   const yawMoment = scale * geometry.referenceSpanM * (moments.yaw + asymmetricYaw);
 
   advanceBody(aircraft, tensor, new Vector3(rollMoment, pitchMoment, yawMoment), dt, environment?.contact);
