@@ -39,12 +39,14 @@ export interface OnlineSetup {
   quick: boolean;
   name: string;
   aircraft: AirframeId;
+  liveries?: Partial<Record<AirframeId, string>>;
   scheme: ControlScheme;
 }
 
-function socketUrl({ code, quick, name, aircraft }: OnlineSetup): string {
+function socketUrl({ code, quick, name, aircraft, liveries }: OnlineSetup): string {
   const protocol = location.protocol === "https:" ? "wss" : "ws";
   const query = new URLSearchParams({ name, airframe: aircraft, session: tabSession(), ...(quick ? { quick: "1" } : {}) });
+  if (liveries?.[aircraft]) query.set("livery", liveries[aircraft]);
   return `${protocol}://${location.host}/api/online/rooms/${encodeURIComponent(code)}/socket?${query}`;
 }
 
@@ -190,6 +192,6 @@ export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
     ...controls,
     setReady: useCallback((ready: boolean) => send({ type: "ready", ready }), [send]),
     setWeapons: useCallback((weapons: Loadout) => send({ type: "weapons", weapons }), [send]),
-    chooseAircraft: useCallback((airframe: AirframeId) => send({ type: "choose", airframe }), [send]),
+    chooseAircraft: useCallback((airframe: AirframeId) => send({ type: "choose", airframe, livery: opening.current.liveries?.[airframe] }), [send]),
   };
 }

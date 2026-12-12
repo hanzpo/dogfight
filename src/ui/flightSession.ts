@@ -13,11 +13,12 @@ export const EMPTY_SERIES: Series = {won:0, lost:0, drawn:0};
 
 /** Keep the standard air start, rules and full flight model. Quick rounds
  * shorten only the initial distance and stay off the ranked ladder. */
-export function localDuel(load: Loadout, mine: AirframeId, theirs: AirframeId, quick: boolean) {
+export function localDuel(load: Loadout, mine: AirframeId, theirs: AirframeId, quick: boolean, livery?: string) {
   return {
     ...duelScenario(load),
     ...(quick ? {id:"air-quake", startSeparationM:4_000} : {}),
     airframes: {"blue-1":mine,"red-1":theirs},
+    ...(livery ? { liveries: { "blue-1": livery } } : {}),
   };
 }
 

@@ -1,3 +1,4 @@
+import { liveryFor } from "../sim/liveries";
 import type { AirframeId } from "../sim/airframes";
 import { duelScenario } from "../sim/scenario";
 import { sanitizeControls } from "../sim/flight-model";
@@ -25,6 +26,7 @@ interface Player {
   seat: Seat;
   name: string;
   airframe: AirframeId;
+  livery: string;
   ready: boolean;
   /** Unset while they are away: the connection dropped, and the seat is held for them to come back. */
   connection?: Connection;
@@ -120,7 +122,7 @@ export class MatchRoom {
     return this.sim;
   }
 
-  join(connection: Connection, name: string, airframe: AirframeId, session?: string): Seat | undefined {
+  join(connection: Connection, name: string, airframe: AirframeId, session?: string, livery?: string): Seat | undefined {
     const returning = session ? [...this.players.values()].find((player) => player.session === session) : undefined;
     if (returning) return this.rejoin(returning, connection);
     const seat = SEATS.find((candidate) => !this.players.has(candidate));
@@ -134,6 +136,7 @@ export class MatchRoom {
       seat,
       name: cleanName(name, seat === "blue-1" ? "Blue" : "Red"),
       airframe,
+      livery: liveryFor(airframe, livery).id,
       ready: false,
       connection,
       inputs: [],
@@ -220,19 +223,17 @@ export class MatchRoom {
     const between = this.phase === "lobby" || this.phase === "finished";
     switch (message.type) {
       case "hello":
-        player.name = cleanName(message.name, player.name);
-        // A name can change any time; the jet only between fights, as with `choose`.
-        if (between) player.airframe = message.airframe;
+      case "choose":
+        if (message.type === "hello") player.name = cleanName(message.name, player.name);
+        if (between) {
+          player.airframe = message.airframe;
+          player.livery = liveryFor(message.airframe, message.livery).id;
+        } else if (message.type === "choose") return;
         this.broadcastLobby();
         break;
       case "leave":
         this.remove(player);
         connection.close(1000, "left");
-        break;
-      case "choose":
-        if (!between) return;
-        player.airframe = message.airframe;
-        this.broadcastLobby();
         break;
       case "weapons":
         if (this.options.quick || !between || player.seat !== this.host) return;
@@ -346,7 +347,11 @@ export class MatchRoom {
     const base = duelScenario(this.weapons);
     const seed = Math.floor((this.options.seed ?? Math.random)() * 2 ** 31);
     const airframes = Object.fromEntries(SEATS.map((seat) => [seat, this.players.get(seat)?.airframe ?? "f16c"]));
-    const scenario = { ...base, ...this.options.scenario, id: `${base.id}-online`, seed, airframes };
+    const liveries = Object.fromEntries([...this.players].filter(([, p]) => p.livery).map(([seat, p]) => [seat, p.livery]));
+    const scenario = {
+      ...base, ...this.options.scenario, id: `${base.id}-online`, seed, airframes,
+      ...(Object.keys(liveries).length ? { liveries } : {}),
+    };
     this.sim = new DogfightSimulation(scenario, { recordDecisions: false });
     this.phase = "flying";
     this.countdownEndsAt = undefined;

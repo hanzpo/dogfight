@@ -85,6 +85,20 @@ function own(state: MatchState | undefined, seat: Seat) {
 }
 
 describe("an online match", () => {
+  it("keeps individual paint choices through prediction when both seats fly Hornets", () => {
+    const net = new Network();
+    const room = new MatchRoom("PAINT");
+    const a = player(room, net, "Alpha", 20, 5, "fa18c");
+    const b = player(room, net, "Bravo", 30, 8, "fa18c");
+    a.choose({ type: "choose", airframe: "fa18c", livery: "cf18" });
+    b.choose({ type: "choose", airframe: "fa18c", livery: "../bad" });
+    toFlying(net, room, a, b);
+    for (const peer of [a, b]) {
+      expect(snapshotFromMatch(peer.state!).aircraft.map(plane => plane.livery)).toEqual(["cf18", undefined]);
+    }
+  });
+
+
   it("keeps a held airbrake on the right aircraft through prediction and reconciliation", () => {
     const net = new Network();
     const room = new MatchRoom("BRAKE");

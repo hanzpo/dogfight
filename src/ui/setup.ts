@@ -1,4 +1,5 @@
 import { decodeLoad, DEFAULT_MISSION, encodeLoad, readMissionLoadout, type MissionLoadout } from "../sim/loadout";
+import { liveryFor } from "../sim/liveries";
 import type { Loadout } from "../sim/types";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
 import { defaultScheme, type ControlScheme } from "./input/pilot-input";
@@ -77,6 +78,7 @@ export interface Setup {
   mode: Mode;
   start: StartPosition;
   aircraft: AirframeId;
+  liveries?: Partial<Record<AirframeId, string>>;
   enemyAircraft: EnemyAircraft;
   opponent: Opponent;
   weapons: Loadout;
@@ -101,7 +103,16 @@ function pick<T extends string>(choices: readonly Choice<T>[], value: unknown, f
 
 /** Whatever was stored or typed into the address bar, made into something flyable. */
 export function readSetup(source: Record<string, unknown>): Setup {
+  const saved = source["liveries"];
+  const liveries: Setup["liveries"] = {};
+  if (saved && typeof saved === "object") {
+    for (const jet of AIRFRAME_IDS) {
+      const { id } = liveryFor(jet, (saved as Record<string, unknown>)[jet]);
+      if (id) liveries[jet] = id;
+    }
+  }
   return {
+    ...(Object.keys(liveries).length ? { liveries } : {}),
     mode: pick(MODES, source["mode"], DEFAULT_SETUP.mode),
     start: pick(STARTS, source["start"], "runway"),
     aircraft: pick(AIRCRAFT, source["jet"] ?? source["aircraft"], DEFAULT_SETUP.aircraft),
@@ -122,6 +133,7 @@ export function setupFromSearch(search: string): Setup {
     mode: params.get("mode") ?? "training",
     start: params.get("start"),
     jet,
+    liveries: params.has("livery") ? { ...stored.liveries, [jet]: params.get("livery") } : stored.liveries,
     enemy: params.get("enemy") ?? stored.enemyAircraft,
     opponent: params.get("opponent") ?? stored.opponent,
     weapons: params.get("weapons") ?? stored.weapons,
@@ -142,6 +154,7 @@ export function setupToSearch(setup: Setup): string {
       ...(setup.mission.fuel !== undefined ? { fuel: String(setup.mission.fuel) } : {}),
     } : {}),
     jet: setup.aircraft,
+    ...(setup.liveries?.[setup.aircraft] ? { livery: setup.liveries[setup.aircraft] } : {}),
     enemy: setup.enemyAircraft,
     opponent: setup.opponent,
     weapons: setup.weapons,
@@ -179,6 +192,7 @@ export function toMatchSetup(setup: Setup): MatchSetup {
     mission: setup.mission,
     scheme: setup.scheme,
     aircraft: setup.aircraft,
+    livery: setup.liveries?.[setup.aircraft],
     enemyAircraft: setup.enemyAircraft,
   };
 }

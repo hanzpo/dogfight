@@ -7,6 +7,7 @@ export interface ViewerAircraft {
   team: "blue" | "red";
   /** Which aeroplane to draw; an F-16 when not said. */
   airframe?: AirframeId;
+  livery?: string;
   position: [number, number, number];
   orientation: [number, number, number, number];
   alive: boolean;

@@ -5,7 +5,7 @@ Each collection contains one aircraft. Enable the collection you want to edit in
 Outliner and hide the others. For aircraft with alignment guides, enable the matching
 `REF` collection and check the three orthographic views. The reference
 objects stay out of the game exports.
-All livery images are packed into the file.
+Each aircraft’s default paint is packed into the file.
 
 ## Check and export
 
@@ -75,6 +75,28 @@ thumbnail scripts require Playwright Chromium.
 node tools/models/studio/livery.mjs
 "$BLENDER" -b "$MASTER" --python-exit-code 1 -P tools/models/studio/reload_paint.py
 ```
+
+### Alternate liveries
+
+Choose the paint swatch under the aircraft name in the hangar. Dogfight
+remembers the last scheme for each aircraft. Opponents and replays use
+per-seat choices, so two copies of the same jet can wear different markings.
+The [livery list](../../src/sim/liveries.ts) maps each aircraft to its
+built-in scheme and optional WebP maps. Only the selected map downloads.
+The viewer preserves glass, metalwork, shading and the flight surfaces.
+
+Pass an aircraft ID and a paint ID separated by a colon to update one
+alternate, for example `node tools/models/studio/livery.mjs fa18c:cf18`.
+That writes `public/liveries/fa18c/cf18.webp`. Only UV edits and changes to
+the embedded scheme need a Blender export.
+
+The CF-18 option applies the markings of
+[RCAF 188774](https://www.airteamimages.com/mcdonnell-douglas-cf-18-hornet_188774_canada-royal-canadian-air-force_462065)
+to the F/A-18C. The [lower view of 188776](https://www.airteamimages.com/mcdonnell-douglas-cf-18-hornet_188776_canada-royal-canadian-air-force_456174)
+shows the false canopy and the [upper view of 188783](https://www.targeta.co.uk/low_level_logs2018d.htm)
+shows the reversed placement of the roundel and number. The port light is
+painted on. The lower wing panels and inner fins have separate UV islands
+to keep those markings off the opposite wing and tail.
 
 ### Drawing comparisons
 

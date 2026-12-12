@@ -12,8 +12,9 @@ import { duelLoad, type StationLoads } from "../../sim/weapons/loadouts";
 
 // Fly the selected model through the same weather as a match, without running
 // two simulation agents behind the menu. A drag changes the camera bearing.
-export function HangarScene({ jet, weapons, load: ground, stage, paused }: {
+export function HangarScene({ jet, livery, weapons, load: ground, stage, paused }: {
   jet: AirframeId;
+  livery?: string;
   weapons: Loadout;
   /** A mission load to show instead of the air loadout. */
   load?: StationLoads;
@@ -44,7 +45,7 @@ export function HangarScene({ jet, weapons, load: ground, stage, paused }: {
       snapshot.current = {
         time,
         aircraft: [{
-          id: "blue-1", team: "blue", alive: true, airframe: jet, rails, ...(stations ? { stations } : {}),
+          id: "blue-1", team: "blue", alive: true, airframe: jet, livery, rails, ...(stations ? { stations } : {}),
           position: hangarPosition(time),
           orientation: pose.setFromEuler(angles).toArray(),
         }],
@@ -58,7 +59,7 @@ export function HangarScene({ jet, weapons, load: ground, stage, paused }: {
       motion.removeEventListener("change", onMotionChange);
       cancelAnimationFrame(frame);
     };
-  }, [jet, weapons, ground, paused]);
+  }, [jet, livery, weapons, ground, paused]);
 
   return (
     <div className="attract showcase" aria-hidden>

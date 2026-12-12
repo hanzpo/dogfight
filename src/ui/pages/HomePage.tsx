@@ -12,6 +12,7 @@ import { Dialog } from "../components/Dialog";
 import { savePracticeLayout } from "../practiceLayout";
 import { useAccount } from "../hooks/useAccount";
 import { loadCallsign, saveCallsign } from "../callsign";
+import { LIVERIES, liveryFor } from "../../sim/liveries";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { decodeLoad, encodeLoad, missionLoad } from "../../sim/loadout";
 import { NAME_MAX, isRoomCode } from "../../net/lobby";
@@ -91,6 +92,8 @@ export function HomePage() {
   const index = AIRFRAME_IDS.indexOf(setup.aircraft);
   const cycle = (step: number) => update("aircraft")(AIRFRAME_IDS[(index + step + AIRFRAME_IDS.length) % AIRFRAME_IDS.length]!);
   const [designation, nickname] = ROSTER[setup.aircraft];
+  const choices = LIVERIES[setup.aircraft];
+  const paint = liveryFor(setup.aircraft, setup.liveries?.[setup.aircraft]);
   const code = joinCode.trim().toUpperCase();
   const aircraftName = AIRFRAMES[setup.aircraft].name;
   const mission = setup.mode === "sortie";
@@ -108,7 +111,7 @@ export function HomePage() {
       <main className="home" data-controller={setup.scheme === "gamepad"}>
         <section className="showroom" aria-label="Aircraft preview">
           <Suspense fallback={null}>
-            <HangarScene jet={setup.aircraft} stage={stage} paused={!!dialog}
+            <HangarScene jet={setup.aircraft} livery={paint.id} stage={stage} paused={!!dialog}
               weapons={setup.mode === "airquake" || setup.mode === "training" || setup.mode === "friend" ? setup.weapons : "guns"}
               load={setup.mode === "sortie" || setup.mode === "free" ? groundLoad : undefined} />
           </Suspense>
@@ -125,6 +128,17 @@ export function HomePage() {
             </h1>
             <button className="plane-step" aria-label="Next aircraft" aria-keyshortcuts="ArrowRight"
               onClick={() => cycle(1)}><CaretRight size={20}/></button>
+            {choices.length > 1 && <label className="livery-picker">
+              <span className="livery-sample" aria-hidden>
+                {paint.colors.map((color, i) => <i key={i} style={{ backgroundColor: color }} />)}
+              </span>
+              <span>{paint.name}</span>
+              <CaretDown size={13} aria-hidden/>
+              <select aria-label="Livery" value={paint.id}
+                onChange={event => update("liveries")({ ...setup.liveries, [setup.aircraft]: event.target.value })}>
+                {choices.map(({id, name}) => <option value={id} key={id}>{name}</option>)}
+              </select>
+            </label>}
             <button className="spec-link" aria-label="Aircraft specs" onClick={() => setDialog("aircraft")}>
               <Info size={20} aria-hidden/><span>Aircraft specs</span>
             </button>

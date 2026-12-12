@@ -104,6 +104,7 @@ export interface MatchSetup {
   scheme?: ControlScheme;
   /** Your aeroplane; an F-16 when not said. */
   aircraft?: AirframeId;
+  livery?: string;
   /** The enemy's: one of them, the same as yours, or a fresh pick at every restart. */
   enemyAircraft?: AirframeId | "same" | "random";
 }
@@ -198,6 +199,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
       (pilot) => pilot !== HUMAN && pilot !== "basic" && pilot !== "basic-pursuit",
     );
     const mine = setupRef.current.aircraft ?? "f16c";
+    const { livery } = setupRef.current;
     matchTicket.current = undefined;
     reported.current = false;
     setDecisions({});
@@ -208,6 +210,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
       solo.current = setupRef.current.freeFlight
         ? createFreeFlight(mine, loadPracticeLayout(), setupRef.current.mission, setupRef.current.start)
         : createSortie(mine, setupRef.current.mission);
+      if (livery) solo.current.aircraft[0]!.livery = livery;
       input.current.reset(solo.current.aircraft[0]!.controls.throttle);
       track.current = startTrack(solo.current);
       publishStart(solo.current);
@@ -223,7 +226,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
           ? AIRFRAME_IDS[Math.floor(Math.random() * AIRFRAME_IDS.length)]!
           : wanted;
     const casual = !!setupRef.current.airQuake;
-    const scenario = localDuel(weaponsRef.current,mine,theirs,casual);
+    const scenario = localDuel(weaponsRef.current,mine,theirs,casual,livery);
     const sim = new DogfightSimulation(scenario, { decisionIntervalS: usesModel ? 1 : 0.25 });
 
     const ticketId = () => matchTicket.current?.id;
@@ -270,7 +273,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     checkpoint.current = undefined;
     setCheckpointTime(undefined);
     restart();
-  }, [restart, bluePilot, redPilot, weapons, setup.sortie, setup.freeFlight, setup.start, setup.airQuake, setup.aircraft, setup.enemyAircraft,
+  }, [restart, bluePilot, redPilot, weapons, setup.sortie, setup.freeFlight, setup.start, setup.airQuake, setup.aircraft, setup.livery, setup.enemyAircraft,
     setup.mission?.preset, setup.mission?.fuel, customLoad]);
 
   useEffect(() => {

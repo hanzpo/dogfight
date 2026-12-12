@@ -126,7 +126,7 @@ function OnlineRoom({ code, quick, weapons }: { code: string; quick: boolean; we
   const [setup, setSetup] = useState(() => loadSetup());
   const [name] = useState(() => loadCallsign());
   const [arrived] = useState(() => Date.now());
-  const match = useOnlineMatch({ code, quick, name, aircraft: setup.aircraft, scheme: setup.scheme });
+  const match = useOnlineMatch({ code, quick, name, aircraft: setup.aircraft, liveries: setup.liveries, scheme: setup.scheme });
   const { lobby, seat } = match;
 
   // A quick match left before anyone joins should not send the next player into an empty room.

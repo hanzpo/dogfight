@@ -1,3 +1,4 @@
+import { liveryFor } from "./liveries";
 import { Vector3 } from "three";
 import { FLIGHT_DT } from "./config";
 import { createAircraft, createWorld, type Placement } from "./aircraft";
@@ -50,6 +51,8 @@ function placements(config: ScenarioConfig): [Placement, Placement] {
 function makeAircraft(placement: Placement, config: ScenarioConfig): AircraftState {
   const id = config.airframes?.[placement.id] ?? "f16c";
   const jet = createAircraft(placement,id,config);
+  const paint = liveryFor(id, config.liveries?.[placement.id]);
+  if (paint.id) jet.livery = paint.id;
   const {x,y,z} = jet.position;
   startInFlight(jet,config.startSpeedMps,{
     headingRad:radians(placement.headingDeg), heightAboveGroundM:heightAboveGround(x,y,z),

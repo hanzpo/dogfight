@@ -85,6 +85,7 @@ export interface AircraftState extends RigidBody {
   id: string;
   team: Team;
   airframe: AirframeId;
+  livery?: string;
   /** Where the stick and throttle actually are. */
   controls: ControlInput;
   /**
@@ -243,4 +244,6 @@ export interface ScenarioConfig {
   weapons?: Loadout;
   /** Which aeroplane each seat flies, by aircraft id; an F-16 wherever it is not said. */
   airframes?: Partial<Record<string, AirframeId>>;
+  /** Paint is seat-specific, including when both pilots fly the same model. */
+  liveries?: Partial<Record<string, string>>;
 }

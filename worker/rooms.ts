@@ -61,7 +61,7 @@ export class MatchRoomObject {
     };
 
     const session = url.searchParams.get("session")?.slice(0, 64) || undefined;
-    const seat = room.join(connection, url.searchParams.get("name") ?? "", isAirframeId(airframe) ? airframe : "f16c", session);
+    const seat = room.join(connection, url.searchParams.get("name") ?? "", isAirframeId(airframe) ? airframe : "f16c", session, url.searchParams.get("livery") ?? undefined);
     if (seat) {
       server.addEventListener("message", (event) => {
         let message: unknown;

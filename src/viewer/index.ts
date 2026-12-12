@@ -17,6 +17,7 @@ import { runwayMaps } from "./runway-paint";
 import { fieldElevation, groundAt } from "../sim/airfield";
 import { destination } from "../sim/sortie";
 import { finishAircraft } from "./finish";
+import { applyPaint, PaintLibrary } from "./paint";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -100,6 +101,7 @@ export function snapshotFromMatch(
       position: aircraft.position.toArray() as [number, number, number],
       orientation: aircraft.orientation.toArray() as [number, number, number, number],
       airframe: aircraft.airframe,
+      livery: aircraft.livery,
       alive: aircraft.alive,
       afterburner: aircraft.engine.afterburner,
       ...(aircraft.alive && aircraft.roundsThisBurst > 0
@@ -342,6 +344,7 @@ export class DogfightViewer {
   /** Loaded models, and placeholders for airframes that have none yet. */
   private readonly models = new Map<AirframeId, THREE.Object3D>();
   private readonly loading = new Set<AirframeId>();
+  private readonly paints = new PaintLibrary(() => { this.lastStill = undefined; });
   private followId = "blue-1";
   private readonly tracerMaterial = new THREE.LineBasicMaterial({
     color: 0xffd06a,
@@ -628,14 +631,16 @@ export class DogfightViewer {
       const frame = airframe(aircraft.airframe);
       const existing = this.aircraftMeshes.get(aircraft.id);
       // A seat can change aeroplanes between matches without the viewer being rebuilt.
-      if (existing?.userData["airframe"] === frame.id) continue;
       const template = this.models.get(frame.id);
       if (!template) {
         void this.loadModel(frame);
         continue;
       }
+      const paint = this.paints.get(frame.id, aircraft.livery);
+      const sameJet = existing?.userData["airframe"] === frame.id;
+      if (sameJet && existing?.userData["paint"] === paint?.key) continue;
       if (existing) {
-        this.clearInspection?.();
+        if (!sameJet) this.clearInspection?.();
         this.damage.get(aircraft.id)?.dispose();
         this.damage.delete(aircraft.id);
         this.prepared.get(aircraft.id)?.dispose();
@@ -654,7 +659,9 @@ export class DogfightViewer {
         this.aircraftMeshes.delete(aircraft.id);
       }
       const mesh = template.clone(true);
+      if (paint) applyPaint(mesh, paint);
       mesh.userData["airframe"] = frame.id;
+      mesh.userData["paint"] = paint?.key;
       mesh.name = aircraft.id;
       this.cameraTargets.set(mesh, mountCameraTarget(mesh));
       const brake = mountSpeedbrake(mesh,frame.id);
@@ -666,6 +673,7 @@ export class DogfightViewer {
       this.aircraftMeshes.set(aircraft.id, mesh);
       this.scene.add(mesh);
     }
+    this.paints.prune(this.aircraftMeshes);
   }
 
   render(snapshot: ViewerSnapshot, inspection?: "watch" | "hold", paused = false): void {
@@ -1219,6 +1227,7 @@ export class DogfightViewer {
     this.field?.traverse(collect);
     for (const model of this.models.values()) model.traverse(collect);
     for (const mesh of this.aircraftMeshes.values()) mesh.traverse(collect);
+    this.paints.dispose(materials, textures);
     for (const texture of textures) texture.dispose();
     for (const material of materials) material.dispose();
     for (const geometry of geometries) geometry.dispose();
