@@ -58,7 +58,7 @@ try {
           viewer.render({ ...snapshot, time: i * 0.001 });
           await new Promise(r => setTimeout(r, 30));
           const mesh = viewer.scene.getObjectByName("blue-1");
-          const hung = mesh && mesh.children.some(c => c.name.startsWith("station-"));
+          const hung = mesh?.userData.airframe === id && mesh.children.some(c => c.name.startsWith("station-"));
           if (hung && viewer.storeModels.version === last) break;
           last = viewer.storeModels.version;
         }
