@@ -30,6 +30,7 @@ export function createStores(config: StoreOptions, frame: AirframeId = "f16c"): 
     flares: stations || inventory.length ? FLARE.carried : 0,
     missileHeld: false,
     flareHeld: false,
+    jettisonHeld: false,
     salvoRemaining: 0,
     salvoTimerS: 0,
     launchCooldownS: 0,

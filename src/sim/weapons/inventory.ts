@@ -10,6 +10,7 @@ export interface StationStore {
   remaining: number;
   /** Fuel left in a tank on this station. */
   fuelKg?: number;
+  jettisoned?: boolean;
 }
 
 export function loadInventory(airframe: AirframeId, load: StationLoads): StationStore[] {
@@ -104,4 +105,18 @@ export function drawTankFuel(inventory: readonly StationStore[], kg: number): nu
   if (!(drawn > 0)) return 0;
   for (const entry of inventory) if (entry.fuelKg) entry.fuelKg = Math.max(0, entry.fuelKg - (drawn * entry.fuelKg) / total);
   return drawn;
+}
+
+const hanging = (entry: StationStore) => !entry.jettisoned && (STORES[entry.store].kind === "rockets" || entry.remaining > 0);
+
+/** Drops the tanks, or when none are left the bombs and rocket pods. Missiles stay. */
+export function jettison(inventory: readonly StationStore[]): "tanks" | "ground" | undefined {
+  const tanks = inventory.filter((entry) => hanging(entry) && STORES[entry.store].kind === "tank");
+  const drop = tanks.length ? tanks : inventory.filter((entry) => hanging(entry) && STORES[entry.store].kind !== "missile");
+  for (const entry of drop) {
+    entry.remaining = 0;
+    entry.jettisoned = true;
+    if (entry.fuelKg !== undefined) entry.fuelKg = 0;
+  }
+  return drop.length ? (tanks.length ? "tanks" : "ground") : undefined;
 }

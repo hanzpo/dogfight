@@ -8,7 +8,7 @@ import { bodyAxes } from "./rigid-body";
 import { airframe } from "./airframes";
 import { advanceClock } from "./aircraft";
 import { stepAircraft } from "./flight-model";
-import { feedFromTanks, totalFuelKg } from "./external-stores";
+import { feedFromTanks, pollJettison, totalFuelKg } from "./external-stores";
 import { fireGun, stepProjectiles } from "./gun";
 import { dispenseFlares, launchMissile, stepFlares, stepMissiles, updateSeeker } from "./missile";
 import { Random, mixSeed } from "./random";
@@ -298,6 +298,7 @@ export class DogfightSimulation {
     }
     for (const aircraft of this.state.aircraft) {
       if (!aircraft.alive || aircraft.forfeitReason) continue;
+      pollJettison(this.state, aircraft, aircraft.stores.inventory, aircraft.commandedControls.jettison === true);
       const ammoBefore = aircraft.ammo;
       fireGun(this.state, aircraft, dt, this.rng, () => this.projectileId++);
       this.scoring.get(aircraft.id)!.roundsFired += ammoBefore - aircraft.ammo;

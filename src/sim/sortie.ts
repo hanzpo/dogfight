@@ -3,7 +3,7 @@ import { airStart, type StartPosition } from "./flight-start";
 import { logContact, type FlightLog } from "./flight-log";
 import { groundLoss, resolveLoss } from "./damage";
 import { stepAircraft } from "./flight-model";
-import { feedFromTanks } from "./external-stores";
+import { feedFromTanks, pollJettison } from "./external-stores";
 import { stepCourseHazards, type CourseParticle } from "./course-hazards";
 import { stepFlightItems, type FlightItem } from "./flight-items";
 import { airframe, type AirframeId } from "./airframes";
@@ -225,6 +225,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   if (!s.gearDown) s.flapCommand = undefined;
   if (switches.selection !== undefined) selectStore(s.stores,switches.selection);
   if (switches.aimMode) toggleMode(s.stores);
+  pollJettison(state, jet, s.stores.inventory, input.jettison === true);
   s.brake = switches.brake;
   jet.commandedControls = s.brake && !input.airbrake ? { ...input, airbrake:true } : input;
   const environment = groundEnvironment(jet, s, s.brake);

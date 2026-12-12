@@ -125,6 +125,8 @@ export class PilotInput {
   private waitForRelease = false;
   private pendingSecondary = false;
   private pendingFlare = false;
+  private pendingJettison = false;
+  private jettisonPadHeld = false;
   private readonly command = { x: 0, y: 0, rudder: 0 };
   private selection?: StoreChoice;
   private cyclePressed = false;
@@ -167,6 +169,7 @@ export class PilotInput {
       this.acceptHeld = !!buttons?.[0]?.pressed;
       this.backHeld = !!buttons?.[1]?.pressed;
       this.brakeHeld = !!buttons?.[2]?.pressed;
+      this.jettisonPadHeld = !!buttons?.[13]?.pressed;
     }
   }
 
@@ -236,6 +239,7 @@ export class PilotInput {
     if (code === key.centre) this.centreStick();
     if (code === key.primary) this.pendingFire = true;
     if (code === key.flare) this.pendingFlare = true;
+    if (code === key.jettison) this.pendingJettison = true;
     if (code === key.cycle) this.queueStore("next");
     if (code === key.gun) this.queueStore(0);
     if (code === key.first) this.queueStore(1);
@@ -473,7 +477,7 @@ export class PilotInput {
     this.keys.clear();
     this.flapStep = undefined;
     this.gearQueued = false;
-    this.pendingFire = this.pendingSecondary = this.pendingFlare = false;
+    this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingJettison = false;
     this.primaryHeld = this.waitForRelease = false;
     this.selection = undefined;
     this.command.x = this.command.y = this.command.rudder = 0;
@@ -540,7 +544,8 @@ export class PilotInput {
     let fire = this.pendingFire || this.keys.has(key.primary);
     let missile = this.pendingSecondary;
     let flare = this.pendingFlare || this.keys.has(key.flare);
-    this.pendingFire = this.pendingSecondary = this.pendingFlare = false;
+    let jettison = this.pendingJettison || this.keys.has(key.jettison);
+    this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingJettison = false;
 
     if (this.scheme === "desktop") {
       if (!this.keys.has(key.noseUp) && !this.keys.has(key.noseDown)) pitch = this.stick.y;
@@ -568,6 +573,8 @@ export class PilotInput {
       if (!pad.buttons[1]?.pressed) this.backHeld = false;
       fire ||= !!pad.buttons[5]?.pressed || (!this.acceptHeld && !!pad.buttons[0]?.pressed);
       flare ||= !this.backHeld && !!pad.buttons[1]?.pressed;
+      if (!pad.buttons[13]?.pressed) this.jettisonPadHeld = false;
+      jettison ||= !this.jettisonPadHeld && !!pad.buttons[13]?.pressed;
       this.stick.x = clamp(axis(2), -1, 1);
       this.stick.y = clamp(axis(3), -1, 1);
     }
@@ -612,6 +619,7 @@ export class PilotInput {
       missile,
       flare,
       ...(missiles !== undefined && missileTypes > 1 ? { missileType: this.missileType } : {}),
+      ...(jettison ? { jettison } : {}),
     };
     this.flapStep = undefined;
     this.command.x = controls.roll;

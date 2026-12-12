@@ -221,6 +221,7 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
           missiles,
           flares,
           missileHeld: false,
+          jettisonHeld: false,
           flareHeld: false,
           salvoRemaining: 0,
           salvoTimerS: 0,
