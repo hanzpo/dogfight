@@ -20,11 +20,13 @@ import { finishAircraft } from "./finish";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { airframe, fromModel, type Airframe, type AirframeId } from "../sim/airframes";
+import { airframe, fromModel, type Airframe, type AirframeId, type MissileId } from "../sim/airframes";
 import { Exhaust } from "./exhaust";
 import { buildPlaceholder } from "./placeholder";
 import { CloudRenderer, SCENERY, SUN_DIRECTION } from "./clouds";
 import { AIM9_LENGTH_M, aim9Materials, createAim9 } from "./aim9";
+import { mountStations, StoreModels, viewerStations } from "./stores";
+import { storeOf } from "../sim/weapons/catalog";
 import {
   TERRAIN_CHUNKS,
   TERRAIN_CHUNK_SEGMENTS,
@@ -105,6 +107,7 @@ export function snapshotFromMatch(
       angularVelocity: aircraft.angularVelocity.toArray(),
       surfaces: { pitch: aircraft.flcs.pitch, roll: aircraft.flcs.roll, yaw: aircraft.flcs.yaw },
       rails: railsLoaded(aircraft.stores.missileStations, aircraft.stores.missiles),
+      stations: viewerStations(state.sortie && aircraft.id === state.aircraft[0]?.id ? state.sortie.stores.inventory : aircraft.stores.inventory),
     })),
     tracers: state.projectiles.slice(-MAX_TRACERS).map((shot) => {
       const speed = shot.velocity.length();
@@ -118,6 +121,7 @@ export function snapshotFromMatch(
     impacts,
     missiles: state.missiles.map((missile) => ({
       id: missile.id,
+      kind: missile.kind,
       position: missile.position.toArray() as [number, number, number],
       velocity: missile.velocity.toArray() as [number, number, number],
       motor: missile.motorRemainingS > 0,
@@ -254,6 +258,14 @@ export class DogfightViewer {
   private aftermathClock?: { previous: number; elapsed: number };
   private readonly cameraTargets = new WeakMap<THREE.Object3D, ReturnType<typeof mountCameraTarget>>();
   private readonly wingDetails = new WeakMap<THREE.Object3D, ReturnType<typeof mountWingDetails>>();
+  private readonly stationMounts = new WeakMap<THREE.Object3D, ReturnType<typeof mountStations>>();
+  private readonly storeModels = new StoreModels((model) => model.traverse((object) => {
+    if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
+      finishAircraft(object.material, this.clouds, this.ground.shadow);
+    }
+  }));
+  private storeModelVersion = 0;
+  private readonly itemMeshes = new Map<number, THREE.Object3D>();
   private readonly surfaces = new WeakMap<THREE.Object3D, SurfacePose>();
   private readonly speedbrakes = new WeakMap<THREE.Object3D, (ticks: number) => void>();
   private readonly aircraftMeshes = new Map<string, THREE.Object3D>();
@@ -605,6 +617,7 @@ export class DogfightViewer {
       const surfaces = mountFlightSurfaces(mesh, frame);
       if (surfaces) this.surfaces.set(mesh, surfaces);
       this.wingDetails.set(mesh, mountWingDetails(mesh, frame, this.aim9Template));
+      this.stationMounts.set(mesh, mountStations(mesh, frame, this.storeModels));
       this.aircraftMeshes.set(aircraft.id, mesh);
       this.scene.add(mesh);
     }
@@ -616,6 +629,10 @@ export class DogfightViewer {
     // Keep the last completed frame until a model arrives, the camera changes,
     // or the viewport moves. Inspection and online play can keep advancing.
     const still = paused || this.preview;
+    if (this.storeModelVersion !== this.storeModels.version) {
+      this.storeModelVersion = this.storeModels.version;
+      this.lastStill = undefined;
+    }
     if (still && snapshot === this.lastStill) {
       this.resolution.pause();
       return;
@@ -692,7 +709,8 @@ export class DogfightViewer {
           life:1+4*severity,grow:2+2*severity,size:1+8*severity,peak:.14+.54*severity,
         });
       }
-      this.wingDetails.get(mesh)?.(watching ? undefined : aircraft.rails, damage?.separated);
+      const stations = this.stationMounts.get(mesh)?.(watching ? undefined : aircraft.stations, damage?.separated);
+      this.wingDetails.get(mesh)?.(watching || stations ? undefined : aircraft.rails, damage?.separated);
       const continued = damage?.disabled;
       if (!this.stage) this.updatePlume(continued ? {
         ...aircraft, alive:true, afterburner:continued.engine.afterburner,fuelKg:continued.engine.fuelKg,
@@ -715,6 +733,7 @@ export class DogfightViewer {
     this.course?.update(aftermath ? undefined : snapshot.sortie);
     this.spawnEffects(snapshot);
     this.drawMissiles(snapshot);
+    this.drawItems(snapshot);
     this.drawFlares(snapshot);
     this.drawBursts(snapshot);
     this.ageEffects(snapshot.time);
@@ -870,8 +889,44 @@ export class DogfightViewer {
     this.effects.push({ mesh: sprite, born: time, ...shape });
   }
 
-  private missileMesh(index: number): THREE.Group {
+  /** Bombs on their way down, nose along the fall. */
+  private drawItems(snapshot: ViewerSnapshot): void {
+    const items = snapshot.sortie?.items ?? [];
+    const forward = new THREE.Vector3(0, 0, 1);
+    const seen = new Set<number>();
+    for (const item of items) {
+      if (item.kind !== "bomb") continue;
+      seen.add(item.id);
+      let mesh = this.itemMeshes.get(item.id);
+      if (!mesh) {
+        mesh = this.storeModels.part("stores", item.store);
+        if (!mesh) continue;
+        this.itemMeshes.set(item.id, mesh);
+        this.scene.add(mesh);
+      }
+      mesh.position.copy(item.position);
+      const speed = item.velocity.length();
+      if (speed > 1) mesh.quaternion.setFromUnitVectors(forward, item.velocity.clone().divideScalar(speed));
+    }
+    for (const [id, mesh] of this.itemMeshes) {
+      if (seen.has(id)) continue;
+      this.scene.remove(mesh);
+      this.itemMeshes.delete(id);
+    }
+  }
+
+  private missileMesh(index: number, kind?: MissileId): THREE.Group {
     let mesh = this.missileMeshes[index];
+    if (mesh && mesh.userData["kind"] === kind) return mesh;
+    if (mesh && kind && storeOf(kind as MissileId)) {
+      const model = this.storeModels.part("stores", kind);
+      if (model) {
+        mesh.children.filter((child) => child.name !== "flame").forEach((child) => mesh!.remove(child));
+        mesh.add(model);
+        mesh.userData["kind"] = kind;
+      }
+      return mesh;
+    }
     if (mesh) return mesh;
     mesh = new THREE.Group();
     mesh.add(this.aim9Template.clone(true));
@@ -891,7 +946,7 @@ export class DogfightViewer {
     const seen = new Set<number>();
     let budget = MAX_PUFFS_PER_FRAME;
     missiles.forEach((missile, index) => {
-      const mesh = this.missileMesh(index);
+      const mesh = this.missileMesh(index, missile.kind);
       mesh.visible = true;
       mesh.position.fromArray(missile.position);
       const velocity = new THREE.Vector3().fromArray(missile.velocity);

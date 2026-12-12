@@ -22,6 +22,8 @@ export interface ViewerAircraft {
   surfaces?: SurfacePosition;
   /** One entry for each fitted mount. False means it is now empty. */
   rails?: boolean[];
+  /** What hangs on each loaded station; replaces the rails when given. */
+  stations?: import("./stores").ViewerStation[];
 }
 
 export interface ViewerTracer {
@@ -36,6 +38,7 @@ export interface ViewerMissile {
   velocity: [number, number, number];
   /** Burning motors trail smoke; a coasting missile is all but invisible. */
   motor: boolean;
+  kind?: import("../sim/airframes").MissileId;
 }
 
 export interface ViewerBurst {

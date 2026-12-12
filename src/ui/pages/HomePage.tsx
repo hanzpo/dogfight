@@ -106,7 +106,8 @@ export function HomePage() {
         <section className="showroom" aria-label="Aircraft preview">
           <Suspense fallback={null}>
             <HangarScene jet={setup.aircraft} stage={stage} paused={!!dialog}
-              weapons={setup.mode === "airquake" || setup.mode === "training" || setup.mode === "friend" ? setup.weapons : "guns"} />
+              weapons={setup.mode === "airquake" || setup.mode === "training" || setup.mode === "friend" ? setup.weapons : "guns"}
+              preset={setup.mode === "sortie" || setup.mode === "free" ? setup.mission.preset : undefined} />
           </Suspense>
           <div className="aircraft-title" aria-live="polite">
             <button className="plane-step" aria-label="Previous aircraft" aria-keyshortcuts="ArrowLeft"

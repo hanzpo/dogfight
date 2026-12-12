@@ -6,12 +6,17 @@ import type { AirframeId } from "../../sim/airframes";
 import type { ViewerSnapshot } from "../../viewer";
 import { hangarHeading, hangarPosition } from "../../viewer/hangar";
 import { ViewerCanvas } from "./ViewerCanvas";
+import { viewerStations } from "../../viewer/stores";
+import { loadInventory } from "../../sim/weapons/inventory";
+import { duelLoad, preset } from "../../sim/weapons/loadouts";
 
 // Fly the selected model through the same weather as a match, without running
 // two simulation agents behind the menu. A drag changes the camera bearing.
-export function HangarScene({ jet, weapons, stage, paused }: {
+export function HangarScene({ jet, weapons, preset: ground, stage, paused }: {
   jet: AirframeId;
   weapons: Loadout;
+  /** A ground-attack preset to show instead of the air loadout. */
+  preset?: string;
   stage: RefObject<HTMLDivElement | null>;
   paused: boolean;
 }) {
@@ -20,6 +25,8 @@ export function HangarScene({ jet, weapons, stage, paused }: {
     // Hold a still frame behind dialogs, retaining the last pose on resume.
     if (paused && snapshot.current) return;
     const rails = Array<boolean>(airStores(weapons)).fill(true);
+    const load = ground ? preset(jet, ground, "ground").load : duelLoad(jet, weapons);
+    const stations = viewerStations(loadInventory(jet, load));
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const angles = new Euler(0, 0, 0, "YXZ");
     const pose = new Quaternion();
@@ -37,7 +44,7 @@ export function HangarScene({ jet, weapons, stage, paused }: {
       snapshot.current = {
         time,
         aircraft: [{
-          id: "blue-1", team: "blue", alive: true, airframe: jet, rails,
+          id: "blue-1", team: "blue", alive: true, airframe: jet, rails, ...(stations ? { stations } : {}),
           position: hangarPosition(time),
           orientation: pose.setFromEuler(angles).toArray(),
         }],
@@ -51,7 +58,7 @@ export function HangarScene({ jet, weapons, stage, paused }: {
       motion.removeEventListener("change", onMotionChange);
       cancelAnimationFrame(frame);
     };
-  }, [jet, weapons, paused]);
+  }, [jet, weapons, ground, paused]);
 
   return (
     <div className="attract showcase" aria-hidden>
