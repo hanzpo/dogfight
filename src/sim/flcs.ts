@@ -145,7 +145,10 @@ export function driveAxis(
   axis: AxisControl, command: number, stick: number, rate: number, pressure: number, datum = 0,
 ) {
   if (axis.type === "command") return clamp(command,-1,1);
-  const lever = datum + stick * axis.gearingPa / (axis.gearingPa+pressure) - rate * axis.damping;
+  const pilot = datum + stick * axis.gearingPa / (axis.gearingPa+pressure);
+  const damper = rate * axis.damping;
+  if (axis.damperOnly) return clamp(pilot - clamp(damper,-axis.servoTravel,axis.servoTravel),-1,1);
+  const lever = pilot - damper;
   return clamp(lever + clamp(command-lever,-axis.servoTravel,axis.servoTravel),-1,1);
 }
 
@@ -248,8 +251,16 @@ function lateral(
   const rollRate = input.rollStick * flcs.maxRollRateRadS * fade * loadLimit * gearLimit * speedRatio;
   const pCommand = rollRate * Math.cos(input.alphaRad) * yawMargin * (state.departed ? .3 : 1);
   const rollTrim = -(aero.clP*pCommand*halfSpan + aero.clBeta*input.betaRad + aero.clR*rHat) / aero.clRollCommand;
-  const roll = driveAxis(flcs.rollControl,rollTrim + flcs.rollRateGain * schedule * (pCommand-input.p),
+  let roll = driveAxis(flcs.rollControl,rollTrim + flcs.rollRateGain * schedule * (pCommand-input.p),
     input.rollStick,input.p,input.dynamicPressurePa);
+
+  const range = flight.surfaces.aileronSchedule;
+  if (range) {
+    const [start,end,retention] = range;
+    const t = clamp((input.alphaRad-start)/(end-start),0,1);
+    const travel = lerp(1,retention,t*t*(3-2*t));
+    roll = clamp(roll,-travel,travel);
+  }
 
   // A roll about the stability axis requires r = p tan(alpha). Start the
   // rudder with the roll request. The physical damper and its washout

@@ -19,7 +19,7 @@ import {
 } from "./config";
 import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
 import { GRAVITY_MPS2, SEA_LEVEL_DENSITY } from "./atmosphere";
-import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
+import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, MIG29_LOW_SPEED_RATES, MIG29_ROLL, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
@@ -433,6 +433,7 @@ const MIG29A: Airframe = {
   mass: scaledMass(11_000, 3_380, 0.6, 11.36, 17.32),
   engine: engine(98_800, 162_600, 2.2e-5, 5.9e-5, 0.8),
   aero: aero({
+    rateTable:MIG29_LOW_SPEED_RATES, rollResponse:MIG29_ROLL,
     cmAlpha:-.60, cmQ:-9.8, cmPitchCommand:1.02,
     // Practical Aerodynamics, figs. 2.2, 8.2–8.4. Fit the attached-flow
     // branch through 24°. The peak and stroke time are estimates.
@@ -452,9 +453,13 @@ const MIG29A: Airframe = {
   surfaces: {
     ...SURFACES, elevatorMaxRad:radians(35), elevatorDownRad:radians(15),
     differentialTailRad:radians(5), rudderMaxRad:radians(25),
+    aileronMaxRad:radians(20), aileronRateRadS:radians(54),
+    aileronSchedule:[radians(18),radians(24),.25],
   },
-  flcs: flcs(9, 28, 250, {
-    pitchControl:linkage(.3,9600,.23), rollControl:linkage(.19,8200,.05), yawControl:linkage(.42,14000,.43),
+  flcs: flcs(9, 28, 170, {
+    pitchControl:linkage(.3,9600,.23), yawControl:linkage(.42,14000,.43),
+    // Five degrees of damper authority. Gearing and gain are fitted.
+    rollControl:{type:"linkage",damperOnly:true,servoTravel:.25,gearingPa:400_000,damping:.04},
     slowTrimAlphaRad:radians(13), loadedRollReduction:.36, coordinationGain:.78,
     pitchRateGain:.32, pitchRateDamping:.09, yawDamperGain:.91,
   }),

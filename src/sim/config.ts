@@ -97,7 +97,8 @@ export const SURFACES = {
  * can add a bounded correction. A command channel has full authority. */
 export type AxisControl =
   | { readonly type: "command" }
-  | { readonly type: "linkage"; readonly servoTravel: number; readonly gearingPa: number; readonly damping: number };
+  | { readonly type: "linkage"; readonly servoTravel: number; readonly gearingPa: number;
+      readonly damping: number; readonly damperOnly?: boolean };
 
 export const FLCS = {
   pitchControl: { type:"command" } as AxisControl,
@@ -281,7 +282,15 @@ export interface HighLiftSpec {
   };
 }
 
+/** Rolling moment per full aileron deflection. Static pressure selects
+ * between the altitude curves. Mach interpolates along each curve. */
+export interface RollResponse {
+  readonly pressuresPa: readonly [number, number];
+  readonly rows: readonly (readonly [mach:number, lowAltitude:number, highAltitude:number])[];
+  readonly fadeRad: readonly [start:number, end:number, retention:number];
+}
 export type AeroSpec = Numbers<typeof AERO> & {
+  readonly rollResponse?: RollResponse;
   readonly rateTable?: RateTable;
   readonly highLift?: HighLiftSpec;
   readonly flapFraction?: number;
@@ -289,6 +298,8 @@ export type AeroSpec = Numbers<typeof AERO> & {
 export type SurfaceSpec = Numbers<typeof SURFACES> & {
   /** Small-signal time constants in seconds, before reaching the slew limit. */
   readonly actuatorLag?: { readonly pitch: number; readonly roll: number; readonly yaw: number };
+  /** Incidence range over which the available aileron throw reduces. */
+  readonly aileronSchedule?: readonly [startRad:number, endRad:number, retention:number];
   /** Differential roll travel of one tail half at full aileron. */
   readonly differentialTailRad?: number;
   /** Positive magnitude of the nose-down stop for an asymmetric tail. */

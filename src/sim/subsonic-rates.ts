@@ -1,4 +1,5 @@
-import type { RateTable } from "./config";
+import { radians } from "../math";
+import type { RateTable, RollResponse } from "./config";
 
 // Rounded readings from the solid fairings in figs. 5(b), 6(h) and 6(i)
 // of the 3/8-scale F-15 flight study. Stay inside the solid portion of
@@ -80,5 +81,42 @@ export const SU27_LOW_SPEED_RATES: RateTable = {
     [10,     0,  0,  0, -7.216, -.330,  .240, -4.95,  .004, -.410],
     [15,     0,  0,  0, -7.216, -.320,  .370, -5.05,  .005, -.460],
     [20,     0,  0,  0, -7.216, -.330,  .700, -6.45,  .006, -.500],
+  ],
+};
+
+// Steady vortex-lattice estimates from the game's MiG planform. Use
+// only lateral terms. Retain the existing pitch damping estimate.
+export const MIG29_LOW_SPEED_RATES: RateTable = {
+  fullThroughMach:.3,
+  rows:[
+    // α° CXq    CYp    CYr  CZq   Clp    Clr    Cmq    Cnp    Cnr
+    [ -8,  0,  -.231,  .374,  0,  -.285, -.051, -9.8,  .102, -.139],
+    [ -4,  0,  -.122,  .371,  0,  -.288, -.014, -9.8,  .059, -.139],
+    [  0,  0,  -.012,  .366,  0,  -.289,  .024, -9.8,  .015, -.138],
+    [  4,  0,   .097,  .359,  0,  -.289,  .062, -9.8, -.028, -.137],
+    [  8,  0,   .206,  .350,  0,  -.287,  .099, -9.8, -.072, -.135],
+    [ 12,  0,   .314,  .340,  0,  -.284,  .136, -9.8, -.115, -.132],
+    [ 16,  0,   .421,  .328,  0,  -.280,  .172, -9.8, -.157, -.128],
+  ],
+};
+
+// Effective Cl per full deflection, estimated by fitting the simulation
+// to the two reference rate curves in Flight Model Principles, fig. 6-5.
+// Practical Aerodynamics, p. 180 reports ≈1/3 effectiveness by 15°.
+export const MIG29_ROLL: RollResponse = {
+  pressuresPa:[90_000,54_000],
+  fadeRad:[radians(10),radians(15),1/3],
+  rows:[
+    // Mach    975 m   5 km
+    [ .40, .02680, .01200],
+    [ .50, .02785, .01700],
+    [ .60, .02660, .01960],
+    [ .75, .02400, .02050],
+    [ .80, .02260, .02025],
+    [ .90, .01680, .01890],
+    [1.00, .01125, .01645],
+    [1.10, .00740, .01360],
+    [1.20, .00510, .01070],
+    [1.35, .00300, .00775],
   ],
 };

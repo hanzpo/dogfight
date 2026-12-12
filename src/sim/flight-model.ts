@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep } from "./rigid-body";
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
-import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients } from "./aero";
+import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients, rollAtFlow } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { airData, incidenceHoldRate, incidenceRate, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
@@ -93,7 +93,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   aircraft.heightAboveGroundM = agl;
   const flow = relativeFlow(aircraft.velocity, axes, environment?.windMps);
   const { relative, speed, alpha, beta } = flow;
-  const { mach, qbar } = airData(aircraft.position.y, speed);
+  const { mach, qbar, pressurePa } = airData(aircraft.position.y, speed);
   // A vane cannot sense incidence from solver noise at a standstill.
   // Fade only the indicated angles. Loads always use the full airflow.
   const signal = clamp(qbar / 60, 0, 1);
@@ -120,7 +120,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
     aircraft.flcs.flapFraction = moveToward(aircraft.flcs.flapFraction ?? 0,target,dt/flap.strokeS);
   }
   const wing = configuredAero(frame.aero,environment?.gearFraction,aircraft.flcs.flapFraction);
-  const model = aeroAtFlow(wing,alpha,beta,mach);
+  const model = rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa);
   stepFlcs(
     aircraft.flcs,
     {

@@ -7,6 +7,7 @@ export function airData(altitudeM: number, speedMps: number) {
   const air = atmosphere(altitudeM);
   return {
     mach: speedMps / air.speedOfSoundMps,
+    pressurePa: air.pressurePa,
     qbar: .5 * air.densityKgM3 * speedMps * speedMps,
   };
 }

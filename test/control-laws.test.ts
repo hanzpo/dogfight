@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Euler, Vector3 } from "three";
 import { expect, it } from "vitest";
-import { radians } from "../src/math";
+import { degrees, radians } from "../src/math";
 import { createAircraft } from "../src/sim/aircraft";
 import { AIRFRAME_IDS, airframe, type AirframeId } from "../src/sim/airframes";
 import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
@@ -91,6 +91,41 @@ it("leaves tail clearance to the pilot", () => {
   expect(moderate.failure).toBeUndefined();
   expect(moderate.climb).toBeGreaterThan(0);
   expect(rotate("f15c",55,1).failure).toBe("strike");
+});
+
+it("matches MiG-29 roll trends without turning partial stick into a rate demand", () => {
+  // Flight Model Principles fig. 6-5, approximate reference values. Average
+  // the rate from 1 to 2 s so the check includes real slew, damping and yaw.
+  function roll(altitude:number, mach:number, stick:number) {
+    const jet = createAircraft({id:"probe",team:"blue",headingDeg:0,position:new Vector3(0,altitude,0)},"mig29a");
+    startInFlight(jet,mach*atmosphere(altitude).speedOfSoundMps);
+    jet.commandedControls.roll = stick;
+    let rate = 0;
+    for (let tick=0;tick<4/FLIGHT_DT;tick++) {
+      if (tick === 2/FLIGHT_DT) jet.commandedControls.roll = 0;
+      stepAircraft(jet,FLIGHT_DT,clearAir);
+      if (tick >= 1/FLIGHT_DT && tick < 2/FLIGHT_DT) rate += degrees(jet.angularVelocity.x)*FLIGHT_DT;
+    }
+    expect(Math.abs(degrees(jet.angularVelocity.x))).toBeLessThan(10);
+    return rate;
+  }
+  for (const [alt,mach,reference] of [[975,.4,105],[975,.75,161],[975,1.2,48],
+    [5000,.5,80],[5000,.9,145],[5000,1.2,106]] as const) {
+    const full = roll(alt,mach,1);
+    expect(Math.abs(full-reference)).toBeLessThan(7);
+    expect(Math.abs(roll(alt,mach,.1)-.1*full)).toBeLessThan(2);
+    expect(roll(alt,mach,-1)).toBeCloseTo(-full,7);
+  }
+});
+
+it("MiG-29 reduces aileron throw with incidence and limits only the damper contribution", () => {
+  const frame = airframe("mig29a");
+  for (const [alpha,travel] of [[18,1],[21,.625],[24,.25],[28,.25]] as const) {
+    const roll = controlLaws(createFlcsState(),{...sensors,alphaRad:radians(alpha),rollStick:1,
+      dynamicPressurePa:0},FLIGHT_DT,frame).roll;
+    expect(roll).toBeCloseTo(travel,9);
+  }
+  expect(driveAxis(frame.flcs.rollControl,1,0,10,0)).toBeCloseTo(-.25,10);
 });
 
 it("coordinates slow rolls in both directions and arrests them on stick release", () => {
