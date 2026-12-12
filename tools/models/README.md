@@ -349,7 +349,8 @@ reference pictures with
 Each file has one node named by the store ID. The nose points along +z, up is +y
 and the store's left is +x, in metres. The origin is on the long axis halfway
 between the outer suspension lugs or rail hangers. `lugTopY` in the manifest is
-the height of the lug tops, which the rack touches. Missiles and bombs carry their
+the height of the lug tops, which the rack touches: half the catalogue diameter
+plus the 2 cm `LUG_HEIGHT_M` in `src/sim/weapons/mounts.ts`. Missiles and bombs carry their
 fins in the X layout, with the hangers or lugs on top between the upper fins.
 US 500 lb bombs and the US rocket pods use 14 in lug spacing. The Mk 84 and the
 fuel tanks use 30 in, and Russian stores use 250 mm. The manifest also lists the

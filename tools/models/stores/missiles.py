@@ -1,9 +1,8 @@
 import math
 
-from kit import ACCENT, BODY, BROWN, DARK, GLASS, METAL, PALETTES, RADOME, YELLOW, Profile, Store, cone, dome, ogive, palette
+from kit import ACCENT, BODY, BROWN, DARK, GLASS, LUG_HEIGHT, METAL, PALETTES, Profile, RADOME, Store, YELLOW, cone, dome, ogive, palette
 
 X = (45, 135, 225, 315)
-HANGER = 0.03
 
 
 def tail(profile, length, radius, nozzle):
@@ -26,7 +25,7 @@ def radar_nose(profile, length, radius, tip=0.16):
 
 def aim9m(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("aim9m", (1.30, 1.80, 2.30), HANGER)
+    store = Store("aim9m", (1.30, 1.80, 2.30), LUG_HEIGHT)
     profile = Profile().add(dome(0.0, 0.034, 3, 80), GLASS)
     profile.add([(0.034, 0.045), (0.065, 0.047)], METAL).add(cone(0.065, 0.22, 0.047, R), ACCENT)
     tail(profile, L, R, 0.052)
@@ -41,7 +40,7 @@ def aim9m(d):
 
 def aim9p(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("aim9p", (1.45, 1.95, 2.45), HANGER)
+    store = Store("aim9p", (1.45, 1.95, 2.45), LUG_HEIGHT)
     profile = Profile().add(dome(0.0, 0.024, 3, 80), GLASS)
     profile.add(ogive(0.02, 0.16, 0.026, 0.057, 4), ACCENT).add([(0.18, 0.06), (0.19, R)], METAL)
     tail(profile, L, R, 0.052)
@@ -56,7 +55,7 @@ def aim9p(d):
 
 def irist(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("irist", (1.25, 2.20), HANGER)
+    store = Store("irist", (1.25, 2.20), LUG_HEIGHT)
     profile = Profile().add(dome(0.0, 0.036, 3, 85), GLASS)
     profile.add(ogive(0.033, 0.25, 0.042, R, 4))
     tail(profile, L, R, 0.05)
@@ -70,7 +69,7 @@ def irist(d):
 
 def r60m(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("r60m", (1.00, 1.60), HANGER)
+    store = Store("r60m", (1.00, 1.60), LUG_HEIGHT)
     profile = Profile().add(dome(0.0, 0.035, 3, 80), GLASS)
     profile.add(cone(0.03, 0.10, 0.038, 0.05)).add(cone(0.10, 0.24, 0.05, R))
     tail(profile, L, R, 0.048)
@@ -85,7 +84,7 @@ def r60m(d):
 
 def r73(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("r73", (1.05, 2.05), HANGER)
+    store = Store("r73", (1.05, 2.05), LUG_HEIGHT)
     profile = Profile().add(dome(0.0, 0.05, 3, 80), GLASS)
     profile.add(ogive(0.041, 0.16, 0.06, R, 4))
     tail(profile, L, R, 0.07)
@@ -99,7 +98,7 @@ def r73(d):
 
 def magic2(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("magic2", (0.95, 1.85), HANGER)
+    store = Store("magic2", (0.95, 1.85), LUG_HEIGHT)
     profile = Profile().add(dome(0.0, 0.065, 3, 85), GLASS)
     profile.add([(0.059, 0.068), (0.10, 0.07)], METAL).add(cone(0.10, 0.16, 0.07, R))
     tail(profile, L, R, 0.06)
@@ -114,7 +113,7 @@ def magic2(d):
 
 def aim7m(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("aim7m", (1.50, 2.262), HANGER)
+    store = Store("aim7m", (1.50, 2.262), LUG_HEIGHT)
     profile = tail(radar_nose(Profile(), 0.58, R, 0.2), L, R, 0.085)
     profile.band(1.05, 1.12, YELLOW).band(2.05, 2.12, BROWN)
     store.body(profile, cap=DARK)
@@ -126,7 +125,7 @@ def aim7m(d):
 
 def r27(store_id, d, motor_radius, motor_from, wing_le):
     R, L = 0.115, d["lengthM"]
-    store = Store(store_id, (motor_from + 0.35, motor_from + 1.15), 0.035)
+    store = Store(store_id, (motor_from + 0.35, motor_from + 1.15), LUG_HEIGHT)
     profile = radar_nose(Profile(), 0.66, R)
     if motor_radius > R:
         profile.add([(motor_from - 0.2, R), (motor_from, motor_radius)])
@@ -149,7 +148,7 @@ def r27er(d):
 
 def super530d(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("super530d", (1.40, 2.40), 0.035)
+    store = Store("super530d", (1.40, 2.40), LUG_HEIGHT)
     profile = tail(radar_nose(Profile(), 0.62, R, 0.22), L, R, 0.11)
     profile.band(1.00, 1.07, YELLOW).band(1.80, 1.87, BROWN)
     store.body(profile, cap=DARK)
@@ -161,7 +160,7 @@ def super530d(d):
 
 def aim120c(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("aim120c", (1.10, 1.80, 2.50), HANGER)
+    store = Store("aim120c", (1.10, 1.80, 2.50), LUG_HEIGHT)
     profile = tail(radar_nose(Profile(), 0.48, R), L, R, 0.075)
     profile.band(0.95, 1.02, YELLOW).band(1.45, 1.50, BROWN)
     store.body(profile, cap=DARK)

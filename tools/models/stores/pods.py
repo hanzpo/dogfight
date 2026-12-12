@@ -1,11 +1,9 @@
-from kit import BODY, DARK, METAL, PALETTES, Profile, Store, boattail, cone, palette
-
-LUG = 0.03
+from kit import DARK, LUG_HEIGHT, METAL, PALETTES, Profile, Store, boattail, cone, palette
 
 
 def hydra_pod(store_id, d, lugs, rings):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store(store_id, lugs, LUG, count=24)
+    store = Store(store_id, lugs, LUG_HEIGHT, count=24)
     profile = Profile().add([(0.0, R - 0.012), (0.012, R)], METAL)
     profile.add(cone(0.012, L - 0.30, R, R)).add(boattail(L - 0.30, L, R, R - 0.03, 3))
     store.body(profile, cap=DARK, cap_nose=METAL)
@@ -25,7 +23,7 @@ def lau61(d):
 
 def b8m1(d):
     R, L = d["diameterM"] / 2, d["lengthM"]
-    store = Store("b8m1", (1.25, 1.50), LUG + 0.005, count=24)
+    store = Store("b8m1", (1.25, 1.50), LUG_HEIGHT, count=24)
     profile = Profile().add([(0.0, 0.0), (0.03, 0.022)], METAL)
     profile.add([(0.03, 0.022), (0.30, R - 0.006), (0.34, R)])
     profile.add(cone(0.34, L - 0.32, R, R)).add(boattail(L - 0.32, L, R, R - 0.045, 3))

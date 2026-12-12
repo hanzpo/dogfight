@@ -29,6 +29,8 @@ from jetkit import Solid, _bridge, _clean, surface  # noqa: E402
 
 BODY, GLASS, RADOME, YELLOW, BROWN, DARK, METAL, ACCENT = range(8)
 
+LUG_HEIGHT = 0.02
+
 
 def srgb(hex_colour):
     channels = [int(hex_colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -267,12 +269,16 @@ class Store:
         self.solids.append(solid)
         return solid
 
+    def nominal(self):
+        """The body's largest radius: the catalogue diameter over two, from which the lug line is measured."""
+        return max(r for _, r, _ in self.profile.points) * self.squash
+
     def bomb_lugs(self, width=0.014, length=0.045):
         """Suspension lugs on top: a low saddle and an upright loop, their tops at the lug line."""
         for s in self.lugs:
             r = self.profile.radius(s) * self.squash
-            top = r + self.lug_height
-            self.block(s - length, 2 * length, 0, r - 0.015, r + 0.008, width * 1.8, METAL, 0.006)
+            top = self.nominal() + self.lug_height
+            self.block(s - length, 2 * length, 0, r - 0.015, max(r, top - self.lug_height) + 0.006, width * 1.8, METAL, 0.006)
             self.block(s - length / 2, length, 0, r - 0.01, top, width / 2, METAL, 0.008)
             self.lug_top = top
 
@@ -280,7 +286,7 @@ class Store:
         """Missile rail hangers: a stem and a flange, T-shaped seen from the front."""
         for s in self.lugs:
             r = self.profile.radius(s) * self.squash
-            top = r + self.lug_height
+            top = self.nominal() + self.lug_height
             self.block(s - length / 2, length, 0, r - 0.01, top - 0.008, 0.008, METAL)
             self.block(s - length / 2, length, 0, top - 0.008, top, width / 2, METAL)
             self.lug_top = top

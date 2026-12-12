@@ -1,6 +1,5 @@
-from kit import BODY, PALETTES, Profile, Store, boattail, ogive, palette
+from kit import BODY, LUG_HEIGHT, PALETTES, Profile, Store, boattail, ogive, palette
 
-LUG = 0.035
 SPACING = 0.762
 
 
@@ -8,7 +7,7 @@ def tank(store_id, d, nose, cylinder, tip=0.04, tail_tip=0.03, lug_at=0.47, colo
     """Ogive nose of length `nose`, a straight middle of length `cylinder`, then a tail tapering to `tail_tip`."""
     R, L = d["diameterM"] / 2, d["lengthM"]
     mid = lug_at * L
-    store = Store(store_id, (mid - SPACING / 2, mid + SPACING / 2), LUG, count=24)
+    store = Store(store_id, (mid - SPACING / 2, mid + SPACING / 2), LUG_HEIGHT, count=24)
     profile = Profile().add(ogive(0.0, nose, tip, R, 7))
     profile.add(boattail(nose + cylinder, L, R, tail_tip, 7, 1.8))
     store.body(profile, cap=BODY, cap_nose=BODY)
