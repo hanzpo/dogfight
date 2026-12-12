@@ -1,4 +1,5 @@
 import { clamp } from "../math";
+import type { AirframeId } from "../sim/airframes";
 import {
   inRange, MAX_HEIGHT, MAX_MARKERS, MIN_HEIGHT, readLayout,
   type MapPoint, type Placement, type PracticeKind,
@@ -17,7 +18,8 @@ export interface MapDraft extends MapEdit {
 }
 
 export type MapAction =
-  | { type:"add"; kind:PracticeKind; point:MapPoint; height:number }
+  | { type:"add"; kind:PracticeKind; point:MapPoint; height:number; airframe?:AirframeId }
+  | { type:"airframe"; airframe:AirframeId }
   | { type:"move"; id:number; point:MapPoint }
   | { type:"height"; height:number; drag?:symbol }
   | { type:"select"; id?:number }
@@ -51,7 +53,8 @@ export function mapEdit(draft: MapDraft, action: MapAction): MapDraft {
     case "add": {
       if (!inRange(action.point)) return outside;
       if (points.length >= MAX_MARKERS) return { ...draft, message:"Map full. Remove a marker first." };
-      const point = {id:nextId,kind:action.kind,x:action.point.x,z:action.point.z,height:safeHeight(action.kind,action.height)};
+      const point: Placement = {id:nextId,kind:action.kind,x:action.point.x,z:action.point.z,height:safeHeight(action.kind,action.height)};
+      if (action.kind === "Opponent" && action.airframe) point.airframe = action.airframe;
       const added = next([...points,point],nextId);
       added.nextId = nextAvailable(added.points,nextId+1);
       return added;
@@ -76,6 +79,11 @@ export function mapEdit(draft: MapDraft, action: MapAction): MapDraft {
         return {...draft,points:updated};
       }
       return {...next(updated,selected),heightDrag:action.drag};
+    }
+    case "airframe": {
+      const marker = points.find(p=>p.id===selected);
+      if (marker?.kind !== "Opponent" || marker.airframe === action.airframe) return draft;
+      return next(points.map(p=>p===marker ? {...p,airframe:action.airframe} : p),selected);
     }
     case "remove":
       return selected === undefined ? draft : next(points.filter(p=>p.id!==selected));

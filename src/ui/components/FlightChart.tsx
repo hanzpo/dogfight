@@ -109,6 +109,9 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
           </> : p.kind === "Balloon" ? <>
             <path d="M0 12C-4 7-9 4-9-2a9 9 0 0 1 18 0C9 4 4 7 0 12Z" fill="#ffd580" stroke="#182933" strokeWidth="2"/>
             <circle r="3.5" cy="-2" fill="#182933" />
+          </> : p.kind === "Opponent" ? <>
+            <path d="M0-12L2.4-3.2 10.4 3.2 2.4 2.4 1.6 7.2 4 10.4 0 8.8-4 10.4-1.6 7.2-2.4 2.4-10.4 3.2-2.4-3.2Z"
+              fill="#ff8a8a" stroke="#182933" strokeWidth="2" strokeLinejoin="round"/>
           </> : <g transform={"rotate("+angle+")"}>
             <path d="M-13 0H13" stroke="#b4ecff" strokeWidth="3" />
             <circle r="7.5" fill="#182933" stroke="#b4ecff" strokeWidth="3" />

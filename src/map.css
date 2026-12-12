@@ -62,6 +62,7 @@
 .map-tools svg { font-size: 23px; color: #b4ecff; }
 .map-tools [data-tool="Bullseye"] svg { color: #ff936b; }
 .map-tools [data-tool="Balloon"] svg { color: #ffd580; }
+.map-tools [data-tool="Opponent"] svg { color: #ff8a8a; }
 .map-tools button[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); font-weight: 640; }
 .map-tools [aria-pressed=true] svg { color: inherit; }
 .map-instruction { margin: 12px 0 18px; color: var(--text-muted); line-height: 1.4; }
@@ -69,6 +70,11 @@
 .map-selection { display: flex; gap: 6px; }
 .map-selection select { flex: 1; min-width: 0; font-size: 14px; }
 .map-selection button { min-height: 44px; width: 44px; font-size: 18px; }
+.map-aircraft {
+  display: grid; grid-template-columns: 1fr; gap: 6px;
+  margin-top: 16px; font-size: 14px; color: var(--text-muted);
+}
+.map-aircraft select { min-height: 44px; font-size: 14px; }
 .map-height {
   display: grid; grid-template-columns: 1fr auto; align-items: center;
   margin-top: 16px; font-size: 14px; color: var(--text-muted);
