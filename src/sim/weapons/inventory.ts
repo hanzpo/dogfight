@@ -11,6 +11,8 @@ export interface StationStore {
   /** Fuel left in a tank on this station. */
   fuelKg?: number;
   jettisoned?: boolean;
+  /** Its release circuit is shot away: the store hangs on but cannot be fired or dropped. */
+  failed?: boolean;
 }
 
 export function loadInventory(airframe: AirframeId, load: StationLoads): StationStore[] {
@@ -36,12 +38,31 @@ export function missileStore(id: StoreId | undefined): MissileStore | undefined 
 /** Missile types still on the jet, in the order they were loaded. */
 export function missileTypes(inventory: readonly StationStore[]): StoreId[] {
   const types: StoreId[] = [];
-  for (const entry of inventory) if (entry.remaining > 0 && isMissile(entry.store) && !types.includes(entry.store)) types.push(entry.store);
+  for (const entry of inventory) {
+    if (entry.remaining > 0 && !entry.failed && isMissile(entry.store) && !types.includes(entry.store)) types.push(entry.store);
+  }
   return types;
 }
 
+/** How many of these can still be fired or released. */
 export function remainingOf(inventory: readonly StationStore[], id: StoreId): number {
-  return inventory.reduce((sum, entry) => sum + (entry.store === id ? entry.remaining : 0), 0);
+  return inventory.reduce((sum, entry) => sum + (entry.store === id && !entry.failed ? entry.remaining : 0), 0);
+}
+
+/** How many of these hang on stations that can no longer release them. */
+export function failedOf(inventory: readonly StationStore[], id: StoreId): number {
+  return inventory.reduce((sum, entry) => sum + (entry.store === id && entry.failed ? entry.remaining : 0), 0);
+}
+
+/** A wing hit cuts the release circuits to the weapons on that wing; its tanks still feed. */
+export function failWing(inventory: readonly StationStore[], side: "left" | "right") {
+  let failed = false;
+  for (const entry of inventory) {
+    if (!entry.station.startsWith(side === "left" ? "l" : "r") || entry.failed || STORES[entry.store].kind === "tank") continue;
+    entry.failed = true;
+    failed = true;
+  }
+  return failed;
 }
 
 /** Keeps the count the rest of the game reads in step with the selected missile. */
@@ -62,7 +83,7 @@ export function selectMissileType(stores: StoresState, index: number | undefined
 export function nextOf(inventory: readonly StationStore[], id: StoreId): StationStore | undefined {
   let best: StationStore | undefined;
   for (const entry of inventory) {
-    if (entry.store !== id || entry.remaining <= 0) continue;
+    if (entry.store !== id || entry.remaining <= 0 || entry.failed) continue;
     if (!best || entry.remaining > best.remaining) best = entry;
   }
   return best;
@@ -107,7 +128,8 @@ export function drawTankFuel(inventory: readonly StationStore[], kg: number): nu
   return drawn;
 }
 
-const hanging = (entry: StationStore) => !entry.jettisoned && (STORES[entry.store].kind === "rockets" || entry.remaining > 0);
+const hanging = (entry: StationStore) =>
+  !entry.jettisoned && !entry.failed && (STORES[entry.store].kind === "rockets" || entry.remaining > 0);
 
 /** Drops the tanks, or when none are left the bombs and rocket pods. Missiles stay. */
 export function jettison(inventory: readonly StationStore[]): "tanks" | "ground" | undefined {

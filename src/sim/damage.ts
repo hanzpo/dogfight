@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import { F16_CG, GEOMETRY, type GeometrySpec } from "./config";
 import type { AircraftState, DamageState, MatchState, SimEvent, Subsystem } from "./types";
 import { clamp } from "../math";
+import { failWing } from "./weapons/inventory";
 
 export interface HitVolume {
   subsystem: Subsystem;
@@ -137,7 +138,47 @@ export function createDamageState(): DamageState {
     fire: 0,
     pilotIncapacitated: false,
     hitsTaken: 0,
+    radar: 1,
   };
+}
+
+/**
+ * Chance, per hit at full severity, that it breaks a system the pilot then
+ * has to fly without. A round at a quarter of its energy has a quarter of it.
+ */
+export const SYSTEM_FAILURE = {
+  /** A forward-fuselage hit takes the radar down a step: half range, then out. */
+  radar: 0.4,
+  /** A wing hit cuts the release circuits to every weapon on that wing. */
+  stores: 0.3,
+  /** A cockpit hit blanks the HUD's weapon symbology. */
+  hud: 0.5,
+} as const;
+
+/**
+ * A second uniform number from a roll already drawn, so a system failure
+ * takes nothing from the seeded stream and every other draw stays where it was.
+ */
+export function systemRoll(roll: number, salt = 0) {
+  return (roll * 0x1_0000 * (2 * salt + 1)) % 1;
+}
+
+/** Systems a hit on this part of the airframe can break. */
+export function breakSystems(jet: AircraftState, subsystem: Subsystem, severity: number, roll: number, time: number) {
+  const fails = (chance: number) => roll < Math.min(0.9, chance * severity);
+  const d = jet.damage;
+  if (subsystem === "forward-fuselage") {
+    if (d.radar > 0 && fails(SYSTEM_FAILURE.radar)) d.radar = d.radar > 0.5 ? 0.5 : 0;
+  } else if (subsystem === "cockpit") {
+    if (d.hudFailedAt === undefined && fails(SYSTEM_FAILURE.hud)) d.hudFailedAt = time;
+  } else if (subsystem === "left-wing" || subsystem === "right-wing") {
+    if (jet.stores.inventory && fails(SYSTEM_FAILURE.stores)) failWing(jet.stores.inventory, subsystem === "left-wing" ? "left" : "right");
+  }
+}
+
+/** How hard a gun round hits, as `applyHit` scales it. */
+export function hitSeverity(energyFraction: number, damageScale = 1) {
+  return clamp(energyFraction, 0.25, 1) * damageScale;
 }
 
 export function volumeCenter(
@@ -162,7 +203,7 @@ export function applyHit(
   roll: number,
   damageScale = 1,
 ): void {
-  const scale = clamp(energyFraction, 0.25, 1) * damageScale;
+  const scale = hitSeverity(energyFraction, damageScale);
   damage.hitsTaken += 1;
   damage.integrity = Math.max(0, damage.integrity - volume.integrityLoss * scale);
   damage.subsystems[volume.subsystem] = Math.max(
@@ -230,10 +271,11 @@ export function applyBlast(
   lethalRadiusM: number,
   roll: number,
   volumes: readonly HitVolume[] = HIT_VOLUMES,
+  onPart?: (volume: HitVolume, severity: number, index: number) => void,
 ): number {
   const before = damage.integrity;
   let struck = false;
-  for (const volume of volumes) {
+  for (const [index, volume] of volumes.entries()) {
     const centre = volumeCenter(volume, position, right, up, nose);
     const distance = Math.max(0, centre.distanceTo(burst) - volume.radiusM);
     const exposure = clamp(1 - distance / lethalRadiusM, 0, 1) ** 2;
@@ -245,6 +287,7 @@ export function applyBlast(
     if (volume.pilotKillChance > 0 && roll < volume.pilotKillChance * 1.5 * exposure) {
       damage.pilotIncapacitated = true;
     }
+    onPart?.(volume, 1.5 * exposure, index);
   }
   if (struck) damage.hitsTaken += 1;
   return before - damage.integrity;

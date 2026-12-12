@@ -54,10 +54,15 @@ export function inNotch(from: Vector3, target: AircraftState): boolean {
   return lookingDown && Math.abs(target.velocity.dot(line)) < NOTCH_MPS;
 }
 
+/** How far this radar locks a fighter now, with what the hits have left of it. */
+export function lockRange(own: AircraftState) {
+  return RADARS[own.airframe].lockRangeM * own.damage.radar;
+}
+
 export function radarCanHold(own: AircraftState, target: AircraftState): "notch" | "gimbal" | "range" | undefined {
   const spec = RADARS[own.airframe];
   const line = target.position.clone().sub(own.position);
-  if (line.length() > spec.lockRangeM) return "range";
+  if (line.length() > lockRange(own)) return "range";
   if (angleOff(line, bodyAxes(own.orientation).nose) > spec.gimbalRad) return "gimbal";
   if (inNotch(own.position, target)) return "notch";
   return undefined;
@@ -71,7 +76,7 @@ export function radarCanHold(own: AircraftState, target: AircraftState): "notch"
 export function updateRadar(state: MatchState, own: AircraftState, guidance: Guidance | undefined): void {
   const radar = (own.radar ??= {});
   const wanted = guidance === "sarh" || guidance === "arh";
-  if (!own.alive || !wanted || own.stores.missiles <= 0) {
+  if (!own.alive || !wanted || own.stores.missiles <= 0 || own.damage.radar <= 0) {
     radar.targetId = undefined;
     if (wanted) own.seeker.tone = "off";
     return;
@@ -96,7 +101,7 @@ export function updateRadar(state: MatchState, own: AircraftState, guidance: Gui
   for (const other of enemies) {
     const line = other.position.clone().sub(own.position);
     const range = line.length();
-    if (angleOff(line, nose) > BORESIGHT_RAD || range > RADARS[own.airframe].lockRangeM || inNotch(own.position, other)) continue;
+    if (angleOff(line, nose) > BORESIGHT_RAD || range > lockRange(own) || inNotch(own.position, other)) continue;
     if (range < bestRange) {
       best = other;
       bestRange = range;

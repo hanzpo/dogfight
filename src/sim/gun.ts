@@ -3,7 +3,7 @@ import { atmosphere } from "./atmosphere";
 import { kineticEnergyJ, projectileDeceleration } from "./ballistics";
 import { MIN_LETHAL_ENERGY_J } from "./config";
 import { airframe, fromModel, muzzleFor } from "./airframes";
-import { applyHit, hitVolumesFor, resolveLoss, volumeCenter, type HitVolume } from "./damage";
+import { applyHit, breakSystems, hitSeverity, hitVolumesFor, resolveLoss, systemRoll, volumeCenter, type HitVolume } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
 import type { AircraftState, MatchState, ProjectileState } from "./types";
@@ -136,7 +136,9 @@ export function stepProjectiles(
       if (impactEnergy < MIN_LETHAL_ENERGY_J) break;
 
       const muzzleEnergy = kineticEnergyJ(gun.muzzleVelocityMps, gun);
-      applyHit(target.damage, best, impactEnergy / muzzleEnergy, rng.next(), gun.damageScale);
+      const roll = rng.next();
+      applyHit(target.damage, best, impactEnergy / muzzleEnergy, roll, gun.damageScale);
+      breakSystems(target, best.subsystem, hitSeverity(impactEnergy / muzzleEnergy, gun.damageScale), systemRoll(roll), state.time);
       target.lastHit = { kind: "gun", name: gun.name, by: shot.ownerId, time: state.time };
       state.events.push({
         time: state.time,
