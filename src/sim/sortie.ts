@@ -89,7 +89,7 @@ export function createSortie(id: AirframeId, loadout: MissionLoadout = DEFAULT_M
     const x = roadX(z);
     return { kind, startZ: z, x, z, y: groundAt(x, z) };
   });
-  const state = runwayStart(id, loadout, vehicles, true);
+  const state = runwayStart(id, loadout, vehicles);
   for (const spec of MISSION_PATROL) addOpponent(state, spec);
   return state;
 }
@@ -112,7 +112,7 @@ export function createFreeFlight(
   start: StartPosition = "runway",
 ): SortieState {
   const opponents = readLayout(layout).filter(point => !isTarget(point));
-  const state = runwayStart(id, loadout, placeObjects(layout), opponents.length > 0);
+  const state = runwayStart(id, loadout, placeObjects(layout));
   for (const point of opponents) addOpponent(state, opponentSpec(point));
   state.sortie.freeFlight = {home:start === "final", hits:0, rings:0};
   if (start === "ramp") {
@@ -124,7 +124,7 @@ export function createFreeFlight(
   return state;
 }
 
-function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[], air: boolean): SortieState {
+function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[]): SortieState {
   const jet = createAircraft({
     id:"blue-1", team:"blue", headingDeg:180,
     position:new Vector3(BASE.x, BASE.height + GEAR_LAYOUT[id].height, BASE.z + BASE.halfLength - 110),
@@ -132,7 +132,7 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
     fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:BASE.height,
     load:missionLoad(id, loadout),
   });
-  const stores = equip(id, loadout, air);
+  const stores = equip(id, loadout);
   shareStores(jet, stores);
   jet.stores.flares = FLARE.carried;
   const flap = airframe(id).aero.highLift;
@@ -204,7 +204,7 @@ export function editFreeFlight(
   s.freeFlight.home = home;
   if (reset) {
     const { selected, mode } = s.stores;
-    s.stores = { ...equip(jet.airframe, s.loadout, s.opponents.length > 0), mode };
+    s.stores = { ...equip(jet.airframe, s.loadout), mode };
     selectStore(s.stores,selected);
     shareStores(jet, s.stores);
     jet.stores.flares = FLARE.carried;
@@ -217,7 +217,7 @@ export function editFreeFlight(
     jet.pendingShot = false;
     jet.gunAccumulator = jet.gunSpin = jet.roundsThisBurst = 0;
   }
-  armAir(s.stores, s.opponents.length > 0);
+  armAir(s.stores, true);
   refreshObjectives(s, jet);
   return true;
 }

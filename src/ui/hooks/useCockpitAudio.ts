@@ -141,7 +141,7 @@ export function useCockpitAudio(
       }
       if (own.damage.hitsTaken > hits) mix.impact(now, .26);
       hits = own.damage.hitsTaken;
-      const threats = sortie ? sortie.opponents.length > 0 : own.stores.missileStations > 0;
+      const threats = sortie ? sortie.opponents.length > 0 || sortie.stores.air.length > 0 : own.stores.missileStations > 0;
       const warning = threats && rwrContacts(state, own.id).some(c => c.kind === "missile");
       const seeking = own.stores.missiles > 0 && (!sortie || !!airStore(sortie.stores));
       const power = audiblePower(own);

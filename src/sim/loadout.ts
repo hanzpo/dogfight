@@ -87,7 +87,7 @@ export function groundWeapon(id: StoreId) {
   return kind === "bomb" || kind === "rockets";
 }
 
-export function equip(airframe: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION, air = false): MissionStores {
+export function equip(airframe: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION): MissionStores {
   const inventory = loadInventory(airframe, missionLoad(airframe, loadout));
   for (const entry of inventory) {
     const item = STORES[entry.store];
@@ -98,7 +98,7 @@ export function equip(airframe: AirframeId, loadout: MissionLoadout = DEFAULT_MI
   const stores: MissionStores = {
     inventory, groups, air: [], selected: 0, mode: "ccip", rippleS: 0, triggerHeld: false, waitForRelease: false,
   };
-  armAir(stores, air);
+  armAir(stores, true);
   return stores;
 }
 

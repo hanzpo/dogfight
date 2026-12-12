@@ -55,7 +55,7 @@ describe("opponents in free flight", () => {
 
   it("keeps opponents in step with map edits and counts a wreck as cleared", () => {
     const state = createFreeFlight("f16c", [], undefined, "airborne");
-    expect(state.sortie.stores.air).toEqual([]);
+    expect(state.sortie.stores.air).toEqual(["aim120c", "aim9m"]);
     expect(editFreeFlight(state, [{ ...OPPONENT, airframe: "f5e" }], false, false)).toBe(true);
     expect(state.aircraft.map(a => a.airframe)).toEqual(["f16c", "f5e"]);
     expect(state.sortie.stores.air).toEqual(["aim120c", "aim9m"]);
@@ -68,7 +68,7 @@ describe("opponents in free flight", () => {
     expect(placedMarkers(state)[0]).toMatchObject({ kind: "Opponent", cleared: 0 });
     editFreeFlight(state, [], false, false);
     expect(state.aircraft).toHaveLength(1);
-    expect(state.sortie.stores.air).toEqual([]);
+    expect(state.sortie.stores.air).toEqual(["aim120c", "aim9m"]);
   });
 
   it("lets the pilot lock and shoot one down with the selected missile", () => {

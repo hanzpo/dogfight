@@ -124,8 +124,7 @@ export function FlightDisplay({
 
       const mission = state.sortie;
       const stores = mission?.stores;
-      const fighting = !!mission?.opponents.length;
-      const armed = mission ? fighting : own.stores.missileStations > 0;
+      const armed = mission ? mission.opponents.length > 0 || mission.stores.air.length > 0 : own.stores.missileStations > 0;
       const showStations = !!stores && (stores.groups.length > 0 || stores.air.length > 0);
       const selected = stores?.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
       const missionAir = !!stores && stores.air.length > 0;

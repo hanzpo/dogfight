@@ -88,15 +88,16 @@ describe("preflight inventory", () => {
       const stores = equip(id,{preset:choice.id});
       const groups = stores.groups.length;
       for (let empty = 0; empty <= groups; empty++) {
-        for (const entry of stores.inventory) entry.remaining = stores.groups.indexOf(entry.store) === empty - 1 ? 0 : entry.count;
-        const expected = [0, ...stores.groups.map((_, i) => i + 1).filter(i => i !== empty)];
+        for (const entry of stores.inventory) entry.remaining = empty && stores.groups.indexOf(entry.store) === empty - 1 ? 0 : entry.count;
+        const air = stores.air.map((_, i) => groups + i + 1);
+        const expected = [0, ...stores.groups.map((_, i) => i + 1).filter(i => i !== empty), ...air];
         stores.selected = 0;
         const seen = new Set<number>();
         for (let step=0; step<expected.length; step++) {
           selectStore(stores,"next");
           seen.add(stores.selected);
         }
-        expect([...seen].sort()).toEqual(expected);
+        expect([...seen].sort((a,b)=>a-b)).toEqual(expected);
         expect(stores.selected).toBe(0);
         if (empty) expect(selectStore(stores,empty)).toBe(false);
       }

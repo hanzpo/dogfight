@@ -193,7 +193,7 @@ function FlightSession({ search }: {search: string}) {
 
   const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
   const mission = state?.sortie;
-  const opponents = !!mission?.opponents.length;
+  const opponents = !!mission && (mission.opponents.length > 0 || mission.stores.air.length > 0);
   return <div className="game">
     <ViewerCanvas sortie={sortie} paused={!!dialog} aftermath={end.inspection} snapshotRef={match.snapshotRef} followId={PLAYER}
       onReady={instance => {
