@@ -21,6 +21,22 @@ it("recovers the TP-1538 tensor at its published loading", () => {
   expect(t.ixz).toBeCloseTo(1_331, 8);
 });
 
+it("anchors F-15 inertia at half fuel and changes each axis at the tank breakpoints", () => {
+  const mass = airframe("f15c").mass;
+  const at = (fill: number) => inertia(mass.internalFuelKg * fill, mass);
+  const scale = 1.355818 * (mass.emptyKg + .5*mass.internalFuelKg) / (37_000 * .45359237);
+  expect(at(.5).ixx).toBeCloseTo(25_480*scale, 7);
+  expect(at(.5).iyy).toBeCloseTo(166_620*scale, 7);
+  expect(at(.5).izz).toBeCloseTo(186_930*scale, 7);
+  expect(at(.5).ixz).toBeCloseTo(-1_000*scale, 7);
+  const fuel = .1*mass.internalFuelKg;
+  expect((at(.1).ixx-at(0).ixx)/fuel).toBeCloseTo(.06, 2);
+  expect((at(1).ixx-at(.9).ixx)/fuel).toBeCloseTo(4.42, 2);
+  expect((at(1).iyy-at(.9).iyy)/fuel).toBeCloseTo(3.23, 2);
+  expect(at(-.1)).toEqual(at(0));
+  expect(at(1.1)).toEqual(at(1));
+});
+
 it("stretching the inertia tensor agrees with moving each point mass", () => {
   // Opposite pairs about the CG and their mirror images across the xz plane.
   const points = [[2, 1, -3], [4, 3, 1], [0, 5, 2]] as const;

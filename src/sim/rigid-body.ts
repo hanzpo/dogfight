@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from "three";
-import { clamp } from "../math";
+import { clamp, lerp } from "../math";
 import { MASS, type MassSpec } from "./config";
 import type { InertiaTensor } from "./mass-properties";
 export type { InertiaTensor } from "./mass-properties";
@@ -38,16 +38,14 @@ export function aeroRatesToRotationVector(p: number, q: number, r: number): Vect
 }
 
 export function inertia(fuelKg: number, mass: MassSpec = MASS): InertiaTensor {
-  // In the absence of tank station data, retain the same radii of
-  // gyration as fuel burns. This recovers the published tensor exactly
-  // at its reference mass when that loading is in the playable range.
-  const current = mass.emptyKg + clamp(fuelKg, 0, mass.internalFuelKg);
-  const scale = current / (mass.emptyKg + mass.internalFuelKg);
+  const curve = mass.inertiaCurve;
+  let i = 1;
+  while (i < curve.length - 1 && fuelKg > curve[i]!.fuelKg) i++;
+  const a = curve[i-1]!, b = curve[i]!;
+  const f = clamp((fuelKg-a.fuelKg) / (b.fuelKg-a.fuelKg),0,1);
   return {
-    ixx: mass.ixxKgM2 * scale,
-    iyy: mass.iyyKgM2 * scale,
-    izz: mass.izzKgM2 * scale,
-    ixz: mass.ixzKgM2 * scale,
+    ixx: lerp(a.ixx,b.ixx,f), iyy: lerp(a.iyy,b.iyy,f),
+    izz: lerp(a.izz,b.izz,f), ixz: lerp(a.ixz,b.ixz,f),
   };
 }
 

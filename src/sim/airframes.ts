@@ -257,6 +257,16 @@ function pylons(outM: number, along: number, up: number): readonly BodyPoint[] {
 
 const SLUG_FT2_TO_KG_M2 = 1.355_818;
 
+// AFIT/GAE/ENY/90D-16, appendix A, table II. Half fuel, gear up.
+// https://zaretto.com/sites/zaretto.com/files/F-15-data/ADA230462.pdf#page=84
+const EAGLE = {
+  massKg: 37_000 * .45359237,
+  ixx: 25_480 * SLUG_FT2_TO_KG_M2,
+  iyy: 166_620 * SLUG_FT2_TO_KG_M2,
+  izz: 186_930 * SLUG_FT2_TO_KG_M2,
+  ixz: -1_000 * SLUG_FT2_TO_KG_M2,
+};
+
 /**
  * The F/A-18 High Alpha Research Vehicle's measured inertia, from NASA
  * TP-1998-208464, at its 1,111.6 slug (16,223 kg).
@@ -421,7 +431,19 @@ const F15C: Airframe = {
   name: "F-15C",
   role: "Energy fighter",
   geometry: geometry(56.5, 13.05, 19.43, 4.86),
-  mass: scaledMass(12_700, 6_100, 0.5, 13.05, 19.43),
+  // Slopes estimated from NASA TP-3627 fig. 14(a), gross 30,035 to
+  // 40,000 lb. Transfer the shape by fraction of its 11,600 lb capacity.
+  // Extend the last slope to full fuel. Hold cross inertia constant.
+  // https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=29
+  mass: massProperties(12_700, 6_100, .5, EAGLE, {
+    referenceFill: .5,
+    segments: [
+      [2_465/11_600, .06, .24, .24],
+      [4_965/11_600, 2.87, 2.93, 5.44],
+      [7_465/11_600, 3.71, 3.29, 6.52],
+      [1, 4.42, 3.23, 6.82],
+    ],
+  }),
   engine: engine(125_000, 202_000, 2.1e-5, 5.5e-5),
   aero: aero({
     rateTable:F15_LOW_SPEED_RATES,
@@ -429,9 +451,15 @@ const F15C: Airframe = {
     clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28), cd0: 0.0185,
     inducedK: inducedK(13.05, 56.5, 0.64), alphaDepartureRad: radians(34),
   }),
-  surfaces: SURFACES,
+  // NASA TM-72861 table I and the control system description. Slew rates are estimates
+  // from the modified ACTIVE simulation (Shin, table 2).
+  surfaces: {
+    elevatorMaxRad:radians(26), elevatorDownRad:radians(15), differentialTailRad:radians(6),
+    aileronMaxRad:radians(20), rudderMaxRad:radians(30),
+    elevatorRateRadS:radians(46), aileronRateRadS:radians(100), rudderRateRadS:radians(105),
+  },
   flcs: flcs(9, 27, 205, {
-    pitchControl:linkage(.4,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(.52,10500,.51),
+    pitchControl:linkage(10/26,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(.52,10500,.51),
     slowTrimAlphaRad:radians(12), approachRollFraction:.63, loadedRollReduction:.42, coordinationGain:.9,
     pitchRateGain:.31, pitchRateDamping:.08, rollRateGain:.17,
   }),

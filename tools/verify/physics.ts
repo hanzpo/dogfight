@@ -94,20 +94,28 @@ prove("Static reactions support the weight and balance pitch", "nose main weight
 
 for (const id of AIRFRAME_IDS) {
   const m = airframe(id).mass;
-  // Both inertia and its implied mass second moments must be
-  // positive definite. The second test includes the triangle inequalities.
-  prove(id + " has physically realizable inertia at every fuel fraction", "fill", `
-    (assert (<= 0 fill 1))
-    (define-fun s () Real (/ (+ ${m.emptyKg} (* ${m.internalFuelKg} fill)) ${m.emptyKg + m.internalFuelKg}))
-    (define-fun xx () Real (* ${m.ixxKgM2} s))
-    (define-fun yy () Real (* ${m.iyyKgM2} s))
-    (define-fun zz () Real (* ${m.izzKgM2} s))
-    (define-fun xz () Real (* ${m.ixzKgM2} s))
-    (define-fun x () Real (/ (- (+ yy zz) xx) 2))
-    (define-fun y () Real (/ (- (+ xx zz) yy) 2))
-    (define-fun z () Real (/ (- (+ xx yy) zz) 2))`,
-    `(and (> xx 0) (> yy 0) (> (* xx zz) (* xz xz))
-          (> x 0) (> y 0) (> (* x z) (* xz xz)))`);
+  const curve = m.inertiaCurve;
+  if (curve.length < 2 || curve[0]!.fuelKg !== 0 || curve.at(-1)!.fuelKg !== m.internalFuelKg) {
+    throw new Error(id + " does not cover the fuel range");
+  }
+  // Test both the complete aircraft and the fuel added in each interval.
+  // The tensor and its implied second moments must be positive definite,
+  // including the cross term.
+  for (let i = 1; i < curve.length; i++) {
+    const a = curve[i-1]!, b = curve[i]!;
+    if (!(b.fuelKg > a.fuelKg)) throw new Error(id + " fuel stations out of order");
+    const mix = (lo: number, hi: number) => `(+ (* (- 1 f) ${lo}) (* f ${hi}))`;
+    prove(id + " has realizable inertia in fuel interval " + i, "f", `
+      (assert (<= 0 f 1))
+      (define-fun realizable ((xx Real) (yy Real) (zz Real) (xz Real)) Bool
+        (let ((x (/ (- (+ yy zz) xx) 2))
+              (y (/ (- (+ xx zz) yy) 2))
+              (z (/ (- (+ xx yy) zz) 2)))
+          (and (> xx 0) (> yy 0) (> (* xx zz) (* xz xz))
+               (> x 0) (> y 0) (> (* x z) (* xz xz)))))`,
+      `(and (realizable ${mix(a.ixx,b.ixx)} ${mix(a.iyy,b.iyy)} ${mix(a.izz,b.izz)} ${mix(a.ixz,b.ixz)})
+            (realizable (- ${b.ixx} ${a.ixx}) (- ${b.iyy} ${a.iyy}) (- ${b.izz} ${a.izz}) (- ${b.ixz} ${a.ixz})))`);
+  }
 }
 
 // Heights relative to sea level, with normalized perspective weights

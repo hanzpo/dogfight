@@ -1,3 +1,4 @@
+import { clamp } from "../math";
 import { GRAVITY_MPS2 } from "./atmosphere";
 
 export interface InertiaTensor {
@@ -33,16 +34,40 @@ export function stretchInertia(
   return { massKg: ref.massKg, ixx: y + z, iyy: x + z, izz: x + y, ixz: ixz * length * depth };
 }
 
-/** Estimate full-fuel moments assuming the reference radii of gyration. */
+interface FuelProfile {
+  /** Fuel fraction in the reference tensor. */
+  referenceFill: number;
+  /** End fraction and changes in kg·m² per added kg of fuel, from empty to full. */
+  segments: readonly (readonly [end: number, xx: number, yy: number, zz: number, xz?: number])[];
+}
+
+/**
+ * Build the curve once. Scale the reference at its known loading, then
+ * integrate the fuel increments in each region relative to that loading.
+ * Without tank data assume fuel and airframe have equal radii of gyration.
+ */
 export function massProperties(
   emptyKg: number, internalFuelKg: number, startFuelFraction: number, ref: InertiaReference,
+  profile?: FuelProfile,
 ) {
-  const ratio = (emptyKg + internalFuelKg) / ref.massKg;
-  return {
-    emptyKg, internalFuelKg, startFuelFraction,
-    ixxKgM2: ref.ixx * ratio,
-    iyyKgM2: ref.iyy * ratio,
-    izzKgM2: ref.izz * ratio,
-    ixzKgM2: ref.ixz * ratio,
-  };
+  const referenceKg = internalFuelKg * (profile?.referenceFill ?? 1);
+  const ratio = (emptyKg + referenceKg) / ref.massKg;
+  const segments = profile?.segments ?? [[1, ref.ixx/ref.massKg, ref.iyy/ref.massKg,
+    ref.izz/ref.massKg, ref.ixz/ref.massKg] as const];
+  const inertiaCurve = [0, ...segments.map(s => s[0])].map(fill => {
+    const fuelKg = fill * internalFuelKg;
+    let ixx = ref.ixx * ratio, iyy = ref.iyy * ratio, izz = ref.izz * ratio, ixz = ref.ixz * ratio;
+    let low = 0;
+    for (const [end, xx, yy, zz, xz = 0] of segments) {
+      const high = end * internalFuelKg;
+      const delta = clamp(fuelKg,low,high) - clamp(referenceKg,low,high);
+      ixx += delta * xx;
+      iyy += delta * yy;
+      izz += delta * zz;
+      ixz += delta * xz;
+      low = high;
+    }
+    return { fuelKg, ixx, iyy, izz, ixz };
+  });
+  return { emptyKg, internalFuelKg, startFuelFraction, inertiaCurve };
 }

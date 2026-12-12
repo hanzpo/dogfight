@@ -174,8 +174,8 @@ A bounded separated-flow model extends it through reverse flow. The
 provides a qualitative check on that extension for an isolated airfoil.
 
 The [inertia calculations](src/sim/mass-properties.ts) scale each reference
-tensor from its published mass. Without tank locations, fuel is assumed
-to have the same distribution as the airframe. The fallback for missing
+tensor from its published mass. With no tank or fuel-curve data the model
+assumes the same distribution for fuel and airframe. The fallback for missing
 inertia data stretches the mass distribution of the
 [NASA research F-16, table I](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=49)
 to the aircraft's length and span. Depth scales by the geometric mean of
@@ -193,6 +193,15 @@ variants in the game.
 | F-15C | [Five moment derivatives](src/sim/subsonic-rates.ts) read from the [3/8-scale flight study, figures 5(b) and 6(h–i)](https://ntrs.nasa.gov/api/citations/19760008088/downloads/19760008088.pdf#page=21). The dynamic force increments remain zero. |
 | F/A-18C | [Eight derivatives](src/sim/subsonic-rates.ts) read from the [baseline wind-tunnel model, figures 15, 20 and 21](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=56). Axial force due to pitch rate remains zero. |
 | F-5E | [Geometry, control stops and scaled inertia](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21) from NASA TM X-3556. [F-5A table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) approximates pitch response. The lateral derivatives are estimates from the game mesh. |
+
+The F-15 uses its [half-fuel mass distribution](https://zaretto.com/sites/zaretto.com/files/F-15-data/ADA230462.pdf#page=84)
+as a reference. Changes with fuel are estimated from the
+[NASA research aircraft, figure 14(a)](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=29).
+Roll inertia changes very little at low fill and increases faster with
+fuel in the wings. The control travel and pitch servo authority follow
+[NASA TM-72861](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=17).
+The slew rates are estimates from the
+[modified ACTIVE simulation, table 2](https://repository.gatech.edu/bitstreams/66d4e4c7-28ea-45c5-a0be-7f425553bea0/download#page=76).
 
 See the [verification guide](tools/verify/README.md) for the numerical checks.
 

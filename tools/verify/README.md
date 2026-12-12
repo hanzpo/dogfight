@@ -70,7 +70,9 @@ or missing executable fails the check.
   implementation against a rotating aircraft in a steady wind.
 - For every fuel fraction the inertia tensor and the implied matrix of
   mass second moments are both positive definite. This checks the
-  triangle inequalities and the cross term. A separate numerical test
+  triangle inequalities and the cross term. Each linear segment is
+  checked separately, including the inertia of the additional fuel.
+  A separate numerical test
   stretches a set of point masses and independently sums their moments.
   At the midpoint, the gyroscopic impulse contributes no work and
   no change in the magnitude of angular momentum. The numerical tests
