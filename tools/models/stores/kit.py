@@ -41,8 +41,8 @@ PALETTES = {
     "bomb_us": "#4f5432",
     "bomb_ru": "#4a5246",
     "bomb_fr": "#5a5c40",
-    "pod_us": "#c4c6c4",
-    "pod_ru": "#8f978c",
+    "pod_us": "#5b6148",
+    "pod_ru": "#b4b8b8",
     "tank": "#bcc0c4",
     "tank_ru": "#a9b0b0",
 }
@@ -234,6 +234,20 @@ class Store:
         self.solids.append(solid)
         return solid
 
+    def ring(self, s_front, chord, r_outer, thickness, material=BODY):
+        """A short open cylinder, such as the ring that joins bomb fin tips."""
+        solid = Solid("ring")
+        loops = []
+        for s, r in ((s_front, r_outer), (s_front + chord, r_outer), (s_front + chord, r_outer - thickness), (s_front, r_outer - thickness)):
+            loops.append([solid.add_vertex((r * math.cos(2 * math.pi * k / self.count), r * math.sin(2 * math.pi * k / self.count), self.mid - s)) for k in range(self.count)])
+        n = self.count
+        for i in range(4):
+            a, b = loops[i], loops[(i + 1) % 4]
+            for k in range(n):
+                solid.add_face([a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]], material)
+        self.solids.append(solid)
+        return solid
+
     def block(self, s_front, length, roll, r_bottom, r_top, half_width, material=METAL, taper=0.0):
         """A block standing on the skin at a roll angle, from s_front aft for `length`."""
         a = math.radians(roll)
@@ -371,7 +385,7 @@ def measure(obj, store):
         "bboxMin": [round(float(v), 4) for v in gltf.min(axis=0)],
         "bboxMax": [round(float(v), 4) for v in gltf.max(axis=0)],
         "lugTopY": round(store.lug_top, 4) if store.lug_top is not None else None,
-        "lugsZ": [round(store.mid - s, 4) for s in store.lugs],
+        "lugsZ": [round(store.mid - s, 4) + 0.0 for s in store.lugs],
         "lugSpacingM": round(max(store.lugs) - min(store.lugs), 4) if len(store.lugs) > 1 else 0.0,
         "triangles": report["triangles"],
         "check": {k: report[k] for k in ("components", "nonmanifold_edges", "boundary_edges", "degenerate_faces", "inward_faces")},

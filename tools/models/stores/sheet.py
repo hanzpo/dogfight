@@ -1,5 +1,6 @@
 """
-Puts each store's preview renders beside its reference pictures, one sheet per store.
+Puts each store's preview renders beside its reference pictures, one sheet per store,
+and with no ids also a contact sheet of every store.
 
     uv run --with pillow python tools/models/stores/sheet.py PREVIEWS [ids...]
 """
@@ -45,13 +46,29 @@ def sheet(previews, store_id, references):
     out.save(os.path.join(previews, f"{store_id}-sheet.png"))
 
 
+def contact(previews, ids):
+    cell = (600, 300)
+    columns = 4
+    out = Image.new("RGB", (cell[0] * columns, (cell[1] + 20) * ((len(ids) + columns - 1) // columns)), "white")
+    draw = ImageDraw.Draw(out)
+    for i, store_id in enumerate(ids):
+        x, y = (i % columns) * cell[0], (i // columns) * (cell[1] + 20)
+        out.paste(Image.open(os.path.join(previews, f"{store_id}-quarter.png")).convert("RGB").resize(cell), (x, y + 20))
+        draw.text((x + 6, y + 4), store_id, fill="black")
+    out.save(os.path.join(previews, "contact-sheet.png"))
+
+
 def main():
     previews = sys.argv[1]
     index = json.load(open(os.path.join(REFERENCES, "index.json")))
-    for store_id in sys.argv[2:] or sorted(index):
+    manifest = json.load(open(os.path.join(HERE, "..", "..", "..", "public", "stores", "manifest.json")))["stores"]
+    ids = sys.argv[2:] or list(manifest)
+    for store_id in ids:
         files = [entry["file"] for entry in index.get(store_id, [])]
         sheet(previews, store_id, files)
-        print(os.path.join(previews, f"{store_id}-sheet.png"))
+    if not sys.argv[2:]:
+        contact(previews, ids)
+    print(previews)
 
 
 main()

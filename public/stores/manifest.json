@@ -1,0 +1,960 @@
+{
+  "convention": "Metres. Nose +z, up +y, left +x. Origin on the long axis midway between the outer lugs; lugTopY is the lug line.",
+  "stores": {
+    "aim9m": {
+      "name": "AIM-9M",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 2.85,
+        "diameterM": 0.127,
+        "spanM": 0.64
+      },
+      "bboxMin": [
+        -0.2432,
+        -0.2432,
+        -1.05
+      ],
+      "bboxMax": [
+        0.2432,
+        0.2432,
+        1.8
+      ],
+      "lugTopY": 0.0935,
+      "lugsZ": [
+        0.5,
+        -0.0,
+        -0.5
+      ],
+      "lugSpacingM": 1.0,
+      "triangles": 1442,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 46116
+    },
+    "aim9p": {
+      "name": "AIM-9P",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 3.07,
+        "diameterM": 0.127,
+        "spanM": 0.56
+      },
+      "bboxMin": [
+        -0.2135,
+        -0.2135,
+        -1.12
+      ],
+      "bboxMax": [
+        0.2135,
+        0.2135,
+        1.95
+      ],
+      "lugTopY": 0.0935,
+      "lugsZ": [
+        0.5,
+        0.0,
+        -0.5
+      ],
+      "lugSpacingM": 1.0,
+      "triangles": 1602,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 49020
+    },
+    "irist": {
+      "name": "IRIS-T",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 2.94,
+        "diameterM": 0.127,
+        "spanM": 0.45
+      },
+      "bboxMin": [
+        -0.1632,
+        -0.1632,
+        -1.215
+      ],
+      "bboxMax": [
+        0.1632,
+        0.1632,
+        1.725
+      ],
+      "lugTopY": 0.0935,
+      "lugsZ": [
+        0.475,
+        -0.475
+      ],
+      "lugSpacingM": 0.95,
+      "triangles": 934,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 28260
+    },
+    "r60m": {
+      "name": "R-60M",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 2.14,
+        "diameterM": 0.12,
+        "spanM": 0.39
+      },
+      "bboxMin": [
+        -0.1534,
+        -0.1534,
+        -0.84
+      ],
+      "bboxMax": [
+        0.1534,
+        0.1534,
+        1.3
+      ],
+      "lugTopY": 0.09,
+      "lugsZ": [
+        0.3,
+        -0.3
+      ],
+      "lugSpacingM": 0.6,
+      "triangles": 1354,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 42040
+    },
+    "r73": {
+      "name": "R-73",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 2.9,
+        "diameterM": 0.17,
+        "spanM": 0.51
+      },
+      "bboxMin": [
+        -0.1837,
+        -0.1837,
+        -1.35
+      ],
+      "bboxMax": [
+        0.1837,
+        0.1837,
+        1.55
+      ],
+      "lugTopY": 0.115,
+      "lugsZ": [
+        0.5,
+        -0.5
+      ],
+      "lugSpacingM": 1.0,
+      "triangles": 1078,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 32372
+    },
+    "magic2": {
+      "name": "Magic II",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 2.75,
+        "diameterM": 0.157,
+        "spanM": 0.66
+      },
+      "bboxMin": [
+        -0.2372,
+        -0.2372,
+        -1.35
+      ],
+      "bboxMax": [
+        0.2372,
+        0.2372,
+        1.4
+      ],
+      "lugTopY": 0.1085,
+      "lugsZ": [
+        0.45,
+        -0.45
+      ],
+      "lugSpacingM": 0.9,
+      "triangles": 1166,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 35568
+    },
+    "aim7m": {
+      "name": "AIM-7M",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 3.66,
+        "diameterM": 0.203,
+        "spanM": 1.02
+      },
+      "bboxMin": [
+        -0.3617,
+        -0.3617,
+        -1.779
+      ],
+      "bboxMax": [
+        0.3617,
+        0.3617,
+        1.881
+      ],
+      "lugTopY": 0.1315,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 966,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 28908
+    },
+    "r27r": {
+      "name": "R-27R",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 4.08,
+        "diameterM": 0.23,
+        "spanM": 0.77
+      },
+      "bboxMin": [
+        -0.3472,
+        -0.3472,
+        -1.48
+      ],
+      "bboxMax": [
+        0.3472,
+        0.3472,
+        2.6
+      ],
+      "lugTopY": 0.15,
+      "lugsZ": [
+        0.4,
+        -0.4
+      ],
+      "lugSpacingM": 0.8,
+      "triangles": 1022,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 29384
+    },
+    "r27er": {
+      "name": "R-27ER",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 4.78,
+        "diameterM": 0.26,
+        "spanM": 0.8
+      },
+      "bboxMin": [
+        -0.3472,
+        -0.3472,
+        -2.08
+      ],
+      "bboxMax": [
+        0.3472,
+        0.3472,
+        2.7
+      ],
+      "lugTopY": 0.165,
+      "lugsZ": [
+        0.4,
+        -0.4
+      ],
+      "lugSpacingM": 0.8,
+      "triangles": 1086,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 30408
+    },
+    "super530d": {
+      "name": "Super 530D",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 3.8,
+        "diameterM": 0.263,
+        "spanM": 0.62
+      },
+      "bboxMin": [
+        -0.222,
+        -0.222,
+        -1.9
+      ],
+      "bboxMax": [
+        0.222,
+        0.222,
+        1.9
+      ],
+      "lugTopY": 0.1665,
+      "lugsZ": [
+        0.5,
+        -0.5
+      ],
+      "lugSpacingM": 1.0,
+      "triangles": 902,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 28536
+    },
+    "aim120c": {
+      "name": "AIM-120C",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 3.66,
+        "diameterM": 0.178,
+        "spanM": 0.45
+      },
+      "bboxMin": [
+        -0.1609,
+        -0.1609,
+        -1.86
+      ],
+      "bboxMax": [
+        0.1609,
+        0.1609,
+        1.8
+      ],
+      "lugTopY": 0.119,
+      "lugsZ": [
+        0.7,
+        0.0,
+        -0.7
+      ],
+      "lugSpacingM": 1.4,
+      "triangles": 1018,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 30284
+    },
+    "mk82": {
+      "name": "Mk 82",
+      "kind": "bomb",
+      "catalogue": {
+        "lengthM": 2.21,
+        "diameterM": 0.273,
+        "spanM": 0.38
+      },
+      "bboxMin": [
+        -0.1368,
+        -0.1368,
+        -1.29
+      ],
+      "bboxMax": [
+        0.1368,
+        0.1665,
+        0.92
+      ],
+      "lugTopY": 0.1665,
+      "lugsZ": [
+        0.178,
+        -0.178
+      ],
+      "lugSpacingM": 0.356,
+      "triangles": 822,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 22024
+    },
+    "mk82se": {
+      "name": "Mk 82 Snakeye",
+      "kind": "bomb",
+      "catalogue": {
+        "lengthM": 2.29,
+        "diameterM": 0.273,
+        "spanM": 0.38
+      },
+      "bboxMin": [
+        -0.1425,
+        -0.1425,
+        -1.37
+      ],
+      "bboxMax": [
+        0.1425,
+        0.1665,
+        0.92
+      ],
+      "lugTopY": 0.1665,
+      "lugsZ": [
+        0.178,
+        -0.178
+      ],
+      "lugSpacingM": 0.356,
+      "triangles": 966,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 26256
+    },
+    "mk84": {
+      "name": "Mk 84",
+      "kind": "bomb",
+      "catalogue": {
+        "lengthM": 3.84,
+        "diameterM": 0.457,
+        "spanM": 0.64
+      },
+      "bboxMin": [
+        -0.2301,
+        -0.2301,
+        -2.04
+      ],
+      "bboxMax": [
+        0.2301,
+        0.2585,
+        1.8
+      ],
+      "lugTopY": 0.2585,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 804,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 21540
+    },
+    "fab250": {
+      "name": "FAB-250 M-62",
+      "kind": "bomb",
+      "catalogue": {
+        "lengthM": 1.96,
+        "diameterM": 0.325,
+        "spanM": 0.41
+      },
+      "bboxMin": [
+        -0.209,
+        -0.209,
+        -1.48
+      ],
+      "bboxMax": [
+        0.209,
+        0.209,
+        0.48
+      ],
+      "lugTopY": 0.1975,
+      "lugsZ": [
+        0.125,
+        -0.125
+      ],
+      "lugSpacingM": 0.25,
+      "triangles": 822,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 23016
+    },
+    "fab500": {
+      "name": "FAB-500 M-62",
+      "kind": "bomb",
+      "catalogue": {
+        "lengthM": 2.47,
+        "diameterM": 0.4,
+        "spanM": 0.48
+      },
+      "bboxMin": [
+        -0.244,
+        -0.244,
+        -1.555
+      ],
+      "bboxMax": [
+        0.244,
+        0.244,
+        0.915
+      ],
+      "lugTopY": 0.235,
+      "lugsZ": [
+        0.125,
+        -0.125
+      ],
+      "lugSpacingM": 0.25,
+      "triangles": 820,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 22940
+    },
+    "sampt25": {
+      "name": "SAMP T25",
+      "kind": "bomb",
+      "catalogue": {
+        "lengthM": 2.37,
+        "diameterM": 0.288,
+        "spanM": 0.4
+      },
+      "bboxMin": [
+        -0.1451,
+        -0.1451,
+        -1.372
+      ],
+      "bboxMax": [
+        0.1451,
+        0.174,
+        0.998
+      ],
+      "lugTopY": 0.174,
+      "lugsZ": [
+        0.178,
+        -0.178
+      ],
+      "lugSpacingM": 0.356,
+      "triangles": 806,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 21616
+    },
+    "lau68": {
+      "name": "LAU-68",
+      "kind": "rockets",
+      "catalogue": {
+        "lengthM": 2.41,
+        "diameterM": 0.25,
+        "spanM": 0.25
+      },
+      "bboxMin": [
+        -0.125,
+        -0.125,
+        -1.207
+      ],
+      "bboxMax": [
+        0.125,
+        0.155,
+        1.203
+      ],
+      "lugTopY": 0.155,
+      "lugsZ": [
+        0.178,
+        -0.178
+      ],
+      "lugSpacingM": 0.356,
+      "triangles": 754,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 24644
+    },
+    "lau61": {
+      "name": "LAU-61",
+      "kind": "rockets",
+      "catalogue": {
+        "lengthM": 2.21,
+        "diameterM": 0.4,
+        "spanM": 0.4
+      },
+      "bboxMin": [
+        -0.2,
+        -0.2,
+        -1.105
+      ],
+      "bboxMax": [
+        0.2,
+        0.23,
+        1.105
+      ],
+      "lugTopY": 0.23,
+      "lugsZ": [
+        0.178,
+        -0.178
+      ],
+      "lugSpacingM": 0.356,
+      "triangles": 1288,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 43912
+    },
+    "b8m1": {
+      "name": "B-8M1",
+      "kind": "rockets",
+      "catalogue": {
+        "lengthM": 2.75,
+        "diameterM": 0.52,
+        "spanM": 0.52
+      },
+      "bboxMin": [
+        -0.26,
+        -0.26,
+        -1.375
+      ],
+      "bboxMax": [
+        0.26,
+        0.295,
+        1.375
+      ],
+      "lugTopY": 0.295,
+      "lugsZ": [
+        0.125,
+        -0.125
+      ],
+      "lugSpacingM": 0.25,
+      "triangles": 1406,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 45720
+    },
+    "tank300": {
+      "name": "300 gal tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 4.6,
+        "diameterM": 0.67,
+        "spanM": 0.95
+      },
+      "bboxMin": [
+        -0.335,
+        -0.335,
+        -2.438
+      ],
+      "bboxMax": [
+        0.335,
+        0.37,
+        2.162
+      ],
+      "lugTopY": 0.37,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17804
+    },
+    "tank370": {
+      "name": "370 gal tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 5.0,
+        "diameterM": 0.71,
+        "spanM": 1.05
+      },
+      "bboxMin": [
+        -0.355,
+        -0.355,
+        -2.65
+      ],
+      "bboxMax": [
+        0.355,
+        0.39,
+        2.35
+      ],
+      "lugTopY": 0.39,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17808
+    },
+    "tank330": {
+      "name": "330 gal tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 4.95,
+        "diameterM": 0.68,
+        "spanM": 0.86
+      },
+      "bboxMin": [
+        -0.34,
+        -0.34,
+        -2.6235
+      ],
+      "bboxMax": [
+        0.34,
+        0.375,
+        2.3265
+      ],
+      "lugTopY": 0.375,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17788
+    },
+    "tank610": {
+      "name": "610 gal tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 7.3,
+        "diameterM": 0.81,
+        "spanM": 0.81
+      },
+      "bboxMin": [
+        -0.405,
+        -0.405,
+        -3.869
+      ],
+      "bboxMax": [
+        0.405,
+        0.44,
+        3.431
+      ],
+      "lugTopY": 0.44,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17800
+    },
+    "tank275": {
+      "name": "275 gal tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 4.85,
+        "diameterM": 0.61,
+        "spanM": 0.75
+      },
+      "bboxMin": [
+        -0.305,
+        -0.305,
+        -2.5705
+      ],
+      "bboxMax": [
+        0.305,
+        0.34,
+        2.2795
+      ],
+      "lugTopY": 0.34,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17800
+    },
+    "ptb1150": {
+      "name": "PTB-1150",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 5.43,
+        "diameterM": 0.72,
+        "spanM": 0.72
+      },
+      "bboxMin": [
+        -0.36,
+        -0.36,
+        -2.8779
+      ],
+      "bboxMax": [
+        0.36,
+        0.395,
+        2.5521
+      ],
+      "lugTopY": 0.395,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17808
+    },
+    "rpl522": {
+      "name": "RPL-522",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 5.75,
+        "diameterM": 0.73,
+        "spanM": 0.9
+      },
+      "bboxMin": [
+        -0.365,
+        -0.365,
+        -3.0475
+      ],
+      "bboxMax": [
+        0.365,
+        0.4,
+        2.7025
+      ],
+      "lugTopY": 0.4,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17804
+    },
+    "tank1100": {
+      "name": "1,100 L tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 4.6,
+        "diameterM": 0.65,
+        "spanM": 0.65
+      },
+      "bboxMin": [
+        -0.325,
+        -0.325,
+        -2.438
+      ],
+      "bboxMax": [
+        0.325,
+        0.36,
+        2.162
+      ],
+      "lugTopY": 0.36,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17808
+    }
+  }
+}
