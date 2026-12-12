@@ -420,6 +420,12 @@ export class PilotInput {
     return choice;
   }
 
+  private brakePressed(pad?: Gamepad) {
+    const down = !!pad?.buttons[2]?.pressed;
+    if (!down) this.brakeHeld = false;
+    return this.keys.has(this.settings.bindings.brake) || this.held.has("brake") || (down && !this.brakeHeld);
+  }
+
   groundControls() {
     const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
     const pressed = !!pad?.buttons[3]?.pressed;
@@ -427,9 +433,7 @@ export class PilotInput {
     this.gearPressed = pressed;
     this.gearQueued = false;
     const selection = this.takeSelection(pad);
-    const brakeDown = !!pad?.buttons[2]?.pressed;
-    if (!brakeDown) this.brakeHeld = false;
-    const brake = this.keys.has(this.settings.bindings.brake) || this.held.has("brake") || (brakeDown && !this.brakeHeld);
+    const brake = this.brakePressed(pad);
     const aimMode = this.aimQueued;
     this.aimQueued = false;
     return { gear, brake, ...(selection === undefined ? {} : { selection }), ...(aimMode ? { aimMode } : {}) };
