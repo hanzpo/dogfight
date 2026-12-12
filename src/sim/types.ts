@@ -24,6 +24,8 @@ export interface ControlInput {
   flare?: boolean;
   /** Which of the missile types still loaded the pickle fires, in load order. */
   missileType?: number;
+  /** Drops the tanks on the press, and the bombs and rockets on the next. */
+  jettison?: boolean;
 }
 
 export type Loadout = "guns" | "single" | "fox2" | "full";
@@ -52,6 +54,7 @@ export interface StoresState {
   flares: number;
   missileHeld: boolean;
   flareHeld: boolean;
+  jettisonHeld: boolean;
   salvoRemaining: number;
   salvoTimerS: number;
   launchCooldownS: number;
@@ -184,6 +187,7 @@ export type SimEventType =
   | "departure"
   | "recovery"
   | "bingo-fuel"
+  | "jettison"
   | "winchester"
   | "missile-launch"
   | "missile-decoyed"

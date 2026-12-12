@@ -14,14 +14,14 @@ export interface ViewerStation {
 }
 
 /** Rocket pods stay on the jet when empty; everything else leaves its slot. */
-export function viewerStations(inventory: ReadonlyArray<{ station: string; store: StoreId; count: number; remaining: number }> | undefined): ViewerStation[] | undefined {
+export function viewerStations(inventory: ReadonlyArray<{ station: string; store: StoreId; count: number; remaining: number; jettisoned?: boolean }> | undefined): ViewerStation[] | undefined {
   if (!inventory?.length) return undefined;
   return inventory.map((entry) => ({
     station: entry.station,
     store: entry.store,
     count: entry.count,
     loaded: Array.from({ length: entry.count }, (_, i) =>
-      STORES[entry.store].kind === "rockets" || i >= entry.count - entry.remaining),
+      !entry.jettisoned && (STORES[entry.store].kind === "rockets" || i >= entry.count - entry.remaining)),
   }));
 }
 

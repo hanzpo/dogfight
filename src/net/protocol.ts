@@ -60,6 +60,7 @@ const controls = z.object({
   fire: z.boolean(),
   missile: z.boolean().optional(),
   flare: z.boolean().optional(),
+  jettison: z.boolean().optional(),
 });
 
 export const clientMessage = z.discriminatedUnion("type", [
