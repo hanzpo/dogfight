@@ -269,20 +269,27 @@ prove("Touchdown distances and lateral deviations stay within the strip in eithe
   `(and (<= 0 along ${2*BASE.halfLength}) (<= ${-BASE.halfWidth} right ${BASE.halfWidth})
         (= x (- ${BASE.x} (* d right))) (= z (+ ${BASE.z} (* d (- along ${BASE.halfLength})))))`);
 
-// The two branches of the attached-flow lift curve use x in [0,1].
-// m is the slope at the origin normalized by the branch secant.
-// verify:flight checks the bounds against every airframe definition.
-prove("Attached lift is invertible with a horizontal tangent only at the peak", "m x", `
-  (assert (and (< 0 m) (<= m 3) (<= 0 x 1)))
-  (define-fun f ((t Real)) Real (* t (+ m (* t (+ (- 3 (* 2 m)) (* t (- m 2)))))))
-  (define-fun d () Real (+ m (* 2 x (- 3 (* 2 m))) (* 3 x x (- m 2))))`,
-  `(and (= (f 0) 0) (= (f 1) 1)
-        (= d (* (- 1 x) (+ m (* (- 6 (* 3 m)) x))))
-        (=> (< x 1) (> d 0)) (=> (= x 1) (= d 0)))`);
+// Polhamus eq. 15 with s = sin(|alpha|), c = cos(|alpha|).
+// This interval covers the 15° knot, including its mirrored branch.
+prove("The reference delta lift increment rises through the knot", "p v s c", `
+  (assert (and (> p 0) (>= v 0) (<= 0 s 0.5) (> c 0) (= (+ (* s s) (* c c)) 1)))
+  (define-fun d () Real (+ (* p c (- 1 (* 3 s s))) (* v s (- 2 (* 3 s s)))))`,
+  "(> d 0)");
 
-// At one lift-curve branch, y is the distance from intercept to peak
-// and m is the initial slope times the peak angle. The same peak angle
-// on both configurations makes these linear in actual flap travel.
+// a, b are the endpoint slopes divided by the local secant. b is
+// positive at the optional intermediate knot and zero at peak lift.
+// verify:flight checks each interval of each aircraft against the bounds.
+prove("Attached lift is invertible and matches both requested tangents", "a b x", `
+  (assert (and (> a 0) (>= b 0) (<= (+ a b) 3) (<= 0 x 1)))
+  (define-fun f ((t Real)) Real (* t (+ a (* t (+ (- 3 (* 2 a) b) (* t (- (+ a b) 2)))))))
+  (define-fun d () Real (+ a (* 2 x (- 3 (* 2 a) b)) (* 3 x x (- (+ a b) 2))))`,
+  `(and (= (f 0) 0) (= (f 1) 1)
+        (= d (+ (* a (- 1 x) (- 1 x)) (* 2 (- 3 a b) x (- 1 x)) (* b x x)))
+        (=> (< x 1) (> d 0)) (=> (= x 0) (= d a)) (=> (= x 1) (= d b)))`);
+
+// y is the rise in CL over one interval, and m is the sum of the
+// endpoint slopes times the angular width. The interval geometry stays
+// fixed so that both are affine in actual flap travel.
 prove("Every intermediate flap setting preserves the lift inversion bounds", "a b u v t", `
   (assert (and (< 0 a) (< 0 b) (< 0 u) (< 0 v)
                (<= u (* 3 a)) (<= v (* 3 b)) (<= 0 t 1)))

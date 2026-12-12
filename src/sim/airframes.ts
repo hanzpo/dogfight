@@ -19,7 +19,10 @@ import {
 } from "./config";
 import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
 import { GRAVITY_MPS2, pressureAtKeas } from "./atmosphere";
-import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, MIG29_LOW_SPEED_RATES, MIG29_ROLL, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
+import {
+  F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, GRIPEN_LOW_SPEED_RATES,
+  MIG29_LOW_SPEED_RATES, MIG29_ROLL, MIRAGE_LOW_SPEED_RATES, SU27_LOW_SPEED_RATES,
+} from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
@@ -338,6 +341,17 @@ function engine(
 
 function aero(overrides: Partial<AeroSpec>): AeroSpec {
   return { ...AERO, clZero:.09, ...overrides };
+}
+
+// Polhamus, NASA TN D-3767, eq. 15. Sample the potential and vortex
+// lift and their derivative once, before breakdown becomes important.
+// https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12
+function deltaLift(clAlpha: number, kv: number) {
+  const alphaRad = radians(15);
+  const s = Math.sin(alphaRad), c = Math.cos(alphaRad);
+  const deltaCl = s*c*(clAlpha*c + kv*s);
+  const slope = clAlpha*c*(1 - 3*s*s) + kv*s*(2 - 3*s*s);
+  return {clAlpha, liftKnot:{alphaRad,deltaCl,slope}};
 }
 
 // These schedules describe the game aircraft. Hydraulic gearing,
@@ -713,14 +727,16 @@ const SU27S: Airframe = {
 /** A delta: the hardest first turn in the sky, and the fastest to bleed the speed it turned with. */
 const M2000C: Airframe = {
   id: "m2000c",
+  approachAlphaRad:radians(13),
   name: "Mirage 2000C",
   role: "First-turn delta",
-  geometry: geometry(41, 9.13, 14.36, 5.0),
+  geometry: geometry(41, 9.13, 14.36, 5.5),
   mass: scaledMass(7_500, 3_160, 0.6, 9.13, 14.36),
   engine: engine(64_300, 95_100, 2.2e-5, 5.6e-5),
   aero: aero({
+    rateTable:MIRAGE_LOW_SPEED_RATES,
     cmAlpha:.12, cmZero:-.008, cmQ:-6.2, cmPitchCommand:.93,
-    clAlpha: 2.95, clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
+    ...deltaLift(2.45,3.24), clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
     cd0: 0.019, waveDragPeak: 0.022, waveDragSupersonicFloor: 0.014, inducedK: inducedK(9.13, 41, 0.66),
     alphaDepartureRad: radians(38),
   }),
@@ -825,14 +841,16 @@ const F5E: Airframe = {
 /** Small and quick, the newest jet here; kept honest with a modest engine and a short magazine. */
 const JAS39C: Airframe = {
   id: "jas39c",
+  approachAlphaRad:radians(12),
   name: "Gripen C",
   role: "Precision dogfighter",
   geometry: geometry(25.54, 8.4, 14.1, 3.8),
   mass: scaledMass(6_800, 2_400, 0.6, 8.4, 14.1),
   engine: engine(54_000, 80_500, 2.1e-5, 5.3e-5),
   aero: aero({
+    rateTable:GRIPEN_LOW_SPEED_RATES,
     cmAlpha:.15, cmZero:-.01, cmQ:-6.9, cmPitchCommand:1.09,
-    clAlpha: 3.5, clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
+    ...deltaLift(3,3.32), clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
     cd0: 0.0205, waveDragPeak: 0.024, waveDragSupersonicFloor: 0.015, inducedK: inducedK(8.4, 25.54, 0.74),
     alphaDepartureRad: radians(36),
   }),

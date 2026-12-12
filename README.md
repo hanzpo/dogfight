@@ -195,6 +195,7 @@ variants in the game.
 | Su-27S | A [similar layout at Mach 0.2](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/183.webp) with [pitch](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/192.webp) and [lateral](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/193.webp) trends from forced oscillations. [Sukhoi](https://www.icas.org/icas_archive/ICAS2002/PAPERS/R72.PDF#page=3) describes nearly neutral longitudinal stability. Inertia is scaled from a [similarity study, table 2](https://ijtech.eng.ui.ac.id/download/article/179#page=6). |
 | MiG-29A | [Reference roll curves, figure 6-5](https://www.digitalcombatsimulator.com/upload/iblock/dcc/DCS%20FM%20principles%20plus%20MiG-29%20P-47%20F-16.pdf#page=15) constrain a fit of rolling moment at two altitudes. [Aileron throw](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/115.webp) and [aerodynamic effectiveness](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/176.webp) fall separately with angle of attack. Lateral derivatives come from a vortex-lattice estimate. |
 | F-5E | [Geometry, control stops and scaled inertia](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21) from NASA TM X-3556. [F-5A table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) approximates pitch response. The lateral derivatives are estimates from the game mesh. |
+| Mirage 2000C and Gripen C | [Polhamus, equation 15](https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12) supplies the vortex lift term. Each jet has its own [estimated low-speed derivatives and lift curve](tools/verify/README.md#delta-wings-at-low-speed). The final presets trim for 13° and 12° respectively. |
 
 The F-15 uses its [half-fuel mass distribution](https://zaretto.com/sites/zaretto.com/files/F-15-data/ADA230462.pdf#page=84)
 as a reference. Changes with fuel are estimated from the
@@ -223,6 +224,10 @@ gearing, a rate damper and optional bounded servo assistance. An electronic
 channel commands surface position using sensor feedback. Both pass
 through the same [actuator travel and rate limits](src/sim/flcs.ts).
 Only forces, moments and contact impulses move the aircraft.
+
+The load loop compares specific force along the lift axis with the commanded
+load. The pilot sees the component normal to the aircraft floor. These differ
+at high incidence, even in steady flight.
 
 The pitch controller estimates how quickly the relative airflow rotates
 from measured acceleration and body rates, following the
