@@ -186,7 +186,7 @@ function FlightSession({ search }: {search: string}) {
       onExit={()=>setWatching(undefined)} exitLabel={finished ? "Back to debrief" : "Back to menu"}/>
   </div>;
 
-  const briefing = {sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
+  const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
   const mission = state?.sortie;
   return <div className="game">
     <ViewerCanvas sortie={sortie} paused={!!dialog} aftermath={end.inspection} snapshotRef={match.snapshotRef} followId={PLAYER}

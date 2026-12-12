@@ -4,6 +4,11 @@ export const SEA_LEVEL_PRESSURE = 101_325;
 export const SEA_LEVEL_TEMPERATURE = 288.15;
 export const GRAVITY_MPS2 = 9.80665;
 
+/** Schedule a dynamic-pressure limit from equivalent airspeed in knots. */
+export function pressureAtKeas(knots: number) {
+  return .5 * SEA_LEVEL_DENSITY * (knots * 1852 / 3600) ** 2;
+}
+
 const LAPSE_RATE = 0.0065;
 const GAS_CONSTANT = 287.05287;
 const GAMMA = 1.4;

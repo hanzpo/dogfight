@@ -1,3 +1,4 @@
+import { airframe, type AirframeId } from "../../sim/airframes";
 import type { Loadout } from "../../sim/types";
 import { airStores } from "../../sim/loadout";
 import { keyLabel, type FlightAction } from "../input/bindings";
@@ -5,6 +6,7 @@ import type { ControlScheme, PilotInputSettings } from "../input/pilot-input";
 import { Dialog, KeyList } from "./Dialog";
 
 export interface Briefing {
+  aircraft?: AirframeId;
   sortie?: boolean;
   freeFlight?: boolean;
   scheme: ControlScheme;
@@ -12,7 +14,7 @@ export interface Briefing {
   settings: PilotInputSettings;
 }
 
-export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }: Briefing) {
+export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, settings }: Briefing) {
   const touch = scheme === "touch";
   const pad = scheme === "gamepad";
   const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
@@ -29,10 +31,11 @@ export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }
     essential(settings.invertMousePitch ? "Centre is neutral · move up to climb" : "Centre is neutral · move down to climb", "Mouse");
     essential("Hold to look around", "RMB", key("look"));
     essential("Centre stick", "MMB", key("centre"));
-    add("Nose down / up", key("noseDown"), key("noseUp"));
+    add("Pitch forward / back", key("noseDown"), key("noseUp"));
     add("Roll left / right", key("left"), key("right"));
-    add("Rudder", key("yawLeft"), key("yawRight"));
+    essential("Yaw left / right", key("yawLeft"), key("yawRight"));
     essential("Throttle up / down", key("powerUp"), key("powerDown"));
+    if (!aircraft || airframe(aircraft).aero.highLift) add("Extend / retract flaps", key("flapDown"), key("flapUp"));
     add("Fine stick and rudder", "Shift");
     add("Zoom", "Wheel");
   }

@@ -1,5 +1,6 @@
 import { F16_REFERENCE, massProperties } from "./mass-properties";
 import { radians } from "../math";
+import { pressureAtKeas } from "./atmosphere";
 import { F16_LOW_SPEED_RATES } from "./f16-rates";
 
 export const FLIGHT_HZ = 120;
@@ -48,10 +49,11 @@ export const ENGINE = {
 } as const;
 
 export const AERO = {
-  clAlpha: 4.35,
-  clZero: 0.09,
-  clMaxAlphaRad: radians(27),
-  clMax: 1.95,
+  // F-16 steady lift fit including scheduled leading-edge deflection.
+  clAlpha: 3.54,
+  clZero: .097,
+  clMaxAlphaRad: radians(36),
+  clMax: 1.89,
   clSeparated: 0.42,
   cd0: 0.0215,
   gearCd: .018,
@@ -268,11 +270,16 @@ export interface RateTable {
  * same aerodynamic area as the clean aircraft. */
 export interface HighLiftSpec {
   readonly travelRad: number;
+  readonly intermediate?: number;
   readonly strokeS: number;
   readonly fullThroughPa: number;
+  /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
+  readonly cleanAtPa?: number;
+  readonly hingeExponent?: number;
+  readonly profileCd?: number;
   readonly clZero: number;
   readonly clAlpha: number;
-  readonly inducedK: number;
+  readonly inducedK?: number;
   readonly ground?: {
     readonly clIncrement: number;
     readonly inducedRelief: number;
@@ -313,6 +320,8 @@ export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
 
 /** Everything the flight model needs to know about one type of aeroplane. */
 export interface FlightSpec {
+  /** Reference incidence for a trimmed final approach, in still air. */
+  approachAlphaRad?: number;
   geometry: GeometrySpec;
   mass: MassSpec;
   engine: EngineSpec;
@@ -325,7 +334,14 @@ export const F16_FLIGHT: FlightSpec = {
   geometry: GEOMETRY,
   mass: MASS,
   engine: ENGINE,
-  aero: { ...AERO, rateTable:F16_LOW_SPEED_RATES },
+  approachAlphaRad: radians(11),
+  aero: {
+    ...AERO, rateTable:F16_LOW_SPEED_RATES,
+    highLift: {
+      travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(370),
+      clZero:.205, clAlpha:3.54, profileCd:.0031,
+    },
+  },
   surfaces: { ...SURFACES, differentialTailRad:radians(5.375) },
   flcs: FLCS,
 };

@@ -90,11 +90,16 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
     id:"blue-1", team:"blue", headingDeg:180,
     position:new Vector3(BASE.x, BASE.height + GEAR_LAYOUT[id].height, BASE.z + BASE.halfLength - 110),
   }, id, { fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:BASE.height });
-  if (airframe(id).aero.highLift) jet.flcs.flapFraction = 1;
+  const flap = airframe(id).aero.highLift;
+  const gear = createUndercarriage();
+  if (flap) {
+    gear.flapCommand = flap.intermediate;
+    jet.flcs.flapFraction = gear.flapCommand ?? 1;
+  }
   return {
     ...createWorld([jet]),
     sortie: {
-      ...createUndercarriage(), vehicles, phase: "departure", brake: false,
+      ...gear, vehicles, phase: "departure", brake: false,
       log: {landings:0, airborne:false}, shotSequence:0, randomState:0xd06f16,
       focus: 0, items: [], stores: equip(id, loadout), loadout,
       particles: [], hitAt: -10,
@@ -216,6 +221,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   const s = state.sortie;
   const jet = state.aircraft[0]!;
   advanceGear(s, s.phase, switches.gear);
+  if (!s.gearDown) s.flapCommand = undefined;
   if (switches.selection !== undefined) selectStore(s.stores,switches.selection);
   if (switches.aimMode) toggleMode(s.stores);
   s.brake = switches.brake;

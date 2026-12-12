@@ -12,7 +12,9 @@ async function steer(page, base) {
     window.lockRequests = 0;
     HTMLElement.prototype.requestPointerLock = () => { window.lockRequests++; };
     // Old preferences must not re-enable relative input.
-    localStorage.setItem("dogfight.input", JSON.stringify({mouseSpringPerSecond:5}));
+    localStorage.setItem("dogfight.input", JSON.stringify({
+      mouseSpringPerSecond:5, bindings:{noseDown:"KeyW",left:"KeyA",powerUp:"KeyR",powerDown:"KeyF"},
+    }));
   });
   await page.goto(base + "/fly?mode=free&jet=f16c&controls=desktop");
   await page.getByRole("button",{name:"Start flying"}).click();
@@ -23,6 +25,19 @@ async function steer(page, base) {
     }, [x,y], {timeout:5000});
   };
   await waitStick(0,0);
+  const engine = page.locator(".engine-group");
+  const indicated = async pattern => engine.locator("text").filter({hasText:pattern}).first().waitFor({timeout:6000});
+  await indicated(/^FLP 20$/);
+  await page.keyboard.press("r");
+  await indicated(/^FLP \d+\/0$/);
+  await page.keyboard.press("f");
+  await indicated(/^FLP 20$/);
+  await page.keyboard.down("w");
+  await indicated(/^THR /);
+  await page.keyboard.up("w");
+  await page.keyboard.down("s");
+  await indicated(/^IDLE$/);
+  await page.keyboard.up("s");
   await checkTrigger(page);
   // Store selection works before any targets are placed. Coming back
   // to the gun must immediately accept a fresh press.
@@ -50,8 +65,12 @@ async function steer(page, base) {
   await waitStick(10,-5);
   await page.keyboard.down("Shift");
   await page.keyboard.down("a");
-  await waitStick(-5,-5);
+  await page.waitForSelector('.stick-readout path[transform="translate(-5.25 0)"]',{state:"attached",timeout:5000});
+  await waitStick(10,-5);
   await page.keyboard.up("a");
+  await page.keyboard.down("ArrowLeft");
+  await waitStick(-5,-5);
+  await page.keyboard.up("ArrowLeft");
   await page.keyboard.up("Shift");
   await waitStick(10,-5);
   await page.mouse.move(500,300);

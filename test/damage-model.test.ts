@@ -436,6 +436,7 @@ it.each(AIRFRAME_IDS)("%s keeps a tumbling airframe framed in portrait and lands
 
 it("inspection keys do not change aircraft input or leak into the next flight", () => {
   const pilot = new PilotInput(DEFAULT_SETTINGS);
+  pilot.setFlightActive(false);
   const before = pilot.sample(0);
   for (const key of ["ArrowRight","ArrowUp","Equal"]) pilot.setKey(key,true);
   expect(pilot.inspectionControls()).toEqual({horizontal:1,vertical:-1,zoom:-1,start:false});

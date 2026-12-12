@@ -14,6 +14,8 @@ export interface FlcsState extends SurfaceCommands {
   pitchDatum: number;
   /** High-lift actuator position, stored separately from wheel or gear state. */
   flapFraction?: number;
+  /** Selected flap position. Until the first manual selection use the default schedule. */
+  flapSetting?: number;
   /** Fixed elevator trim for a start inside ground effect. */
   pitchBias?: number;
   /** Low-speed neutral incidence if trimmed away from the default schedule. */

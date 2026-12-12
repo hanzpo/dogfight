@@ -4,6 +4,7 @@ import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { BASE, onRunway } from "../src/sim/airfield";
 import { GRAVITY_MPS2 as g } from "../src/sim/atmosphere";
 import { bodyAxes } from "../src/sim/flight-model";
+import { approachSpeed } from "../src/sim/trim";
 import { SORTIE_HZ } from "../src/sim/runway";
 import { createSortie, createFreeFlight, stepSortie } from "../src/sim/sortie";
 import type { ControlInput } from "../src/sim/types";
@@ -17,7 +18,11 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
   const state = free ? createFreeFlight(id) : createSortie(id);
   const jet = state.aircraft[0]!;
   const s = state.sortie;
-  const {flcs} = airframe(id);
+  const frame = airframe(id);
+  const {flcs,approachAlphaRad} = frame;
+  const finalSpeed = approachAlphaRad
+    ? 1.06 * approachSpeed(BASE.height,jet.massKg,frame,approachAlphaRad,
+      {gearFraction:1,flapCommand:1,pathRad:-Math.atan(.04)}) : 102;
   const idle: ControlInput = { pitch: 0, roll: 0, yaw: 0, throttle: 0, fire: false };
   let controls = { ...idle, throttle: 1 };
   let brake = false;
@@ -79,7 +84,7 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
         const pitch = manual ? backPressure + .13*(load-1) - .16*jet.angularVelocity.y
           : (load - 1) / (load >= 1 ? flcs.maxLoadFactor - 1 : 1 - flcs.minLoadFactor);
 
-        const targetSpeed = leg === "final" ? clamp(102 + (-z-2400)*.02, 102, 165) : 165;
+        const targetSpeed = leg === "final" ? clamp(finalSpeed + (-z-2400)*(165-finalSpeed)/3000, finalSpeed, 165) : 165;
         throttleTrim = clamp(throttleTrim + (targetSpeed - speed)*.0001, 0, .65);
         const throttle = clamp(throttleTrim + (targetSpeed - speed)*.055, 0, 1);
         controls = { ...idle, pitch: clamp(pitch,-1,1), roll: clamp(roll,-1,1), throttle };
@@ -110,7 +115,13 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
   expect(jet.velocity.length()).toBeLessThan(.1);
   if (free) {
     const stopped = state.tick;
-    for (let i=0;i<3*SORTIE_HZ;i++) stepSortie(state,idle,{brake:true,gear:false});
+    // Return the selector to its takeoff detent before a second departure.
+    const half = frame.aero.highLift?.intermediate;
+    for (let i=0;i<3*SORTIE_HZ;i++) {
+      const input = half && i === 0 ? {...idle,flapStep:-1 as const} : idle;
+      stepSortie(state,input,{brake:true,gear:false});
+    }
+    if (half) expect(jet.flcs.flapFraction).toBeCloseTo(half);
     expect(state.finished).toBe(false);
     expect(jet.velocity.length()).toBeLessThan(.1);
     for (let i=0;i<4*SORTIE_HZ;i++) stepSortie(state,{...idle,throttle:1},{brake:false,gear:false});

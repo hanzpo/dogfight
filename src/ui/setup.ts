@@ -183,7 +183,7 @@ export function toMatchSetup(setup: Setup): MatchSetup {
   };
 }
 
-const INTRO_KEY = "dogfight.intro-seen.v2";
+const INTRO_KEY = "dogfight.intro-seen.v3";
 
 export function introSeen(): boolean {
   try {

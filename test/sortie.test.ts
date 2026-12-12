@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { Euler } from "three";
 import { compareCleanFlight } from "./helpers/clean-flight";
 import { bodyAxes } from "../src/sim/flight-model";
-import { trimFlight } from "../src/sim/trim";
+import { approachSpeed, trimFlight } from "../src/sim/trim";
 import { copySortie } from "../src/sim/flight-log";
 import { expect, it } from "vitest";
 import { AIRBRAKE_TICKS } from "../src/sim/config";
@@ -12,6 +12,7 @@ import { createSortie, stepSortie } from "../src/sim/sortie";
 import { GEAR_LAYOUT } from "../src/sim/gear-geometry";
 import { BASE } from "../src/sim/airfield";
 import { GEAR_TICKS, SORTIE_HZ } from "../src/sim/runway";
+import { DEFAULT_KEYS } from "../src/ui/input/bindings";
 import { PilotInput } from "../src/ui/input/pilot-input";
 import { readSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../src/ui/setup";
 
@@ -53,13 +54,19 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
   expect(jet.velocity.length()).toBeLessThan(.01);
   expect(s.gearTicks).toBe(GEAR_TICKS);
   const power = {...neutral, throttle:1};
-  while (jet.velocity.length() < 100 && state.time < 35 && !state.finished) stepSortie(state, power, released);
+  const rotation = airframe(id).aero.highLift?.intermediate ? 78 : 100;
+  while (jet.velocity.length() < rotation && state.time < 35 && !state.finished) stepSortie(state, power, released);
   const unrotated = copySortie(state);
   const origin = jet.position.y;
   let noseUp = false;
   let airborne = false;
   for (let i=0; i < 3 * SORTIE_HZ; i++) {
-    stepSortie(unrotated, power, released);
+    if (!airborne) {
+      stepSortie(unrotated, power, released);
+      // A cambered wing can eventually fly off at zero pitch. Require the
+      // neutral twin to stay on its wheels through the actual liftoff.
+      expect(unrotated.sortie.phase).toBe("departure");
+    }
     stepSortie(state, {...power, pitch: airborne ? 0 : .4}, {...released, gear: airborne && s.gearDown});
     if (s.compression[1] === 0 && s.compression[0]! > 0) noseUp = true;
     if (s.phase === "flight") {
@@ -68,8 +75,7 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
       airborne = true;
     }
   }
-  expect(unrotated.sortie.phase).toBe("departure");
-  expect(unrotated.aircraft[0]!.velocity.length()).toBeGreaterThan(100);
+  expect(unrotated.aircraft[0]!.velocity.length()).toBeGreaterThan(rotation);
   expect(state.finished).toBe(false);
   expect(airborne).toBe(true);
   expect(s.gearTicks).toBe(0);
@@ -81,8 +87,12 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
 function descending(id: typeof AIRFRAME_IDS[number], sink: number, direction = 1) {
   const state = createSortie(id);
   const jet = state.aircraft[0]!;
-  const speed = 98;
-  const trim = trimFlight(BASE.height+4, speed, jet.massKg, airframe(id));
+  const frame = airframe(id);
+  const config = {gearFraction:1,flapCommand:1,heightAboveGroundM:4};
+  state.sortie.flapCommand = undefined;
+  const speed = frame.approachAlphaRad
+    ? approachSpeed(BASE.height+4,jet.massKg,frame,frame.approachAlphaRad,config) : 98;
+  const trim = trimFlight(BASE.height+4, speed, jet.massKg, frame, config);
   jet.flcs = trim.surfaces;
   jet.position.set(BASE.x + 5, BASE.height+4, BASE.z - direction*1200);
   jet.velocity.set(0, -sink, direction*speed);
@@ -136,7 +146,7 @@ it("rejects a wheels-up contact", () => {
 it("fine travel is opt-in, applies only to keys and resets with focus", () => {
   const pilot = new PilotInput();
   pilot.reset(0);
-  for (const code of ["KeyR","KeyS","KeyD","KeyQ","ShiftLeft","KeyG","KeyG"]) pilot.setKey(code,true);
+  for (const code of [DEFAULT_KEYS.powerUp,DEFAULT_KEYS.noseUp,DEFAULT_KEYS.right,DEFAULT_KEYS.yawLeft,"ShiftLeft","KeyG","KeyG"]) pilot.setKey(code,true);
   expect(pilot.sample(.5)).toMatchObject({pitch:.25,roll:.25,yaw:-.25,throttle:.2});
   expect(pilot.groundControls().gear).toBe(true);
   expect(pilot.groundControls().gear).toBe(false);
@@ -156,18 +166,18 @@ it.each(AIRFRAME_IDS)("%s can reject a takeoff on keyboard and taxi in either di
     const jet = state.aircraft[0]!;
     const pilot = new PilotInput();
     pilot.reset(0);
-    pilot.setKey("KeyR",true);
+    pilot.setKey(DEFAULT_KEYS.powerUp,true);
     let cut = 0, brakeSeconds = 0;
     for (let tick = 0; tick < 34*SORTIE_HZ; tick++) {
-      if (turn && pilot.touchThrottle > .25) pilot.setKey("KeyR",false);
+      if (turn && pilot.touchThrottle > .25) pilot.setKey(DEFAULT_KEYS.powerUp,false);
       if (!cut && jet.velocity.length() > (turn ? 8 : 62)) {
         cut = state.time;
-        pilot.setKey("KeyR",false);
-        pilot.setKey("KeyF",true);
+        pilot.setKey(DEFAULT_KEYS.powerUp,false);
+        pilot.setKey(DEFAULT_KEYS.powerDown,true);
       }
       if (cut) {
         pilot.setKey("ShiftLeft",true);
-        if (turn) pilot.setKey(turn < 0 ? "KeyQ" : "KeyE", state.time - cut < 1);
+        if (turn) pilot.setKey(turn < 0 ? DEFAULT_KEYS.yawLeft : DEFAULT_KEYS.yawRight, state.time - cut < 1);
         pilot.setKey("KeyB", !turn || state.time - cut > 2);
       }
       stepSortie(state,pilot.sample(dt),pilot.groundControls());

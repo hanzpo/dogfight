@@ -18,7 +18,7 @@ import {
   type MissileSpec,
 } from "./config";
 import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
-import { GRAVITY_MPS2, SEA_LEVEL_DENSITY } from "./atmosphere";
+import { GRAVITY_MPS2, pressureAtKeas } from "./atmosphere";
 import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, MIG29_LOW_SPEED_RATES, MIG29_ROLL, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
@@ -337,7 +337,7 @@ function engine(
 }
 
 function aero(overrides: Partial<AeroSpec>): AeroSpec {
-  return { ...AERO, ...overrides };
+  return { ...AERO, clZero:.09, ...overrides };
 }
 
 // These schedules describe the game aircraft. Hydraulic gearing,
@@ -440,7 +440,7 @@ const MIG29A: Airframe = {
     clZero:.06, clAlpha:4.10, clMax:1.61, clMaxAlphaRad:radians(35), clSeparated:.5,
     cd0:.026, gearCd:.030, inducedK:inducedK(11.36,38,.64), alphaDepartureRad:radians(38),
     highLift:{
-      travelRad:radians(25), strokeS:3, fullThroughPa:.5*SEA_LEVEL_DENSITY*(450/3.6)**2,
+      travelRad:radians(25), strokeS:3, fullThroughPa:10_000, hingeExponent:.9,
       clZero:.24, clAlpha:3.80, inducedK:.16,
       ground:{
         clIncrement:.15, inducedRelief:.60,
@@ -497,6 +497,7 @@ const MIG29A: Airframe = {
 /** Points its nose at angles nothing else can; wins slow and loses fast, because it cannot get its energy back. */
 const FA18C: Airframe = {
   id: "fa18c",
+  approachAlphaRad:radians(8.1),
   name: "F/A-18C",
   role: "Slow-speed knife fighter",
   geometry: { ...geometry(37.16, 11.43, 17.07, 3.51), referenceSpanM:37.4 * .3048 },
@@ -513,6 +514,11 @@ const FA18C: Airframe = {
   engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5),
   aero: aero({
     rateTable:FA18_LOW_SPEED_RATES,
+    highLift:{
+      travelRad:radians(45), intermediate:2/3, strokeS:2.5,
+      fullThroughPa:pressureAtKeas(200), cleanAtPa:pressureAtKeas(250),
+      clZero:.728, clAlpha:4.3, profileCd:.0179,
+    },
     cmAlpha:-.21, cmQ:-7.8, cmPitchCommand:1.15,
     clAlpha: 4.3, clMax: 2.12, clMaxAlphaRad: radians(36), clSeparated: 0.7,
     cd0: 0.0235, waveDragPeak: 0.045, inducedK: inducedK(11.43, 37.16, 0.7),
@@ -592,6 +598,10 @@ const F15C: Airframe = {
   aero: aero({
     rateTable:F15_LOW_SPEED_RATES,
     cmAlpha:-.57, cmQ:-9.1, cmPitchCommand:1.08,
+    highLift:{
+      travelRad:radians(30), strokeS:2, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(250),
+      clZero:.24, clAlpha:4.2, profileCd:.0024,
+    },
     clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28), cd0: 0.0185,
     inducedK: inducedK(13.05, 56.5, 0.64), alphaDepartureRad: radians(34),
   }),
@@ -654,6 +664,11 @@ const SU27S: Airframe = {
   engine: engine(149_000, 245_200, 2.1e-5, 5.4e-5),
   aero: aero({
     rateTable:SU27_LOW_SPEED_RATES,
+    highLift:{
+      travelRad:radians(18), strokeS:2, fullThroughPa:17_014,
+      clZero:.16, clAlpha:4.4, inducedK:.142, profileCd:.0026,
+      ground:{clIncrement:.15,inducedRelief:.30,marginChange:0,pivotCl:0,referenceProximity:1},
+    },
     cmAlpha:-.095, cmQ:-8.2, cmPitchCommand:1.08,
     clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.55,
     cd0: 0.0225, inducedK: inducedK(14.7, 62, 0.74), alphaDepartureRad: radians(40),
@@ -756,7 +771,11 @@ const F5E: Airframe = {
     rateTable:F5_LOW_SPEED_RATES,
     // Approximate F-5A control derivative per radian, scaled to full aft travel.
     cmAlpha:-.85, cmQ:-10.0, cmPitchCommand:1.24*radians(17),
-    clAlpha: 4.4, clMax: 1.78, clMaxAlphaRad: radians(27), cd0: 0.0195,
+    clZero:.04, clAlpha:3.6, clMax:1.54, clMaxAlphaRad:radians(31), cd0:.0195,
+    highLift:{
+      travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(200), cleanAtPa:pressureAtKeas(250),
+      clZero:.2, clAlpha:3.6, profileCd:.0033,
+    },
     waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.30, 0.84),
     alphaDepartureRad: radians(32),
   }),

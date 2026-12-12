@@ -26,7 +26,10 @@ for (const id of AIRFRAME_IDS) {
   assert(aero.clAlpha > 0 && aero.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(aero.clZero)));
   if (aero.highLift) {
     const flap = aero.highLift;
-    assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0);
+    assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0 && flap.travelRad < Math.PI/2);
+    assert(flap.cleanAtPa === undefined || flap.cleanAtPa > flap.fullThroughPa);
+    assert(flap.intermediate === undefined || (flap.intermediate > 0 && flap.intermediate < 1));
+    assert((flap.hingeExponent ?? 1) > 0 && (flap.profileCd ?? 0) >= 0);
     assert(flap.clAlpha > 0 && flap.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(flap.clZero)));
     for (let i=1; i<=20; i++) {
       const wing = configuredAero(aero,1,i/20);

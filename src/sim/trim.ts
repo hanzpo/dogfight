@@ -49,6 +49,25 @@ export function steadyFlight(
   };
 }
 
+// Eliminate thrust from the along-path equation. This leaves the same
+// normal force residual whether we solve for incidence or airspeed.
+function normalError(air: {normal:number; along:number}, alpha:number, along:number, normal:number) {
+  return air.normal + (along-air.along)*Math.tan(alpha) - normal;
+}
+
+export function approachSpeed(
+  altitudeM: number, massKg: number, flight: FlightSpec, alpha: number, config: InitialFlight,
+) {
+  const path = config.pathRad ?? 0;
+  const weight = massKg * GRAVITY_MPS2;
+  const along = weight * Math.sin(path);
+  const normal = weight * Math.cos(path);
+  return solveIncreasing(0,185,speed => {
+    const air = steadyFlight(altitudeM,speed,flight,config).forces(alpha,0);
+    return normalError(air,alpha,along,normal);
+  });
+}
+
 /** Solve both components of force balance. The attitude, thrust and
  * surface stops are independent constraints. Report the actual residual
  * instead of treating an out-of-range bisection as a successful trim. */
@@ -61,10 +80,7 @@ export function trimFlight(
   const weight = massKg * GRAVITY_MPS2;
   const along = weight * Math.sin(path);
   const normal = weight * Math.cos(path);
-  const alphaRad = solveIncreasing(alphaMin,alphaMax,alpha => {
-    const air = forces(alpha,0);
-    return air.normal + (along-air.along)*Math.tan(alpha) - normal;
-  });
+  const alphaRad = solveIncreasing(alphaMin,alphaMax,alpha => normalError(forces(alpha,0),alpha,along,normal));
   const thrustRequiredN = (along-forces(alphaRad,0).along) / Math.cos(alphaRad);
   const power = solveIncreasing(0,2,p => thrust(p) - thrustRequiredN);
   const output = engineOutput(power,altitudeM,mach,flight.engine);

@@ -52,6 +52,7 @@ export type ServerMessage =
 
 const controls = z.object({
   airbrake: z.boolean().optional(),
+  flapStep: z.union([z.literal(-1), z.literal(1)]).optional(),
   pitch: z.number().finite(),
   roll: z.number().finite(),
   yaw: z.number().finite(),

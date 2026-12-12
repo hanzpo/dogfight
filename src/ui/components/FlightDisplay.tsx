@@ -1,6 +1,6 @@
 import { airPrimary, missionStation } from "../flightCues";
 import { thumbZones } from "../input/touch";
-import { alphaLabel, configuration, fieldAlert, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
+import { alphaLabel, configuration, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
 import type { PilotInput } from "../input/pilot-input";
 import { Su27Instruments, type Su27Display } from "./Su27Instruments";
 import { applyHudStyle, type HudStyle } from "../hudStyles";
@@ -122,7 +122,8 @@ export function FlightDisplay({
       groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
       const config = configuration(mission,own.airbrakeTicks);
-      set("gear", config.gear);
+      const flap = flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad);
+      set("gear", config.gear && flap ? config.gear + " " + flap : config.gear || flap);
       set("brake", config.brake);
       set("fieldAlert", mission ? fieldAlert(mission, own) : "");
       set("ammo", "GUN " + own.ammo);

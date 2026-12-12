@@ -16,6 +16,15 @@ export function alphaLabel(jet: Pick<AircraftState, "velocity" | "aoaRad">, pref
   return jet.velocity.lengthSq() > 1 ? prefix + " " + tenths(degrees(jet.aoaRad)) : "";
 }
 
+/** Show actual degrees. A second number identifies a selected position
+ * the actuator has yet to reach, including inhibited extension at speed. */
+export function flapLabel({flapFraction = 0,flapSetting}: AircraftState["flcs"], travelRad = 0) {
+  const angle = Math.round(degrees(travelRad*flapFraction));
+  const selected = Math.round(degrees(travelRad*(flapSetting ?? flapFraction)));
+  if (angle !== selected) return "FLP " + angle + "/" + selected;
+  return angle ? "FLP " + angle : "";
+}
+
 /** Idle configuration needs no annunciation. Gear travel, braking and a missing
  * undercarriage on short final do. Independent of the camera and input device. */
 export function configuration(s: Sortie | undefined, airbrakeTicks = 0) {

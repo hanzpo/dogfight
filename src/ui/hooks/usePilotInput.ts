@@ -7,6 +7,7 @@ import { loadSetup, saveSetup } from "../setup";
 export function usePilotInput(initial?: ControlScheme) {
   const [pilot] = useState(() => {
     const input = new PilotInput();
+    input.setFlightActive(false);
     input.scheme = initial ?? loadSetup().scheme;
     return input;
   });

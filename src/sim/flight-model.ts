@@ -23,6 +23,7 @@ export function sanitizeControls(input: ControlInput): ControlInput {
     yaw: clamp(finite(input.yaw, 0), -1, 1),
     throttle: clamp(finite(input.throttle, 0), 0, 1),
     airbrake: input.airbrake === true,
+    ...(input.flapStep === 1 || input.flapStep === -1 ? {flapStep:input.flapStep} : {}),
     fire: input.fire === true,
     missile: input.missile === true,
     flare: input.flare === true,
@@ -56,6 +57,7 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
     yaw: moveToward(aircraft.controls.yaw, wanted.yaw, stick),
     throttle: moveToward(aircraft.controls.throttle, wanted.throttle, THROTTLE_PER_SECOND * dt),
     airbrake: wanted.airbrake,
+    ...(wanted.flapStep ? {flapStep:wanted.flapStep} : {}),
     // The trigger is a switch, not a lever.
     fire: wanted.fire,
     missile: wanted.missile,
@@ -81,6 +83,7 @@ export interface FlightEnvironment {
 export function stepAircraft(aircraft: AircraftState, dt: number, environment?: FlightEnvironment): void {
   if (!aircraft.alive) return;
 
+  const previousStep = aircraft.controls.flapStep;
   trackCommandedControls(aircraft, dt);
   const controls = aircraft.controls;
   const frame = airframe(aircraft.airframe);
@@ -116,7 +119,16 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const tensor = inertia(aircraft.engine.fuelKg, frame.mass);
   const flap = frame.aero.highLift;
   if (flap) {
-    const target = flapTarget(frame.aero,environment?.flapCommand ?? 0,qbar);
+    const selected = aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
+    // An online input can span several physics ticks. Change the selector
+    // once on the leading edge, even when the actuator is still moving.
+    if (controls.flapStep && controls.flapStep !== previousStep) {
+      const half = flap.intermediate;
+      aircraft.flcs.flapSetting = controls.flapStep > 0
+        ? half && selected < half ? half : 1
+        : half && selected > half ? half : 0;
+    }
+    const target = flapTarget(frame.aero,aircraft.flcs.flapSetting ?? selected,qbar);
     aircraft.flcs.flapFraction = moveToward(aircraft.flcs.flapFraction ?? 0,target,dt/flap.strokeS);
   }
   const wing = configuredAero(frame.aero,environment?.gearFraction,aircraft.flcs.flapFraction);

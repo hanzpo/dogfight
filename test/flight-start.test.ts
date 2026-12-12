@@ -5,7 +5,8 @@ import { cloneFlight, logContact } from "../src/sim/flight-log";
 import { recordStep, startTrack } from "../src/sim/flight-track";
 import { clamp } from "../src/math";
 import { airData } from "../src/sim/air-data";
-import { pitchMinimum } from "../src/sim/flcs";
+import { configuredAero } from "../src/sim/aero";
+import { pitchDemand, pitchMinimum } from "../src/sim/flcs";
 import { inertia } from "../src/sim/rigid-body";
 import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { bodyAxes } from "../src/sim/flight-model";
@@ -187,7 +188,16 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
       const axis = flcs.pitchControl;
       let error = descent-jet.velocity.y;
       let gradient = error > 0 ? flcs.maxLoadFactor-1 : 1-flcs.minLoadFactor;
-      if (axis.type === "linkage" && axis.servoTravel === 0) {
+      if (axis.type === "command") {
+        // At approach speed there may be much less than maximum rated g
+        // available. Measure the stick gradient either side of neutral.
+        const {qbar} = airData(jet.position.y,speed);
+        const lift = qbar * geometry.wingAreaM2 / (jet.massKg*GRAVITY_MPS2);
+        const flight = {...airframe(id), aero:configuredAero(aero,1,jet.flcs.flapFraction)};
+        const demand = (x:number) => pitchDemand(x,lift,flight,jet.flcs.slowTrimAlphaRad).goalG;
+        const dx = error >= 0 ? .01 : -.01;
+        gradient = (demand(dx)-demand(0))/dx;
+      } else if (axis.servoTravel === 0) {
         // This pilot has to fly a direct elevator. Estimate the load per
         // stick travel from the static pitch balance. Use the pitch inertia
         // and restoring moment to estimate the delay before the flare.

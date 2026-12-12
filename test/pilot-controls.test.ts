@@ -56,6 +56,45 @@ describe("touch preferences", () => {
 });
 
 describe("combined desktop controls", () => {
+  it("uses W/S for power and A/D for yaw without disturbing the mouse stick", () => {
+    const input = desktop();
+    input.setMousePosition(440,240,800,600);
+    input.setKey("KeyW",true);
+    input.setKey("KeyA",true);
+    expect(input.sample(.25)).toMatchObject({throttle:.95,yaw:-1,pitch:-.3,roll:.2});
+    input.setKey("KeyW",false);
+    input.setKey("KeyA",false);
+    input.setKey("KeyS",true);
+    input.setKey("KeyD",true);
+    expect(input.sample(.25)).toMatchObject({throttle:.85,yaw:1,pitch:-.3,roll:.2});
+    input.setKey("ArrowDown",true);
+    input.setKey("ArrowLeft",true);
+    expect(input.sample(0)).toMatchObject({pitch:1,roll:-1,yaw:1});
+  });
+
+  it("keeps a short F/R press through one sample, ignoring repeats and released controls", () => {
+    const input = desktop();
+    input.setKey("KeyF",true);
+    input.setKey("KeyF",false);
+    expect(input.sample(dt)).toMatchObject({flapStep:1,throttle:.85});
+    expect(input.sample(dt).flapStep).toBeUndefined();
+    input.setKey("KeyR",true);
+    expect(input.sample(dt)).toMatchObject({flapStep:-1,throttle:.85});
+    input.setKey("KeyR",true);
+    expect(input.sample(dt).flapStep).toBeUndefined();
+    input.setKey("KeyF",true);
+    input.releaseControls();
+    expect(input.sample(dt).flapStep).toBeUndefined();
+  });
+
+  it("resets pre-flap keyboard layouts once, then retains new bindings", () => {
+    const {flapDown,flapUp,...old} = DEFAULT_KEYS;
+    expect(readBindings({...old,noseDown:"KeyW",powerUp:"KeyR",gear:"KeyJ"})).toEqual(DEFAULT_KEYS);
+    const next = rebind(DEFAULT_KEYS,"flapDown",flapUp);
+    expect(next.flapUp).toBe(flapDown);
+    expect(readBindings(next)).toEqual(next);
+  });
+
   it("offers one desktop choice and accepts existing saved setups and URLs", () => {
     expect(SCHEMES.map(item => item.value)).toEqual(["desktop", "gamepad", "touch"]);
     for (const scheme of ["keyboard","mouse","desktop"]) {
@@ -68,17 +107,17 @@ describe("combined desktop controls", () => {
   it("replaces just the keyed axis, even with the mouse fully opposite", () => {
     const input = desktop();
     input.setMousePosition(100, 370, 800, 600);
-    input.setKey("KeyD", true);
-    input.setKey("KeyR", true);
-    input.setKey("KeyQ", true);
+    input.setKey(DEFAULT_KEYS.right, true);
+    input.setKey(DEFAULT_KEYS.powerUp, true);
+    input.setKey(DEFAULT_KEYS.yawLeft, true);
     input.setKey("ShiftLeft", true);
     const sample = input.sample(.25);
     expect(sample).toMatchObject({roll:.25, yaw:-.25, throttle:.95});
     expect(sample.pitch).toBeCloseTo(.35);
-    input.setKey("KeyA", true);
+    input.setKey(DEFAULT_KEYS.left, true);
     expect(input.sample(0).roll).toBe(0);
-    input.setKey("KeyD", false);
-    input.setKey("KeyA", false);
+    input.setKey(DEFAULT_KEYS.right, false);
+    input.setKey(DEFAULT_KEYS.left, false);
     expect(input.sample(0).roll).toBe(-1);
     input.setKey("KeyZ", true);
     expect(input.sample(0)).toMatchObject({roll:0, pitch:0, throttle:.95});
@@ -88,7 +127,7 @@ describe("combined desktop controls", () => {
     const input = desktop();
     input.setMousePosition(300, 350, 800, 600);
     const before = input.sample(0);
-    input.setKey("KeyD",true);
+    input.setKey(DEFAULT_KEYS.right,true);
     input.setKey("Space",true);
     input.setKey("KeyG",true);
     const saved = input.saveMapStick();
@@ -117,9 +156,9 @@ describe("combined desktop controls", () => {
     expect(input.sample(1)).toEqual(original);
     expect(input.consumeViewDelta()).toEqual({orbitX:167, orbitY:-53, zoom:0});
     expect(input.consumeViewDelta()).toEqual({orbitX:0, orbitY:0, zoom:0});
-    input.setKey("KeyW", true);
+    input.setKey(DEFAULT_KEYS.noseDown, true);
     expect(input.sample(1)).toMatchObject({pitch:-1, roll:original.roll});
-    input.setKey("KeyW", false);
+    input.setKey(DEFAULT_KEYS.noseDown, false);
     input.setKey("KeyL", false);
     expect(input.sample(0)).toEqual(original);
     input.setMousePosition(450, 300, 800, 600);

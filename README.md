@@ -189,7 +189,7 @@ variants in the game.
 
 | Airframe | Basis for the rate response |
 | --- | --- |
-| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The coefficient span is 9.144 m and each tail half has 5.375° of differential travel. The separate leading-edge flap increments are omitted. |
+| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The coefficient span is 9.144 m and each tail half has 5.375° of differential travel. The steady lift fit includes the scheduled leading edge. The separate leading-edge rate increments are omitted. |
 | F-15C | [Five moment derivatives](src/sim/subsonic-rates.ts) read from the [3/8-scale flight study, figures 5(b) and 6(h–i)](https://ntrs.nasa.gov/api/citations/19760008088/downloads/19760008088.pdf#page=21). The dynamic force increments remain zero. |
 | F/A-18C | [Eight derivatives](src/sim/subsonic-rates.ts) read from the [baseline wind-tunnel model, figures 15, 20 and 21](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=56). Axial force due to pitch rate remains zero. |
 | Su-27S | A [similar layout at Mach 0.2](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/183.webp) with [pitch](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/192.webp) and [lateral](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/193.webp) trends from forced oscillations. [Sukhoi](https://www.icas.org/icas_archive/ICAS2002/PAPERS/R72.PDF#page=3) describes nearly neutral longitudinal stability. Inertia is scaled from a [similarity study, table 2](https://ijtech.eng.ui.ac.id/download/article/179#page=6). |
@@ -260,6 +260,27 @@ simulation. The checks below establish properties of the implementation.
 Validation against measured flight traces remains open.
 
 ### High lift and ground effect
+
+Tap **F** to extend one step or **R** to retract. Until the first tap, the
+gear handle selects landing or clean configuration. The Hornet starts on
+the runway at HALF (30°) and uses FULL (45°) on final. Manual selection
+then persists independently of the gear. The two delta aircraft use their
+own automatic surfaces and have no flap selector. The small FLP readout is
+actual travel in degrees. During transit or speed limiting it shows actual
+and selected positions, e.g. **FLP 12/30**.
+
+| Aircraft | Basis of the model |
+| --- | --- |
+| F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift. The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
+| F/A-18C | [Flap settings](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=124), [actuator rate](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87) and [landing speeds, p. 58](https://www.docdroid.net/file/download/uQCJuVs/f-18abcd-hornet-pocket-checklist-pdf.pdf#page=77). The full and half curves are fitted to the 8.1° chart. |
+| F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27) and [flap travel](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). |
+| F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
+| Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1) and [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) inform the lift and ground effect changes. |
+
+The game provides manual override even for gear-linked schedules. Actuator
+times, retraction schedules and [profile drag increments](https://research.tudelft.nl/files/71038050/published_OpenAP_drag_polar.pdf#page=8)
+are estimates where measurements are unavailable. The indicated speed
+schedules use equivalent airspeed as a low-speed approximation.
 
 The MiG-29 uses separate [clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp)
 and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves.
@@ -383,10 +404,10 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 
 | Action | Default |
 | --- | --- |
-| Nose down / up | W / S |
-| Roll left / right | A / D |
-| Rudder left / right | Q / E |
-| Throttle up / down | R / F |
+| Pitch / roll | Mouse or arrow keys |
+| Throttle up / down | W / S |
+| Rudder left / right | A / D |
+| Extend / retract flaps, where fitted | F / R |
 | Fine keyboard input | Hold Shift |
 | Change camera / zoom | V / wheel |
 | Cockpit / Chase | F1 / F2 |
@@ -498,8 +519,10 @@ objective stops producing new particles. Existing ones finish their paths.
 
 | Action | Keyboard | Touch | Gamepad |
 | --- | --- | --- | --- |
-| Increase / decrease power | R / F | Slider | RT / LT |
-| Pitch up | S | Pull back | Right stick down |
+| Increase / decrease power | W / S | Slider | RT / LT |
+| Yaw left / right | A / D | ‹ / › | Left stick |
+| Extend / retract flaps | F / R | Gear assist | Gear assist |
+| Pitch up | Mouse back or ↓ | Pull back | Right stick down |
 | Fine stick and rudder | Hold Shift | — | — |
 | Toggle gear | G | Gear | Y |
 | Cycle available stations and gun | T | ↻ | D-pad right |

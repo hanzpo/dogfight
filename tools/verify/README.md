@@ -117,7 +117,7 @@ exercise that implementation.
 
 ## What is measured
 
-- [Control tests](../../test/pilot-controls.test.ts) exercise all 441 ordered
+- [Control tests](../../test/pilot-controls.test.ts) exercise all ordered
   pairs of key swaps, analogue input at four update rates and the return
   from temporary camera offsets. [Touch tests](../../test/touch.test.ts)
   check that looking around leaves the stick, rudder and throttle live.

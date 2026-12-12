@@ -105,7 +105,7 @@ export class PilotInput {
   private mouseFiring = false;
   private throttle = 0.85;
   private mouseSteering = false;
-  private active = false;
+  private active = true;
   private host?: HTMLElement;
   private get target() {
     // A lobby or replay can replace the original viewport.
@@ -119,6 +119,7 @@ export class PilotInput {
   private readonly viewDelta = { orbitX: 0, orbitY: 0, zoom: 0 };
   private orbiting = false;
   private readonly lastClient = { x: Number.NaN, y: Number.NaN };
+  private flapStep?: 1 | -1;
   private pendingFire = false;
   private primaryHeld = false;
   private waitForRelease = false;
@@ -150,6 +151,9 @@ export class PilotInput {
   }
 
   setFlightActive(active: boolean) {
+    // Inspection uses the same arrows as the backup stick. Clear just
+    // those inputs on resume, keeping any saved analogue stick position.
+    if (active && !this.active) this.keys.clear();
     this.active = active;
     if (!active) {
       this.releaseControls();
@@ -220,7 +224,13 @@ export class PilotInput {
       return;
     }
     if (this.keys.has(code)) return;
+    if (!this.active) {
+      if (code.startsWith("Arrow") || code === "Minus" || code === "Equal") this.keys.add(code);
+      return;
+    }
     const key = this.settings.bindings;
+    if (code === key.flapDown) this.flapStep = 1;
+    if (code === key.flapUp) this.flapStep = -1;
     if (code === key.gear) this.queueGear();
     if (code === key.aim) this.aimQueued = true;
     if (code === key.secondary) this.pendingSecondary = true;
@@ -462,6 +472,7 @@ export class PilotInput {
 
   releaseControls(): void {
     this.keys.clear();
+    this.flapStep = undefined;
     this.gearQueued = false;
     this.pendingFire = this.pendingSecondary = this.pendingFlare = false;
     this.primaryHeld = this.waitForRelease = false;
@@ -513,7 +524,7 @@ export class PilotInput {
   sample(dt: number, missiles?: number, missileTypes = 1): ControlInput {
     // Online rooms keep ticking behind the menu. Never forward inputs
     // from menu navigation to the aircraft.
-    if (this.host && !this.active) {
+    if (!this.active) {
       return { pitch:0, roll:0, yaw:0, throttle:this.throttle, fire:false, missile:false, flare:false };
     }
     const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
@@ -596,11 +607,13 @@ export class PilotInput {
       yaw: clamp(yaw, -1, 1),
       throttle: this.throttle,
       airbrake: this.brakePressed(pad),
+      ...(this.flapStep ? {flapStep:this.flapStep} : {}),
       fire,
       missile,
       flare,
       ...(missiles !== undefined && missileTypes > 1 ? { missileType: this.missileType } : {}),
     };
+    this.flapStep = undefined;
     this.command.x = controls.roll;
     this.command.y = controls.pitch;
     this.command.rudder = controls.yaw;
