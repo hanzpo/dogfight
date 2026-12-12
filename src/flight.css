@@ -136,13 +136,7 @@
   font:500 10px/1.2 var(--mono); letter-spacing:.08em;
 }
 .stick-readout:not([data-active=true]) > span,
-.stick-readout:not([data-mode=LOOK]) b,
-.stick-readout:not([data-mode=STICK]) .stick-centre { display:none; }
-.stick-centre {
-  position:fixed; top:50%; left:50%; transform:translate(-50%, -50%);
-  border:1px solid #ffffffdd; outline:1px solid #1220278f;
-  width:10px; height:10px; border-radius:50%; pointer-events:none;
-}
+.stick-readout:not([data-mode=LOOK]) b { display:none; }
 .stick-readout > span svg { height:50px; }
 .stick-readout path { fill:none; stroke:currentColor; opacity:.65; }
 .stick-readout circle:first-child { fill:#10121433; stroke:currentColor; }

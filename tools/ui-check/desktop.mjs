@@ -48,10 +48,6 @@ async function steer(page, base) {
   await checkTrigger(page);
   await page.mouse.move(640,230);
   await waitStick(10,-5);
-  assert.deepEqual(await page.locator('.stick-centre').evaluate(el=>{
-    const rect=el.getBoundingClientRect();
-    return [rect.left+rect.width/2, rect.top+rect.height/2];
-  }),[500,300]);
   await page.mouse.move(950,300);
   await waitStick(20,0);
   await page.mouse.move(640,230);

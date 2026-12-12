@@ -34,7 +34,6 @@ export function StickIndicator({input}: {input: PilotInput}) {
     return () => cancelAnimationFrame(frame);
   }, [input]);
   return <div className="stick-readout" ref={root} data-hints={input.settings.showHints}>
-    <i className="stick-centre" aria-hidden="true" />
     <span aria-hidden="true">
       <svg viewBox="-25 -25 50 56">
         <circle r="24" />
