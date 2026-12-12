@@ -19,7 +19,7 @@ import {
 } from "./config";
 import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
 import { GRAVITY_MPS2 } from "./atmosphere";
-import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES } from "./subsonic-rates";
+import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
@@ -515,10 +515,16 @@ const SU27S: Airframe = {
   id: "su27s",
   name: "Su-27S",
   role: "Long-haul brawler",
-  geometry: geometry(62, 14.7, 21.9, 4.22),
-  mass: scaledMass(16_380, 9_400, 0.55, 14.7, 21.9),
+  geometry: geometry(62, 14.7, 21.9, 4.68),
+  // Scale the ideal model's radii of gyration by 5.5 (tables 1–2).
+  // Assume positive Ixz and the same normalized distribution at all fills.
+  // https://ijtech.eng.ui.ac.id/download/article/179#page=6
+  mass: massProperties(16_380, 9_400, .55, {
+    massKg:232.96, ixx:28.31*5.5**2, iyy:131.5*5.5**2, izz:157.2*5.5**2, ixz:3.2*5.5**2,
+  }),
   engine: engine(149_000, 245_200, 2.1e-5, 5.4e-5),
   aero: aero({
+    rateTable:SU27_LOW_SPEED_RATES,
     cmAlpha:-.095, cmQ:-8.2, cmPitchCommand:1.08,
     clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.55,
     cd0: 0.0225, inducedK: inducedK(14.7, 62, 0.74), alphaDepartureRad: radians(40),

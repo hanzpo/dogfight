@@ -71,6 +71,9 @@ or missing executable fails the check.
   reference follows from differentiating the incidence angle in rotating
   body axes above the low-speed fade. A finite difference checks the
   implementation against a rotating aircraft in a steady wind.
+  The additional normal force proportional to incidence rate has a unique
+  simultaneous solution for forward flow and nonpositive gain. A numerical
+  check substitutes that force back into the kinematic equation.
 - For every fuel fraction the inertia tensor and the implied matrix of
   mass second moments are both positive definite. This checks the
   triangle inequalities and the cross term. Each linear segment is
@@ -255,3 +258,21 @@ pitch damping on the three reference aircraft. The F-5 uses the related
 F-5A's pitch derivatives, projecting the lift increment into body axes.
 Its pressure gearing, cross inertia and the way inertia scales with
 fuel remain estimates.
+
+## Unsteady pitch response
+
+The Su-27 estimates use layout 1 of [Byushgens, section 8.2](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/182.webp).
+The [rate conventions](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/198.webp)
+use chord divided by speed for pitch, so the pitch derivatives double
+for this solver's normalization. Normal force and yaw change signs with
+the body-axis convention. The scan of the normal-force derivative due to
+incidence rate is unclear, so the estimate uses 1.5 in source units.
+
+The pitch oscillation includes both body rotation and changing incidence.
+The fitted pitch-rate column subtracts the separate incidence contribution
+so the simulation counts it once. Near zero speed the incidence derivative
+fades with the squared longitudinal speed. The force calculation uses
+acceleration in the current step, before tyre impulses. The profile assumes
+steady wind within the step, neutral static stability at low Mach, and a
+positive product of inertia in the scaled model. The lateral curves are
+effective damping estimates. They omit a separate sideslip-rate response.

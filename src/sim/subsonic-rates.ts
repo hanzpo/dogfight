@@ -62,3 +62,23 @@ export const F5_LOW_SPEED_RATES: RateTable = {
     [ 16, 1.461,  .181,  .389, -5.095,  -.322,  .205,  -6.8, -.114,  -.159],
   ],
 };
+
+// Byushgens (ed.), Aerodynamics, Stability and Controllability of
+// Supersonic Aircraft, layout 1, tables 1–2, p. 364. Low-speed analogue.
+// Pitch rates in the source use c/V and vertical force is positive up.
+// Approximate the blurred dCY/d(alphaDot) as 1.5. Retain its separate
+// moment derivative when fitting the forced-oscillation pitch curve.
+// https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/183.webp
+export const SU27_LOW_SPEED_RATES: RateTable = {
+  fullThroughMach: .3,
+  cmAlpha: 0,
+  czAlphaDot: -3, cmAlphaDot: -2.046,
+  rows: [
+    // α°   CXq CYp CYr    CZq    Clp    Clr    Cmq    Cnp    Cnr
+    [ 0,     0,  0,  0, -7.216, -.319,  .046, -4.50,  .012, -.290],
+    [ 5,     0,  0,  0, -7.216, -.310,  .120, -4.75,     0, -.350],
+    [10,     0,  0,  0, -7.216, -.330,  .240, -4.95,  .004, -.410],
+    [15,     0,  0,  0, -7.216, -.320,  .370, -5.05,  .005, -.460],
+    [20,     0,  0,  0, -7.216, -.330,  .700, -6.45,  .006, -.500],
+  ],
+};

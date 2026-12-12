@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
-import { coefficients } from "../src/sim/aero";
+import { aeroAtFlow, coefficients } from "../src/sim/aero";
 import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { commandedPower, engineOutput, stepEngine, throttleForPower, type EngineState } from "../src/sim/engine";
 import { combatMass, specificExcessPower } from "../src/sim/performance";
@@ -62,7 +62,8 @@ it.each(AIRFRAME_IDS)("%s balances two force components and the pitch moment thr
     const weight = mass*GRAVITY_MPS2;
     expect(t*Math.cos(a) - q*(frame.geometry.wingAreaM2*cd + gearDrag) - weight*Math.sin(path)).toBeCloseTo(0,5);
     expect(t*Math.sin(a) + q*frame.geometry.wingAreaM2*cl - weight*Math.cos(path)).toBeCloseTo(0,5);
-    expect(frame.aero.cmZero + frame.aero.cmAlpha*a + frame.aero.cmPitchCommand*surfaces.pitch).toBeCloseTo(0,10);
+    const local = aeroAtFlow(frame.aero,a,0,speed/air.speedOfSoundMps);
+    expect(local.cmZero + local.cmAlpha*a + local.cmPitchCommand*surfaces.pitch).toBeCloseTo(0,10);
     expect(Math.abs(solution.pitchErrorNm)).toBeLessThan(1e-7);
     expect(specificExcessPower(h,speed,1,mass,true,frame)).toBeGreaterThan(0);
   }

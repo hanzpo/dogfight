@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { Euler, Quaternion, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { aeroAtFlow, alphaForLiftCoefficient, coefficients, liftCoefficient, momentCoefficients } from "../src/sim/aero";
-import { airData, incidenceHoldRate, relativeFlow } from "../src/sim/air-data";
+import { airData, incidenceHoldRate, incidenceRate, relativeFlow } from "../src/sim/air-data";
 import { aeroRatesToRotationVector, bodyAxes, inertia } from "../src/sim/rigid-body";
 import { radians } from "../src/math";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
@@ -19,6 +19,7 @@ it("samples low-speed derivatives without changing the steady polar or other air
       expect(aeroAtFlow(aero,.2,0,.3)).toBe(aero);
       continue;
     }
+    expect(table.czAlphaDot ?? 0).toBeLessThanOrEqual(0);
     expect(table.fullThroughMach).toBeLessThan(aero.waveDragOnsetMach);
     let last = -180;
     for (const row of table.rows) {
@@ -145,6 +146,51 @@ it("matches the incidence rate measured by rotating a slipping aircraft in stead
   const observed = (angle(h)-angle(-h))/(2*h);
   const flow = relativeFlow(velocity,axes,wind);
   expect(rates.y-incidenceHoldRate(flow,acceleration,axes,rates)).toBeCloseTo(observed,8);
+});
+
+it("separates steady pitching from changing incidence in the Su-27", () => {
+  const { aero } = airframe("su27s");
+  const a = radians(10);
+  const local = aeroAtFlow(aero,a,0,.25);
+  expect(local.cmAlpha).toBe(0);
+  const pitch = (q: number, alphaDot: number) =>
+    momentCoefficients(a,0,0,q,0,0,0,0,local,alphaDot).pitch - local.cmZero;
+  expect(pitch(.02,0)).toBeCloseTo(-4.95*.02,12);
+  expect(pitch(.02,.02)).toBeCloseTo(-7*.02,3);
+  expect(pitch(0,.02)).toBeCloseTo(-2.046*.02,12);
+  expect(aeroAtFlow(aero,a,0,.9).cmAlphaDot).toBe(0);
+});
+
+it("balances incidence rate against the simultaneous change in normal acceleration", () => {
+  const axes = bodyAxes(new Quaternion());
+  const rates = new Vector3(-.7,.2,.1);
+  const initial = new Vector3(3,-4,2);
+  for (const speed of [40,80,160]) {
+    const velocity = axes.nose.clone().multiplyScalar(speed)
+      .addScaledVector(axes.down,12).addScaledVector(axes.right,5);
+    const flow = relativeFlow(velocity,axes);
+    for (const gain of [0,-3,-30]) {
+      const rate = incidenceRate(flow,initial,axes,rates,gain);
+      const actual = initial.clone().addScaledVector(axes.down,gain*rate);
+      expect(rate).toBeCloseTo(rates.y-incidenceHoldRate(flow,actual,axes,rates),12);
+    }
+  }
+  const rest = relativeFlow(new Vector3(),axes);
+  expect(incidenceRate(rest,initial,axes,rates,0)).toBe(0);
+});
+
+it("keeps the Su-27 in trim through the low-speed stability transition", () => {
+  for (const speed of [95,160,245,320]) {
+    const jet = createNeutralMerge({...neutralMerge,airframes:{"blue-1":"su27s"},
+      startAltitudeM:1500,startSpeedMps:speed}).aircraft[0]!;
+    const {y} = jet.position;
+    const alpha = jet.aoaRad;
+    for (let i = 0; i < 5/FLIGHT_DT; i++) {
+      stepAircraft(jet,FLIGHT_DT);
+      assert(Math.abs(jet.position.y-y) < .1);
+      assert(Math.abs(jet.aoaRad-alpha) < radians(.025));
+    }
+  }
 });
 
 it("does not convert sub-millimetre motion at rest into a departure", () => {

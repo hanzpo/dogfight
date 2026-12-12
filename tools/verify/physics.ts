@@ -302,6 +302,12 @@ prove("Incidence rate includes both the flight path and roll/yaw coupling",
   (define-fun hold () Real (+ (* w ax) (- (* u az)) (* v (+ (* p u) (* r w)))))`,
   "(= (- (* u dw) (* w du)) (- (* q speed2) hold))");
 
+prove("The unsteady normal force has a unique incidence rate in forward flight",
+  "u scale free gain rate", `
+  (assert (and (>= u 0) (> scale 0) (<= gain 0)))
+  (assert (= (* scale rate) (+ free (* u gain rate))))`,
+  "(and (> (- scale (* u gain)) 0) (= rate (/ free (- scale (* u gain)))))");
+
 // Direction cosines a,b and s,c for angle of attack and sideslip.
 prove("Only drag does work along the relative airflow", "a b s c lift drag side", `
   (assert (and (= (+ (* a a) (* b b)) 1) (= (+ (* s s) (* c c)) 1) (>= drag 0)))

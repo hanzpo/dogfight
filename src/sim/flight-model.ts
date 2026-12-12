@@ -3,7 +3,7 @@ import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep }
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
 import { aeroAtFlow, coefficients, momentCoefficients } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
-import { airData, incidenceHoldRate, relativeFlow, windForce } from "./air-data";
+import { airData, incidenceHoldRate, incidenceRate, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
@@ -150,16 +150,25 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
     .addScaledVector(axes.right, scale*(model.cyP*pHat + model.cyR*rHat))
     .addScaledVector(axes.down, scale*model.czQ*qHat*damage.lift)
     .multiplyScalar(1 / aircraft.massKg);
+  aircraft.acceleration.copy(specificForce).addScaledVector(WORLD_DOWN, GRAVITY_MPS2);
+  let alphaDotHat = 0;
+  if (flow.u > 0 && (model.czAlphaDot || model.cmAlphaDot)) {
+    const chordTime = geometry.meanChordM * rateScale;
+    const gain = scale * model.czAlphaDot * chordTime * damage.lift / aircraft.massKg;
+    const alphaDot = incidenceRate(flow,aircraft.acceleration,axes,aircraft.angularVelocity,gain);
+    alphaDotHat = alphaDot * chordTime;
+    specificForce.addScaledVector(axes.down,gain*alphaDot);
+    aircraft.acceleration.addScaledVector(axes.down,gain*alphaDot);
+  }
   aircraft.loadFactor = specificForce.dot(axes.up) / GRAVITY_MPS2;
   aircraft.specificExcessPowerMps = relative.dot(specificForce) / GRAVITY_MPS2;
-  aircraft.acceleration.copy(specificForce).addScaledVector(WORLD_DOWN, GRAVITY_MPS2);
 
   const moments = momentCoefficients(
     alpha, beta, pHat, qHat, rHat,
     aircraft.flcs.pitch * damage.pitch,
     aircraft.flcs.roll * damage.roll,
     aircraft.flcs.yaw * damage.yaw,
-    model,
+    model, alphaDotHat,
   );
   const asymmetricRoll = damage.differential * aero.cl * .065;
   const asymmetricYaw = damage.differential * .007;

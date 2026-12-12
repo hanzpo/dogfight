@@ -61,6 +61,8 @@ export const AERO = {
   cyBeta: -1.05,
   // Body-axis force increments per nondimensional rotation rate.
   cxQ: 0, cyP: 0, cyR: 0, czQ: 0,
+  // Unsteady increments per change of incidence, normalized by c/(2V).
+  czAlphaDot: 0, cmAlphaDot: 0,
   cmZero: 0.02,
   cmAlpha: -0.34,
   cmQ: -5.2,
@@ -247,6 +249,10 @@ type RateSample = readonly [
 ];
 export interface RateTable {
   readonly fullThroughMach: number;
+  /** Small-angle pitch terms, faded with the low-speed data. */
+  readonly cmAlpha?: number;
+  readonly czAlphaDot?: number;
+  readonly cmAlphaDot?: number;
   readonly rows: readonly [RateSample, RateSample, ...RateSample[]];
 }
 export type AeroSpec = Numbers<typeof AERO> & { readonly rateTable?: RateTable };
