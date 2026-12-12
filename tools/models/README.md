@@ -98,6 +98,18 @@ shows the reversed placement of the roundel and number. The port light is
 painted on. The lower wing panels and inner fins have separate UV islands
 to keep those markings off the opposite wing and tail.
 
+The German MiG-29A wears the [JG 73 markings of 29+05](https://jetjournal.net/journal/streitkraefte/abschied-von-den-mig-29-2-fly-out)
+from a MiG-29G. The [walkaround](https://www.ipmsstockholm.se/home/mikoyan-gurevich-mig-29a-fulcrum-in-detail/)
+shows the grey paint and the asymmetrical wing insignia. The Su-27S
+adapts the digital pattern of [Ukrainian Su-27P Blue 58](https://commons.wikimedia.org/wiki/File:Ukrainian_Air_Force_Sukhoi_Su-27P_Flanker_(29583343448).jpg).
+Each outer fin has its own markings. The inner faces share a plain pattern.
+
+Hungarian Gripen 30 carries an interpretation of the
+[2023 Puma display scheme](https://www.pozsgay.hu/cikk/101_1_puma_squadron_tiger_meet_2023/).
+The [Hungarian Air Force photos](https://honvedelem.hu/hirek/magyar-puma-a-tigrisek-kozt.html)
+show its use at NATO Tiger Meet. The motto reads in English on the port
+side and in Hungarian on the starboard side.
+
 ### Drawing comparisons
 
 ```sh

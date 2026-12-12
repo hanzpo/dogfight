@@ -15,9 +15,18 @@ export const LIVERIES: Record<AirframeId, readonly [Livery, ...Livery[]]> = {
     { id: "cf18", name: "CF-18 · RCAF 188774", colors: ["#84929e", "#bbc3c8", "#545f69"] },
   ],
   f5e: [{ id: "", name: "Alconbury", colors: ["#d2b996", "#80805e", "#664536"] }],
-  jas39c: [{ id: "", name: "Swedish Air Force", colors: ["#939ca6", "#b0b7bf", "#484d53"] }],
-  mig29a: [{ id: "", name: "Fulcrum Grey", colors: ["#9ca6a3", "#b5bcba", "#505963"] }],
-  su27s: [{ id: "", name: "Flanker Blue", colors: ["#a6bdce", "#b5c7d2", "#cecfca"] }],
+  jas39c: [
+    { id: "", name: "Sweden · 39223", colors: ["#939ca6", "#b0b7bf", "#484d53"] },
+    { id: "puma", name: "Puma · Tiger Meet 2023", colors: ["#25252d", "#b12d28", "#d3a34f"] },
+  ],
+  mig29a: [
+    { id: "", name: "Farnborough · Blue 10", colors: ["#9ca6a3", "#b5bcba", "#505963"] },
+    { id: "luftwaffe", name: "Luftwaffe · 29+05", colors: ["#818e98", "#b0b9c1", "#2f3339"] },
+  ],
+  su27s: [
+    { id: "", name: "Le Bourget · 388", colors: ["#a6bdce", "#b5c7d2", "#cecfca"] },
+    { id: "pixel", name: "Ukraine · Blue 58", colors: ["#105294", "#1485c8", "#65b6e4"] },
+  ],
   m2000c: [{ id: "", name: "Orange", colors: ["#8fa2b5", "#bebfc2", "#324e69"] }],
 };
 
