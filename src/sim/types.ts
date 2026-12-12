@@ -79,6 +79,10 @@ export interface DamageState {
   fire: number;
   pilotIncapacitated: boolean;
   hitsTaken: number;
+  /** Fire-control radar: 1 working, 0.5 at half its lock range, 0 out. */
+  radar: number;
+  /** When a cockpit hit took the weapon symbology off the HUD. */
+  hudFailedAt?: number;
 }
 
 export interface AircraftState extends RigidBody {

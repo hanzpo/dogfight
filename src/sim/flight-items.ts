@@ -1,14 +1,14 @@
 import { Vector3 } from "three";
 import { airframe, fromModel } from "./airframes";
 import { GRAVITY_MPS2 } from "./atmosphere";
-import { fireGun, stepProjectiles } from "./gun";
+import { flyWeapons, operateWeapons, type Armament } from "./air-combat";
 import { pollTrigger } from "./loadout";
 import { Random } from "./random";
 import { aeroRatesToRotationVector, bodyAxes } from "./rigid-body";
 import { SORTIE_HZ } from "./runway";
 import { sceneContact, terrainEntry } from "./scene-contact";
 import type { SortieState, Vehicle } from "./sortie";
-import type { AircraftState } from "./types";
+import type { AircraftState, ProjectileState, SimEventType } from "./types";
 import { STORES, type StoreId } from "./weapons/catalog";
 import { stepBody, solveRelease, type Falling } from "./weapons/ballistics";
 import { take } from "./weapons/inventory";
@@ -104,9 +104,11 @@ function blast(state: SortieState, at: Vector3, radiusM: number, detail: string,
   if (cleared) s.lastClear = {time:state.time,count:cleared};
 }
 
-function resolveGun(state: SortieState, a: Vector3, b: Vector3) {
+function resolveGun(state: SortieState, shot: ProjectileState) {
+  const a = shot.previousPosition, b = shot.position;
   const contact = sceneContact(a,b,state.sortie.vehicles);
   if (!contact) return false;
+  if (shot.ownerId !== state.aircraft[0]!.id) return true;
   const v = contact.prop;
   const position = a.clone().lerp(b,contact.fraction).toArray();
   const actorId = state.aircraft[0]!.id;
@@ -187,14 +189,33 @@ function stepStores(state: SortieState, jet: AircraftState) {
   return false;
 }
 
+const OPENS_FIRE = new Set<SimEventType>(["gun-fired", "item-released", "missile-launch"]);
+
+/** The duel's air-to-air systems for every aircraft, with the pilot's gun on the stores trigger. */
+function stepAirWeapons(state: SortieState, jet: AircraftState, trigger: boolean) {
+  const s = state.sortie;
+  const arms: Armament = {
+    rng: new Random(s.randomState),
+    missileRng: new Random(s.missileRandomState),
+    nextRound: () => ++s.shotSequence,
+    nextStore: () => ++s.shotSequence,
+  };
+  for (const aircraft of state.aircraft) {
+    if (aircraft.alive) operateWeapons(state, aircraft, dt, arms, aircraft === jet ? trigger : aircraft.controls.fire);
+  }
+  flyWeapons(state, dt, arms, shot => resolveGun(state, shot));
+  s.randomState = arms.rng.save();
+  s.missileRandomState = arms.missileRng.save();
+}
+
 export function stepFlightItems(state: SortieState, jet: AircraftState) {
   const s = state.sortie;
+  const events = state.events.length;
   const trigger = stepStores(state, jet);
-  if (trigger || jet.pendingShot || jet.gunSpin || state.projectiles.length) {
-    const random = new Random(s.randomState);
-    fireGun(state,jet,dt,random,() => ++s.shotSequence,trigger);
-    stepProjectiles(state,dt,random,shot => resolveGun(state,shot.previousPosition,shot.position));
-    s.randomState = random.save();
+  stepAirWeapons(state, jet, trigger);
+  for (let i = events; i < state.events.length && !s.alarm; i++) {
+    const event = state.events[i]!;
+    if (event.actorId === jet.id && OPENS_FIRE.has(event.type)) s.alarm = true;
   }
   let kept = 0;
   for (const item of s.items) {

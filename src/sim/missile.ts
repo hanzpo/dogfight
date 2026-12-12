@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { GRAVITY_MPS2, atmosphere } from "./atmosphere";
 import { FLARE, MISSILE, type MissileSpec } from "./config";
 import { airframe, fromModel, missileSpec } from "./airframes";
-import { applyBlast, hitVolumesFor, resolveLoss } from "./damage";
+import { applyBlast, breakSystems, hitVolumesFor, resolveLoss, systemRoll } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
 import { terrainHeight } from "./terrain";
@@ -558,6 +558,7 @@ function detonate(state: MatchState, missile: MissileState, target: AircraftStat
   const spec = missileSpec(missile.kind);
   const axes = bodyAxes(target.orientation);
   const { volumes } = hitVolumesFor(airframe(target.airframe));
+  const roll = rng.next();
   const loss = applyBlast(
     target.damage,
     burst,
@@ -566,8 +567,9 @@ function detonate(state: MatchState, missile: MissileState, target: AircraftStat
     axes.up,
     axes.nose,
     spec.lethalRadiusM,
-    rng.next(),
+    roll,
     volumes,
+    (volume, severity, index) => breakSystems(target, volume.subsystem, severity, systemRoll(roll, index + 1), state.time),
   );
   const where = burst.toArray() as [number, number, number];
 

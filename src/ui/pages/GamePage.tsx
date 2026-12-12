@@ -23,6 +23,7 @@ import { EMPTY_SERIES, clockTime, emptyPractice, includeResult } from "../flight
 import { introSeen, markIntroSeen, runwayMode, saveSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../setup";
 import type { StartPosition } from "../../sim/flight-start";
 import { trackPoints } from "../../sim/flight-track";
+import { placedMarkers, type SortieState } from "../../sim/sortie";
 import type { DogfightViewer } from "../../viewer";
 import type { ReplayFile } from "../../sim/replay";
 import { airframe } from "../../sim/airframes";
@@ -192,6 +193,7 @@ function FlightSession({ search }: {search: string}) {
 
   const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
   const mission = state?.sortie;
+  const opponents = !!mission?.opponents.length;
   return <div className="game">
     <ViewerCanvas sortie={sortie} paused={!!dialog} aftermath={end.inspection} snapshotRef={match.snapshotRef} followId={PLAYER}
       onReady={instance => {
@@ -204,12 +206,13 @@ function FlightSession({ search }: {search: string}) {
       {instruments && <>
         <AirframeStatus jet={state?.aircraft[0]}/>
         <FlightDisplay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER} detailsOpen={false} />
-        {sortie ? state && mission && <SortiePanel state={state} viewer={viewer}/> :
+        {sortie && state && mission && <SortiePanel state={state} viewer={viewer}/>}
+        {(!sortie || opponents) &&
           <TacticalOverlay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER}/>}
         {pointerFlying && <StickIndicator input={input}/>}
       </>}
       {scheme === "touch" && <TouchControls viewer={viewer} sortie={sortie} selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
-        canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} input={input} extra={!sortie && match.weapons !== "guns"}
+        canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} input={input} extra={sortie ? opponents : match.weapons !== "guns"}
         view={view} setView={setView} />}
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
         empty={emptyPractice(mission)}/>
@@ -217,7 +220,8 @@ function FlightSession({ search }: {search: string}) {
 
     {dialog === "intro" && <IntroModal {...briefing} open onClose={closeIntro}/>}
     {(dialog === "map" || dialog === "pause-map") && <Dialog open onClose={cancelMap} title="Flight map" className="flight-map">
-      {mission && <FlightMap flight={mission} jet={state?.aircraft[0]} input={input} cancel={cancelMap}
+      {mission && <FlightMap flight={mission} placed={free && state ? placedMarkers(state as SortieState) : undefined}
+        jet={state?.aircraft[0]} input={input} cancel={cancelMap}
         track={state && match.track && trackPoints(match.track,state)}
         save={(layout,reset,home)=>{
           if (free) match.editMap(layout,reset,home);

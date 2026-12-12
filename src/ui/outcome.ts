@@ -47,6 +47,9 @@ export function outcomeOf(state: MatchState, you: string): Outcome {
   const minutes = Math.floor(state.time / 60);
   const seconds = Math.floor(state.time % 60);
 
+  const opponents = state.sortie?.opponents.length ?? 0;
+  const downed = state.aircraft.filter((aircraft) => aircraft.id !== you && !aircraft.alive).length;
+  const destroyed = opponents ? [{ label: "Aircraft destroyed", value: String(downed) }] : [];
   if (state.sortie?.freeFlight) return {
     verdict: "draw",
     headline: "Free flight ended",
@@ -55,6 +58,7 @@ export function outcomeOf(state: MatchState, you: string): Outcome {
       { label: "Time", value: minutes + ":" + String(seconds).padStart(2,"0") },
       { label: "Hits", value: String(state.sortie.freeFlight.hits) },
       { label: "Rings", value: String(state.sortie.freeFlight.rings) },
+      ...destroyed,
     ],
   };
   if (state.sortie) return {
@@ -64,6 +68,7 @@ export function outcomeOf(state: MatchState, you: string): Outcome {
     stats: [
       { label: "Time", value: minutes + ":" + String(seconds).padStart(2, "0") },
       { label: "Cleared", value: state.sortie.vehicles.filter(v => v.cleared !== undefined).length + "/" + state.sortie.vehicles.length },
+      ...destroyed,
       { label: "Fuel", value: Math.round(mine ? totalFuelKg(state, mine) : 0) + " kg" },
     ],
   };

@@ -146,6 +146,23 @@ export function snapshotFromMatch(
   };
 }
 
+/** In a sortie the camera frames an enemy only once one is close enough to matter. */
+const SORTIE_FRAMING_M = 15_000;
+
+function nearestBandit(aircraft: readonly ViewerAircraft[], follow: ViewerAircraft) {
+  let best: ViewerAircraft | undefined;
+  let range = SORTIE_FRAMING_M;
+  for (const other of aircraft) {
+    if (!other.alive || other.team === follow.team) continue;
+    const distance = Math.hypot(...other.position.map((value, i) => value - follow.position[i]!) as [number, number, number]);
+    if (distance < range) {
+      range = distance;
+      best = other;
+    }
+  }
+  return best;
+}
+
 /** Rails are emptied in order, so the first ones fired are the first ones bare. */
 export function railsLoaded(stations: number, remaining: number): boolean[] {
   return Array.from({ length: stations }, (_unused, rail) => rail >= stations - remaining);
@@ -727,7 +744,8 @@ export class DogfightViewer {
       this.surfaces.get(mesh)?.(aircraft.surfaces);
       mesh.position.fromArray(aircraft.position);
       mesh.quaternion.fromArray(aircraft.orientation);
-      const watching = (aftermath && aircraft.id === this.followId) || (snapshot.coasting === true && !!aircraft.loss);
+      const wreck = !!aircraft.loss && (snapshot.coasting === true || (!!snapshot.sortie && aircraft.id !== this.followId));
+      const watching = (aftermath && aircraft.id === this.followId) || wreck;
       mesh.visible = aircraft.alive || !!aircraft.loss;
       if (this.aftermathClock && !watching && aircraft.velocity) {
         mesh.position.addScaledVector(new THREE.Vector3().fromArray(aircraft.velocity),this.aftermathClock.elapsed);
@@ -770,6 +788,9 @@ export class DogfightViewer {
         condition:condition(continued.damage),
       } : aircraft, snapshot.time);
       this.updateMuzzleFlash(aircraft, mesh, snapshot.time);
+    }
+    for (const [id, mesh] of this.aircraftMeshes) {
+      if (!snapshot.aircraft.some((aircraft) => aircraft.id === id)) mesh.visible = false;
     }
     this.renderer.info.reset();
     if (snapshot.sortie && this.field) {
@@ -843,7 +864,9 @@ export class DogfightViewer {
       this.camera.lookAt(centre);
       return;
     }
-    const other = snapshot.aircraft.find((aircraft) => aircraft.id !== follow.id);
+    const other = snapshot.sortie
+      ? nearestBandit(snapshot.aircraft, follow)
+      : snapshot.aircraft.find((aircraft) => aircraft.id !== follow.id);
     const bandit = other ? new THREE.Vector3().fromArray(other.position)
       : snapshot.sortie ? new THREE.Vector3().copy(destination(snapshot.sortie, follow.position[2])) : undefined;
 

@@ -1,9 +1,11 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { ArrowUUpLeft, Balloon, Check, CircleDashed, Target, Trash, X } from "@phosphor-icons/react";
+import { AirplaneTilt, ArrowUUpLeft, Balloon, Check, CircleDashed, Target, Trash, X } from "@phosphor-icons/react";
 import { bodyAxes } from "../../sim/flight-model";
 import type { Setup } from "../setup";
 import type { TrackPoint } from "../../sim/flight-track";
 import { createFreeFlight, createSortie, mapChanged, placedObjects, type Sortie } from "../../sim/sortie";
+import { AIRFRAME_IDS, airframe, type AirframeId } from "../../sim/airframes";
+import { DEFAULT_OPPONENT } from "../../sim/opponents";
 import type { AircraftState } from "../../sim/types";
 import {
   MAX_HEIGHT, MAX_MARKERS, MIN_HEIGHT, PRACTICE_KINDS, samePlacement, type Placement, type PracticeKind,
@@ -15,29 +17,32 @@ import { loadPracticeLayout } from "../practiceLayout";
 import { FlightChart } from "./FlightChart";
 import type { PilotInput } from "../input/pilot-input";
 
-const ICONS = {Bullseye:Target, Balloon, Ring:CircleDashed};
+const ICONS = {Bullseye:Target, Balloon, Ring:CircleDashed, Opponent:AirplaneTilt};
 
 interface Props {
   brief?: Setup;
   track?: readonly TrackPoint[];
   flight?: Sortie;
+  /** Every marker of the live flight, opponents included; a shot-down opponent counts as cleared. */
+  placed?: ReadonlyArray<Placement & {cleared?: number}>;
   jet?: AircraftState;
   input?: PilotInput;
   save: (layout:Placement[],reset:boolean,home:boolean)=>void;
   cancel: ()=>void;
 }
 
-export function FlightMap({flight,jet,save,cancel,input,brief,track}:Props) {
+export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Props) {
   // Use the launch state itself so the aircraft marker and its heading match
   // the selected start. A planning map never writes to the active simulation.
   const [planned] = useState(()=>brief && (brief.mode === "free" ?
     createFreeFlight(brief.aircraft,[],brief.mission,brief.start) : createSortie(brief.aircraft,brief.mission)));
   const mission = flight ?? planned?.sortie;
   const route = mission && !mission.freeFlight ? mission.vehicles : undefined;
-  const [original] = useState(()=>flight ? placedObjects(flight) : []);
+  const [original] = useState(()=>placed ?? (flight ? placedObjects(flight) : []));
   const [draft,dispatch] = useReducer(mapEdit,undefined,()=>startDraft(flight || route ? original : loadPracticeLayout()));
   const [brush,setTool] = useState<PracticeKind>("Bullseye");
   const [height,setHeight] = useState(500);
+  const [flown,setFlown] = useState<AirframeId>(DEFAULT_OPPONENT);
   const heightDrag = useRef<symbol>(undefined);
   const endHeight = () => { heightDrag.current = undefined; };
   const [reset,setReset] = useState(false);
@@ -67,11 +72,13 @@ export function FlightMap({flight,jet,save,cancel,input,brief,track}:Props) {
     if (!point) return;
     setTool(point.kind);
     if (point.height) setHeight(point.height);
+    if (point.airframe) setFlown(point.airframe);
     if (locate) setView(frameChart(point,Math.min(view.span,10000)));
   };
   const count=draft.points.length;
   const add = (point:{x:number;z:number}) => dispatch({
     type:"add",kind:tool,height:selected?.height ?? height,point:{x:Math.round(point.x),z:Math.round(point.z)},
+    ...(tool === "Opponent" ? {airframe:selected?.airframe ?? flown} : {}),
   });
   const pad = input?.scheme === "gamepad" ? input : undefined;
   const changed = flight && mapChanged(flight,draft.points,reset,home);
@@ -180,12 +187,22 @@ export function FlightMap({flight,jet,save,cancel,input,brief,track}:Props) {
         <select aria-label="Selected marker" value={selected?.id ?? ""} onChange={event=>select(Number(event.target.value)||undefined,true)}>
           <option value="">New marker</option>
           {draft.points.map((p,i)=><option key={p.id} value={p.id}>
-            {String(i+1).padStart(2,"0")} · {p.kind}{spent.has(p.id) ? " ✓":""}
+            {String(i+1).padStart(2,"0")} · {p.kind === "Opponent" ? airframe(p.airframe ?? DEFAULT_OPPONENT).name : p.kind}{spent.has(p.id) ? " ✓":""}
           </option>)}
         </select>
         <button type="button" title="Remove selected marker" aria-label="Remove selected marker" disabled={!selected}
           onClick={()=>dispatch({type:"remove"})}><Trash/></button>
       </div>
+      {tool==="Opponent" && <label className="map-aircraft">
+        <span>Aircraft</span>
+        <select value={selected?.airframe ?? flown} onChange={event=>{
+          const id=event.currentTarget.value as AirframeId;
+          setFlown(id);
+          if (selected) dispatch({type:"airframe",airframe:id});
+        }}>
+          {AIRFRAME_IDS.map(id=><option key={id} value={id}>{airframe(id).name}</option>)}
+        </select>
+      </label>}
       {tool!=="Bullseye" && <label className="map-height">
         <span>Above ground</span><output>{selected?.height ?? height} m</output>
         <input type="range" min={MIN_HEIGHT} max={MAX_HEIGHT} step={50} aria-label="Height above ground"

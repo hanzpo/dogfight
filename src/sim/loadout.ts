@@ -1,7 +1,7 @@
 import { AIRFRAME_IDS, type AirframeId } from "./airframes";
 import type { Loadout } from "./types";
 import { isStoreId, STORES, type StoreId } from "./weapons/catalog";
-import { copyInventory, loadInventory, remainingOf, type StationStore } from "./weapons/inventory";
+import { copyInventory, isMissile, loadInventory, remainingOf, type StationStore } from "./weapons/inventory";
 import { preset, validLoad, type StationLoad, type StationLoads } from "./weapons/loadouts";
 
 export interface MissionLoadout {
@@ -62,7 +62,7 @@ export function decodeLoad(id: AirframeId, text: string): StationLoads {
 }
 
 export type AimMode = "ccip" | "ccrp";
-/** 0 is the gun; 1 and up pick the ground weapons in load order. */
+/** 0 is the gun; 1 and up pick the ground weapons in load order, then the air-to-air missiles. */
 export type StoreIndex = number;
 export type StoreChoice = StoreIndex | "next";
 
@@ -70,6 +70,8 @@ export interface MissionStores {
   inventory: StationStore[];
   /** Ground weapons on the jet, in load order. */
   groups: StoreId[];
+  /** Missile types the selector offers, in load order: only while there are enemy aircraft to shoot at. */
+  air: StoreId[];
   selected: StoreIndex;
   mode: AimMode;
   /** CCRP target, on the ground. */
@@ -85,7 +87,7 @@ export function groundWeapon(id: StoreId) {
   return kind === "bomb" || kind === "rockets";
 }
 
-export function equip(airframe: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION): MissionStores {
+export function equip(airframe: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION, air = false): MissionStores {
   const inventory = loadInventory(airframe, missionLoad(airframe, loadout));
   for (const entry of inventory) {
     const item = STORES[entry.store];
@@ -93,7 +95,39 @@ export function equip(airframe: AirframeId, loadout: MissionLoadout = DEFAULT_MI
   }
   const groups: StoreId[] = [];
   for (const entry of inventory) if (groundWeapon(entry.store) && !groups.includes(entry.store)) groups.push(entry.store);
-  return { inventory, groups, selected: 0, mode: "ccip", rippleS: 0, triggerHeld: false, waitForRelease: false };
+  const stores: MissionStores = {
+    inventory, groups, air: [], selected: 0, mode: "ccip", rippleS: 0, triggerHeld: false, waitForRelease: false,
+  };
+  armAir(stores, air);
+  return stores;
+}
+
+/** Offers the missiles on the selector, or takes them off it, keeping the selected weapon where it can. */
+export function armAir(stores: MissionStores, on: boolean) {
+  const current = currentStore(stores);
+  stores.air = [];
+  if (on) for (const entry of stores.inventory) if (isMissile(entry.store) && !stores.air.includes(entry.store)) stores.air.push(entry.store);
+  const index = storeIndex(stores, current);
+  stores.selected = index ?? 0;
+}
+
+function storeAt(stores: MissionStores, index: StoreIndex): StoreId | undefined {
+  if (index <= 0) return undefined;
+  return index <= stores.groups.length ? stores.groups[index - 1] : stores.air[index - stores.groups.length - 1];
+}
+
+function storeIndex(stores: MissionStores, id: StoreId | "gun"): StoreIndex | undefined {
+  if (id === "gun") return 0;
+  const ground = stores.groups.indexOf(id);
+  if (ground >= 0) return ground + 1;
+  const air = stores.air.indexOf(id);
+  return air >= 0 ? stores.groups.length + air + 1 : undefined;
+}
+
+/** The selected air-to-air missile, when the selector is on one. */
+export function airStore(stores: MissionStores): StoreId | undefined {
+  const id = currentStore(stores);
+  return id !== "gun" && isMissile(id) ? id : undefined;
 }
 
 export function copyStores(stores: MissionStores): MissionStores {
@@ -101,16 +135,17 @@ export function copyStores(stores: MissionStores): MissionStores {
     ...stores,
     inventory: copyInventory(stores.inventory)!,
     groups: [...stores.groups],
+    air: [...stores.air],
     ...(stores.designation ? { designation: [...stores.designation] as [number, number, number] } : {}),
   };
 }
 
 export function currentStore(stores: MissionStores): StoreId | "gun" {
-  return stores.selected > 0 ? stores.groups[stores.selected - 1] ?? "gun" : "gun";
+  return storeAt(stores, stores.selected) ?? "gun";
 }
 
 export function remaining(stores: MissionStores, index: StoreIndex): number {
-  const id = stores.groups[index - 1];
+  const id = storeAt(stores, index);
   return id ? remainingOf(stores.inventory, id) : 0;
 }
 
@@ -121,7 +156,7 @@ export function selectionLabel(stores: MissionStores) {
 
 export function selectStore(stores: MissionStores, choice: StoreChoice) {
   const previous = stores.selected;
-  const count = stores.groups.length + 1;
+  const count = stores.groups.length + stores.air.length + 1;
   const loaded = (index: number) => index === 0 || (index < count && remaining(stores, index) > 0);
   if (choice === "next") {
     do {

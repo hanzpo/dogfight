@@ -189,7 +189,8 @@ describe("mission game markers", () => {
     expect(s.stores.selected).toBe(1);
     expect(state.aircraft[0]!.ammo).toBe(ammo);
     selectStore(s.stores,"next");
-    expect(s.stores.selected).toBe(0);
+    expect(s.stores.air).toEqual(["aim120c","aim9m"]);
+    expect(s.stores.selected).toBe(s.stores.groups.length + 1);
   });
 });
 
