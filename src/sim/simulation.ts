@@ -2,18 +2,13 @@ import type { AgentAdapter, AgentInfo, ChoiceDistribution, DecisionUsage } from 
 import { AgentTimeoutError, decideWithTimeout, resolveAction, validateDecision } from "../agents/agent";
 import type { AgentAction, TacticalAction } from "../agents/action";
 import { contextFromState, resolveTactical } from "../agents/autopilot";
-import { groundLoss, resolveLoss } from "./damage";
-import { hullContact } from "./landing-gear";
-import { bodyAxes } from "./rigid-body";
-import { airframe } from "./airframes";
 import { advanceClock } from "./aircraft";
-import { stepAircraft } from "./flight-model";
-import { feedFromTanks, pollJettison, totalFuelKg } from "./external-stores";
-import { fireGun, stepProjectiles } from "./gun";
-import { dispenseFlares, launchMissile, stepFlares, stepMissiles, updateSeeker } from "./missile";
+import { checkLoss, flyAirframe, flyWeapons, operateWeapons, type Armament } from "./air-combat";
+import { pollJettison, totalFuelKg } from "./external-stores";
+import { fireGun } from "./gun";
+import { dispenseFlares } from "./missile";
 import { Random, mixSeed } from "./random";
 import { createNeutralMerge } from "./scenario";
-import { terrainHeight } from "./terrain";
 import { observationFor } from "./telemetry";
 import { fromPlain, packRounds, toPlain, unpackRounds, type SimSnapshot } from "./snapshot";
 import type { AircraftState, MatchState, ProjectileState, ScenarioConfig, SimEvent } from "./types";
@@ -123,6 +118,7 @@ export class DogfightSimulation {
   private readonly missileRng: Random;
   private projectileId = 1;
   private storeId = 1;
+  private readonly arms: Armament;
   private readonly slots = new Map<string, AgentSlot>();
   private readonly standingOrders = new Map<string, TacticalAction>();
   private readonly bookkeeping = new Map<string, AircraftBookkeeping>();
@@ -147,6 +143,12 @@ export class DogfightSimulation {
     this.state = createNeutralMerge(config);
     this.rng = new Random(config.seed);
     this.missileRng = new Random(mixSeed(config.seed ^ 0x5a17_f0c5));
+    this.arms = {
+      rng: this.rng,
+      missileRng: this.missileRng,
+      nextRound: () => this.projectileId++,
+      nextStore: () => this.storeId++,
+    };
     for (const aircraft of this.state.aircraft) {
       this.bookkeeping.set(aircraft.id, {
         outsideArenaFor: 0,
@@ -282,22 +284,15 @@ export class DogfightSimulation {
     this.flyStandingOrders();
     advanceClock(this.state,dt);
     for (const aircraft of this.state.aircraft) {
-      const internalFuelKg = aircraft.engine.fuelKg;
-      stepAircraft(aircraft,dt);
-      feedFromTanks(aircraft, aircraft.stores.inventory, internalFuelKg);
-      if (!aircraft.alive) continue;
-      if (resolveLoss(this.state,aircraft)) continue;
-      if (aircraft.heightAboveGroundM <= airframe(aircraft.airframe).geometry.lengthM &&
-          hullContact(aircraft,bodyAxes(aircraft.orientation),terrainHeight)) groundLoss(this.state,aircraft);
+      flyAirframe(aircraft, dt);
+      if (aircraft.alive) checkLoss(this.state, aircraft);
     }
     for (const aircraft of this.state.aircraft) {
       if (!aircraft.alive) continue;
-      fireGun(this.state, aircraft, dt, this.rng, () => this.projectileId++);
-      dispenseFlares(this.state, aircraft, dt, () => this.storeId++);
+      fireGun(this.state, aircraft, dt, this.rng, this.arms.nextRound);
+      dispenseFlares(this.state, aircraft, dt, this.arms.nextStore);
     }
-    stepProjectiles(this.state, dt, this.rng);
-    stepFlares(this.state, dt);
-    stepMissiles(this.state, dt, this.missileRng);
+    flyWeapons(this.state, dt, this.arms);
     return this.state;
   }
 
@@ -321,27 +316,19 @@ export class DogfightSimulation {
     // Advance every airframe to the same instant before resolving any
     // interaction. No aircraft sees the other one a tick in the past.
     for (const aircraft of this.state.aircraft) {
-      const internalFuelKg = aircraft.engine.fuelKg;
-      stepAircraft(aircraft,dt);
-      feedFromTanks(aircraft, aircraft.stores.inventory, internalFuelKg);
+      flyAirframe(aircraft, dt);
       this.trackAircraft(aircraft,dt);
     }
     for (const aircraft of this.state.aircraft) {
       if (!aircraft.alive || aircraft.forfeitReason) continue;
       pollJettison(this.state, aircraft, aircraft.stores.inventory, aircraft.commandedControls.jettison === true);
-      const ammoBefore = aircraft.ammo;
-      fireGun(this.state, aircraft, dt, this.rng, () => this.projectileId++);
-      this.scoring.get(aircraft.id)!.roundsFired += ammoBefore - aircraft.ammo;
-      updateSeeker(this.state, aircraft, this.missileRng);
-      if (launchMissile(this.state, aircraft, dt, () => this.storeId++)) {
-        this.scoring.get(aircraft.id)!.missilesFired += 1;
-      }
-      dispenseFlares(this.state, aircraft, dt, () => this.storeId++);
+      const fired = operateWeapons(this.state, aircraft, dt, this.arms);
+      const score = this.scoring.get(aircraft.id)!;
+      score.roundsFired += fired.rounds;
+      if (fired.launched) score.missilesFired += 1;
     }
 
-    stepProjectiles(this.state, dt, this.rng);
-    stepFlares(this.state, dt);
-    stepMissiles(this.state, dt, this.missileRng);
+    flyWeapons(this.state, dt, this.arms);
     for (const event of this.state.events.slice(eventCount)) {
       if (event.type === "hit" && event.actorId) this.scoring.get(event.actorId)!.hitsScored += 1;
     }
@@ -369,12 +356,7 @@ export class DogfightSimulation {
       this.state.events.push({ time: this.state.time, type: "bingo-fuel", actorId: aircraft.id });
     }
 
-    if (resolveLoss(this.state,aircraft)) return;
-    if (aircraft.heightAboveGroundM <= airframe(aircraft.airframe).geometry.lengthM &&
-        hullContact(aircraft,bodyAxes(aircraft.orientation),terrainHeight)) {
-      groundLoss(this.state,aircraft);
-      return;
-    }
+    if (checkLoss(this.state, aircraft)) return;
 
     book.belowDeckFor = aircraft.heightAboveGroundM < this.config.hardDeckAglM ? book.belowDeckFor + dt : 0;
     if (book.belowDeckFor > BOUNDARY_GRACE_S) {
