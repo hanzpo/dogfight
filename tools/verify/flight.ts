@@ -16,7 +16,10 @@ let samples = 0;
 let maxInverseError = 0;
 let maxWorkResidual = 0;
 for (const id of AIRFRAME_IDS) {
-  const { aero } = airframe(id);
+  const { aero, surfaces } = airframe(id);
+  const {elevatorMaxRad, elevatorDownRad = elevatorMaxRad, initialElevatorRad = 0} = surfaces;
+  assert(elevatorDownRad > 0 && elevatorDownRad <= elevatorMaxRad);
+  assert(initialElevatorRad > -elevatorDownRad && initialElevatorRad < elevatorMaxRad);
   // These are the hypotheses of the exact-real monotonicity lemma.
   assert(aero.clMax > Math.abs(aero.clZero));
   assert(aero.clMaxAlphaRad > 0 && aero.clMaxAlphaRad < Math.PI/3);

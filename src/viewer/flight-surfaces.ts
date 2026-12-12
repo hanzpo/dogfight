@@ -24,12 +24,15 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
       angle: controls => controls.yaw * frame.surfaces.rudderMaxRad,
     };
   }
+  const { elevatorMaxRad, elevatorDownRad = elevatorMaxRad, aileronMaxRad } = frame.surfaces;
+  const pitchAngle = (pitch: number, differential = 0) =>
+    clamp(pitch * elevatorMaxRad + differential, -elevatorDownRad, elevatorMaxRad);
   if (node.name === "Canard_L" || node.name === "Canard_R") {
     // Both Gripen foreplanes pivot forward of the CG. A nose-up input
     // raises their leading edges, opposite to the tailplanes below.
     return {
       section: "nose", axis: new Vector3(1, 0, 0),
-      angle: controls => -controls.pitch * frame.surfaces.elevatorMaxRad,
+      angle: controls => -pitchAngle(controls.pitch),
     };
   }
   const elevon = node.name === "Elevon_L" || node.name === "Elevon_R";
@@ -37,7 +40,6 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
   if (!elevon && !aileron && node.name !== "Stabilator_L" && node.name !== "Stabilator_R") return;
   const facing = frame.modelYawDeg === 180 ? -1 : 1;
   const left = facing * node.position.x > 0;
-  const { elevatorMaxRad, aileronMaxRad } = frame.surfaces;
   const side = left ? -1 : 1;
   if (aileron || elevon) {
     // A single angled hinge drives one aileron or both Mirage
@@ -47,7 +49,7 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
       section: left ? "left" : "right",
       axis: new Vector3().fromArray(node.userData.hingeAxis).normalize(),
       angle: elevon
-        ? controls => clamp(controls.pitch * elevatorMaxRad + controls.roll * roll, -elevatorMaxRad, elevatorMaxRad)
+        ? controls => pitchAngle(controls.pitch, controls.roll * roll)
         : controls => controls.roll * roll,
     };
   }
@@ -56,7 +58,7 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
   const roll = frame.id === "f5e" ? 0 : side * .5 * aileronMaxRad;
   return {
     section: "aft", axis: new Vector3(facing, 0, 0),
-    angle: controls => clamp(controls.pitch * elevatorMaxRad + controls.roll * roll, -elevatorMaxRad, elevatorMaxRad),
+    angle: controls => pitchAngle(controls.pitch, controls.roll * roll),
   };
 }
 

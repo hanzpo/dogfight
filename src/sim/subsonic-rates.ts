@@ -43,3 +43,22 @@ export const FA18_LOW_SPEED_RATES: RateTable = {
     [ 40,     0, -.005, -.40, -5.7,  -.50,  .24, -14.5,   .01,  -.32],
   ],
 };
+
+// The F-5A in NASA CR-96008, table VI-B (5, 6, 13, 14) gives
+// CLq=5.3, CDq=0, Cmq=-6.8. Rotate lift into body X and Z. These
+// are proxies for the E. Lateral terms are estimates from the game
+// geometry. See tools/verify/README.md for the calculation and limits.
+// https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75
+export const F5_LOW_SPEED_RATES: RateTable = {
+  fullThroughMach: .5,
+  rows: [
+    // α°   CXq    CYp    CYr     CZq     Clp    Clr    Cmq    Cnp    Cnr
+    [ -8, -.738, -.255,  .424, -5.248,  -.335,  .009,  -6.8,  .124,  -.170],
+    [ -4, -.370, -.183,  .424, -5.287,  -.337,  .043,  -6.8,  .084,  -.170],
+    [  0,     0, -.111,  .421, -5.300,  -.337,  .076,  -6.8,  .045,  -.169],
+    [  4,  .370, -.038,  .416, -5.287,  -.336,  .109,  -6.8,  .005,  -.168],
+    [  8,  .738,  .035,  .409, -5.248,  -.333,  .142,  -6.8, -.035,  -.166],
+    [ 12, 1.102,  .108,  .400, -5.184,  -.328,  .174,  -6.8, -.075,  -.163],
+    [ 16, 1.461,  .181,  .389, -5.095,  -.322,  .205,  -6.8, -.114,  -.159],
+  ],
+};

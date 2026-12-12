@@ -31,6 +31,16 @@ function prove(name: string, variables: string, conditions: string, claim: strin
   console.log("Proved  " + name);
 }
 
+// The direct path is independent of the wheel switch. With damper
+// and servo at rest, pressure can reduce travel toward the datum only.
+prove("A trimmed linkage is monotone between asymmetric tail stops", "lo trim g a b", `
+  (assert (and (<= (- 1) lo) (< lo 0) (< lo trim) (< trim 1)
+               (< 0 g) (<= g 1) (<= (- 1) a) (< a b) (<= b 1)))
+  (define-fun lever ((x Real)) Real (* x (ite (< x 0) (- trim lo) (- 1 trim))))
+  (define-fun demand ((x Real)) Real (+ trim (* g (lever x))))`,
+`(and (<= lo (demand a)) (< (demand a) (demand b)) (<= (demand b) 1)
+      (= (demand 0) trim) (= (+ trim (lever (- 1))) lo) (= (+ trim (lever 1)) 1))`);
+
 // Normalize lengths by the pad diameter. Subtracting the retained grab
 // offset lets the thumb land anywhere on the knob without commanding motion.
 prove("A stick press starts neutral on the knob, increases monotonically and reaches full travel", "a b", `

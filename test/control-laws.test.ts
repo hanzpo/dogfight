@@ -133,6 +133,8 @@ it.each(AIRFRAME_IDS)("%s actuator rates hold at every command reversal", id => 
   for (const dt of [1/60,1/120,1/240]) {
     for (const v of [-1,1,.25,-4,4,0]) {
       const limit = Math.max(-1,Math.min(v,1));
+      const lower = -(s.elevatorDownRad ?? s.elevatorMaxRad)/s.elevatorMaxRad;
+      const target = {pitch:Math.max(lower,limit),roll:limit,yaw:limit};
       for (let i = 0; i < 1/dt; i++) {
         const prev = {...state};
         stepActuators(state,{pitch:v,roll:v,yaw:v},dt,s);
@@ -142,11 +144,11 @@ it.each(AIRFRAME_IDS)("%s actuator rates hold at every command reversal", id => 
           ["yaw",s.rudderMaxRad,s.rudderRateRadS],
         ] as const) {
           assert(Math.abs(state[key]-prev[key])*max <= rate*dt+1e-12);
-          assert(Math.abs(state[key]-limit) <= Math.abs(prev[key]-limit)+1e-12);
+          assert(Math.abs(state[key]-target[key]) <= Math.abs(prev[key]-target[key])+1e-12);
           assert(Math.abs(state[key]) <= 1);
         }
       }
-      expect(state).toEqual({pitch:limit,roll:limit,yaw:limit});
+      expect(state).toEqual(target);
     }
   }
 });
@@ -198,6 +200,21 @@ it("distinguishes fully commanded axes, direct damped linkages and limited serie
       expect(Math.abs(result-lever)).toBeLessThanOrEqual(axis.servoTravel+1e-12);
     }
   }
+});
+
+it("reaches both physical stops from the F-5 trim without a wheel-dependent command", () => {
+  const jet = airframe("f5e");
+  const {surfaces} = jet;
+  const state = createFlcsState(surfaces);
+  const input = {...sensors,dynamicPressurePa:0};
+  for (const pitchStick of [-1,-.5,0,.5,1]) {
+    const demand = (weightOnWheels:boolean) =>
+      controlLaws(state,{...input,pitchStick,weightOnWheels},FLIGHT_DT,jet).pitch;
+    const angle = demand(false)*surfaces.elevatorMaxRad;
+    expect(angle).toBeCloseTo(radians(1.5 + pitchStick*(pitchStick < 0 ? 7 : 15.5)),12);
+    expect(demand(true)).toBe(demand(false));
+  }
+  expect(state.wheelBlend).toBeUndefined();
 });
 
 it("does not sneak an angle or g hold into the mechanically linked elevator", () => {

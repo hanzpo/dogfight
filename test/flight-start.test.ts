@@ -4,6 +4,9 @@ import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { cloneFlight, logContact } from "../src/sim/flight-log";
 import { recordStep, startTrack } from "../src/sim/flight-track";
 import { clamp } from "../src/math";
+import { airData } from "../src/sim/air-data";
+import { pitchMinimum } from "../src/sim/flcs";
+import { inertia } from "../src/sim/rigid-body";
 import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { bodyAxes } from "../src/sim/flight-model";
 import { CRUISE_HEIGHT, FINAL_DISTANCE, FINAL_SLOPE } from "../src/sim/flight-start";
@@ -169,7 +172,7 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
   const f = createFreeFlight(id,fuel === 20 ? [marker] : [],{left:"empty",right:"empty",fuel},"final");
   const track = startTrack(f);
   const jet = f.aircraft[0]!;
-  const flcs = airframe(id).flcs;
+  const {aero,flcs,geometry,mass,surfaces} = airframe(id);
   const targetSpeed = jet.velocity.length();
   let trim = jet.controls.throttle;
   let input = {...jet.controls};
@@ -181,8 +184,24 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
     if (f.tick % 6 === 0) {
       const flare = height < 10;
       const descent = flare ? -1.15 - height*.13 : clamp(-jet.velocity.z*FINAL_SLOPE + (distance*FINAL_SLOPE-height) * .25,-7,0);
-      const g = .79*(descent-jet.velocity.y) / GRAVITY_MPS2;
-      const pitch = clamp(g/(g>0?flcs.maxLoadFactor-1:1-flcs.minLoadFactor),-.25,.25);
+      const axis = flcs.pitchControl;
+      let error = descent-jet.velocity.y;
+      let gradient = error > 0 ? flcs.maxLoadFactor-1 : 1-flcs.minLoadFactor;
+      if (axis.type === "linkage" && axis.servoTravel === 0) {
+        // This pilot has to fly a direct elevator. Estimate the load per
+        // stick travel from the static pitch balance. Use the pitch inertia
+        // and restoring moment to estimate the delay before the flare.
+        const {qbar} = airData(jet.position.y,speed);
+        const force = qbar * geometry.wingAreaM2;
+        const stiffness = -aero.cmAlpha * force * geometry.meanChordM;
+        const lead = Math.sqrt(inertia(jet.engine.fuelKg,mass).iyy / stiffness);
+        error -= lead * jet.acceleration.y;
+        const gearing = axis.gearingPa / (axis.gearingPa + qbar);
+        const liftSlope = force*aero.clAlpha / (jet.massKg*GRAVITY_MPS2);
+        gradient = liftSlope * gearing * aero.cmPitchCommand / -aero.cmAlpha
+          * (error >= 0 ? 1 - jet.flcs.pitchDatum : jet.flcs.pitchDatum - pitchMinimum(surfaces));
+      }
+      const pitch = clamp(.79*error/(GRAVITY_MPS2*gradient),-.25,.25);
       trim = clamp(trim + .0004*(targetSpeed-speed),0,.6);
       const throttle = flare ? 0 : clamp(trim + .04*(targetSpeed-speed),0,1);
       input = {...input, throttle, pitch:f.sortie.log.last?0:pitch};

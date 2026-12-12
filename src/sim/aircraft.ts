@@ -50,7 +50,7 @@ export function createAircraft(
     angularVelocity: new Vector3(),
     controls: {...controls},
     commandedControls: {...controls},
-    flcs: createFlcsState(),
+    flcs: createFlcsState(frame.surfaces),
     engine: { power:0, fuelKg, thrustN:0, fuelFlowKgS:0, afterburner:false },
     massKg: frame.mass.emptyKg + fuelKg,
     aoaRad: 0,

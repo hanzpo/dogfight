@@ -59,7 +59,9 @@ or missing executable fails the check.
 
 - The reduced-authority pitch schedule increases all the way to the
   stick stop. An actuator moving toward a bounded demand cannot overshoot
-  or exceed its travel or rate limit in one time step.
+  or exceed its travel or rate limit in one time step. A separate proof
+  checks monotonic travel about the trim point between unequal stops
+  when the mechanical channel has no damper or servo input.
 - Both attached-flow lift branches have positive slope inside their
   intervals, subject to the bounds checked for every aircraft. In wind
   axes, only drag does work along the relative velocity. The pitch-rate
@@ -112,6 +114,10 @@ exercise that implementation.
   markup and check menu choices, keyboard shortcuts, controller transitions,
   warnings, sound events and instrument clearances. They run the opening
   ticks and record replay frames for all 64 Air Quake aircraft pairings.
+- The F-5 starts with an estimated 1.5° of nose-up tail trim. The
+  [landing test pilot](../../test/flight-start.test.ts) uses the pitch
+  inertia, stability slope and gearing to anticipate the response of
+  a direct linkage. All aircraft share the same touchdown thresholds.
 - [Control law tests](../../test/control-laws.test.ts) check actuator
   reversals, anti-windup, the pitch schedule at 16 pressure-to-weight
   ratios, and the actual pitch rate at 50 m/s after 60 simulation steps.
@@ -222,3 +228,22 @@ The score, event log and replay stop at the authoritative last tick.
 Inspection then runs on its own clock. An intact disabled aircraft continues
 with copied flight state and neutral stick and pedals. Broken pieces have
 separate visual rigid bodies. Neither path writes back to the match.
+
+## Estimating rates from game geometry
+
+The F-5 lateral table uses an offline
+[vortex-lattice calculation](https://aerosandbox.readthedocs.io/en/develop/autoapi/aerosandbox/aerodynamics/aero_3D/vortex_lattice_method/index.html)
+with AeroSandbox 4.2.10. The reference is the in-game centre of gravity.
+The geometry uses the published spans and chords plus positions from
+the Blender mesh. Each surface uses ten spanwise panels per section and
+six chordwise panels, with the wake parallel to the aircraft centreline.
+At each angle, central differences use ±0.001 in each nondimensional
+body rate, normalized by span for roll and yaw and mean aerodynamic
+chord for pitch, divided by twice airspeed.
+
+These estimates apply to attached flow. The calculation omits the body,
+viscosity, vortex breakdown and time-dependent flow. It underpredicted
+pitch damping on the three reference aircraft. The F-5 uses the related
+F-5A's pitch derivatives, projecting the lift increment into body axes.
+Its pressure gearing, cross inertia and the way inertia scales with
+fuel remain estimates.

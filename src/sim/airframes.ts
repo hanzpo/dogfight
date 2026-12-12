@@ -18,7 +18,8 @@ import {
   type GunSpec,
   type MissileSpec,
 } from "./config";
-import { F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES } from "./subsonic-rates";
+import { GRAVITY_MPS2 } from "./atmosphere";
+import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
@@ -288,6 +289,15 @@ const HORNET_HARV = {
   iyy: 174_246.3 * SLUG_FT2_TO_KG_M2,
   izz: 189_336.4 * SLUG_FT2_TO_KG_M2,
   ixz: 2_131.8 * SLUG_FT2_TO_KG_M2,
+};
+
+// NASA TM X-3556, table II, airplane loading 1 (55% fuel). The
+// principal moments are tabulated in SI. Assume zero cross inertia
+// because the paper does not resolve the principal-axis inclination.
+// https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=22
+const TIGER_CLEAN = {
+  massKg: 57_827 / GRAVITY_MPS2,
+  ixx: 4_610, iyy: 52_063, izz: 55_317, ixz: 0,
 };
 
 /** Measured inertia, scaled to this airframe's weight with full fuel. */
@@ -602,18 +612,25 @@ const F5E: Airframe = {
   id: "f5e",
   name: "F-5E",
   role: "Underdog",
-  geometry: geometry(17.28, 8.13, 14.45, 2.36),
-  mass: scaledMass(4_350, 2_000, 0.6, 8.13, 14.45),
+  geometry: geometry(17.30, 8.13, 14.45, 2.4557),
+  mass: measuredMass(4_350, 2_000, 0.6, TIGER_CLEAN),
   engine: engine(31_000, 44_400, 2.7e-5, 6.4e-5, 0.7),
   aero: aero({
-    cmAlpha:-.85, cmQ:-11.8, cmPitchCommand:.89,
+    rateTable:F5_LOW_SPEED_RATES,
+    // Approximate F-5A control derivative per radian, scaled to full aft travel.
+    cmAlpha:-.85, cmQ:-10.0, cmPitchCommand:1.24*radians(17),
     clAlpha: 4.4, clMax: 1.78, clMaxAlphaRad: radians(27), cd0: 0.0195,
-    waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.28, 0.84),
+    waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.30, 0.84),
     alphaDepartureRad: radians(32),
   }),
-  surfaces: SURFACES,
+  // Normal travel from NASA TM X-3556. The 1.5 degree trim and actuator
+  // speed are estimates. The same trim persists when the wheels unload.
+  surfaces: {
+    ...SURFACES, elevatorMaxRad:radians(17), elevatorDownRad:radians(5.5), initialElevatorRad:radians(1.5),
+  },
   flcs: flcs(7.3, 26, 240, {
-    pitchControl:linkage(0,10500,.26), rollControl:linkage(0,8900,.035), yawControl:linkage(0,12600,.44),
+    // The linkage's half-travel pressure is an estimate.
+    pitchControl:linkage(0,FLCS.referenceQ,.26), rollControl:linkage(0,8900,.035), yawControl:linkage(0,12600,.44),
     slowTrimAlphaRad:radians(12), approachRollFraction:.65, loadedRollReduction:.32, coordinationGain:.62,
     pitchRateDamping:.1, yawDamperGain:.72,
   }),
@@ -631,9 +648,7 @@ const F5E: Airframe = {
     [4.115, 0.06, -2.0],
   ],
   cockpitEye: [0, 1.05, 1.9],
-  // A quarter of the way along the mean aerodynamic chord of the wing with
-  // the published 17.28 m² and the model's tip and trailing edge: 2.43 m
-  // long, its leading edge 0.87 m behind the origin.
+  // Quarter-chord on the mesh, whose leading edge starts .87 m aft of the origin.
   cg: [0, 0, -1.48],
   hitVolumes: onModel({
     cockpit: [[0, 0.9, 2.2], 0.93],

@@ -1,6 +1,6 @@
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { alphaForLiftCoefficient, liftCoefficient as liftCoefficientAt } from "./aero";
-import { F16_FLIGHT, FLCS, type AxisControl, type FlcsSpec, type FlightSpec } from "./config";
+import { F16_FLIGHT, FLCS, type AxisControl, type FlcsSpec, type FlightSpec, type SurfaceSpec } from "./config";
 import { clamp, lerp, moveToward } from "../math";
 
 export interface SurfaceCommands {
@@ -25,12 +25,15 @@ export interface FlcsState extends SurfaceCommands {
   limiterActive: boolean;
 }
 
-export function createFlcsState(): FlcsState {
+export function createFlcsState(surfaces?: SurfaceSpec): FlcsState {
+  const datum = surfaces
+    ? clamp((surfaces.initialElevatorRad ?? 0) / surfaces.elevatorMaxRad,pitchMinimum(surfaces),1)
+    : 0;
   return {
-    pitch: 0,
+    pitch: datum,
     roll: 0,
     yaw: 0,
-    pitchDatum: 0,
+    pitchDatum: datum,
     pitchWashout: 0,
     alphaIntegralRad: 0,
     commandedAlphaRad: 0,
@@ -99,6 +102,12 @@ export function pitchDemand(
   };
 }
 
+// The actuator state is proportional to actual displacement. Both
+// directions use the same radians per unit, including across neutral.
+export function pitchMinimum(surfaces: SurfaceSpec) {
+  return -(surfaces.elevatorDownRad ?? surfaces.elevatorMaxRad) / surfaces.elevatorMaxRad;
+}
+
 function equilibriumPitch(alpha: number, qHat: number, { aero }: FlightSpec) {
   return -(aero.cmZero + aero.cmAlpha * alpha + aero.cmQ * qHat) / aero.cmPitchCommand;
 }
@@ -108,7 +117,7 @@ export function trimFlcs(alpha: number, qbar: number, massKg: number, flight: Fl
   const liftPerWeight = qbar * flight.geometry.wingAreaM2 / (massKg * GRAVITY_MPS2);
   const reference = pitchDemand(0,liftPerWeight,flight);
   const state = createFlcsState();
-  state.pitch = clamp(equilibriumPitch(alpha,0,flight),-1,1);
+  state.pitch = clamp(equilibriumPitch(alpha,0,flight),pitchMinimum(flight.surfaces),1);
   state.pitchDatum = state.pitch;
   state.commandedAlphaRad = alpha;
   // In the incidence regime the load integrator must be free to unwind.
@@ -140,8 +149,13 @@ function longitudinal(
   const { flcs, geometry } = flight;
   state.pitchWashout += (input.q - state.pitchWashout) * -Math.expm1(-dt/1.2);
   const rate = input.q - state.pitchWashout;
-  const drive = (command:number) => driveAxis(flcs.pitchControl,command,input.pitchStick,rate,
-    input.dynamicPressurePa,state.pitchDatum ?? 0);
+  const lower = pitchMinimum(flight.surfaces);
+  const datum = state.pitchDatum ?? 0;
+  // Map each half of the mechanical stick to the physical travel left
+  // on that side of trim. The damper still acts on surface displacement.
+  const lever = input.pitchStick * (input.pitchStick < 0 ? datum-lower : 1-datum);
+  const drive = (command:number) => Math.max(lower,driveAxis(flcs.pitchControl,command,lever,rate,
+    input.dynamicPressurePa,datum));
   if (flcs.pitchControl.type === "linkage" && flcs.pitchControl.servoTravel === 0) {
     state.limiterActive = false;
     state.alphaIntegralRad = 0;
@@ -266,7 +280,7 @@ export function controlLaws(
 export function stepActuators(
   state: SurfaceCommands, wanted: SurfaceCommands, dt: number, surfaces: FlightSpec["surfaces"],
 ) {
-  state.pitch = moveToward(state.pitch,clamp(wanted.pitch,-1,1),surfaces.elevatorRateRadS/surfaces.elevatorMaxRad*dt);
+  state.pitch = moveToward(state.pitch,clamp(wanted.pitch,pitchMinimum(surfaces),1),surfaces.elevatorRateRadS/surfaces.elevatorMaxRad*dt);
   state.roll = moveToward(state.roll,clamp(wanted.roll,-1,1),surfaces.aileronRateRadS/surfaces.aileronMaxRad*dt);
   state.yaw = moveToward(state.yaw,clamp(wanted.yaw,-1,1),surfaces.rudderRateRadS/surfaces.rudderMaxRad*dt);
 }

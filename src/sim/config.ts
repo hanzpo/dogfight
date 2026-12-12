@@ -259,7 +259,12 @@ export interface RateTable {
   readonly rows: readonly [RateSample, RateSample, ...RateSample[]];
 }
 export type AeroSpec = Numbers<typeof AERO> & { readonly rateTable?: RateTable };
-export type SurfaceSpec = Numbers<typeof SURFACES>;
+export type SurfaceSpec = Numbers<typeof SURFACES> & {
+  /** Positive magnitude of the nose-down stop for an asymmetric tail. */
+  readonly elevatorDownRad?: number;
+  /** Starting neutral position of the linkage. Air starts solve their own trim. */
+  readonly initialElevatorRad?: number;
+};
 export type FlcsSpec = Numbers<typeof FLCS>;
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
