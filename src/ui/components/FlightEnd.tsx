@@ -83,17 +83,20 @@ export function EndFlight({scheme, onEnd, next}: { scheme: ControlScheme; onEnd:
 
 export function damageMessage(jet: AircraftState | undefined) {
   if (!jet?.alive || !jet.damage.hitsTaken) return;
-  const {subsystems: s, fire, fuelLeakKgS} = jet.damage;
+  const {subsystems: s, fire, fuelLeakKgS, radar, hudFailedAt} = jet.damage;
   const items: string[] = [];
   if (fire > .05) items.push("Engine fire");
   else if (!s.engine) items.push("Engine out");
   else if (s.engine < .85) items.push("Engine damaged");
+  if (radar <= 0) items.push("Radar out");
   if (s.tail < .75) items.push(!s.tail ? "Tail lost" : "Tail damaged");
   for (const side of ["left-wing","right-wing"] as const) {
     const wing = side === "left-wing" ? "Left wing" : "Right wing";
     if (s[side] < .85) items.push(wing + (s[side] ? " damaged" : " lost"));
   }
   if (fuelLeakKgS > .01 && jet.engine.fuelKg > 0) items.push("Fuel leak");
+  if (radar > 0 && radar < 1) items.push("Radar damaged");
+  if (hudFailedAt !== undefined) items.push("HUD degraded");
   if (s["forward-fuselage"] < .85) items.push("Fuselage damaged");
   if (s.cockpit < .9) items.push("Canopy damaged");
   return items.slice(0, 2).join(" · ");
