@@ -37,6 +37,8 @@ export interface Hardpoint {
   accepts: Partial<Record<StoreId, number>>;
   /** The station on the other side, which takes the same load in a symmetric loadout. */
   mirror?: string;
+  /** A launcher on the shoulder of another station's pylon, which must be fitted with it. */
+  host?: string;
 }
 
 type Layout = readonly Hardpoint[];
@@ -76,8 +78,14 @@ const FA18: Layout = [
 ];
 
 const F15: Layout = [
-  ...both(["l2a", "r8b"], ["2A", "8B"], { kind: "wing", launchers: { aim9m: "lau114", aim120c: "lau114" }, accepts: { aim9m: 1, aim120c: 1 } }),
-  ...both(["l2b", "r8a"], ["2B", "8A"], { kind: "wing", launchers: { aim9m: "lau114", aim120c: "lau114" }, accepts: { aim9m: 1, aim120c: 1 } }),
+  ...pair(
+    { id: "l2a", label: "2A", kind: "wing", host: "l2", launchers: { aim9m: "lau114", aim120c: "lau114" }, accepts: { aim9m: 1, aim120c: 1 } },
+    { id: "r8b", label: "8B", kind: "wing", host: "r8", launchers: { aim9m: "lau114", aim120c: "lau114" }, accepts: { aim9m: 1, aim120c: 1 } },
+  ),
+  ...pair(
+    { id: "l2b", label: "2B", kind: "wing", host: "l2", launchers: { aim9m: "lau114", aim120c: "lau114" }, accepts: { aim9m: 1, aim120c: 1 } },
+    { id: "r8a", label: "8A", kind: "wing", host: "r8", launchers: { aim9m: "lau114", aim120c: "lau114" }, accepts: { aim9m: 1, aim120c: 1 } },
+  ),
   ...both(["l2", "r8"], ["2", "8"], { kind: "wing", pylon: "f15-wing", accepts: { tank610: 1 } }),
   ...both(["l3", "r7"], ["3", "7"], { kind: "fuselage", launchers: { aim7m: "lau106", aim120c: "lau106" }, accepts: { aim7m: 1, aim120c: 1 } }),
   ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", launchers: { aim7m: "lau106", aim120c: "lau106" }, accepts: { aim7m: 1, aim120c: 1 } }),

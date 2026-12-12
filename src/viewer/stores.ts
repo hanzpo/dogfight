@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { fromModel, type Airframe, type BodyPoint } from "../sim/airframes";
 import { STORES, type StoreId } from "../sim/weapons/catalog";
 import { mountStack, placeStore } from "../sim/weapons/mounts";
+import { hardpoint, hardpointPosition } from "../sim/weapons/hardpoints";
 
 export interface ViewerStation {
   station: string;
@@ -132,6 +133,21 @@ export function mountStations(mesh: THREE.Object3D, frame: Airframe, models: Sto
       }
       const right = stack.top[0];
       parts.push({ station: entry.station, side: Math.abs(right) < 0.3 ? "centre" : right < 0 ? "left" : "right", group, stores });
+    }
+    const loaded = new Set(stations.map((entry) => entry.station));
+    for (const entry of stations) {
+      const host = hardpoint(frame.id, entry.station)?.host;
+      const pylon = host && hardpoint(frame.id, host)?.pylon;
+      if (!host || !pylon || loaded.has(host)) continue;
+      loaded.add(host);
+      const model = models.part("mounts", pylon);
+      if (!model) return undefined;
+      const top = hardpointPosition(frame.id, host);
+      model.position.copy(modelPoint(fromModel(frame, top)));
+      const group = new THREE.Group();
+      group.name = `station-${host}`;
+      group.add(model);
+      parts.push({ station: host, side: top[0] < 0 ? "left" : "right", group, stores: [] });
     }
     for (const part of parts) mesh.add(part.group);
     return parts;
