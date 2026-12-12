@@ -173,6 +173,7 @@ export function coefficients(
   heightAboveGroundM: number,
   aero: AeroSpec = AERO,
   spanM: number = GEOMETRY.wingSpanM,
+  sinkMps = 0,
 ): AeroCoefficients {
   const proximity = groundProximity(heightAboveGroundM,spanM);
   const attached = 1 - separation(alphaRad, aero.clMaxAlphaRad);
@@ -182,19 +183,38 @@ export function coefficients(
   const free = liftCoefficient(alphaRad,aero);
   const ground = aero.highLift?.ground;
   const deployed = ground ? aero.flapFraction ?? 0 : 0;
-  const liftFactor = 1 + .08 * (1-deployed) * proximity;
+  const liftFactor = 1 + lerp(.08,ground?.clGain ?? 0,deployed) * proximity;
   const liftIncrement = (ground?.clIncrement ?? 0) * proximity * deployed * attached;
-  const cl = (free * liftFactor + liftIncrement) * longitudinal;
+  let cl = (free * liftFactor + liftIncrement) * longitudinal;
   const induced = 1 - lerp(.30,ground?.inducedRelief ?? .30,deployed) * proximity;
   // Increased static margin near the surface gives a nose-down moment at
   // positive lift. The extra term fades out with attached longitudinal flow.
-  const groundCm = ground && deployed && proximity
-    ? -ground.marginChange * Math.max(0,free-ground.pivotCl) * Math.min(1,proximity/ground.referenceProximity)
+  const moment = ground?.moment;
+  let groundCm = moment && deployed && proximity
+    ? -moment.marginChange * Math.max(0,free-moment.pivotCl) * Math.min(1,proximity/moment.referenceProximity)
       * deployed * longitudinal * attached
     : 0;
   const pressureDrag = aero.cdBroadside * Math.sin(alphaRad) ** 2 * (1 - attached) * longitudinal;
   const sideslipDrag = 1.35 * (1 - longitudinal);
-  const cd = dragFromLiftCoefficient(cl, mach, aero, induced) + pressureDrag + sideslipDrag;
+  let polar = dragFromLiftCoefficient(cl,mach,aero,induced);
+  const dynamic = aero.dynamicGround;
+  if (dynamic && heightAboveGroundM < dynamic.contactHeightM + spanM && free > 0) {
+    // Measured increments already include the drag change from altered
+    // circulation. Blend the two complete polars to avoid counting it twice.
+    const descent = clamp(sinkMps/.3048,...dynamic.sinkFps);
+    const inverse = 1/(1+descent);
+    const fade = smooth(free/dynamic.referenceCl) * attached;
+    const clearance = clamp((heightAboveGroundM-dynamic.contactHeightM)/spanM,0,1);
+    const effect = (1-clearance)**3 * longitudinal;
+    const baseline = free * longitudinal;
+    const lift = dynamic.lift[0] + dynamic.lift[1]*inverse;
+    const drag = dynamic.drag[0] + dynamic.drag[1]*descent;
+    const pitch = lerp(dynamic.pitch[0],dynamic.pitch[1],aero.flapFraction ?? 0)*inverse;
+    cl = lerp(cl,baseline + effect*lift,fade);
+    polar = lerp(polar,dragFromLiftCoefficient(baseline,mach,aero) + effect*drag,fade);
+    groundCm = lerp(groundCm,effect*pitch,fade);
+  }
+  const cd = polar + pressureDrag + sideslipDrag;
   const cy = aero.cyBeta * Math.sin(betaRad) * Math.cos(betaRad);
   return { cl, cd, cy, groundCm, stalled: Math.abs(alphaRad) > aero.clMaxAlphaRad };
 }

@@ -301,6 +301,15 @@ The [CFD study, pp. 2–3](https://www.digitalcombatsimulator.com/upload/mediali
 informs the extra static margin. Its variation with height and lift is an
 estimate. Air starts solve the same force and moment balance as live flight.
 
+The F-15 uses [NASA landing tests, equations 10–13](https://ntrs.nasa.gov/api/citations/19950005778/downloads/19950005778.pdf#page=24).
+Lift, drag and pitch increments vary with vertical speed. The fitted
+increments use their nearest measured limits outside 0.7–6.5 ft/s of
+descent. Height decay and the transition to low lift are estimates.
+For the F-16, the increase is proportional to wing lift. The magnitude is
+estimated from [aircraft of similar aspect ratio](https://ntrs.nasa.gov/api/citations/19970026087/downloads/19970026087.pdf#page=15).
+The tests fly a rotation against the [10° liftoff curve](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=285)
+at three fuel loads and two power settings.
+
 ### Airbrakes
 
 Hold **B** or **Brake** to extend. The same input also applies the wheel

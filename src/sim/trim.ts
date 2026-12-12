@@ -10,6 +10,7 @@ import { trimFlcs } from "./flcs";
 import type { AircraftState } from "./types";
 
 interface AirborneConfiguration {
+  pathRad?: number;
   heightAboveGroundM?: number;
   gearFraction?: number;
   flapCommand?: number;
@@ -17,7 +18,6 @@ interface AirborneConfiguration {
 }
 
 interface InitialFlight extends AirborneConfiguration {
-  pathRad?: number;
   headingRad?: number;
 }
 
@@ -32,11 +32,12 @@ export function steadyFlight(
   const aero = configuredAero(flight.aero,config.gearFraction,extension);
   const area = geometry.wingAreaM2;
   const agl = config.heightAboveGroundM ?? Infinity;
+  const sinkMps = -speedMps * Math.sin(config.pathRad ?? 0);
   const extraDrag = qbar * (config.dragAreaM2 ?? 0);
   const alphaMax = Math.min(flcs.alphaLimitRad,aero.clMaxAlphaRad);
   const alphaMin = Math.max(-flcs.alphaLimitRad*flcs.negativeAlphaLimitFraction,-aero.clMaxAlphaRad);
   function forces(alpha: number, thrust: number) {
-    const { cl, cd, groundCm } = coefficients(alpha,0,mach,agl,aero,geometry.wingSpanM);
+    const { cl, cd, groundCm } = coefficients(alpha,0,mach,agl,aero,geometry.wingSpanM,sinkMps);
     return {
       groundCm,
       normal: qbar * area * cl + thrust * Math.sin(alpha),

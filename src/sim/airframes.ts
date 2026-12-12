@@ -460,7 +460,7 @@ const MIG29A: Airframe = {
         clIncrement:.15, inducedRelief:.60,
         // Approximate change from 9% to 26% static margin at half a
         // metre of tyre clearance in the MiG-29 CFD comparison.
-        marginChange:.17, pivotCl:.45, referenceProximity:.57,
+        moment:{marginChange:.17, pivotCl:.45, referenceProximity:.57},
       },
     },
   }),
@@ -611,6 +611,13 @@ const F15C: Airframe = {
   engine: engine(125_000, 202_000, 2.1e-5, 5.5e-5),
   aero: aero({
     rateTable:F15_LOW_SPEED_RATES,
+    // NASA F-15 flight tests, equations 10–13. The model CG is about
+    // 2.55 m high at main-wheel contact with 9° of pitch.
+    // https://ntrs.nasa.gov/api/citations/19950005778/downloads/19950005778.pdf#page=24
+    dynamicGround:{
+      contactHeightM:2.55, referenceCl:.65, sinkFps:[.7,6.5],
+      lift:[.02,.2], drag:[.035,-.005], pitch:[-.035,-.06],
+    },
     cmAlpha:-.57, cmQ:-9.1, cmPitchCommand:1.08,
     highLift:{
       travelRad:radians(30), strokeS:2, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(250),
@@ -681,7 +688,7 @@ const SU27S: Airframe = {
     highLift:{
       travelRad:radians(18), strokeS:2, fullThroughPa:17_014,
       clZero:.16, clAlpha:4.4, inducedK:.142, profileCd:.0026,
-      ground:{clIncrement:.15,inducedRelief:.30,marginChange:0,pivotCl:0,referenceProximity:1},
+      ground:{clIncrement:.15,inducedRelief:.30},
     },
     cmAlpha:-.095, cmQ:-8.2, cmPitchCommand:1.08,
     clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.55,

@@ -1,12 +1,12 @@
 import { Vector3 } from "three";
 import { expect, it } from "vitest";
-import { degrees, radians } from "../src/math";
+import { clamp, degrees, radians } from "../src/math";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { createAircraft } from "../src/sim/aircraft";
 import { alphaForLiftCoefficient, coefficients, configuredAero, flapTarget, liftCoefficient } from "../src/sim/aero";
 import { FLIGHT_DT } from "../src/sim/config";
-import { pressureAtKeas, SEA_LEVEL_DENSITY } from "../src/sim/atmosphere";
-import { stepAircraft } from "../src/sim/flight-model";
+import { atmosphere, pressureAtKeas, SEA_LEVEL_DENSITY } from "../src/sim/atmosphere";
+import { bodyAxes, stepAircraft } from "../src/sim/flight-model";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 import { PilotInput } from "../src/ui/input/pilot-input";
 import { flapLabel } from "../src/ui/flightInstruments";
@@ -145,4 +145,51 @@ it.each(AIRFRAME_IDS)("%s keeps keyboard flap selection independent of gear and 
   const deployed = configuredAero(frame.aero,0,takeoff);
   expect(liftCoefficient(0,deployed)).toBeGreaterThan(liftCoefficient(0,frame.aero));
   expect(flapTarget(frame.aero,1,2*flap.fullThroughPa)).toBeLessThan(1);
+});
+
+it("recovers the Eagle's measured sink-rate trends, with the same moments in trim and free flight", () => {
+  const frame = airframe("f15c");
+  const span = frame.geometry.wingSpanM;
+  for (const flaps of [0,1]) {
+    const aero = configuredAero(frame.aero,1,flaps);
+    const angle = radians(10);
+    const field = (h:number,sinkFps:number) => coefficients(angle,0,.22,h,aero,span,sinkFps*.3048);
+    const free = field(2*span,0);
+    // NASA F-15 dynamic ground effects, figure 11 and equations 10–13.
+    for (const [sink,lift,drag] of [[1,.12,.03],[4,.06,.015],[6.5,.04667,.0025]] as const) {
+      const contact = field(2.55,sink);
+      expect(contact.cl-free.cl).toBeCloseTo(lift,4);
+      expect(contact.cd-free.cd).toBeCloseTo(drag,5);
+      expect(contact.groundCm).toBeCloseTo((flaps ? -.06 : -.035)/(1+sink),6);
+    }
+    expect(field(2*span,6)).toEqual(free);
+    expect(field(2.55,12)).toEqual(field(2.55,6.5));
+    const jet = createAircraft({id:"sink",team:"blue",headingDeg:0,position:new Vector3(0,120,0)},"f15c");
+    const config = {gearFraction:1,flapCommand:flaps,heightAboveGroundM:4,pathRad:radians(-1)};
+    const trim = startInFlight(jet,flaps ? 78 : 88,config);
+    expect(trim.feasible).toBe(true);
+    stepAircraft(jet,FLIGHT_DT,{...config,weightOnWheels:false,groundHeightM:116});
+    expect(jet.angularVelocity.length()).toBeLessThan(1e-10);
+    expect(jet.acceleration.length()).toBeLessThan(1e-5);
+  }
+});
+
+it("rotates the F-16 near the 10° liftoff curve at different weights and power settings", () => {
+  // B2-2 chart speeds at the starting weights, rounded to a knot.
+  // This pilot uses the stick to aim for ten degrees. Wheel contact
+  // alone determines when the run ends.
+  for (const [fuel,knots] of [[20,134],[60,143],[100,153]] as const) for (const throttle of [.85,1]) {
+    const f = createFreeFlight("f16c",[],{preset:"clean",fuel});
+    const jet = f.aircraft[0]!;
+    const eas = () => jet.velocity.length()*3600/1852 * Math.sqrt(atmosphere(jet.position.y).densityKgM3/SEA_LEVEL_DENSITY);
+    const attitude = () => degrees(Math.asin(bodyAxes(jet.orientation).nose.y));
+    const rotateAt = knots - (throttle === 1 ? 15 : 10);
+    while (f.time < 32 && f.sortie.weightOnWheels && !f.finished) {
+      const pitch = eas() < rotateAt ? 0 : clamp(.12*(10-attitude())-.01*degrees(jet.angularVelocity.y),0,1);
+      stepSortie(f,{...jet.controls,throttle,pitch},{brake:false,gear:false});
+    }
+    expect(f.sortie.phase).toBe("flight");
+    expect(Math.abs(attitude()-10)).toBeLessThan(1);
+    expect(Math.abs(eas()-knots)).toBeLessThan(3);
+  }
 });

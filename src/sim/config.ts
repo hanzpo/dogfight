@@ -281,11 +281,14 @@ export interface HighLiftSpec {
   readonly clAlpha: number;
   readonly inducedK?: number;
   readonly ground?: {
-    readonly clIncrement: number;
+    readonly clIncrement?: number;
+    readonly clGain?: number;
     readonly inducedRelief: number;
-    readonly marginChange: number;
-    readonly pivotCl: number;
-    readonly referenceProximity: number;
+    readonly moment?: {
+      readonly marginChange: number;
+      readonly pivotCl: number;
+      readonly referenceProximity: number;
+    };
   };
 }
 
@@ -296,7 +299,18 @@ export interface RollResponse {
   readonly rows: readonly (readonly [mach:number, lowAltitude:number, highAltitude:number])[];
   readonly fadeRad: readonly [start:number, end:number, retention:number];
 }
+/** Fitted landing increments relative to free flight. The independent
+ * variable in the flight-test curves is sink rate in feet per second. */
+export interface DynamicGround {
+  readonly contactHeightM: number;
+  readonly referenceCl: number;
+  readonly sinkFps: readonly [number,number];
+  readonly lift: readonly [base:number, gain:number];
+  readonly drag: readonly [base:number, slope:number];
+  readonly pitch: readonly [retracted:number, extended:number];
+}
 export type AeroSpec = Numbers<typeof AERO> & {
+  readonly dynamicGround?: DynamicGround;
   /** Optional point between zero incidence and peak lift. The change in
    * CL mirrors about clZero, with the same per-radian slope on both sides. */
   readonly liftKnot?: { readonly alphaRad: number; readonly deltaCl: number; readonly slope: number };
@@ -343,6 +357,9 @@ export const F16_FLIGHT: FlightSpec = {
     highLift: {
       travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(370),
       clZero:.205, clAlpha:3.54, profileCd:.0031,
+      // Dynamic lift increment estimated from similar aspect ratios
+      // in NASA TM-4799, figure 8. At h/b=.30 this adds 7.84% lift.
+      ground:{clGain:.16,inducedRelief:.30},
     },
   },
   surfaces: { ...SURFACES, differentialTailRad:radians(5.375) },
