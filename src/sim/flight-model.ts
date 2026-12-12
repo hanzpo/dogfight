@@ -3,7 +3,7 @@ import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep }
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
 import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients, rollAtFlow } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
-import { airData, incidenceHoldRate, incidenceRate, relativeFlow, windForce } from "./air-data";
+import { airData, incidenceHoldRate, incidenceRate, liftAxisLoad, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
@@ -148,7 +148,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       r,
       trueAirspeedMps: speed,
       dynamicPressurePa: qbar,
-      loadFactor: aircraft.loadFactor,
+      loadFactor: liftAxisLoad(aircraft.aoaRad,aircraft.acceleration,axes),
       massKg: aircraft.massKg,
       pitchCouplingNm: pitchCouplingMoment(p,r,tensor),
       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),

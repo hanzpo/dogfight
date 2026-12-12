@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { Euler, Quaternion, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { aeroAtFlow, alphaForLiftCoefficient, coefficients, liftCoefficient, momentCoefficients } from "../src/sim/aero";
-import { airData, incidenceHoldRate, incidenceRate, relativeFlow } from "../src/sim/air-data";
+import { airData, incidenceHoldRate, incidenceRate, liftAxisLoad, relativeFlow, windForce } from "../src/sim/air-data";
 import { aeroRatesToRotationVector, bodyAxes, inertia } from "../src/sim/rigid-body";
 import { radians } from "../src/math";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
@@ -146,6 +146,16 @@ it("matches the incidence rate measured by rotating a slipping aircraft in stead
   const observed = (angle(h)-angle(-h))/(2*h);
   const flow = relativeFlow(velocity,axes,wind);
   expect(rates.y-incidenceHoldRate(flow,acceleration,axes,rates)).toBeCloseTo(observed,8);
+});
+
+it("projects thrust and lift into the command axis while rejecting drag, side force and gravity", () => {
+  const axes = bodyAxes(new Quaternion().setFromEuler(new Euler(.3,-.8,1.9)));
+  for (const alpha of [-.5,0,.3,1]) for (const beta of [-.4,0,.2]) {
+    const acceleration = windForce(axes,alpha,beta,2.1,.4,-.28)
+      .addScaledVector(axes.nose,.73).multiplyScalar(GRAVITY_MPS2);
+    acceleration.y -= GRAVITY_MPS2;
+    expect(liftAxisLoad(alpha,acceleration,axes)).toBeCloseTo(2.1+.73*Math.sin(alpha),12);
+  }
 });
 
 it("separates steady pitching from changing incidence in the Su-27", () => {

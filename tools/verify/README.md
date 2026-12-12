@@ -132,6 +132,10 @@ exercise that implementation.
 - [Control law tests](../../test/control-laws.test.ts) check actuator
   reversals, anti-windup, the pitch schedule at 16 pressure-to-weight
   ratios, and the actual pitch rate at 50 m/s after 60 simulation steps.
+  The load loop uses specific force projected onto the lift axis. This
+  includes the normal component of thrust. Drag and lateral force drop
+  out of this projection. Body-axis load remains the cockpit and structural
+  reading. A balanced level trim must leave the load integrator stationary.
   The low-speed trim check measures drift for four seconds, then checks
   the response to forward stick on every aircraft. The liftoff check
   measures the first 100 ms of pitch response to a sustained light pull
