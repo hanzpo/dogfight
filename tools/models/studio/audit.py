@@ -1,5 +1,5 @@
 """Check the editable aircraft meshes in Blender. Use --views to also render drawing overlays."""
-from math import radians
+from math import fsum, radians
 from pathlib import Path
 import sys
 
@@ -371,6 +371,14 @@ def audit(obj, parts):
             indices = {v: i for i, v in enumerate(connected)}
             vertices = [obj.matrix_world @ v.co for v in indices]
             triangles = [[indices[v] for v in f.verts] for f in faces]
+            # Consistently inward normals pass both edge and corner tests but
+            # bake the shell's interior occlusion onto the visible surface.
+            # A single object can contain several independently wound shells.
+            if all(e.is_manifold for f in faces for e in f.edges):
+                points = [v - vertices[0] for v in vertices]
+                volume6 = fsum(points[i].dot(points[j].cross(points[k])) for i, j, k in triangles)
+                if not volume6 > 0:
+                    raise ValueError(f"{obj.name} face {root.index} belongs to an inverted or flat shell")
             parts.append(Shell(obj, root.index, vertices, triangles))
         return len(mesh.faces)
     finally:

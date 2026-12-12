@@ -12,6 +12,8 @@ Each aircraft’s default paint is packed into the file.
 Run from the repository root. These commands use Blender 5 in background mode.
 The audit triangulates an inspection copy and checks for degenerate faces, bad
 edges, inconsistent winding and intersections within each connected component.
+Every closed shell must have positive signed volume. This catches whole
+panels facing inward even when every adjacent pair of triangles agrees.
 Before welding, it checks every render triangle for collapsed bevels and verifies
 that each corner normal lies within 60° of the geometric normal. A separate
 [test](../../test/aircraft-normals.test.ts) checks the same angle bound on the
@@ -109,6 +111,11 @@ Hungarian Gripen 30 carries an interpretation of the
 The [Hungarian Air Force photos](https://honvedelem.hu/hirek/magyar-puma-a-tigrisek-kozt.html)
 show its use at NATO Tiger Meet. The motto reads in English on the port
 side and in Hungarian on the starboard side.
+
+The Aegean Mirage carries [Greek markings for 217](https://www.airhistory.net/photo/187848/217)
+on the French 2000C mesh. Compare the [port side](https://www.blogbeforeflight.net/2018/03/hellenic-air-force-mirage-2000.html)
+and the [upper pattern](https://www.avionslegendaires.net/2023/09/actu/lelegance-et-la-finesse-du-mirage-2000/)
+for the lettering, wing roundels and pale grey patches.
 
 ### Drawing comparisons
 
