@@ -267,16 +267,14 @@ const EAGLE = {
   ixz: -1_000 * SLUG_FT2_TO_KG_M2,
 };
 
-/**
- * The F/A-18 High Alpha Research Vehicle's measured inertia, from NASA
- * TP-1998-208464, at its 1,111.6 slug (16,223 kg).
- */
-const HORNET_HARV = {
-  massKg: 1_111.6 * 14.593_9,
-  ixx: 22_632 * SLUG_FT2_TO_KG_M2,
-  iyy: 174_246.3 * SLUG_FT2_TO_KG_M2,
-  izz: 189_336.4 * SLUG_FT2_TO_KG_M2,
-  ixz: 2_131.8 * SLUG_FT2_TO_KG_M2,
+// NASA TP-1999-206573, table 3. Unmodified aircraft at 60% fuel.
+// https://ntrs.nasa.gov/api/citations/19990019364/downloads/19990019364.pdf#page=17
+const HORNET = {
+  massKg: 31_980 * .45359237,
+  ixx: 22_040 * SLUG_FT2_TO_KG_M2,
+  iyy: 124_554 * SLUG_FT2_TO_KG_M2,
+  izz: 139_382 * SLUG_FT2_TO_KG_M2,
+  ixz: -2_039 * SLUG_FT2_TO_KG_M2,
 };
 
 // NASA TM X-3556, table II, airplane loading 1 (55% fuel). The
@@ -372,8 +370,17 @@ const FA18C: Airframe = {
   id: "fa18c",
   name: "F/A-18C",
   role: "Slow-speed knife fighter",
-  geometry: geometry(37.16, 11.43, 17.07, 3.51),
-  mass: massProperties(10_400, 4_900, 0.55, HORNET_HARV),
+  geometry: { ...geometry(37.16, 11.43, 17.07, 3.51), referenceSpanM:37.4 * .3048 },
+  // NASA TM-110216 table 2.3. Use only changes with fuel from the
+  // modified vehicle. Extend the light-to-heavy slope above 8,004 lb.
+  // https://ntrs.nasa.gov/api/citations/19960027892/downloads/19960027892.pdf#page=19
+  mass: massProperties(10_400, 4_900, .55, HORNET, {
+    referenceFill: .6,
+    segments: [
+      [2_002.7/10_800, .776, 1.571, 2.111, -.113],
+      [1, .386, 3.433, 3.576, -.231],
+    ],
+  }),
   engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5),
   aero: aero({
     rateTable:FA18_LOW_SPEED_RATES,
@@ -382,7 +389,15 @@ const FA18C: Airframe = {
     cd0: 0.0235, waveDragPeak: 0.045, inducedK: inducedK(11.43, 37.16, 0.7),
     alphaDepartureRad: radians(55), betaDepartureRad: radians(26),
   }),
-  surfaces: SURFACES,
+  // NASA TM-107601, table 8.7. Symmetric roll uses the smaller
+  // aileron stop. The remaining downward travel is for flap deflection.
+  // https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87
+  surfaces: {
+    elevatorMaxRad:radians(24), elevatorDownRad:radians(10.5),
+    aileronMaxRad:radians(25), rudderMaxRad:radians(30),
+    elevatorRateRadS:radians(40), aileronRateRadS:radians(100), rudderRateRadS:radians(61),
+    actuatorLag:{ pitch:1/30, roll:1/48, yaw:1/40 },
+  },
   flcs: flcs(7.5, 35, 240, {
     slowTrimAlphaRad:radians(14), approachRollFraction:.42, approachPitchGain:.7, loadedRollReduction:.43,
     alphaTrackingGain:3.2, pitchRateGain:.33, yawDamperGain:.95, sideslipGain:2.8,

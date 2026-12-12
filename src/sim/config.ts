@@ -251,6 +251,8 @@ export interface RateTable {
 }
 export type AeroSpec = Numbers<typeof AERO> & { readonly rateTable?: RateTable };
 export type SurfaceSpec = Numbers<typeof SURFACES> & {
+  /** Small-signal time constants in seconds, before reaching the slew limit. */
+  readonly actuatorLag?: { readonly pitch: number; readonly roll: number; readonly yaw: number };
   /** Differential roll travel of one tail half at full aileron. */
   readonly differentialTailRad?: number;
   /** Positive magnitude of the nose-down stop for an asymmetric tail. */

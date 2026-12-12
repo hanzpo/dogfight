@@ -37,6 +37,18 @@ it("anchors F-15 inertia at half fuel and changes each axis at the tank breakpoi
   expect(at(1.1)).toEqual(at(1));
 });
 
+it("uses the unmodified Hornet at 60% fuel with its signed roll-yaw coupling", () => {
+  const mass = airframe("fa18c").mass;
+  const fuel = .6*mass.internalFuelKg;
+  const t = inertia(fuel,mass);
+  const k = 1.355818 * (mass.emptyKg + fuel) / (31_980 * .45359237);
+  expect(t.ixx).toBeCloseTo(22_040*k,7);
+  expect(t.iyy).toBeCloseTo(124_554*k,7);
+  expect(t.izz).toBeCloseTo(139_382*k,7);
+  expect(t.ixz).toBeCloseTo(-2_039*k,7);
+  expect(inverseInertia(t,new Vector3(1,0,0)).z).toBeLessThan(0);
+});
+
 it("stretching the inertia tensor agrees with moving each point mass", () => {
   // Opposite pairs about the CG and their mirror images across the xz plane.
   const points = [[2, 1, -3], [4, 3, 1], [0, 5, 2]] as const;

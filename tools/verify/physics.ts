@@ -323,6 +323,15 @@ prove("The reduced-authority stick response is strictly increasing and reaches e
         (= (n knee) (* knee (d knee))) (= (n k) (d k))
         (< (* (n x) (d y)) (* (n y) (d x))))`);
 
+// Over a lag interval of duration u*tau, its remaining gap is at
+// most rate*tau. Assume the analytic bound 0 <= 1-exp(-u) <= min(u,1).
+prove("A surface can change from rate limiting to lag inside one step", "gap rate slew tau u gain", `
+  (assert (and (> rate 0) (>= slew 0) (> tau 0) (>= u 0) (<= 0 gain 1) (<= gain u)))
+  (define-fun left () Real (- gap (* rate slew)))
+  (assert (<= 0 left (* rate tau)))
+  (define-fun travel () Real (+ (* rate slew) (* left gain)))`,
+  "(and (<= 0 travel gap) (<= travel (* rate (+ slew (* u tau)))))");
+
 prove("A surface update respects rate and travel, and never overshoots the demand", "a b r dt", `
   (assert (and (<= (- 1) a 1) (<= (- 1) b 1) (>= r 0) (>= dt 0)))
   (define-fun step () Real (* r dt))

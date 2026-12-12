@@ -135,6 +135,7 @@ it.each(AIRFRAME_IDS)("%s actuator rates hold at every command reversal", id => 
       const limit = Math.max(-1,Math.min(v,1));
       const lower = -(s.elevatorDownRad ?? s.elevatorMaxRad)/s.elevatorMaxRad;
       const target = {pitch:Math.max(lower,limit),roll:limit,yaw:limit};
+      const start = {...state};
       for (let i = 0; i < 1/dt; i++) {
         const prev = {...state};
         stepActuators(state,{pitch:v,roll:v,yaw:v},dt,s);
@@ -148,9 +149,31 @@ it.each(AIRFRAME_IDS)("%s actuator rates hold at every command reversal", id => 
           assert(Math.abs(state[key]) <= 1);
         }
       }
-      expect(state).toEqual(target);
+      if (!s.actuatorLag) {
+        expect(state).toEqual(target);
+        continue;
+      }
+      // A held command must give the same response in one step as in
+      // 60, 120 or 240 steps, including the switch from slew to lag.
+      stepActuators(start,target,1,s);
+      for (const key of ["pitch","roll","yaw"] as const) {
+        expect(state[key]).toBeCloseTo(start[key],12);
+      }
     }
   }
+});
+
+it("matches the Hornet small-signal response and the transition out of rate limiting", () => {
+  const s = airframe("fa18c").surfaces;
+  const small = {pitch:0,roll:0,yaw:0};
+  stepActuators(small,{pitch:.01,roll:-.01,yaw:.01},.03,s);
+  expect(small.pitch).toBeCloseTo(.01*(1-Math.exp(-30*.03)),12);
+  expect(small.roll).toBeCloseTo(-.01*(1-Math.exp(-48*.03)),12);
+  expect(small.yaw).toBeCloseTo(.01*(1-Math.exp(-40*.03)),12);
+  // 24 degrees at 40 deg/s, then one time constant of exponential settling.
+  const large = {pitch:0,roll:0,yaw:0};
+  stepActuators(large,{pitch:1,roll:0,yaw:0},.6,s);
+  expect(large.pitch * 24).toBeCloseTo(24 - 40/30/Math.E,12);
 });
 
 it("separates flight control memory from physical travel and schedules approach roll continuously", () => {

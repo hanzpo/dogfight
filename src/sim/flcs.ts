@@ -276,13 +276,32 @@ export function controlLaws(
   return {pitch,roll,yaw};
 }
 
+/**
+ * Exact step with a held demand. Far from the target the actuator slews
+ * at its rate limit. Once the remaining error is rate × tau it follows
+ * a first-order response, even if the transition falls within this step.
+ */
+function actuate(value: number, target: number, rate: number, dt: number, tau = 0) {
+  if (dt === 0 || rate === 0 || value === target) return value;
+  if (tau === 0) return moveToward(value,target,rate*dt);
+  const error = target - value;
+  const lineTime = Math.max(0, Math.abs(error)/rate - tau);
+  if (lineTime >= dt) return moveToward(value,target,rate*dt);
+  const remaining = Math.min(Math.abs(error), rate*tau);
+  return target - Math.sign(error)*remaining*Math.exp(-(dt-lineTime)/tau);
+}
+
 /** Every control architecture drives the same rate- and travel-limited actuators. */
 export function stepActuators(
   state: SurfaceCommands, wanted: SurfaceCommands, dt: number, surfaces: FlightSpec["surfaces"],
 ) {
-  state.pitch = moveToward(state.pitch,clamp(wanted.pitch,pitchMinimum(surfaces),1),surfaces.elevatorRateRadS/surfaces.elevatorMaxRad*dt);
-  state.roll = moveToward(state.roll,clamp(wanted.roll,-1,1),surfaces.aileronRateRadS/surfaces.aileronMaxRad*dt);
-  state.yaw = moveToward(state.yaw,clamp(wanted.yaw,-1,1),surfaces.rudderRateRadS/surfaces.rudderMaxRad*dt);
+  const { actuatorLag } = surfaces;
+  state.pitch = actuate(state.pitch,clamp(wanted.pitch,pitchMinimum(surfaces),1),
+    surfaces.elevatorRateRadS/surfaces.elevatorMaxRad,dt,actuatorLag?.pitch);
+  state.roll = actuate(state.roll,clamp(wanted.roll,-1,1),
+    surfaces.aileronRateRadS/surfaces.aileronMaxRad,dt,actuatorLag?.roll);
+  state.yaw = actuate(state.yaw,clamp(wanted.yaw,-1,1),
+    surfaces.rudderRateRadS/surfaces.rudderMaxRad,dt,actuatorLag?.yaw);
 }
 
 export function stepFlcs(state: FlcsState, input: FlcsInputs, dt: number, flight: FlightSpec = F16_FLIGHT): FlcsState {

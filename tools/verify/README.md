@@ -59,7 +59,10 @@ or missing executable fails the check.
 
 - The reduced-authority pitch schedule increases all the way to the
   stick stop. An actuator moving toward a bounded demand cannot overshoot
-  or exceed its travel or rate limit in one time step. A separate proof
+  or exceed its travel or rate limit in one time step. The combined
+  slew and lag check assumes the bound 0 ≤ 1 − exp(−u) ≤ min(u,1) for
+  nonnegative elapsed time in units of the actuator time constant.
+  A separate proof
   checks monotonic travel about the trim point between unequal stops
   when the mechanical channel has no damper or servo input.
 - Both attached-flow lift branches have positive slope inside their

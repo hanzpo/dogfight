@@ -203,6 +203,14 @@ fuel in the wings. The control travel and pitch servo authority follow
 The slew rates are estimates from the
 [modified ACTIVE simulation, table 2](https://repository.gatech.edu/bitstreams/66d4e4c7-28ea-45c5-a0be-7f425553bea0/download#page=76).
 
+The F/A-18 uses the [unmodified research aircraft at 60% fuel](https://ntrs.nasa.gov/api/citations/19990019364/downloads/19990019364.pdf#page=17).
+Changes with fuel come from the [modified aircraft, table 2.3](https://ntrs.nasa.gov/api/citations/19960027892/downloads/19960027892.pdf#page=19),
+extrapolated above the heaviest test case. Small control movements
+follow the [simulator actuator time constants, table 8.7](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87).
+Larger movements slew at their individual rate limits until the
+first-order response takes over. The ailerons use the smaller travel
+limit in both directions for differential roll control.
+
 See the [verification guide](tools/verify/README.md) for the numerical checks.
 
 ### Flight control systems
