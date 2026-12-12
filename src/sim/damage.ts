@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { F16_CG, GEOMETRY, type GeometrySpec } from "./config";
 import type { AircraftState, DamageState, MatchState, SimEvent, Subsystem } from "./types";
 import { clamp } from "../math";
-import { failWing } from "./weapons/inventory";
+import { failWing, syncMissiles } from "./weapons/inventory";
 
 export interface HitVolume {
   subsystem: Subsystem;
@@ -172,7 +172,8 @@ export function breakSystems(jet: AircraftState, subsystem: Subsystem, severity:
   } else if (subsystem === "cockpit") {
     if (d.hudFailedAt === undefined && fails(SYSTEM_FAILURE.hud)) d.hudFailedAt = time;
   } else if (subsystem === "left-wing" || subsystem === "right-wing") {
-    if (jet.stores.inventory && fails(SYSTEM_FAILURE.stores)) failWing(jet.stores.inventory, subsystem === "left-wing" ? "left" : "right");
+    if (jet.stores.inventory && fails(SYSTEM_FAILURE.stores) &&
+        failWing(jet.stores.inventory, subsystem === "left-wing" ? "left" : "right")) syncMissiles(jet.stores);
   }
 }
 
