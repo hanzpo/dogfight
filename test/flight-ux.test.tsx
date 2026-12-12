@@ -220,9 +220,9 @@ describe("quiet cockpit",()=>{
     s.brake=true;
     expect(configuration(s)).toEqual({gear:"",brake:"BRK"});
     s.phase="flight";
-    s.airbrakeTicks=20;
     s.brake=false;
-    expect(configuration(s)).toEqual({gear:"GEAR",brake:"SPD BRK"});
+    expect(configuration(s,20)).toEqual({gear:"GEAR",brake:"SPD BRK"});
+    expect(configuration(undefined,20)).toEqual({gear:"",brake:"SPD BRK"});
     for (let i=1;i<GEAR_TICKS;i++) {
       s.gearTicks=i;
       for (const gearDown of [true,false]) {
@@ -230,7 +230,7 @@ describe("quiet cockpit",()=>{
         expect(configuration(s).gear).toBe(gearDown ? "GEAR EXT" : "GEAR RET");
       }
     }
-    s.gearTicks=s.airbrakeTicks=0;
+    s.gearTicks=0;
     expect(configuration(s)).toEqual({gear:"",brake:""});
   });
   it("warns on a low inbound gear-up pass and suppresses it on departure",()=>{

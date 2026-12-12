@@ -6,6 +6,7 @@ import { contextFromState, resolveTactical } from "../src/agents/autopilot";
 import { OnlineClient } from "../src/net/client";
 import type { ClientMessage, Seat, ServerMessage } from "../src/net/protocol";
 import { MatchRoom, type Connection } from "../src/net/room";
+import { AIRBRAKE_TICKS } from "../src/sim/config";
 import { Random } from "../src/sim/random";
 import type { ControlInput, MatchState } from "../src/sim/types";
 
@@ -83,6 +84,24 @@ function own(state: MatchState | undefined, seat: Seat) {
 }
 
 describe("an online match", () => {
+  it("keeps a held airbrake on the right aircraft through prediction and reconciliation", () => {
+    const net = new Network();
+    const room = new MatchRoom("BRAKE");
+    const a = player(room,net,"Alpha",40,10);
+    const b = player(room,net,"Bravo",60,15);
+    toFlying(net,room,a,b);
+    for (const airbrake of [true,false]) {
+      run(net,room,2000,() => {
+        a.frame(net.now,{...LEVEL,airbrake});
+        b.frame(net.now,LEVEL);
+      });
+      for (const peer of [a,b]) {
+        expect(own(peer.state,"blue-1")!.airbrakeTicks).toBe(airbrake ? AIRBRAKE_TICKS : 0);
+        expect(own(peer.state,"red-1")!.airbrakeTicks).toBe(0);
+      }
+    }
+  });
+
   it("fills two seats, counts down when both are ready, and starts the same fight for both", () => {
     const net = new Network();
     const room = new MatchRoom("TEST1");

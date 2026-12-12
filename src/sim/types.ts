@@ -13,6 +13,8 @@ export interface ControlInput {
   roll: number;
   yaw: number;
   throttle: number;
+  /** Hold to extend the aerodynamic brake, release to retract it. */
+  airbrake?: boolean;
   fire: boolean;
   /** Missile pickle. It launches on the press, not while held. */
   missile?: boolean;
@@ -91,6 +93,8 @@ export interface AircraftState extends RigidBody {
    */
   commandedControls: ControlInput;
   flcs: FlcsState;
+  /** Actual actuator travel from 0 to AIRBRAKE_TICKS. */
+  airbrakeTicks: number;
   engine: EngineState;
   massKg: number;
   aoaRad: number;

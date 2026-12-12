@@ -105,6 +105,7 @@ export function snapshotFromMatch(
       disabled: !aircraft.alive && aircraft.damage.pilotIncapacitated ? aircraft : undefined,
       velocity: aircraft.velocity.toArray(),
       angularVelocity: aircraft.angularVelocity.toArray(),
+      airbrakeTicks: aircraft.airbrakeTicks,
       surfaces: { pitch: aircraft.flcs.pitch, roll: aircraft.flcs.roll, yaw: aircraft.flcs.yaw },
       rails: railsLoaded(aircraft.stores.missileStations, aircraft.stores.missiles),
       stations: viewerStations(state.sortie && aircraft.id === state.aircraft[0]?.id ? state.sortie.stores.inventory : aircraft.stores.inventory),
@@ -670,7 +671,7 @@ export class DogfightViewer {
       if (!mesh) continue;
       // Keep the previous model and its exhaust paired while the next model loads.
       if (mesh.userData["airframe"] !== airframe(aircraft.airframe).id) continue;
-      this.speedbrakes.get(mesh)?.(snapshot.sortie?.airbrakeTicks ?? 0);
+      this.speedbrakes.get(mesh)?.(aircraft.airbrakeTicks ?? 0);
       this.surfaces.get(mesh)?.(aircraft.surfaces);
       mesh.position.fromArray(aircraft.position);
       mesh.quaternion.fromArray(aircraft.orientation);

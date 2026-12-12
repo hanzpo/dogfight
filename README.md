@@ -351,7 +351,8 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Cockpit / Chase | F1 / F2 |
 | Show or hide instruments | H |
 | Free flight map or mission chart | N |
-| Gear / brake | G / B |
+| Hold airbrake | B |
+| Landing gear in free flight and missions | G |
 | Primary action | Left click or Space |
 | Cycle / select directly | T / 1, 2, 3 |
 | Quick secondary in a duel / flares | X / C |
@@ -463,7 +464,7 @@ objective stops producing new particles. Existing ones finish their paths.
 | Cycle available stations and gun | T | ↻ | D-pad right |
 | Gun / left / right | 1 / 2 / 3 | ↻ | D-pad right |
 | Use selected action | Left click or Space | Fire | RB |
-| Brake | B | Brake | X |
+| Hold wheel brake / airbrake | B | Brake | X |
 
 The mission uses the same six-degree-of-freedom flight model as duels.
 The runway adds wheel contact, suspension, tyre friction and braking.

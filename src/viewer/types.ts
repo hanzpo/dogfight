@@ -20,6 +20,7 @@ export interface ViewerAircraft {
   velocity?: [number, number, number];
   angularVelocity?: [number, number, number];
   surfaces?: SurfacePosition;
+  airbrakeTicks?: number;
   /** One entry for each fitted mount. False means it is now empty. */
   rails?: boolean[];
   /** What hangs on each loaded station; replaces the rails when given. */

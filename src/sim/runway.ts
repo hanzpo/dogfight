@@ -3,7 +3,7 @@ import { FLIGHT_HZ as SORTIE_HZ } from "./config";
 
 export { SORTIE_HZ };
 export const GEAR_TICKS = Math.round(1.7 * SORTIE_HZ);
-export const AIRBRAKE_TICKS = Math.round(.85 * SORTIE_HZ);
+export { AIRBRAKE_TICKS } from "./config";
 export type Phase = "departure" | "flight" | "rollout";
 export interface Gear {
   gearDown: boolean;

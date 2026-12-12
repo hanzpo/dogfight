@@ -595,6 +595,7 @@ export class PilotInput {
       roll: clamp(roll, -1, 1),
       yaw: clamp(yaw, -1, 1),
       throttle: this.throttle,
+      airbrake: this.brakePressed(pad),
       fire,
       missile,
       flare,

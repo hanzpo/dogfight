@@ -173,7 +173,7 @@ it.each(AIRFRAME_IDS)("%s can reject a takeoff on keyboard and taxi in either di
     }
     expect(cut).toBeGreaterThan(0);
     expect(state.sortie.phase).toBe("departure");
-    expect(state.sortie.airbrakeTicks).toBe(AIRBRAKE_TICKS);
+    expect(state.aircraft[0]!.airbrakeTicks).toBe(AIRBRAKE_TICKS);
     expect(state.finished).toBe(false);
     expect(jet.velocity.length()).toBeLessThan(.01);
     const drift = jet.position.x-BASE.x;

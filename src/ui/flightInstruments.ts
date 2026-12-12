@@ -18,12 +18,14 @@ export function alphaLabel(jet: Pick<AircraftState, "velocity" | "aoaRad">, pref
 
 /** Idle configuration needs no annunciation. Gear travel, braking and a missing
  * undercarriage on short final do. Independent of the camera and input device. */
-export function configuration(s: Sortie) {
+export function configuration(s: Sortie | undefined, airbrakeTicks = 0) {
+  const airbrake = airbrakeTicks > 0 ? "SPD BRK" : "";
+  if (!s) return {gear:"", brake:airbrake};
   const flight = s.phase === "flight";
   const gear = s.gearTicks > 0 && s.gearTicks < GEAR_TICKS
     ? s.gearDown ? "GEAR EXT" : "GEAR RET"
     : flight && s.gearTicks === GEAR_TICKS ? "GEAR" : "";
-  const brake = flight ? s.airbrakeTicks > 0 ? "SPD BRK" : "" : s.brake ? "BRK" : "";
+  const brake = flight ? airbrake : s.brake ? "BRK" : "";
   return {gear, brake};
 }
 

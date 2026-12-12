@@ -21,6 +21,8 @@ export interface ReplayAircraftFrame {
   v: [number, number, number];
   /** Actual pitch, roll and yaw actuator positions. Older files omit them. */
   u?: [number, number, number];
+  /** Speedbrake travel. Omitted when closed and on older tracks. */
+  brake?: number;
   ammo: number;
   health: number;
   d?: Condition;
@@ -113,6 +115,7 @@ export class ReplayRecorder {
         q: round(aircraft.orientation.toArray() as [number, number, number, number], 5),
         v: round(aircraft.velocity.toArray() as [number, number, number], 1),
         u: round<[number, number, number]>([aircraft.flcs.pitch, aircraft.flcs.roll, aircraft.flcs.yaw], 3),
+        ...(aircraft.airbrakeTicks ? {brake:aircraft.airbrakeTicks} : {}),
         ammo: aircraft.ammo,
         health: Number(aircraft.damage.integrity.toFixed(3)),
         alive: aircraft.alive,

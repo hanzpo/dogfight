@@ -51,6 +51,7 @@ export type ServerMessage =
   | { type: "error"; message: string };
 
 const controls = z.object({
+  airbrake: z.boolean().optional(),
   pitch: z.number().finite(),
   roll: z.number().finite(),
   yaw: z.number().finite(),

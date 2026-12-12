@@ -40,11 +40,11 @@ export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }
   if (sortie) {
     essential(freeFlight ? "Flight map · place targets" : "Mission map", touch ? "Map" : pad ? "D-pad ←" : key("map"));
     essential("Landing gear", touch ? "Gear" : pad ? "Y" : key("gear"));
-    add("Air / wheel brake", touch ? "Brake" : pad ? "X" : key("brake"));
   } else if (airStores(weapons)) {
     add("Quick missile", touch ? "Missile" : pad ? "LB" : key("secondary"));
     add("Flares", touch ? "Flares" : pad ? "B" : key("flare"));
   }
+  add(sortie ? "Hold air / wheel brake" : "Hold airbrake", touch ? "Brake" : pad ? "X" : key("brake"));
   if (sortie || (airStores(weapons) && !touch)) {
     essential("Next weapon", touch ? "↻" : pad ? "D-pad →" : key("cycle"));
     if (!touch && !pad) {

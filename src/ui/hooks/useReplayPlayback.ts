@@ -2,7 +2,7 @@ import { airStores } from "../../sim/loadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Quaternion, Vector3 } from "three";
 import { atmosphere } from "../../sim/atmosphere";
-import { MISSILE } from "../../sim/config";
+import { AIRBRAKE_TICKS, MISSILE } from "../../sim/config";
 import { airframe } from "../../sim/airframes";
 import { readCondition } from "../../sim/damage";
 import { createFlcsState } from "../../sim/flcs";
@@ -10,7 +10,7 @@ import { heightAboveGround } from "../../sim/terrain";
 import { SEEKER_TONES, type ReplayFile, type ReplayFrame } from "../../sim/replay";
 import type { AircraftState, FlareState, MatchState, MissileState } from "../../sim/types";
 import { burstsFrom, railsLoaded, type ViewerSnapshot } from "../../viewer";
-import { radians } from "../../math";
+import { clamp, lerp, radians } from "../../math";
 
 const UI_REFRESH_MS = 100;
 
@@ -91,6 +91,7 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
         team: aircraft.id.startsWith("red") ? ("red" as const) : ("blue" as const),
         airframe: frame.id,
         position: lerp3(aircraft.p, later.p, blend),
+        airbrakeTicks: brakeAt(aircraft.brake,later.brake,blend),
         surfaces: surfacesAt(aircraft.u, later.u, blend),
         orientation: slerpish(aircraft.q, later.q, blend),
         alive: aircraft.alive,
@@ -195,6 +196,7 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
         angularVelocity: new Vector3(),
         controls: { pitch: 0, roll: 0, yaw: 0, throttle, fire: false },
         commandedControls: { pitch: 0, roll: 0, yaw: 0, throttle, fire: false },
+        airbrakeTicks: brakeAt(frame.brake,later.brake,blend),
         flcs: { ...createFlcsState(), ...surfacesAt(frame.u, later.u, blend), limiterActive: limiter === 1, departed: departed === 1 },
         engine: {
           power: throttle,
@@ -234,6 +236,12 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
 }
 
 type Actuators = [number, number, number];
+function brakeAt(from: number | undefined, to: number | undefined, blend: number) {
+  const travel = (ticks: unknown) =>
+    typeof ticks === "number" && Number.isFinite(ticks) ? clamp(ticks,0,AIRBRAKE_TICKS) : 0;
+  return lerp(travel(from),travel(to),blend);
+}
+
 function surfacesAt(current: Actuators | undefined, next: Actuators | undefined, blend: number) {
   if (!current) return;
   const [pitch, roll, yaw] = lerp3(current, next ?? current, blend);

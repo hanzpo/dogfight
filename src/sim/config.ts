@@ -4,6 +4,7 @@ import { F16_LOW_SPEED_RATES } from "./f16-rates";
 
 export const FLIGHT_HZ = 120;
 export const FLIGHT_DT = 1 / FLIGHT_HZ;
+export const AIRBRAKE_TICKS = Math.round(.85 * FLIGHT_HZ);
 
 export const GEOMETRY = {
   wingAreaM2: 27.87,

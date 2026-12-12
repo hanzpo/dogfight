@@ -14,7 +14,7 @@ import { GEAR_LAYOUT } from "./gear-geometry";
 import { crossedRing, FLIGHT_RADIUS, placeObjects, samePlacement, type FreeFlight, type Placement, type PracticeObject } from "./practice";
 import { advanceWheels, createUndercarriage, groundEnvironment, type Undercarriage } from "./landing-gear";
 import {
-  advanceGear, AIRBRAKE_TICKS, FAILURES, recovered, contactPhase, SORTIE_HZ, type Phase,
+  advanceGear, FAILURES, recovered, contactPhase, SORTIE_HZ, type Phase,
 } from "./runway";
 import { advanceClock, createAircraft, createWorld } from "./aircraft";
 import type { AircraftState, ControlInput, MatchState } from "./types";
@@ -218,8 +218,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   if (switches.selection !== undefined) selectStore(s.stores,switches.selection);
   if (switches.aimMode) toggleMode(s.stores);
   s.brake = switches.brake;
-  s.airbrakeTicks = s.brake ? Math.min(AIRBRAKE_TICKS, s.airbrakeTicks + 1) : Math.max(0, s.airbrakeTicks - 1);
-  jet.commandedControls = input;
+  jet.commandedControls = s.brake && !input.airbrake ? { ...input, airbrake:true } : input;
   const environment = groundEnvironment(jet, s, s.brake);
   const sink = -jet.velocity.y;
   startPosition.copy(jet.position);

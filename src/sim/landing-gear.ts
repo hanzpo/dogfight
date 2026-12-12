@@ -6,7 +6,7 @@ import { detached, sectionAt } from "./structure";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { bodyAxes, type FlightEnvironment } from "./flight-model";
 import { GEAR_LAYOUT, RETAINED_PROBES, STATIC_SAG, STRUT_TRAVEL, wheelCentre, wheelStations } from "./gear-geometry";
-import { AIRBRAKE_TICKS, GEAR_TICKS, gearExtension, type Gear } from "./runway";
+import { GEAR_TICKS, gearExtension, type Gear } from "./runway";
 import { body } from "./rigid-body";
 import { resolveContacts, type Contact } from "./wheel-contact";
 import type { AircraftState } from "./types";
@@ -16,7 +16,6 @@ export interface Undercarriage extends Gear {
   rimSpeed: number[];
   wheelAngle: number[];
   steering: number;
-  airbrakeTicks: number;
   weightOnWheels: boolean;
   contactFailure?: "terrain" | "wheels" | "hard" | "strike";
 }
@@ -27,7 +26,7 @@ export function createUndercarriage(): Undercarriage {
   return {
     gearTicks: GEAR_TICKS, gearDown: true, weightOnWheels: true,
     compression: [STATIC_SAG, STATIC_SAG, STATIC_SAG],
-    rimSpeed: [0, 0, 0], wheelAngle: [0, 0, 0], steering: 0, airbrakeTicks: 0,
+    rimSpeed: [0, 0, 0], wheelAngle: [0, 0, 0], steering: 0,
   };
 }
 
@@ -84,7 +83,7 @@ export function groundEnvironment(jet: AircraftState, gear: Undercarriage, brake
   const {geometry, mass} = frame;
   const env: FlightEnvironment = {
     groundHeightM, weightOnWheels: false, gearFraction:extension,
-    dragAreaM2: geometry.wingAreaM2 * (.018 * extension + .046 * gear.airbrakeTicks / AIRBRAKE_TICKS),
+    dragAreaM2: geometry.wingAreaM2 * .018 * extension,
   };
   gear.compression.fill(0);
   gear.weightOnWheels = false;

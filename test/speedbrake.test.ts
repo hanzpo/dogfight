@@ -2,12 +2,65 @@ import { Box3, Group, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { AIRBRAKE_TICKS, SORTIE_HZ } from "../src/sim/runway";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
+import { airData } from "../src/sim/air-data";
+import { airframe } from "../src/sim/airframes";
+import { DogfightSimulation } from "../src/sim/simulation";
+import { neutralMerge } from "../src/sim/scenario";
+import { parseReplay, ReplayRecorder } from "../src/sim/replay";
+import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
 import { PilotInput } from "../src/ui/input/pilot-input";
 import { snapshotFromMatch } from "../src/viewer";
 import { mountSpeedbrake } from "../src/viewer/speedbrake";
 import { aircraftModel } from "./aircraftModel";
 
 describe("aircraft speedbrakes", () => {
+  it("sends a held keyboard brake through the duel, both viewer poses and a replay", () => {
+    const scenario = {...neutralMerge,startAltitudeM:2400,startSpeedMps:185,
+      airframes:{"blue-1":"su27s","red-1":"su27s"} as const};
+    const sim = new DogfightSimulation(scenario);
+    const pilot = new PilotInput();
+    const [own, other] = sim.state.aircraft;
+    pilot.reset(own!.controls.throttle);
+    const recorder = new ReplayRecorder(scenario,{});
+    recorder.captureNow(sim.state);
+    const fly = (held:boolean) => {
+      pilot.setKey("KeyB",held);
+      for (let i = 0; i < 5*SORTIE_HZ; i++) {
+        sim.setHumanControls("blue-1",pilot.sample(scenario.fixedDt));
+        sim.step();
+        if (i === 59) recorder.captureNow(sim.state);
+      }
+      recorder.captureNow(sim.state);
+    };
+    fly(true);
+    expect(own!.airbrakeTicks).toBe(AIRBRAKE_TICKS);
+    expect(other!.airbrakeTicks).toBe(0);
+    expect(own!.velocity.length()).toBeLessThan(other!.velocity.length() - 5);
+    expect(snapshotFromMatch(sim.state).aircraft.map(j => j.airbrakeTicks)).toEqual([AIRBRAKE_TICKS,0]);
+    fly(false);
+    expect(own!.airbrakeTicks).toBe(0);
+    const replay = parseReplay(recorder.toJSON());
+    expect(sampleAt(replay,5)!.aircraft.map(j => j.airbrakeTicks)).toEqual([AIRBRAKE_TICKS,0]);
+    expect(sampleAt(replay,10)!.aircraft[0]!.airbrakeTicks).toBe(0);
+    expect(sampleAt(replay,.25)!.aircraft[0]!.airbrakeTicks).toBeCloseTo(30,6);
+  });
+
+  it("applies the brake drag once along the airflow in a sortie", () => {
+    const run = (brake: boolean) => {
+      const state = createFreeFlight("su27s",[],undefined,"airborne");
+      const jet = state.aircraft[0]!;
+      const v = jet.velocity.clone();
+      const {qbar} = airData(jet.position.y,v.length());
+      jet.airbrakeTicks = brake ? AIRBRAKE_TICKS : 0;
+      stepSortie(state,{...jet.controls,airbrake:brake},{brake,gear:false});
+      return {force:jet.acceleration.clone().multiplyScalar(jet.massKg),qbar,v};
+    };
+    const open = run(true), closed = run(false);
+    const drag = closed.force.sub(open.force);
+    const expected = open.v.normalize().multiplyScalar(open.qbar*airframe("su27s").geometry.wingAreaM2*.046);
+    expect(drag.distanceTo(expected)).toBeLessThan(1e-7);
+  });
+
   // Rear edge is measured relative to the aircraft CG. Ram pins are local to the assembly.
   it.each([
     { jetId: "f15c", name: "Speedbrake", lift: 2, rear: -.238, deg: 45, travel: 1.55, rest: new Vector3(0, .139, -.137) },
@@ -43,8 +96,8 @@ describe("aircraft speedbrakes", () => {
         ticks = Math.max(0,Math.min(AIRBRAKE_TICKS,ticks + (pressed ? 1 : -1)));
         stepSortie(state,pilot.sample(1/SORTIE_HZ),pilot.groundControls());
         const shot = snapshotFromMatch(state);
-        expect(shot.sortie?.airbrakeTicks).toBe(ticks);
-        update(shot.sortie!.airbrakeTicks);
+        expect(shot.aircraft[0]?.airbrakeTicks).toBe(ticks);
+        update(shot.aircraft[0]!.airbrakeTicks!);
         expect(panel.rotation.x).toBeCloseTo(ticks/AIRBRAKE_TICKS*deg*Math.PI/180,10);
         const moving = pin.clone().applyQuaternion(panel.quaternion).add(panel.position);
         expect(rod.position.distanceTo(moving)).toBeLessThan(1e-7);

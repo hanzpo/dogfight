@@ -8,6 +8,7 @@ import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
 import { stepFlcs } from "./flcs";
+import { AIRBRAKE_TICKS, FLIGHT_HZ } from "./config";
 import { heightAboveGround } from "./terrain";
 import type { AircraftState, ControlInput } from "./types";
 import { clamp, moveToward } from "../math";
@@ -21,6 +22,7 @@ export function sanitizeControls(input: ControlInput): ControlInput {
     roll: clamp(finite(input.roll, 0), -1, 1),
     yaw: clamp(finite(input.yaw, 0), -1, 1),
     throttle: clamp(finite(input.throttle, 0), 0, 1),
+    airbrake: input.airbrake === true,
     fire: input.fire === true,
     missile: input.missile === true,
     flare: input.flare === true,
@@ -53,6 +55,7 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
     roll: moveToward(aircraft.controls.roll, wanted.roll, stick),
     yaw: moveToward(aircraft.controls.yaw, wanted.yaw, stick),
     throttle: moveToward(aircraft.controls.throttle, wanted.throttle, THROTTLE_PER_SECOND * dt),
+    airbrake: wanted.airbrake,
     // The trigger is a switch, not a lever.
     fire: wanted.fire,
     missile: wanted.missile,
@@ -80,6 +83,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const frame = airframe(aircraft.airframe);
   const geometry = frame.geometry;
 
+  aircraft.airbrakeTicks = moveToward(aircraft.airbrakeTicks ?? 0,
+    controls.airbrake ? AIRBRAKE_TICKS : 0, dt * FLIGHT_HZ);
   const axes = bodyAxes(aircraft.orientation);
   const agl = environment
     ? aircraft.position.y - environment.groundHeightM
@@ -142,7 +147,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const cd = aero.cd + damage.drag;
   const scale = qbar * geometry.wingAreaM2;
   const lift = scale * cl;
-  const drag = scale * cd + qbar * (environment?.dragAreaM2 ?? 0);
+  const brakeCd = .046 * aircraft.airbrakeTicks / AIRBRAKE_TICKS;
+  const drag = scale * (cd + brakeCd) + qbar * (environment?.dragAreaM2 ?? 0);
   const side = scale * aero.cy;
 
   // The steady polar is in wind axes. The rate increments are in body

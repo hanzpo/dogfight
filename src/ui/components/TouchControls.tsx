@@ -124,7 +124,7 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
               action={() => input.queueStore("next")}>
               <ArrowsClockwise size={16} aria-hidden/>{selected ?? "GUN"}
             </TouchButton>}
-          {sortie && hold("brake", "Brake")}
+          {hold("brake", "Brake")}
         </div>
         <Pad label="Throttle" className="touch-power" move={power} release={() => {}}>
           <span><span ref={throttle} style={{ height: `${input.touchThrottle * 100}%` }} /></span>

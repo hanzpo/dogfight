@@ -121,9 +121,9 @@ export function FlightDisplay({
       groups.current["active"]?.setAttribute("display", (showStations || armed) ? "inline" : "none");
       groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
-      const config = mission && configuration(mission);
-      set("gear", config?.gear ?? "");
-      set("brake", config?.brake ?? "");
+      const config = configuration(mission,own.airbrakeTicks);
+      set("gear", config.gear);
+      set("brake", config.brake);
       set("fieldAlert", mission ? fieldAlert(mission, own) : "");
       set("ammo", "GUN " + own.ammo);
       if (mission && showStations) {
