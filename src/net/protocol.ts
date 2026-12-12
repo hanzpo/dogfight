@@ -63,7 +63,7 @@ const controls = z.object({
 export const clientMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("hello"), name: z.string().max(200), airframe: z.enum(AIRFRAME_IDS) }),
   z.object({ type: z.literal("choose"), airframe: z.enum(AIRFRAME_IDS) }),
-  z.object({ type: z.literal("weapons"), weapons: z.enum(["guns", "single", "fox2"]) }),
+  z.object({ type: z.literal("weapons"), weapons: z.enum(["guns", "single", "fox2", "full"]) }),
   z.object({ type: z.literal("ready"), ready: z.boolean() }),
   /** Fly these controls from this tick on. */
   z.object({ type: z.literal("input"), tick: z.number().int().nonnegative(), controls }),

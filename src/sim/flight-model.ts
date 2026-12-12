@@ -24,6 +24,7 @@ export function sanitizeControls(input: ControlInput): ControlInput {
     fire: input.fire === true,
     missile: input.missile === true,
     flare: input.flare === true,
+    ...(Number.isInteger(input.missileType) ? { missileType: input.missileType } : {}),
   };
 }
 
@@ -56,6 +57,7 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
     fire: wanted.fire,
     missile: wanted.missile,
     flare: wanted.flare,
+    ...(wanted.missileType !== undefined ? { missileType: wanted.missileType } : {}),
   };
 }
 

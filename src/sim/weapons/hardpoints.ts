@@ -92,7 +92,7 @@ const MIG29: Layout = [
   }),
   ...both(["l3", "r4"], ["3", "4"], {
     kind: "wing", pylon: "mig29-wing", launchers: { r27r: "apu470" },
-    accepts: { r27r: 1, fab250: 4, fab500: 1, b8m1: 1 },
+    accepts: { r27r: 1, fab250: 1, fab500: 1, b8m1: 1 },
   }),
   { id: "c7", label: "7", kind: "centreline", pylon: "mig29-centre", accepts: { ptb1150: 1 } },
 ];

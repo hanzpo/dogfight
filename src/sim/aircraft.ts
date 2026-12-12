@@ -1,10 +1,12 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import { radians } from "../math";
 import { airframe, type AirframeId } from "./airframes";
-import { FLARE, FLIGHT_DT, MISSILE } from "./config";
+import { FLARE, FLIGHT_DT } from "./config";
 import { createDamageState } from "./damage";
 import { createFlcsState } from "./flcs";
-import { airStores } from "./loadout";
+import { loadInventory, syncMissiles } from "./weapons/inventory";
+import { duelLoad, type StationLoads } from "./weapons/loadouts";
+import { STORES } from "./weapons/catalog";
 import type { AircraftState, MatchState, ScenarioConfig, StoresState, Team } from "./types";
 
 export interface Placement {
@@ -14,25 +16,34 @@ export interface Placement {
   headingDeg: number;
 }
 
-export function createStores(config: Pick<ScenarioConfig,"weapons">, frame: AirframeId = "f16c"): StoresState {
-  const stations = Math.min(airStores(config.weapons), MISSILE.carried, airframe(frame).rails.length);
-  return {
+export interface StoreOptions extends Pick<ScenarioConfig,"weapons"> {
+  /** Loads the stations directly; otherwise the duel loadout picks the load. */
+  load?: StationLoads;
+}
+
+export function createStores(config: StoreOptions, frame: AirframeId = "f16c"): StoresState {
+  const inventory = loadInventory(frame, config.load ?? duelLoad(frame, config.weapons));
+  const stations = inventory.reduce((sum, entry) => sum + (STORES[entry.store].kind === "missile" ? entry.count : 0), 0);
+  const stores: StoresState = {
     missileStations: stations,
-    missiles: stations,
-    flares: stations ? FLARE.carried : 0,
+    missiles: 0,
+    flares: stations || inventory.length ? FLARE.carried : 0,
     missileHeld: false,
     flareHeld: false,
     salvoRemaining: 0,
     salvoTimerS: 0,
     launchCooldownS: 0,
+    inventory,
   };
+  syncMissiles(stores);
+  return stores;
 }
 
 /** A single constructor for parked, airborne, free and paired aircraft.
  * A scenario chooses the initial conditions without creating another pilot. */
 export function createAircraft(
   placement: Placement, id: AirframeId,
-  options: Pick<ScenarioConfig,"weapons"> & { fuelFraction?: number; groundHeightM?: number } = {},
+  options: StoreOptions & { fuelFraction?: number; groundHeightM?: number } = {},
 ): AircraftState {
   const frame = airframe(id);
   const fuelKg = frame.mass.internalFuelKg * (options.fuelFraction ?? frame.mass.startFuelFraction);

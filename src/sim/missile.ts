@@ -8,6 +8,20 @@ import type { Random } from "./random";
 import { terrainHeight } from "./terrain";
 import type { AircraftState, FlareState, MatchState, MissileState, MissileTrack } from "./types";
 import { clamp } from "../math";
+import { missileStore, selectMissileType, syncMissiles, take } from "./weapons/inventory";
+import { storeOf, type Guidance } from "./weapons/catalog";
+import { ACTIVE_SEEKER_CONE_RAD, ACTIVE_SEEKER_RANGE_M, inNotch, updateRadar } from "./weapons/radar";
+import { storeCentre } from "./weapons/mounts";
+import type { MissileId } from "./airframes";
+
+/** The missile the pickle fires now. */
+export function selectedMissile(aircraft: AircraftState): MissileId {
+  return missileStore(aircraft.stores.selected)?.missile ?? airframe(aircraft.airframe).missile;
+}
+
+export function guidanceOf(kind: MissileId): Guidance {
+  return storeOf(kind)?.guidance ?? "ir";
+}
 
 /**
  * Infrared, in units of one F-16 tailpipe at military power seen dead astern.
@@ -118,6 +132,14 @@ function flareThatSeduces(
  */
 export function updateSeeker(state: MatchState, aircraft: AircraftState, rng: Random): void {
   const seeker = aircraft.seeker;
+  if (aircraft.stores.inventory) selectMissileType(aircraft.stores, aircraft.controls.missileType);
+  const kind = selectedMissile(aircraft);
+  const guidance = guidanceOf(kind);
+  if (guidance !== "ir") {
+    updateRadar(state, aircraft, guidance);
+    return;
+  }
+  if (aircraft.radar) aircraft.radar.targetId = undefined;
   if (!aircraft.alive || aircraft.stores.missiles <= 0) {
     seeker.tone = "off";
     seeker.targetId = undefined;
@@ -126,7 +148,7 @@ export function updateSeeker(state: MatchState, aircraft: AircraftState, rng: Ra
   }
 
   const nose = bodyAxes(aircraft.orientation).nose;
-  const spec = missileSpec(airframe(aircraft.airframe).missile);
+  const spec = missileSpec(kind);
 
   if (seeker.targetId) {
     const target = state.aircraft.find((candidate) => candidate.id === seeker.targetId);
@@ -182,9 +204,13 @@ export function launchMissile(
   if (!pressedNow || !aircraft.alive || stores.missiles <= 0 || stores.launchCooldownS > 0) return undefined;
 
   const frame = airframe(aircraft.airframe);
-  const spec = missileSpec(frame.missile);
+  const kind = selectedMissile(aircraft);
+  const spec = missileSpec(kind);
   const axes = bodyAxes(aircraft.orientation);
-  const rail = fromModel(frame, frame.rails[(stores.missileStations - stores.missiles) % frame.rails.length]!);
+  const taken = stores.inventory && stores.selected ? take(stores.inventory, stores.selected) : undefined;
+  const rail = taken
+    ? fromModel(frame, storeCentre(aircraft.airframe, taken.entry.station, taken.entry.store, taken.entry.count, taken.index))
+    : fromModel(frame, frame.rails[(stores.missileStations - stores.missiles) % frame.rails.length]!);
   const position = aircraft.position
     .clone()
     .addScaledVector(axes.right, rail[0])
@@ -194,9 +220,10 @@ export function launchMissile(
   const track: MissileTrack | undefined = aircraft.seeker.targetId
     ? { kind: "aircraft", id: aircraft.seeker.targetId }
     : undefined;
+  const target = track ? state.aircraft.find((candidate) => candidate.id === track.id) : undefined;
   const missile: MissileState = {
     id: nextId(),
-    kind: frame.missile,
+    kind,
     ownerId: aircraft.id,
     position,
     previousPosition: position.clone(),
@@ -208,12 +235,15 @@ export function launchMissile(
     massKg: spec.launchMassKg,
     ...(track ? { track } : {}),
     flaresSeen: [...aircraft.seeker.flaresSeen],
+    ...(target && guidanceOf(kind) !== "ir"
+      ? { uplink: { position: target.position.clone(), velocity: target.velocity.clone(), time: state.time } }
+      : {}),
   };
   state.missiles.push(missile);
-  stores.missiles -= 1;
+  if (stores.inventory) syncMissiles(stores);
+  else stores.missiles -= 1;
   stores.launchCooldownS = spec.launchIntervalS;
 
-  const target = track ? state.aircraft.find((candidate) => candidate.id === track.id) : undefined;
   state.events.push({
     time: state.time,
     type: "missile-launch",
@@ -399,6 +429,92 @@ function stepMissileSeeker(state: MatchState, missile: MissileState, rng: Random
   return resolveTrack(state, missile);
 }
 
+function aircraftTrack(state: MatchState, missile: MissileState): AircraftState | undefined {
+  const track = missile.track;
+  if (track?.kind !== "aircraft") return undefined;
+  return state.aircraft.find((candidate) => candidate.id === track.id && candidate.alive);
+}
+
+function seen(target: AircraftState): Resolved {
+  return { position: target.position, velocity: target.velocity, signal: 1 };
+}
+
+/** An active seeker looks ahead for anything inside its cone and range that is not in the notch. */
+function activeSearch(state: MatchState, missile: MissileState, heading: Vector3): AircraftState | undefined {
+  let best: AircraftState | undefined;
+  let bestRange = Infinity;
+  for (const target of enemiesOf(state, missile.ownerId)) {
+    const line = target.position.clone().sub(missile.position);
+    const range = line.length();
+    if (range > ACTIVE_SEEKER_RANGE_M || angleBetween(line, heading) > ACTIVE_SEEKER_CONE_RAD || inNotch(missile.position, target)) continue;
+    if (range < bestRange) {
+      best = target;
+      bestRange = range;
+    }
+  }
+  return best;
+}
+
+/**
+ * Radar missiles. A semi-active one homes on the launcher's radar energy
+ * reflected off the target, so it guides only while that radar holds the
+ * lock. An active one flies on target updates from the launcher, and on its
+ * last few kilometres turns on its own radar and needs nothing more; if the
+ * launcher loses the lock first it flies to where the target was going and
+ * looks for it there.
+ */
+function stepRadarSeeker(state: MatchState, missile: MissileState, guidanceKind: Guidance): Resolved | undefined {
+  const spec = missileSpec(missile.kind);
+  const heading = missile.velocity.clone().normalize();
+  const owner = state.aircraft.find((candidate) => candidate.id === missile.ownerId);
+  let target = aircraftTrack(state, missile);
+  if (missile.track && !target) {
+    lose(state, missile, "target gone");
+    target = undefined;
+  }
+  const supported = !!target && !!owner?.alive && owner.radar?.targetId === target.id;
+  if (target && angleBetween(target.position.clone().sub(missile.position), heading) > spec.gimbalLimitRad) {
+    if (target.position.distanceTo(missile.position) > spec.fuzeRadiusM * 4) lose(state, missile, "gimbal limit");
+    else missile.track = undefined;
+    return undefined;
+  }
+
+  if (guidanceKind === "sarh") return target && supported ? seen(target) : undefined;
+
+  if (!missile.active && !missile.uplink) missile.active = true;
+  if (missile.active) {
+    if (target && !inNotch(missile.position, target) && target.position.distanceTo(missile.position) < ACTIVE_SEEKER_RANGE_M * 1.2) {
+      return seen(target);
+    }
+    if (target) lose(state, missile, "notched");
+    const found = activeSearch(state, missile, heading);
+    if (!found) return undefined;
+    missile.track = { kind: "aircraft", id: found.id };
+    return seen(found);
+  }
+
+  const uplink = missile.uplink!;
+  if (supported && target) {
+    uplink.position.copy(target.position);
+    uplink.velocity.copy(target.velocity);
+    uplink.time = state.time;
+  }
+  const ago = state.time - uplink.time;
+  const expected = uplink.position.clone().addScaledVector(uplink.velocity, ago);
+  if (expected.distanceTo(missile.position) < ACTIVE_SEEKER_RANGE_M) {
+    missile.active = true;
+    state.events.push({
+      time: state.time,
+      type: "missile-active",
+      actorId: missile.ownerId,
+      ...(target ? { targetId: target.id } : {}),
+      detail: `${spec.name} seeker active`,
+      position: missile.position.toArray() as [number, number, number],
+    });
+  }
+  return { position: expected, velocity: uplink.velocity, signal: 1 };
+}
+
 /**
  * Proportional navigation: turn at a multiple of the rate the line of sight
  * turns, which puts the missile on a collision course without ever aiming at
@@ -492,7 +608,8 @@ export function stepMissiles(state: MatchState, dt: number, rng: Random): void {
   for (const missile of state.missiles) {
     missile.previousPosition.copy(missile.position);
     const spec = missileSpec(missile.kind);
-    const target = stepMissileSeeker(state, missile, rng);
+    const guidanceKind = guidanceOf(missile.kind);
+    const target = guidanceKind === "ir" ? stepMissileSeeker(state, missile, rng) : stepRadarSeeker(state, missile, guidanceKind);
 
     const air = atmosphere(missile.position.y);
     const speed = Math.max(missile.velocity.length(), 1);

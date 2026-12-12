@@ -3,6 +3,8 @@ import type { Vector3 } from "three";
 import type { EngineState } from "./engine";
 import type { FlcsState } from "./flcs";
 import type { AirframeId, MissileId } from "./airframes";
+import type { StoreId } from "./weapons/catalog";
+import type { StationStore } from "./weapons/inventory";
 
 export type Team = "blue" | "red";
 
@@ -16,9 +18,11 @@ export interface ControlInput {
   missile?: boolean;
   /** Countermeasure release. One press dispenses one salvo. */
   flare?: boolean;
+  /** Which of the missile types still loaded the pickle fires, in load order. */
+  missileType?: number;
 }
 
-export type Loadout = "guns" | "single" | "fox2";
+export type Loadout = "guns" | "single" | "fox2" | "full";
 
 /**
  * What the missile's seeker is telling the pilot, as the tone in the headset.
@@ -47,6 +51,16 @@ export interface StoresState {
   salvoRemaining: number;
   salvoTimerS: number;
   launchCooldownS: number;
+  /** What hangs on each station, when the jet was loaded from a preset. */
+  inventory?: StationStore[];
+  /** The missile type the pickle fires. */
+  selected?: StoreId;
+}
+
+export interface RadarState {
+  targetId?: string;
+  /** Why the last lock broke, for the HUD. */
+  broke?: "notch" | "gimbal" | "range";
 }
 
 export type Subsystem = "cockpit" | "forward-fuselage" | "left-wing" | "right-wing" | "engine" | "tail";
@@ -93,6 +107,7 @@ export interface AircraftState extends RigidBody {
   roundsThisBurst: number;
   stores: StoresState;
   seeker: SeekerState;
+  radar?: RadarState;
   damage: DamageState;
   /** Physical availability. Leaving the competition never damages the aircraft. */
   alive: boolean;
@@ -137,6 +152,10 @@ export interface MissileState {
   massKg: number;
   track?: MissileTrack;
   flaresSeen: number[];
+  /** For a radar missile: the target's last place and motion the launcher sent it. */
+  uplink?: { position: Vector3; velocity: Vector3; time: number };
+  /** An active radar missile flying on its own seeker. */
+  active?: boolean;
 }
 
 export interface FlareState {
@@ -161,6 +180,7 @@ export type SimEventType =
   | "winchester"
   | "missile-launch"
   | "missile-decoyed"
+  | "missile-active"
   | "missile-lost"
   | "missile-detonation"
   | "missile-expired"
