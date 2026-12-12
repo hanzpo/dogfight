@@ -173,6 +173,14 @@ A bounded separated-flow model extends it through reverse flow. The
 [NACA full-angle study](https://ntrs.nasa.gov/citations/19930084501)
 provides a qualitative check on that extension for an isolated airfoil.
 
+The [inertia calculations](src/sim/mass-properties.ts) scale each reference
+tensor from its published mass. Without tank locations, fuel is assumed
+to have the same distribution as the airframe. The fallback for missing
+inertia data stretches the mass distribution of the
+[NASA research F-16, table I](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=49)
+to the aircraft's length and span. Depth scales by the geometric mean of
+those two ratios. These estimates do not model centre of gravity travel.
+
 Low-speed damping varies with incidence. The game interpolates body-axis
 derivatives, then blends toward the estimated values near wave drag,
 outside the sampled angles and in strong sideslip. These blends and the

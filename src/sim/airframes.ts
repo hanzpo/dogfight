@@ -6,7 +6,6 @@ import {
   FLCS,
   GEOMETRY,
   GUN,
-  MASS,
   MISSILE,
   NOZZLE,
   SURFACES,
@@ -18,6 +17,7 @@ import {
   type GunSpec,
   type MissileSpec,
 } from "./config";
+import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
@@ -200,34 +200,12 @@ export type MissileId = keyof typeof MISSILES;
 
 // ---------------------------------------------------------------- airframes
 
-/**
- * Moments of inertia from the F-16's, scaled by mass and by the square of
- * the dimension each axis turns through. Rough, and the right shape: a Su-27
- * is slow to roll because it is heavy and wide, not because of a number
- * picked for it.
- */
+/** Fallback for airframes with no measured mass distribution. */
 function scaledMass(
-  emptyKg: number,
-  internalFuelKg: number,
-  startFuelFraction: number,
-  spanM: number,
-  lengthM: number,
+  emptyKg: number, internalFuelKg: number, startFuelFraction: number, spanM: number, lengthM: number,
 ): FlightSpec["mass"] {
-  const reference = MASS.emptyKg + MASS.internalFuelKg;
-  const massRatio = (emptyKg + internalFuelKg) / reference;
-  const span = (spanM / GEOMETRY.wingSpanM) ** 2;
-  const length = (lengthM / GEOMETRY.lengthM) ** 2;
-  const both = (spanM ** 2 + lengthM ** 2) / (GEOMETRY.wingSpanM ** 2 + GEOMETRY.lengthM ** 2);
-  return {
-    ...MASS,
-    emptyKg,
-    internalFuelKg,
-    startFuelFraction,
-    ixxKgM2: MASS.ixxKgM2 * massRatio * span,
-    iyyKgM2: MASS.iyyKgM2 * massRatio * length,
-    izzKgM2: MASS.izzKgM2 * massRatio * both,
-    ixzKgM2: MASS.ixzKgM2 * massRatio * length,
-  };
+  const estimate = stretchInertia(F16_REFERENCE, lengthM / GEOMETRY.lengthM, spanM / F16_REFERENCE.spanM);
+  return massProperties(emptyKg, internalFuelKg, startFuelFraction, estimate);
 }
 
 function geometry(wingAreaM2: number, wingSpanM: number, lengthM: number, meanChordM: number): FlightSpec["geometry"] {
@@ -299,26 +277,6 @@ const TIGER_CLEAN = {
   massKg: 57_827 / GRAVITY_MPS2,
   ixx: 4_610, iyy: 52_063, izz: 55_317, ixz: 0,
 };
-
-/** Measured inertia, scaled to this airframe's weight with full fuel. */
-function measuredMass(
-  emptyKg: number,
-  internalFuelKg: number,
-  startFuelFraction: number,
-  measured: typeof HORNET_HARV,
-): FlightSpec["mass"] {
-  const ratio = (emptyKg + internalFuelKg) / measured.massKg;
-  return {
-    ...MASS,
-    emptyKg,
-    internalFuelKg,
-    startFuelFraction,
-    ixxKgM2: measured.ixx * ratio,
-    iyyKgM2: measured.iyy * ratio,
-    izzKgM2: measured.izz * ratio,
-    ixzKgM2: measured.ixz * ratio,
-  };
-}
 
 /** The F-16's hit table with each volume moved onto another model: same damage, new place and size. */
 function onModel(places: Record<HitVolume["subsystem"], [BodyPoint, number]>): readonly HitVolume[] {
@@ -405,7 +363,7 @@ const FA18C: Airframe = {
   name: "F/A-18C",
   role: "Slow-speed knife fighter",
   geometry: geometry(37.16, 11.43, 17.07, 3.51),
-  mass: measuredMass(10_400, 4_900, 0.55, HORNET_HARV),
+  mass: massProperties(10_400, 4_900, 0.55, HORNET_HARV),
   engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5),
   aero: aero({
     rateTable:FA18_LOW_SPEED_RATES,
@@ -613,7 +571,7 @@ const F5E: Airframe = {
   name: "F-5E",
   role: "Underdog",
   geometry: geometry(17.30, 8.13, 14.45, 2.4557),
-  mass: measuredMass(4_350, 2_000, 0.6, TIGER_CLEAN),
+  mass: massProperties(4_350, 2_000, 0.6, TIGER_CLEAN),
   engine: engine(31_000, 44_400, 2.7e-5, 6.4e-5, 0.7),
   aero: aero({
     rateTable:F5_LOW_SPEED_RATES,

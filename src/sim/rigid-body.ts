@@ -1,13 +1,8 @@
 import { Quaternion, Vector3 } from "three";
 import { clamp } from "../math";
 import { MASS, type MassSpec } from "./config";
-
-export interface InertiaTensor {
-  ixx: number;
-  iyy: number;
-  izz: number;
-  ixz: number;
-}
+import type { InertiaTensor } from "./mass-properties";
+export type { InertiaTensor } from "./mass-properties";
 
 export interface RigidBody {
   position: Vector3;
@@ -43,8 +38,11 @@ export function aeroRatesToRotationVector(p: number, q: number, r: number): Vect
 }
 
 export function inertia(fuelKg: number, mass: MassSpec = MASS): InertiaTensor {
-  const fill = clamp(fuelKg / mass.internalFuelKg, 0, 1);
-  const scale = 1 - mass.fuelInertiaFraction * (1 - fill);
+  // In the absence of tank station data, retain the same radii of
+  // gyration as fuel burns. This recovers the published tensor exactly
+  // at its reference mass when that loading is in the playable range.
+  const current = mass.emptyKg + clamp(fuelKg, 0, mass.internalFuelKg);
+  const scale = current / (mass.emptyKg + mass.internalFuelKg);
   return {
     ixx: mass.ixxKgM2 * scale,
     iyy: mass.iyyKgM2 * scale,
@@ -72,7 +70,7 @@ export function pitchCouplingMoment(p: number, r: number, tensor: InertiaTensor)
   return (tensor.ixx-tensor.izz)*p*r + tensor.ixz*(p*p-r*r);
 }
 
-/** Euler's equations, with Ixz stored as a positive product of inertia.
+/** Euler's equations, with the signed product Ixz at entries -Ixz.
  * This is I^-1 (M - omega x I omega), in the same axes as contact impulses. */
 export function angularAcceleration(
   rates: Vector3, tensor: InertiaTensor, moment: Vector3, out = new Vector3(), gyroScale = 1,

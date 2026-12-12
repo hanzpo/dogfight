@@ -94,15 +94,20 @@ prove("Static reactions support the weight and balance pitch", "nose main weight
 
 for (const id of AIRFRAME_IDS) {
   const m = airframe(id).mass;
-  // Sylvester's criterion for the pitch-decoupled, roll/yaw-coupled tensor.
-  prove(id + " inertia is positive definite at every fuel fraction", "fill", `
+  // Both inertia and its implied mass second moments must be
+  // positive definite. The second test includes the triangle inequalities.
+  prove(id + " has physically realizable inertia at every fuel fraction", "fill", `
     (assert (<= 0 fill 1))
-    (define-fun s () Real (- 1 (* ${m.fuelInertiaFraction} (- 1 fill))))
+    (define-fun s () Real (/ (+ ${m.emptyKg} (* ${m.internalFuelKg} fill)) ${m.emptyKg + m.internalFuelKg}))
     (define-fun xx () Real (* ${m.ixxKgM2} s))
     (define-fun yy () Real (* ${m.iyyKgM2} s))
     (define-fun zz () Real (* ${m.izzKgM2} s))
-    (define-fun xz () Real (* ${m.ixzKgM2} s))`,
-    "(and (> xx 0) (> yy 0) (> (- (* xx zz) (* xz xz)) 0))");
+    (define-fun xz () Real (* ${m.ixzKgM2} s))
+    (define-fun x () Real (/ (- (+ yy zz) xx) 2))
+    (define-fun y () Real (/ (- (+ xx zz) yy) 2))
+    (define-fun z () Real (/ (- (+ xx yy) zz) 2))`,
+    `(and (> xx 0) (> yy 0) (> (* xx zz) (* xz xz))
+          (> x 0) (> y 0) (> (* x z) (* xz xz)))`);
 }
 
 // Heights relative to sea level, with normalized perspective weights

@@ -3,11 +3,40 @@ import { Euler, Quaternion, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
+import { stretchInertia } from "../src/sim/mass-properties";
 import { Random } from "../src/sim/random";
 import {
   advanceBody, angularAcceleration, body, bodyAxes, inertia, inverseInertia,
   type InertiaTensor, type RigidBody,
 } from "../src/sim/rigid-body";
+
+it("recovers the TP-1538 tensor at its published loading", () => {
+  const mass = airframe("f16c").mass;
+  const fuel = 91_188 / GRAVITY_MPS2 - mass.emptyKg;
+  assert(fuel >= 0 && fuel <= mass.internalFuelKg);
+  const t = inertia(fuel, mass);
+  expect(t.ixx).toBeCloseTo(12_875, 8);
+  expect(t.iyy).toBeCloseTo(75_674, 8);
+  expect(t.izz).toBeCloseTo(85_552, 8);
+  expect(t.ixz).toBeCloseTo(1_331, 8);
+});
+
+it("stretching the inertia tensor agrees with moving each point mass", () => {
+  // Opposite pairs about the CG and their mirror images across the xz plane.
+  const points = [[2, 1, -3], [4, 3, 1], [0, 5, 2]] as const;
+  function placed(length: number, span: number, depth: number) {
+    const t = { massKg: 4 * points.length, ixx: 0, iyy: 0, izz: 0, ixz: 0 };
+    for (const [a,b,c] of points) {
+      const x = length*a, y = span*b, z = depth*c;
+      t.ixx += 4*(y*y + z*z);
+      t.iyy += 4*(x*x + z*z);
+      t.izz += 4*(x*x + y*y);
+      t.ixz += 4*x*z;
+    }
+    return t;
+  }
+  expect(stretchInertia(placed(1,1,1), 1.5, .5, 2)).toEqual(placed(1.5,.5,2));
+});
 
 function freeBody(): RigidBody {
   return {

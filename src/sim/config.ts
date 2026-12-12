@@ -1,3 +1,4 @@
+import { F16_REFERENCE, massProperties } from "./mass-properties";
 import { radians } from "../math";
 import { F16_LOW_SPEED_RATES } from "./f16-rates";
 
@@ -27,19 +28,7 @@ export const NOZZLE = {
  */
 export const F16_CG = [0, 0, -1.37] as const;
 
-export const MASS = {
-  emptyKg: 9_200,
-  internalFuelKg: 3_175,
-  startFuelFraction: 0.6,
-  // NASA TP-1538's F-16 inertia, which is in slug·ft² (9,496, 55,814, 63,100
-  // and 982), converted. The raw figures were used as kg·m² until 2026-09-23,
-  // which left the jet a quarter lighter to turn than it is.
-  ixxKgM2: 9_496 * 1.355_818,
-  iyyKgM2: 55_814 * 1.355_818,
-  izzKgM2: 63_100 * 1.355_818,
-  ixzKgM2: 982 * 1.355_818,
-  fuelInertiaFraction: 0.22,
-} as const;
+export const MASS = massProperties(9_200, 3_175, 0.6, F16_REFERENCE);
 
 export const ENGINE = {
   militaryThrustSlN: 76_300,

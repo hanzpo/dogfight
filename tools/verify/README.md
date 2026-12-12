@@ -68,8 +68,11 @@ or missing executable fails the check.
   reference follows from differentiating the incidence angle in rotating
   body axes above the low-speed fade. A finite difference checks the
   implementation against a rotating aircraft in a steady wind.
-- Every airframe's inertia tensor remains positive definite over its fuel
-  range. At the midpoint, the gyroscopic impulse contributes no work and
+- For every fuel fraction the inertia tensor and the implied matrix of
+  mass second moments are both positive definite. This checks the
+  triangle inequalities and the cross term. A separate numerical test
+  stretches a set of point masses and independently sums their moments.
+  At the midpoint, the gyroscopic impulse contributes no work and
   no change in the magnitude of angular momentum. The numerical tests
   below check the nonlinear solve and the direction of momentum in world axes.
 - Each bounded opposing impulse cannot add kinetic energy. The tyre updates
