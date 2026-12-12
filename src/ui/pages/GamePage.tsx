@@ -67,7 +67,11 @@ function FlightSession({ search }: {search: string}) {
   const finished = state?.finished === true;
   const end = useFlightEnd(state, PLAYER, inputRef, viewer);
   const holding = panel !== undefined || !!watching;
-  const flying = !holding && !finished;
+  const coasting = end.watching && !end.inspection && !sortie;
+  const flying = !holding && (!finished || coasting);
+  useEffect(() => {
+    match.coastRef.current = !end.results;
+  }, [end.results, match.coastRef]);
   const pointerFlying = scheme === "desktop";
 
   const hold = useCallback((next:"pause"|"map")=>{

@@ -35,6 +35,8 @@ export interface RecordingState {
 const UI_REFRESH_MS = 100;
 
 export interface LiveMatch extends PilotControls {
+  /** Whether the world keeps moving after the result. The page clears it for the debrief. */
+  coastRef: RefObject<boolean>;
   snapshotRef: RefObject<ViewerSnapshot | undefined>;
   state: MatchState | undefined;
   simTimeRef: RefObject<number>;
@@ -114,6 +116,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
   const [checkpointTime, setCheckpointTime] = useState<number>();
   const recorder = useRef<ReplayRecorder>(undefined);
   const accumulator = useRef(0);
+  const coastRef = useRef(true);
   const lastFrame = useRef(performance.now());
   const controls = usePilotInput(setup.scheme);
   const input = controls.inputRef;
@@ -277,6 +280,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
       const wallDt = Math.max(0, Math.min((now - lastFrame.current) / 1000, 0.1));
       lastFrame.current = now;
       const sim = simulation.current;
+      let coasted = false;
 
       const mission = solo.current;
       if (mission && !pausedRef.current && !mission.finished) {
@@ -304,16 +308,26 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
           recorder.current?.finish(sim.decisions, sim.summary());
           void reportResult(sim);
         }
+      } else if (sim && !pausedRef.current && coastRef.current && bluePilotRef.current === HUMAN && sim.state.aircraft[0]!.alive) {
+        accumulator.current += wallDt * scaleRef.current;
+        let safety = 0;
+        while (accumulator.current >= neutralMerge.fixedDt && safety++ < 500) {
+          sim.setHumanControls("blue-1", input.current.sample(neutralMerge.fixedDt, sim.state.aircraft[0]!.stores.missiles, missileTypes(sim.state.aircraft[0]!.stores.inventory ?? []).length));
+          sim.coast();
+          accumulator.current -= neutralMerge.fixedDt;
+        }
+        coasted = true;
       }
 
       const current = mission ?? sim?.state;
-      if (current && !pausedRef.current && terminal !== current) {
+      if (current && !pausedRef.current && (terminal !== current || coasted)) {
         terminal = current.finished ? current : undefined;
         snapshotRef.current = snapshotFromMatch(current, lastEventIndex.current);
+        if (coasted) snapshotRef.current.coasting = true;
         liveStateRef.current = current;
         lastEventIndex.current = current.events.length;
         simTimeRef.current = current.time;
-        if (current.finished || now - lastUiUpdate.current >= UI_REFRESH_MS) {
+        if ((current.finished && !coasted) || now - lastUiUpdate.current >= UI_REFRESH_MS) {
           lastUiUpdate.current = now;
           setState({ ...current });
           if (sim) setDecisions({
@@ -391,6 +405,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
 
   return {
     snapshotRef,
+    coastRef,
     simTimeRef,
     liveStateRef,
     state,

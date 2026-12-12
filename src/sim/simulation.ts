@@ -271,6 +271,36 @@ export class DogfightSimulation {
     return this.stepPhysics();
   }
 
+  /**
+   * Keeps the world moving after the result is decided: the winner flies on
+   * and rounds, missiles and flares finish their flight. The result, the
+   * score and the pilots' decisions are closed and do not change.
+   */
+  coast(): MatchState {
+    if (!this.state.finished) return this.step();
+    const dt = this.config.fixedDt;
+    this.flyStandingOrders();
+    advanceClock(this.state,dt);
+    for (const aircraft of this.state.aircraft) {
+      const internalFuelKg = aircraft.engine.fuelKg;
+      stepAircraft(aircraft,dt);
+      feedFromTanks(aircraft, aircraft.stores.inventory, internalFuelKg);
+      if (!aircraft.alive) continue;
+      if (resolveLoss(this.state,aircraft)) continue;
+      if (aircraft.heightAboveGroundM <= airframe(aircraft.airframe).geometry.lengthM &&
+          hullContact(aircraft,bodyAxes(aircraft.orientation),terrainHeight)) groundLoss(this.state,aircraft);
+    }
+    for (const aircraft of this.state.aircraft) {
+      if (!aircraft.alive) continue;
+      fireGun(this.state, aircraft, dt, this.rng, () => this.projectileId++);
+      dispenseFlares(this.state, aircraft, dt, () => this.storeId++);
+    }
+    stepProjectiles(this.state, dt, this.rng);
+    stepFlares(this.state, dt);
+    stepMissiles(this.state, dt, this.missileRng);
+    return this.state;
+  }
+
   private flyStandingOrders(): void {
     if (!this.standingOrders.size) return;
     for (const aircraft of this.state.aircraft) {

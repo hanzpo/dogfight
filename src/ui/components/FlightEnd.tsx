@@ -48,7 +48,7 @@ export function useFlightEnd(
       const dt = Math.max(0,Math.min(.1,(now-last)*.001));
       last = now;
       if (!horizontal && !vertical && !zoom) ready = true;
-      if (ready && viewer.current) {
+      if (ready && physical && viewer.current) {
         if (horizontal || vertical) viewer.current.orbitBy(horizontal*dt*330,vertical*dt*330);
         if (zoom) viewer.current.zoomBy(Math.exp(zoom*dt*1.6));
       }
@@ -59,7 +59,7 @@ export function useFlightEnd(
       window.removeEventListener("keydown", onKey);
       cancelAnimationFrame(frame);
     };
-  }, [view, input, viewer]);
+  }, [view, input, viewer, physical]);
 
   return {
     watching: view === "aftermath",

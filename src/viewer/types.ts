@@ -59,6 +59,8 @@ export interface ViewerSnapshot {
   /** Impacts recorded since the previous snapshot. */
   /** Where rounds struck. A fourth number is the lethal radius of a warhead that went off there. */
   impacts?: Array<[number, number, number, number?]>;
+  /** The world moves on after the result, so every lost aircraft falls as a wreck. */
+  coasting?: boolean;
   missiles?: ViewerMissile[];
   flares?: Array<[number, number, number]>;
   /** Missile bursts near the present; the viewer draws each one once. */

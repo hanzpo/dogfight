@@ -719,7 +719,7 @@ export class DogfightViewer {
       this.surfaces.get(mesh)?.(aircraft.surfaces);
       mesh.position.fromArray(aircraft.position);
       mesh.quaternion.fromArray(aircraft.orientation);
-      const watching = aftermath && aircraft.id === this.followId;
+      const watching = (aftermath && aircraft.id === this.followId) || (snapshot.coasting === true && !!aircraft.loss);
       mesh.visible = aircraft.alive || !!aircraft.loss;
       if (this.aftermathClock && !watching && aircraft.velocity) {
         mesh.position.addScaledVector(new THREE.Vector3().fromArray(aircraft.velocity),this.aftermathClock.elapsed);
