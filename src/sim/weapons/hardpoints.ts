@@ -39,6 +39,8 @@ export interface Hardpoint {
   mirror?: string;
   /** A launcher on the shoulder of another station's pylon, which must be fitted with it. */
   host?: string;
+  /** A rail on the end of the wing carries its missile outboard, level with the wing, and not below. */
+  outboard?: boolean;
 }
 
 type Layout = readonly Hardpoint[];
@@ -53,7 +55,7 @@ function both(ids: readonly [string, string], labels: readonly [string, string],
 }
 
 const F16: Layout = [
-  ...both(["l1", "r9"], ["1", "9"], { kind: "wingtip", launchers: { aim9m: "lau129", aim120c: "lau129" }, accepts: { aim9m: 1, aim120c: 1 } }),
+  ...both(["l1", "r9"], ["1", "9"], { kind: "wingtip", outboard: true, launchers: { aim9m: "lau129", aim120c: "lau129" }, accepts: { aim9m: 1, aim120c: 1 } }),
   ...both(["l2", "r8"], ["2", "8"], { kind: "wing", pylon: "f16-wing", launchers: { aim9m: "lau129", aim120c: "lau129" }, accepts: { aim9m: 1, aim120c: 1 } }),
   ...both(["l3", "r7"], ["3", "7"], {
     kind: "wing", pylon: "f16-wing", launchers: { aim9m: "lau129", aim120c: "lau129" },
@@ -64,7 +66,7 @@ const F16: Layout = [
 ];
 
 const FA18: Layout = [
-  ...both(["l1", "r9"], ["1", "9"], { kind: "wingtip", launchers: { aim9m: "lau7" }, accepts: { aim9m: 1 } }),
+  ...both(["l1", "r9"], ["1", "9"], { kind: "wingtip", outboard: true, launchers: { aim9m: "lau7" }, accepts: { aim9m: 1 } }),
   ...both(["l2", "r8"], ["2", "8"], {
     kind: "wing", pylon: "fa18-wing", launchers: { aim9m: "lau127", aim120c: "lau127", aim7m: "lau116" },
     accepts: { aim9m: 1, aim120c: 1, aim7m: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
@@ -131,14 +133,14 @@ const M2000: Layout = [
 ];
 
 const F5: Layout = [
-  ...both(["l1", "r7"], ["1", "7"], { kind: "wingtip", launchers: { aim9p: "lau7" }, accepts: { aim9p: 1 } }),
+  ...both(["l1", "r7"], ["1", "7"], { kind: "wingtip", outboard: true, launchers: { aim9p: "lau7" }, accepts: { aim9p: 1 } }),
   ...both(["l2", "r6"], ["2", "6"], { kind: "wing", pylon: "f5-wing", accepts: { mk82: 1, mk82se: 1, lau68: 1 } }),
   ...both(["l3", "r5"], ["3", "5"], { kind: "wing", pylon: "f5-wing", accepts: { tank275: 1, mk82: 1, mk82se: 1, mk84: 1, lau68: 1 } }),
   { id: "c4", label: "4", kind: "centreline", pylon: "f5-centre", accepts: { tank275: 1, mk82: 1, mk82se: 1 } },
 ];
 
 const JAS39: Layout = [
-  ...both(["l1", "r8"], ["1", "8"], { kind: "wingtip", launchers: { irist: "jas-rail", aim9m: "jas-rail" }, accepts: { irist: 1, aim9m: 1 } }),
+  ...both(["l1", "r8"], ["1", "8"], { kind: "wingtip", outboard: true, launchers: { irist: "jas-rail", aim9m: "jas-rail" }, accepts: { irist: 1, aim9m: 1 } }),
   ...both(["l2", "r7"], ["2", "7"], {
     kind: "wing", pylon: "jas39-wing", launchers: { irist: "jas-rail", aim9m: "jas-rail", aim120c: "jas-rail" },
     accepts: { irist: 1, aim9m: 1, aim120c: 1, mk82: 1, lau68: 1 },

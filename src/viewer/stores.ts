@@ -129,6 +129,7 @@ export function mountStations(mesh: THREE.Object3D, frame: Airframe, models: Sto
       for (const [model, at] of pieces) {
         if (!model) return undefined;
         model.position.copy(modelPoint(fromModel(frame, at)));
+        model.rotation.z = -(stack.rollDeg * Math.PI) / 180;
         group.add(model);
       }
       const right = stack.top[0];
