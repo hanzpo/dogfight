@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createSortie, refreshObjectives, stepSortie } from "../src/sim/sortie";
 import { equip } from "../src/sim/loadout";
 import { presets } from "../src/sim/weapons/loadouts";
-import { forwardView, leadLayout, leader, missionCue, visibleMark } from "../src/ui/cueLayout";
+import { hudView, leadLayout, leader, missionCue, visibleMark } from "../src/ui/cueLayout";
 import { applyHudStyle, HUD_STYLES } from "../src/ui/hudStyles";
 import { AIRFRAME_IDS } from "../src/sim/airframes";
 
@@ -19,7 +19,7 @@ describe("screen-space cue layout", () => {
         expect(visibleMark({x:.5,y:.5,behind:true},width,height,margin)).toBeUndefined();
       }
     }
-    expect(["chase","cockpit","arena","track","free"].filter(v => forwardView(v as Parameters<typeof forwardView>[0]))).toEqual(["chase","cockpit"]);
+    expect(["chase","cockpit","arena","track","free"].filter(v => hudView(v as Parameters<typeof hudView>[0]))).toEqual(["cockpit"]);
   });
 
   it("never draws the connector over either symbol or emits a degenerate segment", () => {
