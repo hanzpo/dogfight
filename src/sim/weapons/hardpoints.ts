@@ -60,18 +60,18 @@ const F16: Layout = [
     accepts: { aim9m: 1, aim120c: 1, mk82: 3, mk82se: 3, mk84: 1, lau68: 1 },
   }),
   ...both(["l4", "r6"], ["4", "6"], { kind: "wing", pylon: "f16-wing", accepts: { tank370: 1, mk82: 1, mk82se: 1, mk84: 1 } }),
-  { id: "c5", label: "5", kind: "centreline", pylon: "f16-centre", accepts: { tank300: 1, mk82: 3, mk82se: 3 } },
+  { id: "c5", label: "5", kind: "centreline", pylon: "f16-centre", accepts: { tank300: 1 } },
 ];
 
 const FA18: Layout = [
   ...both(["l1", "r9"], ["1", "9"], { kind: "wingtip", launchers: { aim9m: "lau7" }, accepts: { aim9m: 1 } }),
   ...both(["l2", "r8"], ["2", "8"], {
-    kind: "wing", pylon: "fa18-wing", launchers: { aim9m: "lau127", aim120c: "lau127" },
-    accepts: { aim9m: 1, aim120c: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
+    kind: "wing", pylon: "fa18-wing", launchers: { aim9m: "lau127", aim120c: "lau127", aim7m: "lau116" },
+    accepts: { aim9m: 1, aim120c: 1, aim7m: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
   }),
   ...both(["l3", "r7"], ["3", "7"], {
-    kind: "wing", pylon: "fa18-wing", launchers: { aim7m: "lau116", aim120c: "lau127" },
-    accepts: { aim7m: 1, aim120c: 1, tank330: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
+    kind: "wing", pylon: "fa18-wing", launchers: { aim7m: "lau116", aim120c: "lau127", aim9m: "lau127" },
+    accepts: { aim7m: 1, aim120c: 1, aim9m: 1, tank330: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
   }),
   ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", launchers: { aim7m: "lau116", aim120c: "lau116" }, accepts: { aim7m: 1, aim120c: 1 } }),
   { id: "c5", label: "5", kind: "centreline", pylon: "fa18-centre", accepts: { tank330: 1, mk82: 1, mk84: 1 } },
@@ -99,8 +99,8 @@ const MIG29: Layout = [
     accepts: { r60m: 1, r73: 1, fab250: 1, fab500: 1, b8m1: 1 },
   }),
   ...both(["l3", "r4"], ["3", "4"], {
-    kind: "wing", pylon: "mig29-wing", launchers: { r27r: "apu470" },
-    accepts: { r27r: 1, fab250: 1, fab500: 1, b8m1: 1 },
+    kind: "wing", pylon: "mig29-wing", launchers: { r27r: "apu470", r73: "p72", r60m: "apu60" },
+    accepts: { r27r: 1, r73: 1, r60m: 1, fab250: 1, fab500: 1, b8m1: 1 },
   }),
   { id: "c7", label: "7", kind: "centreline", pylon: "mig29-centre", accepts: { ptb1150: 1 } },
 ];
