@@ -51,6 +51,8 @@ export interface Airframe extends FlightSpec {
   /** The kind of fight it wins, in two or three words. */
   role: string;
   gun: GunSpec;
+  /** Every muzzle of a multi-gun fit, fired in turn. The gun's own muzzle when not given. */
+  muzzles?: readonly BodyPoint[];
   missile: MissileId;
   /** Heat against an F-16 at the same power: engine count, size and how hot they run. */
   infrared: number;
@@ -95,6 +97,7 @@ export const GUNS = {
     // A single barrel fires at full rate at once; there is nothing to spin up.
     spinUpSeconds: 0.03,
     initialRateFraction: 1,
+    tracerEvery: 4,
     muzzleOffsetM: [0.9, 0.35, 3.6] as const,
   },
   defa554: {
@@ -102,7 +105,9 @@ export const GUNS = {
     name: "2× DEFA 554",
     damageScale: 1.9,
     ammunition: 250,
-    ratePerSecond: 36,
+    // Two guns at their high rate of 1,800 rounds a minute each.
+    ratePerSecond: 60,
+    tracerEvery: 4,
     muzzleVelocityMps: 815,
     projectileMassKg: 0.24,
     projectileDiameterM: 0.03,
@@ -130,6 +135,7 @@ export const GUNS = {
     damageScale: 1.7,
     ammunition: 120,
     ratePerSecond: 28,
+    tracerEvery: 4,
     muzzleVelocityMps: 1_025,
     projectileMassKg: 0.26,
     projectileDiameterM: 0.027,
@@ -521,7 +527,7 @@ const FA18C: Airframe = {
     alphaTrackingGain:3.2, pitchRateGain:.33, yawDamperGain:.95, sideslipGain:2.8,
   }),
   // The M61 sits on top of the nose, just behind the radome.
-  gun: { ...GUNS.m61, ammunition: 578, muzzleOffsetM: [0, 0.55, 6.6] as const },
+  gun: { ...GUNS.m61, ammunition: 578, muzzleOffsetM: [0, 0.47, 6.5] as const },
   missile: "aim9m",
   infrared: 1.4,
   // Measured off the model: nozzle exits, the wingtip rails, and a seat under
@@ -705,6 +711,7 @@ const M2000C: Airframe = {
   }),
   // Two DEFA 554s under the intakes; the left one stands for both.
   gun: { ...GUNS.defa554, muzzleOffsetM: [-0.45, -0.18, 1.2] as const },
+  muzzles: [[-0.45, -0.18, 1.2], [0.45, -0.18, 1.2]],
   missile: "magic2",
   infrared: 1.1,
   // The eye and exhaust follow the pilot and inner lip in the Blender model.
@@ -761,6 +768,7 @@ const F5E: Airframe = {
   }),
   // Two M39s in the top of the nose; the left one stands for both.
   gun: { ...GUNS.m39, muzzleOffsetM: [-0.25, 0.33, 4.6] as const },
+  muzzles: [[-0.25, 0.33, 4.6], [0.25, 0.33, 4.6]],
   missile: "aim9p",
   infrared: 0.4,
   // Measured off the model, which `tools/models/jets/f5e.py` builds from the
@@ -852,6 +860,17 @@ export const AIRFRAMES: Record<AirframeId, Airframe> = {
 };
 
 /** A point measured on the model, as a position from the centre of gravity. */
+/** The muzzle the next round leaves from, counted down with the ammunition so twin guns alternate. */
+export function muzzleFor(frame: Pick<Airframe, "gun" | "muzzles">, ammo: number): BodyPoint {
+  const list = frame.muzzles;
+  return list?.length ? list[ammo % list.length]! : frame.gun.muzzleOffsetM;
+}
+
+/** Whether this round shows as a tracer: one in a few, until the compound burns out. */
+export function burnsTracer(gun: GunSpec, id: number, age: number): boolean {
+  return id % gun.tracerEvery === 0 && age < gun.tracerBurnSeconds;
+}
+
 export function fromModel(frame: Pick<Airframe, "cg">, point: BodyPoint): BodyPoint {
   return [point[0] - frame.cg[0], point[1] - frame.cg[1], point[2] - frame.cg[2]];
 }

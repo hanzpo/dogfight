@@ -20,7 +20,7 @@ import { finishAircraft } from "./finish";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { airframe, fromModel, type Airframe, type AirframeId, type MissileId } from "../sim/airframes";
+import { airframe, burnsTracer, fromModel, muzzleFor, type Airframe, type AirframeId, type MissileId } from "../sim/airframes";
 import { Exhaust } from "./exhaust";
 import { buildPlaceholder } from "./placeholder";
 import { CloudRenderer, SCENERY, SUN_DIRECTION } from "./clouds";
@@ -98,6 +98,8 @@ export function snapshotFromMatch(
       airframe: aircraft.airframe,
       alive: aircraft.alive,
       afterburner: aircraft.engine.afterburner,
+      ...(aircraft.alive && aircraft.roundsThisBurst > 0
+        ? { muzzle: muzzleFor(airframe(aircraft.airframe), aircraft.ammo + 1) } : {}),
       integrity: aircraft.damage.integrity,
       fuelKg: aircraft.engine.fuelKg,
       condition: condition(aircraft.damage),
@@ -110,7 +112,10 @@ export function snapshotFromMatch(
       rails: railsLoaded(aircraft.stores.missileStations, aircraft.stores.missiles),
       stations: viewerStations(state.sortie && aircraft.id === state.aircraft[0]?.id ? state.sortie.stores.inventory : aircraft.stores.inventory),
     })),
-    tracers: state.projectiles.slice(-MAX_TRACERS).map((shot) => {
+    tracers: state.projectiles.filter((shot) => {
+      const owner = state.aircraft.find((aircraft) => aircraft.id === shot.ownerId);
+      return !owner || burnsTracer(airframe(owner.airframe).gun, shot.id, shot.age);
+    }).slice(-MAX_TRACERS).map((shot) => {
       const speed = shot.velocity.length();
       const trail = Math.min(TRACER_TRAIL_SECONDS * speed, speed * shot.age);
       const direction = shot.velocity.clone().divideScalar(Math.max(speed, 1e-6));
@@ -277,6 +282,7 @@ export class DogfightViewer {
   private readonly course?: CourseEffects;
   private sky?: THREE.Mesh;
   private readonly plumes = new Map<string, Exhaust[]>();
+  private readonly muzzleFlashes = new Map<string, THREE.Sprite>();
   private readonly effects: Array<{
     mesh: THREE.Sprite;
     born: number;
@@ -717,6 +723,7 @@ export class DogfightViewer {
         ...aircraft, alive:true, afterburner:continued.engine.afterburner,fuelKg:continued.engine.fuelKg,
         condition:condition(continued.damage),
       } : aircraft, snapshot.time);
+      this.updateMuzzleFlash(aircraft, mesh, snapshot.time);
     }
     this.renderer.info.reset();
     if (snapshot.sortie && this.field) {
@@ -826,6 +833,26 @@ export class DogfightViewer {
         .copy(jet.position)
         .add(modelPoint(fromModel(frame, frame.nozzles[index]!)).applyQuaternion(plume.quaternion));
     });
+  }
+
+  private updateMuzzleFlash(aircraft: ViewerAircraft, jet: THREE.Object3D, time: number): void {
+    let flash = this.muzzleFlashes.get(aircraft.id);
+    if (!aircraft.muzzle || this.stage) {
+      if (flash) flash.visible = false;
+      return;
+    }
+    if (!flash) {
+      flash = new THREE.Sprite(this.missileFlameMaterial);
+      this.effectGroup.add(flash);
+      this.muzzleFlashes.set(aircraft.id, flash);
+    }
+    const frame = airframe(aircraft.airframe);
+    const [right, up, nose] = fromModel(frame, aircraft.muzzle);
+    // A new shape each frame, as a real flash never repeats.
+    const flicker = .55 + .45 * Math.abs(Math.sin(time * 913.7 + right * 40));
+    flash.visible = true;
+    flash.scale.setScalar(frame.gun.projectileDiameterM * 42 * flicker);
+    flash.position.copy(jet.position).add(modelPoint([right, up, nose + .35]).applyQuaternion(jet.quaternion));
   }
 
   private resetEffects() {

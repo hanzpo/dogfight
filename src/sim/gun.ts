@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { atmosphere } from "./atmosphere";
 import { kineticEnergyJ, projectileDeceleration } from "./ballistics";
 import { MIN_LETHAL_ENERGY_J } from "./config";
-import { airframe, fromModel } from "./airframes";
+import { airframe, fromModel, muzzleFor } from "./airframes";
 import { applyHit, hitVolumesFor, resolveLoss, volumeCenter, type HitVolume } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
@@ -20,7 +20,6 @@ export function fireGun(
 ): void {
   const frame = airframe(aircraft.airframe);
   const gun = frame.gun;
-  const [muzzleRight, muzzleUp, muzzleNose] = fromModel(frame, gun.muzzleOffsetM);
   if (trigger && !aircraft.roundsThisBurst && aircraft.ammo > 0 && aircraft.alive) aircraft.pendingShot = true;
   const wantsToFire = aircraft.alive && (trigger || aircraft.pendingShot) && aircraft.ammo > 0;
   if (!wantsToFire) {
@@ -39,6 +38,7 @@ export function fireGun(
   let fired = 0;
   while (aircraft.gunAccumulator >= 1 && aircraft.ammo > 0) {
     aircraft.gunAccumulator -= 1;
+    const [muzzleRight, muzzleUp, muzzleNose] = fromModel(frame, muzzleFor(frame, aircraft.ammo));
     aircraft.ammo -= 1;
     aircraft.roundsThisBurst += 1;
     fired += 1;

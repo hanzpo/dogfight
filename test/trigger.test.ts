@@ -33,8 +33,11 @@ it.each(AIRFRAME_IDS)("%s accepts a one-tick tap and a held trigger with no sele
     for (let i=0; i<23; ++i) tick(false);
     expect(jet.ammo).toBe(initial-1);
     expect(state.events.filter(e => e.type === "gun-fired")).toHaveLength(1);
-    expect(snapshotFromMatch(state).tracers?.length).toBeGreaterThan(0);
+    expect(state.projectiles.length).toBeGreaterThan(0);
     for (let i=0; i<60; ++i) tick(true);
+    const shown = snapshotFromMatch(state).tracers!.length;
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(state.projectiles.length);
     const after = jet.ammo;
     expect(after).toBeLessThan(initial-2);
     for (let i=0; i<24; ++i) tick(false);

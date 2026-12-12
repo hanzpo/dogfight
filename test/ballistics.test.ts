@@ -3,6 +3,8 @@ import { Quaternion, Vector3 } from "three";
 import { atmosphere } from "../src/sim/atmosphere";
 import { FORM_FACTOR, g1DragCoefficient, kineticEnergyJ, projectileDeceleration, timeOfFlight } from "../src/sim/ballistics";
 import { GUN } from "../src/sim/config";
+import { AIRFRAME_IDS, airframe, burnsTracer, fromModel } from "../src/sim/airframes";
+import { bodyAxes } from "../src/sim/flight-model";
 import { solveGunsight } from "../src/sim/gunsight";
 import { HIT_VOLUMES, HULL_RADIUS_M, applyHit, createDamageState, isDestroyed } from "../src/sim/damage";
 import { fireGun, stepProjectiles } from "../src/sim/gun";
@@ -78,6 +80,24 @@ describe("the gun", () => {
 
     for (let i = 0; i < GUN.spinUpSeconds / DT + 1; i += 1) fireGun(state, shooter, DT, rng, nextId);
     expect(state.projectiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(AIRFRAME_IDS)("%s fires from each muzzle in turn and shows a tracer on one round in a few", (id) => {
+    const state = createNeutralMerge({ ...neutralMerge, airframes: { "blue-1": id } });
+    const rng = new Random(neutralMerge.seed);
+    let next = 1;
+    const shooter = state.aircraft[0]!;
+    const frame = airframe(id);
+    shooter.controls.fire = true;
+    for (let i = 0; i < 1 / DT; i += 1) fireGun(state, shooter, DT, rng, () => next++);
+    const axes = bodyAxes(shooter.orientation);
+    const sides = new Set(state.projectiles.map((shot) => Math.round(shot.previousPosition.clone().sub(shooter.position).dot(axes.right) * 100)));
+    expect(sides.size).toBe(frame.muzzles?.length ?? 1);
+    const expected = (frame.muzzles ?? [frame.gun.muzzleOffsetM]).map((point) => Math.round(fromModel(frame, point)[0] * 100));
+    expect([...sides].sort()).toEqual([...new Set(expected)].sort());
+    const tracers = state.projectiles.filter((shot) => burnsTracer(frame.gun, shot.id, shot.age)).length;
+    expect(tracers).toBe(Math.floor(state.projectiles.length / frame.gun.tracerEvery));
+    expect(burnsTracer(frame.gun, frame.gun.tracerEvery, frame.gun.tracerBurnSeconds)).toBe(false);
   });
 
   it("fires at the rated rate and runs out of ammunition", () => {

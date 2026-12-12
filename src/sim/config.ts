@@ -141,12 +141,17 @@ export const GUN = {
   projectileDiameterM: 0.020,
   ballisticCoefficientG1: 0.46,
   dispersionRad1Sigma: 0.0020,
-  spinUpSeconds: 0.22,
+  // The hydraulic drive takes the barrels to full speed in about 0.4 s.
+  spinUpSeconds: 0.4,
   spinDownSeconds: 1.6,
-  initialRateFraction: 0.35,
+  initialRateFraction: 0.3,
+  /** One round in this many burns a tracer. */
+  tracerEvery: 5,
+  tracerBurnSeconds: 3.2,
   maxLifeSeconds: 6.0,
   boresightElevationRad: 0,
-  muzzleOffsetM: [-0.58, 0.82, 2.7] as const,
+  // The port in the left strake shoulder, beside the seat.
+  muzzleOffsetM: [-0.7, 0.3, 2.4] as const,
   burstLimit: 100,
 } as const;
 

@@ -23,6 +23,8 @@ export interface ViewerAircraft {
   airbrakeTicks?: number;
   /** One entry for each fitted mount. False means it is now empty. */
   rails?: boolean[];
+  /** The gun muzzle that fired last, on the model, while the gun is firing. */
+  muzzle?: readonly [number, number, number];
   /** What hangs on each loaded station; replaces the rails when given. */
   stations?: import("./stores").ViewerStation[];
 }

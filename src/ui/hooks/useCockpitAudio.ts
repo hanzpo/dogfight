@@ -2,6 +2,7 @@ import type { DogfightViewer } from "../../viewer";
 import { gearExtension } from "../../sim/runway";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { rwrContacts } from "../../sim/rwr";
+import { airframe } from "../../sim/airframes";
 import type { AircraftState, MatchState } from "../../sim/types";
 import type { Sortie } from "../../sim/sortie";
 
@@ -119,10 +120,13 @@ export function useCockpitAudio(
       const sortie = state.sortie;
       // Follow actual game output. Pauses, checkpoint restores, rearming
       // and empty presses must not create phantom sound.
-      if (previousAmmo !== undefined && previousAmmo > own.ammo && state.time > previousTime &&
-          (!sortie || lastField?.source === sortie)) {
-        mix.burst(now, previousAmmo - own.ammo);
-      }
+      const firing = previousAmmo !== undefined && own.roundsThisBurst > 0 && own.ammo > 0 && state.time > previousTime &&
+          (!sortie || lastField?.source === sortie);
+      if (firing) {
+        const gun = airframe(own.airframe).gun;
+        mix.gun(now, gun.ratePerSecond * (gun.initialRateFraction + (1 - gun.initialRateFraction) * own.gunSpin),
+          gun.projectileDiameterM);
+      } else mix.gunOff(now);
       previousAmmo = own.ammo;
       previousTime = state.time;
       if (sortie) {
@@ -207,13 +211,24 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
   osc(1080).connect(gain(.18)).connect(chime);
   osc(490).connect(tremolo(4, .49)).connect(warning);
 
+  // One pulse for each round: a saw at the rate of fire, shaped into a sharp
+  // attack and a short decay. A rotary gun runs together into a buzz and a
+  // slow cannon stays as separate reports.
   const rattle = gain();
+  const shots = gain(0);
+  const cadence = osc(100, "sawtooth");
+  const shape = ctx.createWaveShaper();
+  const curve = new Float32Array(257);
+  for (let i = 0; i < curve.length; ++i) curve[i] = ((curve.length - 1 - i) / (curve.length - 1)) ** 5;
+  shape.curve = curve;
+  cadence.connect(shape).connect(shots.gain);
   const band = ctx.createBiquadFilter();
   band.type = "bandpass";
   band.frequency.value = 880;
   band.Q.value = .68;
-  noise.connect(band).connect(rattle).connect(master);
-  osc(94,"triangle").connect(gain(.26)).connect(rattle);
+  noise.connect(band).connect(shots).connect(rattle).connect(master);
+  const thump = gain(.5);
+  osc(82,"triangle").connect(thump).connect(shots);
   const bump = gain();
   const body = ctx.createBiquadFilter();
   body.frequency.value = 310;
@@ -235,11 +250,15 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
     if (on) lock.gain.setTargetAtTime(.035, now + .085, .095);
   }
   return {
-    burst(now: number, count: number) {
-      const envelope = rattle.gain;
-      envelope.cancelScheduledValues(now);
-      envelope.setTargetAtTime(.22 + .03*Math.min(count,4), now, .0015);
-      envelope.setTargetAtTime(0, now+.008, .017);
+    gun(now: number, roundsPerSecond: number, calibreM: number) {
+      const heavy = calibreM > .025;
+      fade(cadence.frequency, Math.round(roundsPerSecond), now, .03);
+      fade(band.frequency, heavy ? 520 : 1050, now, .01);
+      fade(thump.gain, heavy ? .9 : .4, now, .01);
+      fade(rattle.gain, heavy ? .42 : .34, now, .004);
+    },
+    gunOff(now: number) {
+      fade(rattle.gain, 0, now, .02);
     },
     passThrough(now: number) {
       if (!rush) {

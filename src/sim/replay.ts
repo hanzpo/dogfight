@@ -4,6 +4,7 @@ import type { AgentObservation } from "./telemetry";
 import type { DecisionRecord, MatchSummary } from "./simulation";
 import type { MatchState, ScenarioConfig, SeekerTone, SimEvent } from "./types";
 import { TRACER_TRAIL_SECONDS } from "./tracer";
+import { airframe, burnsTracer } from "./airframes";
 import { condition, lossKind, type Condition, type LossKind } from "./damage";
 import { degrees } from "../math";
 
@@ -156,7 +157,11 @@ export class ReplayRecorder {
       frame.flares = state.flares.map((flare) => round(flare.position.toArray() as [number, number, number], 1));
     }
     if (this.includeProjectiles && state.projectiles.length) {
-      frame.projectiles = state.projectiles.map((shot) => {
+      const guns = new Map(state.aircraft.map((aircraft) => [aircraft.id, airframe(aircraft.airframe).gun]));
+      frame.projectiles = state.projectiles.filter((shot) => {
+        const gun = guns.get(shot.ownerId);
+        return !gun || burnsTracer(gun, shot.id, shot.age);
+      }).map((shot) => {
         const speed = shot.velocity.length();
         const trail = Math.min(TRACER_TRAIL_SECONDS * speed, speed * shot.age);
         const direction = shot.velocity.clone().divideScalar(Math.max(speed, 1e-6));
