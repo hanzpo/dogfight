@@ -1,3 +1,5 @@
+import { guidanceOf, selectedMissile } from "../../sim/missile";
+import { BORESIGHT_RAD } from "../../sim/weapons/radar";
 import { forwardView, leadLayout, visibleMark } from "../cueLayout";
 import { airAction, airPrimary } from "../flightCues";
 import type { PilotInput } from "../input/pilot-input";
@@ -165,7 +167,9 @@ export function TacticalOverlay({
         const axes = bodyAxes(own.orientation);
         const ahead = own.position.clone().addScaledVector(axes.nose, 1_000);
         const centre = viewer.project(ahead);
-        const edge = viewer.project(ahead.clone().addScaledVector(axes.up, Math.tan(missileSpec(jet.missile).acquisitionConeRad) * 1_000));
+        const kind = selectedMissile(own);
+        const cone = guidanceOf(kind) === "ir" ? missileSpec(kind).acquisitionConeRad : BORESIGHT_RAD;
+        const edge = viewer.project(ahead.clone().addScaledVector(axes.up, Math.tan(cone) * 1_000));
         if (centre.behind || edge.behind) {
           hide(seekerCircle.current);
           return;
