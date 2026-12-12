@@ -327,3 +327,33 @@ The drawings in `references/` are from Wikimedia Commons:
 - Su-27: [Sukhoi Su-27 3-view line drawing](https://commons.wikimedia.org/wiki/File:Sukhoi_Su-27_3-view_line_drawing.svg), Malyszkz, public domain
 
 They are redistributed here under those licences, converted to greyscale PNG.
+
+## Weapon stores
+
+`stores/` builds one GLB per store in `src/sim/weapons/catalog.ts` into
+`public/stores/<id>.glb`, plus `public/stores/manifest.json`. The scripts read
+length, diameter and kind from the catalogue. `kit.py` holds the shared lathe,
+fin, lug and export helpers on top of `jetkit.py`. `missiles.py`, `bombs.py`,
+`pods.py` and `tanks.py` describe each family in stations measured aft from the nose.
+
+```sh
+BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
+"$BLENDER" -b --python-exit-code 1 -P tools/models/stores/build.py
+```
+
+Pass store IDs after `--` to rebuild only those. Add `--previews DIR` to
+render side, plan, front and three-quarter views. Then put them beside the
+reference pictures with
+`uv run --with pillow python tools/models/stores/sheet.py DIR`.
+
+Each file has one node named by the store ID. The nose points along +z, up is +y
+and the store's left is +x, in metres. The origin is on the long axis halfway
+between the outer suspension lugs or rail hangers. `lugTopY` in the manifest is
+the height of the lug tops, which the rack touches. Missiles and bombs carry their
+fins in the X layout, with the hangers or lugs on top between the upper fins.
+US 500 lb bombs and the US rocket pods use 14 in lug spacing. The Mk 84 and the
+fuel tanks use 30 in, and Russian stores use 250 mm. The manifest also lists the
+measured bounding box, triangles, file size and the mesh check counts.
+
+[stores/references](stores/references/references.md) lists the photos and
+drawings used for each store, with their licences.
