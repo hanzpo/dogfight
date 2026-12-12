@@ -1,5 +1,6 @@
 import { SORTIE_HZ } from "./runway";
 import type { Touchdown } from "./flight-log";
+import { totalFuelKg } from "./external-stores";
 import type { SortieState } from "./sortie";
 import type { MatchState } from "./types";
 
@@ -36,7 +37,7 @@ export function startTrack(state: SortieState): FlightTrack {
   const jet = state.aircraft[0]!;
   return {
     samples:[first], landings:[], interval:SORTIE_HZ, distance:0, airborneTicks:0,
-    maxAltitude:first.altitude, maxLoad:jet.loadFactor, initialFuel:jet.engine.fuelKg,
+    maxAltitude:first.altitude, maxLoad:jet.loadFactor, initialFuel:totalFuelKg(state,jet),
     x:first.x, z:first.z,
   };
 }

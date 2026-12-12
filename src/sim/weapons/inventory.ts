@@ -8,13 +8,19 @@ export interface StationStore {
   store: StoreId;
   count: number;
   remaining: number;
+  /** Fuel left in a tank on this station. */
+  fuelKg?: number;
 }
 
 export function loadInventory(airframe: AirframeId, load: StationLoads): StationStore[] {
   const valid = validLoad(airframe, load);
   return stationOrder(airframe)
     .filter((station) => valid[station])
-    .map((station) => ({ station, store: valid[station]!.store, count: valid[station]!.count, remaining: valid[station]!.count }));
+    .map((station) => {
+      const { store, count } = valid[station]!;
+      const entry = STORES[store];
+      return { station, store, count, remaining: count, ...(entry.kind === "tank" ? { fuelKg: entry.fuelKg * count } : {}) };
+    });
 }
 
 export function isMissile(id: StoreId): boolean {
@@ -85,4 +91,17 @@ export function loadedSlots(inventory: readonly StationStore[]): Record<string, 
 
 export function copyInventory(inventory: readonly StationStore[] | undefined): StationStore[] | undefined {
   return inventory?.map((entry) => ({ ...entry }));
+}
+
+export function tankFuelKg(inventory: readonly StationStore[] | undefined): number {
+  return inventory?.reduce((sum, entry) => sum + (entry.fuelKg ?? 0), 0) ?? 0;
+}
+
+/** Takes up to `kg` from the tanks, evenly, and returns what it got. */
+export function drawTankFuel(inventory: readonly StationStore[], kg: number): number {
+  const total = tankFuelKg(inventory);
+  const drawn = Math.min(kg, total);
+  if (!(drawn > 0)) return 0;
+  for (const entry of inventory) if (entry.fuelKg) entry.fuelKg = Math.max(0, entry.fuelKg - (drawn * entry.fuelKg) / total);
+  return drawn;
 }

@@ -3,6 +3,7 @@ import { BASE, groundAt } from "../../sim/airfield";
 import { SORTIE_HZ } from "../../sim/runway";
 import { inspectTrack, trackPoints, type FlightTrack, type TrackPoint } from "../../sim/flight-track";
 import type { MatchState } from "../../sim/types";
+import { totalFuelKg } from "../../sim/external-stores";
 import { frameAll, frameChart } from "../flightChart";
 import { clockTime } from "../flightSession";
 import { FlightChart } from "./FlightChart";
@@ -58,7 +59,7 @@ export function FlightReview({state,track,back,returnToFlight}:{
     ["Distance", (track.distance/1000).toFixed(1) + " km"],
     ["Max altitude", Math.round(track.maxAltitude)+" m"],
     ["Peak load", track.maxLoad.toFixed(1)+" G"],
-    ["Fuel used", Math.round(track.initialFuel-jet.engine.fuelKg)+" kg"],
+    ["Fuel used", Math.round(track.initialFuel-totalFuelKg(state,jet))+" kg"],
     ["Landings", String(flight.log.landings)],
   ];
   return <div className="map-workspace review-workspace">

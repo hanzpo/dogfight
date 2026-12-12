@@ -3,6 +3,7 @@ import { airStart, type StartPosition } from "./flight-start";
 import { logContact, type FlightLog } from "./flight-log";
 import { groundLoss, resolveLoss } from "./damage";
 import { stepAircraft } from "./flight-model";
+import { feedFromTanks } from "./external-stores";
 import { stepCourseHazards, type CourseParticle } from "./course-hazards";
 import { stepFlightItems, type FlightItem } from "./flight-items";
 import { airframe, type AirframeId } from "./airframes";
@@ -230,7 +231,9 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   const sink = -jet.velocity.y;
   startPosition.copy(jet.position);
   if (!s.freeFlight) startOrientation.copy(jet.orientation);
+  const internalFuelKg = jet.engine.fuelKg;
   stepAircraft(jet, DT, environment);
+  feedFromTanks(jet, s.stores.inventory, internalFuelKg);
   advanceWheels(jet, s, s.brake, DT);
 
   if (resolveLoss(state,jet)) return fail(state,"damage");

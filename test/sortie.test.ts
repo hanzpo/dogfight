@@ -9,6 +9,7 @@ import { AIRBRAKE_TICKS } from "../src/sim/config";
 import { AIRBRAKES } from "../src/sim/airbrake";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { createSortie, stepSortie } from "../src/sim/sortie";
+import { totalFuelKg } from "../src/sim/external-stores";
 import { GEAR_LAYOUT } from "../src/sim/gear-geometry";
 import { BASE } from "../src/sim/airfield";
 import { GEAR_TICKS, SORTIE_HZ } from "../src/sim/runway";
@@ -48,6 +49,7 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
   const state = createSortie(id);
   const s = state.sortie;
   const jet = state.aircraft[0]!;
+  const fuel = totalFuelKg(state, jet);
   // Fixed test inputs, outside the simulation. Compare the same initial
   // trajectory with a neutral stick and with increasing back pressure.
   for (let i = 0; i < 5 * SORTIE_HZ; i++) stepSortie(state, neutral, { gear:true, brake:false });
@@ -81,7 +83,7 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
   expect(s.gearTicks).toBe(0);
   expect(jet.position.y).toBeGreaterThan(origin + 5);
   expect(jet.velocity.y).toBeGreaterThan(0);
-  expect(jet.engine.fuelKg).toBeLessThan(airframe(id).mass.internalFuelKg * airframe(id).mass.startFuelFraction);
+  expect(totalFuelKg(state, jet)).toBeLessThan(fuel);
 });
 
 function descending(id: typeof AIRFRAME_IDS[number], sink: number, direction = 1) {
