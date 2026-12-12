@@ -1,5 +1,5 @@
 """Check the editable aircraft meshes in Blender. Use --views to also render drawing overlays."""
-from math import radians, sin
+from math import radians
 from pathlib import Path
 import sys
 
@@ -43,61 +43,88 @@ class Shell:
 
 
 def check_wing_panels(group, parts):
-    """Sweep each hinged wing section about the axis stored with its mesh."""
-    layout = {"m2000c": ("Elevon", 2), "f5e": ("Aileron", 1), "fa18c": ("Aileron", 1)}
-    if group.name not in layout:
+    """Sweep each panel and its neighbours about their exported hinge axes."""
+    # Name, shell count per wing, signed mechanical stops in degrees.
+    layout = {
+        "m2000c": [("Elevon", 2, -25, 25)],
+        "f16c": [("Flaperon", 1, -20, 23)],
+        "su27s": [("Flaperon", 1, -34, 22)],
+        "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25)],
+        "f15c": [("Flap", 1, -30, 0), ("Aileron", 1, -20, 20)],
+        "mig29a": [("Flap", 1, -25, 0), ("Aileron", 1, -20, 20)],
+        "fa18c": [("Flap", 3, -45, 0), ("Aileron", 1, -42, 25)],
+    }.get(group.name)
+    if not layout:
         return
-    name, expected = layout[group.name]
     facing = -1 if group.name == "fa18c" else 1
-    panels = [p for p in parts if p.obj.name.startswith(name + "_")]
-    for side in ("L", "R"):
-        halves = [p for p in panels if p.obj.name.split(".")[0] == f"{name}_{side}"]
-        if len({p.obj for p in halves}) != 1 or len(halves) != expected:
-            raise ValueError(f"{group.name} needs {expected} panel(s) on {name}_{side}")
-        if expected == 2 and halves[0].tree.overlap(halves[1].tree):
-            raise ValueError(f"Separate the two panels on {name}_{side}")
     body = max(parts, key=lambda p: len(p.triangles))
-    fixed = [p for p in parts if p is not body and p not in panels]
-    for panel in panels:
-        obj = panel.obj
-        if any(abs(obj.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
-            raise ValueError(f"Apply rotation and scale to {obj.name} before export")
-        origin = obj.matrix_world.translation
-        axis = Vector(obj["hingeAxis"]).normalized()
-        if axis.x * facing < .9:
-            raise ValueError(f"Invalid hinge on {obj.name}")
-        chord = Vector((-axis.y, axis.x, 0)).normalized()
-        blade = panel.clipped(lambda p: (p-origin).dot(chord) - .035)
-        # Bound independent movement by the distance to each hinge.
-        # The chord axis points aft in unrotated model space.
-        for other in fixed:
-            if not other.obj.name.startswith("Stabilator_"):
-                continue
-            anchor = other.obj.matrix_world.translation
-            # The Hornet's ailerons are entirely outboard of the tail.
-            # A tail rotating about its X axis retains its exact span.
-            def reach(v):
-                return 2 * (v-origin).cross(axis).length * sin(radians(12.5))
-            inside = min(abs(v.x) - reach(v) for v in panel.vertices)
-            if inside > max(abs(v.x) for v in other.vertices):
-                continue
-            limit = min(anchor.y * facing - (v-anchor).yz.length for v in other.vertices)
-            rear = max(v.y * facing + reach(v) for v in panel.vertices)
-            if rear >= limit:
-                raise ValueError(f"Overlapping travel of {obj.name} and {other.obj.name}")
-        for step in range(-50, 51):
-            angle = step / 2
-            rot = Matrix.Rotation(radians(angle), 3, axis)
-            pose = panel.moved(origin, rot, origin)
-            if any(v.x * origin.x <= 0 for v in pose.vertices):
-                raise ValueError(f"{obj.name} crosses the centreline at {angle} degrees")
-            if not pose.tree.overlap(body.tree):
-                raise ValueError(f"{obj.name} detached at {angle} degrees")
-            if blade.moved(origin, rot, origin).tree.overlap(body.tree):
-                raise ValueError(f"{obj.name} crosses the wing away from the hinge at {angle} degrees")
+    movable = tuple(name + "_" for name, *_ in layout)
+    fixed = [p for p in parts if p is not body and not p.obj.name.startswith(movable)]
+    for side in ("L", "R"):
+        neighbours = []
+        for name, count, low, high in layout:
+            panels = [p for p in parts if p.obj.name.split(".")[0] == f"{name}_{side}"]
+            if len({p.obj for p in panels}) != 1 or len(panels) != count:
+                raise ValueError(f"{group.name} needs {count} shell(s) on {name}_{side}")
+            if name == "Elevon" and panels[0].tree.overlap(panels[1].tree):
+                raise ValueError(f"Separate the two panels on {name}_{side}")
+            # The slotted Hornet flap has a pair of links pivoting with it.
+            panels.sort(key=lambda p: max(v.x for v in p.vertices) - min(v.x for v in p.vertices), reverse=True)
+            linked = count == 3
+            obj = panels[0].obj
+            if any(abs(obj.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
+                raise ValueError(f"Apply rotation and scale to {obj.name} before export")
+            origin = obj.matrix_world.translation
+            axis = Vector(obj["hingeAxis"]).normalized()
+            if axis.x * facing < .9:
+                raise ValueError(f"Invalid hinge on {obj.name}")
+            chord = Vector((-axis.y, axis.x, 0)).normalized()
+            skins = panels[:1] if linked else panels
+            blades = [p.clipped(lambda v: (v-origin).dot(chord) - .035) for p in skins]
+            sweep = []
+            for step in range(2 * low, 2 * high + 1):
+                angle = step / 2
+                rot = Matrix.Rotation(radians(angle), 3, axis)
+                pose = [p.moved(origin, rot, origin) for p in panels]
+                if any(v.x * origin.x <= 0 for p in pose for v in p.vertices):
+                    raise ValueError(f"{obj.name} crosses the centreline at {angle} degrees")
+                if linked:
+                    for link in pose[1:]:
+                        if not link.tree.overlap(pose[0].tree) or not any(link.tree.overlap(p.tree) for p in fixed):
+                            raise ValueError(f"{obj.name} linkage detached at {angle} degrees")
+                elif not all(p.tree.overlap(body.tree) for p in pose):
+                    raise ValueError(f"{obj.name} detached at {angle} degrees")
+                for skin, blade in zip(pose, blades):
+                    edge = blade.moved(origin, rot, origin)
+                    if edge.tree.overlap(body.tree):
+                        raise ValueError(f"{obj.name} crosses the wing away from the hinge at {angle} degrees")
+                    for part in fixed:
+                        panel = edge if linked and part.obj is body.obj else skin
+                        if panel.tree.overlap(part.tree):
+                            raise ValueError(f"{obj.name} touches {part.obj.name} at {angle} degrees")
+                if any(p.tree.overlap(q.tree) for p in pose for q in neighbours):
+                    raise ValueError(f"{obj.name} collides with a neighbouring panel at {angle} degrees")
+                sweep.extend(pose)
+            # Independent tail travel retains its X span. Bound its most
+            # forward point over all possible pitch angles at that span.
+            vertices = [v for p in sweep for v in p.vertices]
             for part in fixed:
-                if pose.tree.overlap(part.tree):
-                    raise ValueError(f"{obj.name} touches {part.obj.name} at {angle} degrees")
+                if not part.obj.name.startswith("Stabilator_"):
+                    continue
+                if min(abs(v.x) for v in vertices) > max(abs(v.x) for v in part.vertices):
+                    continue
+                anchor = part.obj.matrix_world.translation
+                limit = min(anchor.y * facing - (v-anchor).yz.length for v in part.vertices)
+                if max(v.y * facing for v in vertices) < limit:
+                    continue
+                # The bounding boxes of swept wings and swept tails can
+                # overlap at different span stations. Test the actual skins.
+                for step in range(-70, 71):
+                    tilt = Matrix.Rotation(radians(step / 2), 3, "X")
+                    tail = part.moved(anchor, tilt, anchor)
+                    if any(p.tree.overlap(tail.tree) for p in sweep):
+                        raise ValueError(f"Overlapping travel of {obj.name} and {part.obj.name}")
+            neighbours.extend(sweep)
 
 
 def check_yaw_surfaces(group, parts):
