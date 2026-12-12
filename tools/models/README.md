@@ -124,6 +124,18 @@ shows how the angled white cross wraps over the wing roots. Compare the
 [Swiss Air Force page](https://www.vtg.admin.ch/en/patrouille-suisse-en)
 for the upper and lower colours.
 
+The Arctic F-16C follows [86-0314 in its 354 FW markings](https://www.usaf-sig.org/index.php/references/reviews/118-decal-reviews/5-afterburner-decals-ad48-034-arctic-aggressor-f-16s).
+Compare the [four views for aircraft A](https://cdn.simba-dickie-group.de/downloads/300061106/300061106_F-16C-N_Aggressor_Adversary.pdf#page=17)
+for the different upper and lower bands and [18th AGRS photos](https://www.f-16.net/f-16-news-article2718.html)
+for the contrast of the white, grey and charcoal in flight.
+
+The blue F-15C uses [photos of 78-0515](https://www.globalaviationresource.com/v2/2014/09/26/aviation-news-65th-aggressor-squadron-deactivated/)
+and the [65th AGRS profiles](https://www.hyperscale.com/2012/reviews/decals/afterburner48081reviewrk_1.htm).
+The [upper fuselage of a squadron mate](https://www.airforcetimes.com/news/your-air-force/2019/05/11/aggressor-squadron-will-reactivate-with-fifth-gen-aircraft/)
+and a [scale-model guide](https://www.super-hobby.com/products/F-15-C-Eagle-Aggressor-Anthology-Camouflage-Die-cut-Flexible-Mask-for-Accurate-Airframe-Painting-for-GWH-L7205-S7205.html)
+helped fill gaps in the upper and underside views. Small crests on both
+aircraft are simplified at atlas resolution.
+
 ### Drawing comparisons
 
 ```sh

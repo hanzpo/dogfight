@@ -8,8 +8,14 @@ interface Livery {
 }
 
 export const LIVERIES: Record<AirframeId, readonly [Livery, ...Livery[]]> = {
-  f16c: [{ id: "", name: "Hill Grey", colors: ["#636a74", "#9fa6ac", "#353a40"] }],
-  f15c: [{ id: "", name: "Lakenheath", colors: ["#939ca6", "#737f8e", "#c69849"] }],
+  f16c: [
+    { id: "", name: "Hill · 419 FW", colors: ["#636a74", "#9fa6ac", "#353a40"] },
+    { id: "arctic", name: "Arctic · 354 FW", colors: ["#202530", "#747c84", "#dfdfd9"] },
+  ],
+  f15c: [
+    { id: "", name: "Lakenheath · 86-0154", colors: ["#939ca6", "#737f8e", "#c69849"] },
+    { id: "aggressor", name: "65 AGRS · 78-0515", colors: ["#b1cdda", "#4b7592", "#e3af42"] },
+  ],
   fa18c: [
     { id: "", name: "VFA-37 Ragin’ Bulls", colors: ["#879299", "#a4adb2", "#202933"] },
     { id: "cf18", name: "CF-18 · RCAF 188774", colors: ["#84929e", "#bbc3c8", "#545f69"] },
