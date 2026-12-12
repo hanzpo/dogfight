@@ -225,7 +225,7 @@ describe("an online match", () => {
       expect(client.lobby?.phase).toBe("finished");
       expect(client.lobby?.last?.winner).toBe("blue-1");
       const shown = client.displayState()!;
-      expect(endView(shown,client.seat!,false)).toBe(client === b ? "aftermath" : "results");
+      expect(endView(shown,client.seat!,false)).toBe("aftermath");
       expect(endView(shown,client.seat!,true)).toBe("results");
       const view = snapshotFromMatch(shown);
       expect(view.aircraft.find(j => j.id === "red-1")?.loss).toBeDefined();

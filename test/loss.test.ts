@@ -37,7 +37,8 @@ it("retains an intact flyable jet and awards no physical loss on a boundary forf
   expect(flight.events).toEqual([]);
   expect(lossKind(jet)).toBeUndefined();
   expect(snapshotFromMatch(flight).aircraft[0]!.alive).toBe(true);
-  expect(endView(flight,jet.id,false)).toBe("results");
+  expect(endView(flight,jet.id,false)).toBe("aftermath");
+  expect(endView(flight,jet.id,true)).toBe("results");
 });
 
 it("scores a hard-deck forfeit with the surviving aircraft visible and original damage retained", () => {

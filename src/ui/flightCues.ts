@@ -20,6 +20,6 @@ export function airPrimary(own: AircraftState, pilot?: PilotInput) {
 export function airAction(pilot: PilotInput | undefined, quick: boolean) {
   if (!pilot?.settings.showHints) return "";
   if (pilot.scheme === "touch") return quick ? "" : "FIRE";
-  if (pilot.scheme === "gamepad") return quick ? "LB" : "RB";
-  return keyLabel(quick ? pilot.settings.bindings.secondary : pilot.settings.bindings.primary).toUpperCase();
+  if (pilot.scheme === "gamepad") return quick ? "" : "RB";
+  return quick ? "" : keyLabel(pilot.settings.bindings.primary).toUpperCase();
 }

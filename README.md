@@ -431,7 +431,7 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Landing gear in free flight and missions | G |
 | Primary action | Left click or Space |
 | Cycle / select directly | T / 1, 2, 3 |
-| Quick secondary in a duel / flares | X / C |
+| Flares | C |
 | Menu / mute | Esc or P / M |
 
 Holding a key overrides just that axis. Release it to return to the

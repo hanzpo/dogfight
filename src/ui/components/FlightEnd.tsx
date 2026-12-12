@@ -4,20 +4,23 @@ import type { AircraftState, MatchState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
 import type { ControlScheme, PilotInput } from "../input/pilot-input";
 
-export function endView(state: MatchState | undefined, seat: string, revealed: boolean) {
+export function endView(state: MatchState | undefined, _seat: string, revealed: boolean) {
   if (!state?.finished) return "flying";
-  const own = state.aircraft.find(jet => jet.id === seat);
-  if (own && lossKind(own) && !revealed) return "aftermath";
-  return "results";
+  return revealed ? "results" : "aftermath";
 }
 
-// Only an explicit action reveals the result of a physical loss.
+function lost(state: MatchState | undefined, seat: string) {
+  const own = state?.finished ? state.aircraft.find(jet => jet.id === seat) : undefined;
+  return !!own && !!lossKind(own);
+}
+
+// Only an explicit action reveals the result, in every mode and for every ending.
 export function useFlightEnd(
   state: MatchState | undefined, seat: string, input: RefObject<PilotInput>,
   viewer: RefObject<DogfightViewer | undefined>,
 ) {
   const [revealed, setRevealed] = useState(false);
-  const physical = endView(state,seat,false) === "aftermath";
+  const physical = lost(state,seat);
   const view = endView(state,seat,revealed);
   useEffect(() => {
     if (view === "flying") setRevealed(false);

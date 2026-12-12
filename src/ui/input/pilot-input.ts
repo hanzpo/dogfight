@@ -233,7 +233,6 @@ export class PilotInput {
     if (code === key.flapUp) this.flapStep = -1;
     if (code === key.gear) this.queueGear();
     if (code === key.aim) this.aimQueued = true;
-    if (code === key.secondary) this.pendingSecondary = true;
     if (code === key.centre) this.centreStick();
     if (code === key.primary) this.pendingFire = true;
     if (code === key.flare) this.pendingFlare = true;
@@ -539,7 +538,7 @@ export class PilotInput {
     let yaw = keyTravel * this.keyAxis([key.yawRight, key.yawLeft]);
     let throttleRate = this.keyAxis([key.powerUp, key.powerDown]);
     let fire = this.pendingFire || this.keys.has(key.primary);
-    let missile = this.pendingSecondary || this.keys.has(key.secondary);
+    let missile = this.pendingSecondary;
     let flare = this.pendingFlare || this.keys.has(key.flare);
     this.pendingFire = this.pendingSecondary = this.pendingFlare = false;
 
@@ -568,7 +567,6 @@ export class PilotInput {
       if (!pad.buttons[0]?.pressed) this.acceptHeld = false;
       if (!pad.buttons[1]?.pressed) this.backHeld = false;
       fire ||= !!pad.buttons[5]?.pressed || (!this.acceptHeld && !!pad.buttons[0]?.pressed);
-      missile ||= pad.buttons[4]?.pressed ?? false;
       flare ||= !this.backHeld && !!pad.buttons[1]?.pressed;
       this.stick.x = clamp(axis(2), -1, 1);
       this.stick.y = clamp(axis(3), -1, 1);
@@ -578,8 +576,10 @@ export class PilotInput {
       const previous = this.airPrimary;
       const select = this.takeSelection(pad);
       if (!missiles || select === 0) this.airPrimary = "gun";
-      else if (select === 1) this.airPrimary = "missile";
-      else if (select === "next") {
+      else if (typeof select === "number") {
+        this.airPrimary = "missile";
+        this.missileType = Math.min(select, missileTypes) - 1;
+      } else if (select === "next") {
         if (this.airPrimary === "gun") {
           this.airPrimary = "missile";
           this.missileType = 0;

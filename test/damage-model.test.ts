@@ -105,11 +105,11 @@ it("a local physical loss never shows results without an explicit reveal", () =>
       own.alive = false;
       own.destroyedReason = reason;
       state.finished = confirmed;
-      const physical = !["left the arena","hard deck violation"].includes(reason);
-      expect(endView(state,id,false)).toBe(!confirmed ? "flying" : physical ? "aftermath" : "results");
+      expect(endView(state,id,false)).toBe(confirmed ? "aftermath" : "flying");
       expect(endView(state,id,true)).toBe(confirmed ? "results" : "flying");
       const other = state.aircraft.find(j => j.id !== id)!;
-      expect(endView(state,other.id,false)).toBe(confirmed ? "results" : "flying");
+      expect(endView(state,other.id,false)).toBe(confirmed ? "aftermath" : "flying");
+      expect(endView(state,other.id,true)).toBe(confirmed ? "results" : "flying");
     }
   }
 });

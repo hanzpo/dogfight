@@ -212,7 +212,7 @@ describe("combined desktop controls", () => {
       input.setKey(code,true);
       input.setKey(code,false);
     }
-    expect(input.sample(dt)).toMatchObject({fire:true, missile:true, flare:true});
+    expect(input.sample(dt)).toMatchObject({fire:true, missile:false, flare:true});
     expect(input.groundControls()).toMatchObject({gear:true, selection:2});
     expect(input.sample(dt)).toMatchObject({fire:false, missile:false, flare:false});
     expect(input.groundControls()).toEqual({gear:false,brake:false});
