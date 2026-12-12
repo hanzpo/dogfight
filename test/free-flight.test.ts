@@ -124,6 +124,8 @@ describe("free flight", () => {
     expect(state.finished).toBe(false);
     expect(state.winnerId).toBeUndefined();
     expect(state.events.map(e=>e.type)).toEqual(["item-released","detonation","hit"]);
+    const blast=snapshotFromMatch(state,0).impacts!.find(impact => impact[3] !== undefined)!;
+    expect(blast[3]).toBeGreaterThan(5);
     expect(editFreeFlight(state,[layout[1]!],true,false)).toBe(true);
     expect(s.vehicles[0]!.cleared).toBeUndefined();
     expect(remaining(s.stores,1)).toBe(14);

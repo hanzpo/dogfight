@@ -911,8 +911,8 @@ export class DogfightViewer {
           this.addEffect(this.sparkMaterial,[x,y,z],snapshot.time,{life:.55,grow:9,size:3,peak:.9});
           continue;
         }
-        this.addEffect(this.sparkMaterial,[x,y+radius*.15,z],snapshot.time,{life:.5+radius*.012,grow:2.2,size:radius*.7,peak:1});
-        this.addEffect(this.smokeMaterial,[x,y+radius*.2,z],snapshot.time,{life:3+radius*.12,grow:1.6,size:radius*.9,peak:.85,rise:radius*.12});
+        this.addEffect(this.sparkMaterial,[x,y+radius*.3,z],snapshot.time,{life:.7+radius*.015,grow:2.4,size:radius*1.2,peak:1});
+        this.addEffect(this.smokeMaterial,[x,y+radius*.5,z],snapshot.time,{life:6+radius*.2,grow:1.8,size:radius*1.8,peak:.9,rise:radius*.25});
       }
     }
 
