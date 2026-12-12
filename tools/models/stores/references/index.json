@@ -1,0 +1,192 @@
+{
+ "aim9m": [
+  {
+   "file": "aim9m-photo.jpg",
+   "title": "File:AIM 9M Sidewinder p1220807.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM_9M_Sidewinder_p1220807.jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "David Monniaux"
+  },
+  {
+   "file": "aim9m-drawing.jpg",
+   "title": "File:AIM-9M.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-9M.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  }
+ ],
+ "aim9p": [
+  {
+   "file": "aim9p-photo.jpg",
+   "title": "File:AIM-9P - Side View (RTAF Museum).JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-9P_-_Side_View_(RTAF_Museum).JPG",
+   "license": "CC BY-SA 4.0",
+   "author": "RoyKabanlit"
+  },
+  {
+   "file": "aim9p-drawing.jpg",
+   "title": "File:AIM-9P.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-9P.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  }
+ ],
+ "irist": [
+  {
+   "file": "irist-photo.jpg",
+   "title": "File:IRIS-T air-to-air-missile (cropped).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:IRIS-T_air-to-air-missile_(cropped).jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "Photo taken 2005-07-16 in Koblenz by Owly K"
+  },
+  {
+   "file": "irist-drawing.jpg",
+   "title": "File:Aim 2000 iris t.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Aim_2000_iris_t.jpg",
+   "license": "Public domain",
+   "author": "Aleksej fon Grozni at Serbian Wikipedia"
+  }
+ ],
+ "r60m": [
+  {
+   "file": "r60m-drawing.jpg",
+   "title": "File:AA-8 Aphid profile view drawing.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AA-8_Aphid_profile_view_drawing.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  },
+  {
+   "file": "r60m-photo.jpg",
+   "title": "File:R-60 short-range air-to-air missile in Park Patriot 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-60_short-range_air-to-air_missile_in_Park_Patriot_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Vitaly V. Kuzmin"
+  }
+ ],
+ "r73": [
+  {
+   "file": "r73-photo.jpg",
+   "title": "File:R-73 short-range air-to-air missile in Park Patriot 01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-73_short-range_air-to-air_missile_in_Park_Patriot_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Vitaly V. Kuzmin"
+  },
+  {
+   "file": "r73-photo2.jpg",
+   "title": "File:R-73.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-73.jpg",
+   "license": "Public domain",
+   "author": "RuLavan"
+  }
+ ],
+ "magic2": [
+  {
+   "file": "magic2-photo.jpg",
+   "title": "File:Matra Magic II - Aeroscopia.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Matra_Magic_II_-_Aeroscopia.jpg",
+   "license": "CC BY 4.0",
+   "author": "Duch"
+  },
+  {
+   "file": "magic2-photo2.jpg",
+   "title": "File:Matra Magic II missile.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Matra_Magic_II_missile.JPG",
+   "license": "CC BY 3.0",
+   "author": "Vishak Pillai"
+  }
+ ],
+ "aim7m": [
+  {
+   "file": "aim7m-photo.jpg",
+   "title": "File:JASDF AIM-7M Sparrow left front view at Tsuiki Air Base November 26, 2017.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:JASDF_AIM-7M_Sparrow_left_front_view_at_Tsuiki_Air_Base_November_26,_2017.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hunini"
+  },
+  {
+   "file": "aim7m-photo2.jpg",
+   "title": "File:AIM-7 Sparrow at Eglin AFB 1988.JPEG",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-7_Sparrow_at_Eglin_AFB_1988.JPEG",
+   "license": "Public domain",
+   "author": "MSgt. Ken Hammond, USAF"
+  }
+ ],
+ "r27r": [
+  {
+   "file": "r27-photo.jpg",
+   "title": "File:Artem R-27 missile family, Kyiv, 2019.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Artem_R-27_missile_family,_Kyiv,_2019.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Zinnsoldat"
+  },
+  {
+   "file": "r27-drawing.jpg",
+   "title": "File:AA-10-Alamo.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AA-10-Alamo.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  },
+  {
+   "file": "r27-photo2.jpg",
+   "title": "File:R-27 air-to-air missiles 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-27_air-to-air_missiles_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "VoidWanderer"
+  }
+ ],
+ "r27er": [
+  {
+   "file": "r27-photo.jpg",
+   "title": "File:Artem R-27 missile family, Kyiv, 2019.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Artem_R-27_missile_family,_Kyiv,_2019.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Zinnsoldat"
+  },
+  {
+   "file": "r27-drawing.jpg",
+   "title": "File:AA-10-Alamo.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AA-10-Alamo.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  },
+  {
+   "file": "r27-photo2.jpg",
+   "title": "File:R-27 air-to-air missiles 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-27_air-to-air_missiles_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "VoidWanderer"
+  }
+ ],
+ "super530d": [
+  {
+   "file": "super530d-drawing.jpg",
+   "title": "File:Super 530-plan.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Super_530-plan.png",
+   "license": "CC BY-SA 3.0",
+   "author": "Duch.seb"
+  },
+  {
+   "file": "super530d-photo.jpg",
+   "title": "File:Magic II and Super 530D.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Magic_II_and_Super_530D.jpg",
+   "license": "Public domain",
+   "author": "SRA GREG L. DAVIS, USAF"
+  }
+ ],
+ "aim120c": [
+  {
+   "file": "aim120c-photo.jpg",
+   "title": "File:20180328 AIM-120 Udvar-Hazy.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:20180328_AIM-120_Udvar-Hazy.jpg",
+   "license": "CC0",
+   "author": "Balon Greyjoy"
+  },
+  {
+   "file": "aim120c-photo2.jpg",
+   "title": "File:CATM 120C AMRAAM p1230119.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:CATM_120C_AMRAAM_p1230119.jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "David Monniaux"
+  }
+ ]
+}
