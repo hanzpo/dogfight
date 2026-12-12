@@ -6,6 +6,8 @@ import { createNeutralMerge, neutralMerge } from "../../src/sim/scenario";
 import { DogfightSimulation } from "../../src/sim/simulation";
 import { createFreeFlight, createSortie, stepSortie } from "../../src/sim/sortie";
 
+const CLEAN = { preset: "clean" };
+
 // Allow altitude for the entire descending roll trace. Contact and
 // boundary rulings are tested separately from unconstrained motion.
 export function compareCleanFlight(id: AirframeId, startAltitudeM = 10_000, seconds = 30) {
@@ -17,8 +19,8 @@ export function compareCleanFlight(id: AirframeId, startAltitudeM = 10_000, seco
   };
   const reference = spawn();
   const duel = new DogfightSimulation(config);
-  const mission = createSortie(id);
-  const free = createFreeFlight(id);
+  const mission = createSortie(id, CLEAN);
+  const free = createFreeFlight(id, [], CLEAN);
   for (const mode of [mission, free]) {
     mode.aircraft[0] = spawn();
     Object.assign(mode.sortie,{phase:"flight",gearTicks:0,gearDown:false,weightOnWheels:false});

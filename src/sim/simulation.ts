@@ -8,6 +8,7 @@ import { bodyAxes } from "./rigid-body";
 import { airframe } from "./airframes";
 import { advanceClock } from "./aircraft";
 import { stepAircraft } from "./flight-model";
+import { feedFromTanks, totalFuelKg } from "./external-stores";
 import { fireGun, stepProjectiles } from "./gun";
 import { dispenseFlares, launchMissile, stepFlares, stepMissiles, updateSeeker } from "./missile";
 import { Random, mixSeed } from "./random";
@@ -290,7 +291,9 @@ export class DogfightSimulation {
     // Advance every airframe to the same instant before resolving any
     // interaction. No aircraft sees the other one a tick in the past.
     for (const aircraft of this.state.aircraft) {
+      const internalFuelKg = aircraft.engine.fuelKg;
       stepAircraft(aircraft,dt);
+      feedFromTanks(aircraft, aircraft.stores.inventory, internalFuelKg);
       this.trackAircraft(aircraft,dt);
     }
     for (const aircraft of this.state.aircraft) {
@@ -330,7 +333,7 @@ export class DogfightSimulation {
       book.wasDeparted = aircraft.flcs.departed;
     }
 
-    if (!book.bingoCalled && aircraft.engine.fuelKg < BINGO_FUEL_KG) {
+    if (!book.bingoCalled && totalFuelKg(this.state, aircraft) < BINGO_FUEL_KG) {
       book.bingoCalled = true;
       this.state.events.push({ time: this.state.time, type: "bingo-fuel", actorId: aircraft.id });
     }
@@ -547,7 +550,7 @@ export class DogfightSimulation {
           roundsFired: score.roundsFired,
           ...(aircraft.stores.missileStations ? { missilesFired: score.missilesFired } : {}),
           ammoRemaining: aircraft.ammo,
-          fuelRemainingKg: aircraft.engine.fuelKg,
+          fuelRemainingKg: totalFuelKg(this.state, aircraft),
           timeOnTargetS: score.timeOnTargetS,
           timeInControlZoneS: score.timeInControlZoneS,
           destroyedBy: aircraft.destroyedBy,

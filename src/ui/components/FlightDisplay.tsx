@@ -11,6 +11,7 @@ import { bodyAxes } from "../../sim/flight-model";
 import { rwrContacts, type RwrContact } from "../../sim/rwr";
 import { airframe, missileSpec } from "../../sim/airframes";
 import { selectedMissile } from "../../sim/missile";
+import { totalFuelKg } from "../../sim/external-stores";
 import { weaponCueMarkup } from "../weaponCues";
 import type { MatchState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
@@ -108,7 +109,7 @@ export function FlightDisplay({
       set("vs", `${rate >= 0 ? "+" : ""}${rate}`);
       set("heading", String(Math.round(heading) % 360).padStart(3, "0"));
       set("throttleLabel", throttleLabel(own.engine.afterburner, own.controls.throttle));
-      const fuel = Math.round(own.engine.fuelKg);
+      const fuel = Math.round(totalFuelKg(state, own));
       set("fuel", fuel < BINGO_KG ? `BINGO ${fuel}` : `FUEL ${fuel}`);
       text.current["fuel"]?.setAttribute("class", fuel < BINGO_KG ? "hud-sub hud-caution" : "hud-sub");
 

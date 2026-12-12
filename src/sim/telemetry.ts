@@ -7,6 +7,7 @@ import { bodyAxes } from "./flight-model";
 import { availableLoadFactor, limiterCl, sustainedLoadFactor } from "./performance";
 import { missileLaunchZone, rwrContacts, type RwrContact } from "./rwr";
 import { terrainAwareness, type TerrainAwareness } from "./terrain-awareness";
+import { tankFuelKg } from "./weapons/inventory";
 import type { AircraftState, MatchState, ScenarioConfig, SeekerTone, SimEvent, Subsystem } from "./types";
 import { degrees, radians } from "../math";
 import { clamp } from "../math";
@@ -207,7 +208,7 @@ export function toTelemetry(aircraft: AircraftState, config: ScenarioConfig): Ai
 
     throttle: aircraft.controls.throttle,
     afterburner: aircraft.engine.afterburner,
-    fuelKg: aircraft.engine.fuelKg,
+    fuelKg: aircraft.engine.fuelKg + tankFuelKg(aircraft.stores.inventory),
     fuelFlowKgS: aircraft.engine.fuelFlowKgS,
     massKg: aircraft.massKg,
 

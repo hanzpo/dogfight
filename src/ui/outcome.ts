@@ -1,3 +1,4 @@
+import { totalFuelKg } from "../sim/external-stores";
 import type { AircraftState, MatchState } from "../sim/types";
 
 export interface Outcome {
@@ -63,7 +64,7 @@ export function outcomeOf(state: MatchState, you: string): Outcome {
     stats: [
       { label: "Time", value: minutes + ":" + String(seconds).padStart(2, "0") },
       { label: "Cleared", value: state.sortie.vehicles.filter(v => v.cleared !== undefined).length + "/" + state.sortie.vehicles.length },
-      { label: "Fuel", value: Math.round(mine?.engine.fuelKg ?? 0) + " kg" },
+      { label: "Fuel", value: Math.round(mine ? totalFuelKg(state, mine) : 0) + " kg" },
     ],
   };
   const headline = verdict === "won" ? "You won" : verdict === "lost" ? "You lost" : "Draw";

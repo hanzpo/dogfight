@@ -46,6 +46,7 @@ export interface RocketPodStore extends Body {
 
 export interface TankStore extends Body {
   kind: "tank";
+  /** Usable fuel when full, at 0.8 kg/L. `massKg` is the full tank. */
   fuelKg: number;
 }
 
@@ -126,14 +127,14 @@ export const STORES = {
     rounds: 20, rippleS: 0.04, rocket: S8,
   },
 
-  tank300: { kind: "tank", name: "300 gal tank", origin: "us", massKg: 935, lengthM: 4.6, diameterM: 0.67, spanM: 0.95, fuelKg: 815 },
-  tank370: { kind: "tank", name: "370 gal tank", origin: "us", massKg: 1_130, lengthM: 5.0, diameterM: 0.71, spanM: 1.05, fuelKg: 1_000 },
-  tank330: { kind: "tank", name: "330 gal tank", origin: "us", massKg: 1_010, lengthM: 4.95, diameterM: 0.68, spanM: 0.86, fuelKg: 900 },
-  tank610: { kind: "tank", name: "610 gal tank", origin: "us", massKg: 1_870, lengthM: 7.3, diameterM: 0.81, spanM: 0.81, fuelKg: 1_650 },
-  tank275: { kind: "tank", name: "275 gal tank", origin: "us", massKg: 840, lengthM: 4.85, diameterM: 0.61, spanM: 0.75, fuelKg: 740 },
-  ptb1150: { kind: "tank", name: "PTB-1150", origin: "ru", massKg: 1_050, lengthM: 5.43, diameterM: 0.72, spanM: 0.72, fuelKg: 900 },
-  rpl522: { kind: "tank", name: "RPL-522", origin: "fr", massKg: 1_550, lengthM: 5.75, diameterM: 0.73, spanM: 0.9, fuelKg: 1_000 },
-  tank1100: { kind: "tank", name: "1,100 L tank", origin: "eu", massKg: 960, lengthM: 4.6, diameterM: 0.65, spanM: 0.65, fuelKg: 860 },
+  tank300: { kind: "tank", name: "300 gal tank", origin: "us", massKg: 1_028, lengthM: 4.6, diameterM: 0.67, spanM: 0.95, fuelKg: 908 },
+  tank370: { kind: "tank", name: "370 gal tank", origin: "us", massKg: 1_250, lengthM: 5.0, diameterM: 0.71, spanM: 1.05, fuelKg: 1_120 },
+  tank330: { kind: "tank", name: "330 gal tank", origin: "us", massKg: 1_109, lengthM: 4.95, diameterM: 0.68, spanM: 0.86, fuelKg: 999 },
+  tank610: { kind: "tank", name: "610 gal tank", origin: "us", massKg: 2_067, lengthM: 7.3, diameterM: 0.81, spanM: 0.81, fuelKg: 1_847 },
+  tank275: { kind: "tank", name: "275 gal tank", origin: "us", massKg: 933, lengthM: 4.85, diameterM: 0.61, spanM: 0.75, fuelKg: 833 },
+  ptb1150: { kind: "tank", name: "PTB-1150", origin: "ru", massKg: 1_070, lengthM: 5.43, diameterM: 0.72, spanM: 0.72, fuelKg: 920 },
+  rpl522: { kind: "tank", name: "RPL-522", origin: "fr", massKg: 1_230, lengthM: 5.75, diameterM: 0.73, spanM: 0.9, fuelKg: 1_040 },
+  tank1100: { kind: "tank", name: "1,100 L tank", origin: "eu", massKg: 980, lengthM: 4.6, diameterM: 0.65, spanM: 0.65, fuelKg: 880 },
 } as const satisfies Record<string, Store>;
 
 export type StoreId = keyof typeof STORES;
