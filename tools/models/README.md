@@ -358,3 +358,35 @@ measured bounding box, triangles, file size and the mesh check counts.
 
 [stores/references](stores/references/references.md) lists the photos and
 drawings used for each store, with their licences.
+
+## Pylons, racks and launchers
+
+`mounts/` builds every pylon, rack and launcher named in
+`src/sim/weapons/hardpoints.ts` into `public/stores/mounts/<id>.glb`. It also
+measures where each station meets the skin of each jet and writes
+`src/sim/weapons/hardpoint-positions.ts` and `src/sim/weapons/mount-geometry.ts`.
+`parts.py` describes the parts, `stations.py` says where each station sits
+(span plus distance behind the leading edge, or a fuselage point), and
+`build.py` casts rays at the jet models, sinks each pylon top into the skin,
+exports the GLBs and writes the two TS files.
+
+```sh
+BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P tools/models/mounts/build.py
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P tools/models/mounts/preview.py -- DIR [jet ...] [--close=STATION ...]
+"$BLENDER" -b --factory-startup --python-exit-code 1 -P tools/models/mounts/preview.py -- DIR --parts
+```
+
+The preview hangs sample loads on each jet, renders front, side, below and
+three-quarter views and prints every store that cuts the jet, another store or
+another station's parts. `--parts` renders each part on its own.
+
+Units are metres, nose +z, up +y, left +x. A part's origin is where it hangs
+from the part above. Pylons carry a `bottom` empty, launchers `slot-0` and racks
+`slot-0` to `slot-n`, each on the lug line of the store below. Shoulder slots
+are rolled about z; positive roll turns the store's underside to the right.
+TER and MBD3 list the shoulder slots before the bottom ones, so a part load
+fills the shoulders first. The BRU-33 (`ver`) holds its two stores side by
+side, canted 30°, as on the real rack. `measured.json` keeps the raw station
+measurements and part sizes. [mounts/references.md](mounts/references.md)
+lists the photos used and their licences.
