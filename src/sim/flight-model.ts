@@ -132,9 +132,9 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   aircraft.massKg = currentMass(aircraft);
 
   const rateScale = speed > 0 ? .5 / speed : 0;
-  const pHat = p * geometry.wingSpanM * rateScale;
+  const pHat = p * geometry.referenceSpanM * rateScale;
   const qHat = q * geometry.meanChordM * rateScale;
-  const rHat = r * geometry.wingSpanM * rateScale;
+  const rHat = r * geometry.referenceSpanM * rateScale;
   const aero = coefficients(alpha, beta, mach, agl, model, geometry.wingSpanM);
   const cl = aero.cl * damage.lift;
   const cd = aero.cd + damage.drag;
@@ -164,9 +164,9 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const asymmetricRoll = damage.differential * aero.cl * .065;
   const asymmetricYaw = damage.differential * .007;
 
-  const rollMoment = scale * geometry.wingSpanM * (moments.roll + asymmetricRoll);
+  const rollMoment = scale * geometry.referenceSpanM * (moments.roll + asymmetricRoll);
   const pitchMoment = scale * geometry.meanChordM * moments.pitch;
-  const yawMoment = scale * geometry.wingSpanM * (moments.yaw + asymmetricYaw);
+  const yawMoment = scale * geometry.referenceSpanM * (moments.yaw + asymmetricYaw);
 
   advanceBody(aircraft, tensor, new Vector3(rollMoment, pitchMoment, yawMoment), dt, environment?.contact);
 }

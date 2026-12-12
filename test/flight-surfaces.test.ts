@@ -64,12 +64,14 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
     }
     // An oblique elevon must stay on its own axis even when the two
     // controls together ask for more than the available travel.
-    const gain = foreplane || id === "f5e" ? 0 : elevon ? 1 : .5;
+    if (id === "f16c") expect(frame.surfaces.differentialTailRad).toBeCloseTo(5.375 * Math.PI / 180, 10);
+    const differential = foreplane ? 0 : elevon ? aileronMaxRad :
+      frame.surfaces.differentialTailRad ?? .5 * aileronMaxRad;
     for (const pitch of [-1, -.64, .07, .4, 1]) for (const roll of [-1, -.37, 0, .35, 1]) {
       update({ pitch, roll, yaw: 1 });
       model.updateMatrixWorld(true);
       for (const { part, pivot, axis, edge, rest } of panels) {
-        const request = pitch * elevatorMaxRad - Math.sign(pivot.x) * gain * roll * aileronMaxRad;
+        const request = pitch * elevatorMaxRad - Math.sign(pivot.x) * roll * differential;
         const expected = rest.clone().sub(pivot)
           .applyAxisAngle(axis, pitchSign * Math.max(-elevatorDownRad, Math.min(elevatorMaxRad, request))).add(pivot);
         expect(edge.clone().applyMatrix4(part.matrixWorld).distanceTo(expected)).toBeLessThan(1e-6);

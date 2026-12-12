@@ -189,7 +189,7 @@ variants in the game.
 
 | Airframe | Basis for the rate response |
 | --- | --- |
-| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The separate leading-edge flap increments are omitted. |
+| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The coefficient span is 9.144 m and each tail half has 5.375° of differential travel. The separate leading-edge flap increments are omitted. |
 | F-15C | [Five moment derivatives](src/sim/subsonic-rates.ts) read from the [3/8-scale flight study, figures 5(b) and 6(h–i)](https://ntrs.nasa.gov/api/citations/19760008088/downloads/19760008088.pdf#page=21). The dynamic force increments remain zero. |
 | F/A-18C | [Eight derivatives](src/sim/subsonic-rates.ts) read from the [baseline wind-tunnel model, figures 15, 20 and 21](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=56). Axial force due to pitch rate remains zero. |
 | F-5E | [Geometry, control stops and scaled inertia](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21) from NASA TM X-3556. [F-5A table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) approximates pitch response. The lateral derivatives are estimates from the game mesh. |

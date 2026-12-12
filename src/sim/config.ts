@@ -8,6 +8,8 @@ export const FLIGHT_DT = 1 / FLIGHT_HZ;
 export const GEOMETRY = {
   wingAreaM2: 27.87,
   wingSpanM: 9.96,
+  // The coefficient reference excludes the tips included in the outer span.
+  referenceSpanM: F16_REFERENCE.spanM,
   meanChordM: 3.45,
   lengthM: 15.03,
   aspectRatio: (9.96 * 9.96) / 27.87,
@@ -249,6 +251,8 @@ export interface RateTable {
 }
 export type AeroSpec = Numbers<typeof AERO> & { readonly rateTable?: RateTable };
 export type SurfaceSpec = Numbers<typeof SURFACES> & {
+  /** Differential roll travel of one tail half at full aileron. */
+  readonly differentialTailRad?: number;
   /** Positive magnitude of the nose-down stop for an asymmetric tail. */
   readonly elevatorDownRad?: number;
   /** Starting neutral position of the linkage. Air starts solve their own trim. */
@@ -273,6 +277,6 @@ export const F16_FLIGHT: FlightSpec = {
   mass: MASS,
   engine: ENGINE,
   aero: { ...AERO, rateTable:F16_LOW_SPEED_RATES },
-  surfaces: SURFACES,
+  surfaces: { ...SURFACES, differentialTailRad:radians(5.375) },
   flcs: FLCS,
 };

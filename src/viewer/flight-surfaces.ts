@@ -53,9 +53,8 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
         : controls => controls.roll * roll,
     };
   }
-  // The Tiger's two tail halves move together. Differential tail
-  // motion on the other airframes is a visual estimate.
-  const roll = frame.id === "f5e" ? 0 : side * .5 * aileronMaxRad;
+  // Estimate half the aileron travel when no differential limit is published.
+  const roll = side * (frame.surfaces.differentialTailRad ?? .5 * aileronMaxRad);
   return {
     section: "aft", axis: new Vector3(facing, 0, 0),
     angle: controls => pitchAngle(controls.pitch, controls.roll * roll),

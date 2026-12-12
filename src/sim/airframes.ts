@@ -209,7 +209,7 @@ function scaledMass(
 }
 
 function geometry(wingAreaM2: number, wingSpanM: number, lengthM: number, meanChordM: number): FlightSpec["geometry"] {
-  return { wingAreaM2, wingSpanM, lengthM, meanChordM, aspectRatio: (wingSpanM * wingSpanM) / wingAreaM2 };
+  return { wingAreaM2, wingSpanM, referenceSpanM:wingSpanM, lengthM, meanChordM, aspectRatio: (wingSpanM * wingSpanM) / wingAreaM2 };
 }
 
 /** Induced drag from aspect ratio and a span efficiency; deltas are less efficient than swept wings. */
@@ -584,7 +584,7 @@ const F5E: Airframe = {
   // Normal travel from NASA TM X-3556. The 1.5 degree trim and actuator
   // speed are estimates. The same trim persists when the wheels unload.
   surfaces: {
-    ...SURFACES, elevatorMaxRad:radians(17), elevatorDownRad:radians(5.5), initialElevatorRad:radians(1.5),
+    ...SURFACES, differentialTailRad:0, elevatorMaxRad:radians(17), elevatorDownRad:radians(5.5), initialElevatorRad:radians(1.5),
   },
   flcs: flcs(7.3, 26, 240, {
     // The linkage's half-travel pressure is an estimate.

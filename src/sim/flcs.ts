@@ -222,7 +222,7 @@ function lateral(
   state: FlcsState, input: FlcsInputs, flight: FlightSpec, speed: number, schedule: number, dt: number,
 ) {
   const { aero, flcs, geometry } = flight;
-  const halfSpan = geometry.wingSpanM / (2 * speed);
+  const halfSpan = geometry.referenceSpanM / (2 * speed);
   const pHat = input.p * halfSpan;
   const rHat = input.r * halfSpan;
   const fade = clamp(1 - .65 * (Math.abs(input.alphaRad) - flcs.rollAlphaFadeStartRad)

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { Euler, Quaternion, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { aeroAtFlow, alphaForLiftCoefficient, coefficients, liftCoefficient, momentCoefficients } from "../src/sim/aero";
-import { incidenceHoldRate, relativeFlow } from "../src/sim/air-data";
-import { aeroRatesToRotationVector, bodyAxes } from "../src/sim/rigid-body";
+import { airData, incidenceHoldRate, relativeFlow } from "../src/sim/air-data";
+import { aeroRatesToRotationVector, bodyAxes, inertia } from "../src/sim/rigid-body";
 import { radians } from "../src/math";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
@@ -43,6 +43,27 @@ it("samples low-speed derivatives without changing the steady polar or other air
   const local = aeroAtFlow(airframe("f16c").aero,a,0,.3);
   const pitch = (q:number) => momentCoefficients(a,0,0,q,0,0,0,0,local).pitch;
   expect(pitch(.02)-pitch(0)).toBeCloseTo(.02*(-6.02-6.70)/2,12);
+});
+
+it("converts F-16 roll damping to a dimensional torque with the TP-1538 reference span", () => {
+  const jet = createNeutralMerge({...neutralMerge,airframes:{"blue-1":"f16c"}}).aircraft[0]!;
+  const { aero, mass } = airframe("f16c");
+  const span = 9.144, speed = 135, p = .65, dt = 1e-6;
+  jet.orientation.identity();
+  const { nose, right } = bodyAxes(jet.orientation);
+  jet.velocity.copy(nose).multiplyScalar(speed);
+  jet.angularVelocity.set(p,0,0);
+  const force = airData(jet.position.y,speed).qbar * 27.87;
+  const pHat = p * span / (2*speed);
+  stepAircraft(jet,dt);
+  // Reconstruct the instantaneous roll moment with negligible gyro
+  // coupling over this short interval. Remove the control contribution.
+  const t = inertia(jet.engine.fuelKg,mass);
+  const dp = jet.angularVelocity.x - p;
+  const torque = (t.ixx*dp - t.ixz*jet.angularVelocity.z) / dt;
+  const control = aero.clRollCommand*jet.flcs.roll + aero.clYawCommand*jet.flcs.yaw;
+  expect(torque/(force*span) - control).toBeCloseTo(-.345*pHat,8);
+  expect(jet.acceleration.dot(right)*jet.massKg/force).toBeCloseTo(.0055*pHat,10);
 });
 
 it.each(AIRFRAME_IDS)("%s has one lift intercept and a continuous, invertible attached curve", id => {
