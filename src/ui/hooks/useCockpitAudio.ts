@@ -1,3 +1,4 @@
+import { airStore } from "../../sim/loadout";
 import type { DogfightViewer } from "../../viewer";
 import { gearExtension } from "../../sim/runway";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -140,10 +141,12 @@ export function useCockpitAudio(
       }
       if (own.damage.hitsTaken > hits) mix.impact(now, .26);
       hits = own.damage.hitsTaken;
-      const warning = own.stores.missileStations > 0 && rwrContacts(state, own.id).some(c => c.kind === "missile");
+      const threats = sortie ? sortie.opponents.length > 0 : own.stores.missileStations > 0;
+      const warning = threats && rwrContacts(state, own.id).some(c => c.kind === "missile");
+      const seeking = own.stores.missiles > 0 && (!sortie || !!airStore(sortie.stores));
       const power = audiblePower(own);
       mix.play(now, level.current, power, own.velocity.length(), own.engine.afterburner && (power ?? 0) > .25,
-        own.stores.missiles ? own.seeker.tone : "off", own.seeker.signal, warning);
+        seeking ? own.seeker.tone : "off", own.seeker.signal, warning);
     };
     if (navigator.userActivation?.hasBeenActive) start();
     window.addEventListener("pointerdown", start);

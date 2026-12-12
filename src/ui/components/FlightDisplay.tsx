@@ -1,4 +1,6 @@
-import { airPrimary, missionStation } from "../flightCues";
+import { airPrimary, hudNotice, leaking, missionStation } from "../flightCues";
+import { airStore } from "../../sim/loadout";
+import { failedOf } from "../../sim/weapons/inventory";
 import { thumbZones } from "../input/touch";
 import { alphaLabel, configuration, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
 import type { PilotInput } from "../input/pilot-input";
@@ -10,7 +12,7 @@ import { atmosphere, equivalentAirspeed } from "../../sim/atmosphere";
 import { bodyAxes } from "../../sim/flight-model";
 import { rwrContacts, type RwrContact } from "../../sim/rwr";
 import { airframe, missileSpec } from "../../sim/airframes";
-import { selectedMissile } from "../../sim/missile";
+import { guidanceOf, selectedMissile } from "../../sim/missile";
 import { totalFuelKg } from "../../sim/external-stores";
 import { weaponCueMarkup } from "../weaponCues";
 import { hudView } from "../cueLayout";
@@ -114,17 +116,22 @@ export function FlightDisplay({
       const throttle = throttleLabel(own.engine.afterburner, own.controls.throttle);
       set("throttleLabel", throttle);
       const fuel = Math.round(totalFuelKg(state, own));
-      const fuelLabel = fuel < BINGO_KG ? `BINGO ${fuel}` : `FUEL ${fuel}`;
-      const fuelClass = fuel < BINGO_KG ? "hud-sub hud-caution" : "hud-sub";
+      const leak = leaking(own, fuel);
+      const fuelLabel = leak ? `LEAK ${fuel}` : fuel < BINGO_KG ? `BINGO ${fuel}` : `FUEL ${fuel}`;
+      const fuelClass = leak || fuel < BINGO_KG ? "hud-sub hud-caution" : "hud-sub";
       set("fuel", fuelLabel);
       text.current["fuel"]?.setAttribute("class", fuelClass);
 
       const mission = state.sortie;
-      const armed = own.stores.missileStations > 0;
-      const showStations = !!mission?.stores.groups.length;
-      const selected = mission?.stores.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
+      const stores = mission?.stores;
+      const fighting = !!mission?.opponents.length;
+      const armed = mission ? fighting : own.stores.missileStations > 0;
+      const showStations = !!stores && (stores.groups.length > 0 || stores.air.length > 0);
+      const selected = stores?.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
+      const missionAir = !!stores && stores.air.length > 0;
+      const caret = missionAir ? Math.min(selected, 1) : selected;
       text.current["ammo"]?.setAttribute("data-selection", String(selected));
-      groups.current["active"]?.setAttribute("transform", "translate(0 " + selected * 15 + ")");
+      groups.current["active"]?.setAttribute("transform", "translate(0 " + caret * 15 + ")");
       groups.current["active"]?.setAttribute("display", (showStations || armed) ? "inline" : "none");
       groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
@@ -136,15 +143,18 @@ export function FlightDisplay({
       set("fieldAlert", alert);
       const gun = "GUN " + own.ammo;
       set("ammo", gun);
-      if (mission && showStations) {
-        set("missiles", missionStation(mission.stores, 1));
-        set("flares", missionStation(mission.stores, 2));
+      const missile = own.stores.missileStations > 0 ? missileLine(own) : "";
+      const station = (index: number) => stores && airStore(stores) && index === selected ? missile : stores ? missionStation(stores, index) : "";
+      if (stores && showStations) {
+        set("missiles", station(missionAir ? Math.max(selected, 1) : 1));
+        set("flares", missionAir ? "FLR " + own.stores.flares : station(2));
       }
-      const missile = armed ? missileLine(own) : "";
       let inbound: RwrContact | undefined;
       if (armed) {
-        set("missiles", missile);
-        set("flares", "FLR " + own.stores.flares);
+        if (!mission) {
+          set("missiles", missile);
+          set("flares", "FLR " + own.stores.flares);
+        }
         const contacts = rwrContacts(state, own.id);
         drawRwr(rwrContactsGroup.current, rendered.current, contacts);
         inbound = contacts
@@ -159,8 +169,10 @@ export function FlightDisplay({
       const stalled = own.alive && own.heightAboveGroundM > 3 && speed > 1 &&
         Math.abs(own.aoaRad) > frameSpec.aero.clMaxAlphaRad;
       text.current["stall"]?.setAttribute("visibility", stalled ? "inherit" : "hidden");
+      const degraded = hudNotice(own, state.time);
+      text.current["hudNotice"]?.setAttribute("visibility", degraded ? "inherit" : "hidden");
       let row = 0;
-      for (const [key, shown] of [["fieldAlert", !!alert], ["stall", stalled], ["missileWarning", !!inbound]] as const) {
+      for (const [key, shown] of [["fieldAlert", !!alert], ["stall", stalled], ["hudNotice", degraded], ["missileWarning", !!inbound]] as const) {
         const node = key === "missileWarning" ? missileWarning.current : text.current[key];
         if (shown) node?.setAttribute("transform", `translate(0 ${row++ * 15})`);
       }
@@ -177,8 +189,8 @@ export function FlightDisplay({
         set("sumThrottle", throttle);
         set("sumFuel", fuelLabel);
         text.current["sumFuel"]?.setAttribute("class", fuelClass);
-        const selection = mission && showStations
-          ? selected > 0 ? missionStation(mission.stores, selected) : gun
+        const selection = stores && showStations
+          ? selected > 0 ? station(selected) : gun
           : airPrimary(own, pilot) === "missile" ? missile : gun;
         set("sumWeapon", selection);
       }
@@ -197,7 +209,9 @@ export function FlightDisplay({
 
       if (!cockpit) return;
 
-      const cues = weaponCueMarkup({ state, own, project: (point) => viewer.project(point), width, height });
+      const cues = own.damage.hudFailedAt === undefined
+        ? weaponCueMarkup({ state, own, project: (point) => viewer.project(point), width, height })
+        : { markup: "", readout: "" };
       if (weaponCues.current) setMarkup(weaponCues.current, rendered.current, "weapon-cues", cues.markup);
       set("weaponMode", cues.readout);
 
@@ -375,6 +389,9 @@ export function FlightDisplay({
         <text ref={label("stall")} className="hud-sub hud-caution" textAnchor="middle" visibility="hidden">
           STALL
         </text>
+        <text ref={label("hudNotice")} className="hud-sub hud-caution" textAnchor="middle" visibility="hidden">
+          HUD DEGRADED
+        </text>
         <g ref={missileWarning} className="missile-warning" visibility="hidden">
           <text ref={label("warning")} className="missile-warning-title" textAnchor="middle">
             MISSILE
@@ -392,8 +409,12 @@ const SUMMARY_COLUMN = 92;
 const SUMMARY_HEIGHT = 60;
 
 function missileLine(own: AircraftState): string {
-  const tone = !own.stores.missiles ? "EMPTY" : own.stores.launchCooldownS > 0 ? "WAIT" : SEEKER_LABEL[own.seeker.tone];
-  return missileSpec(selectedMissile(own)).name.toUpperCase() + " " + own.stores.missiles + (tone ? " " + tone : "");
+  const stores = own.stores;
+  const radar = guidanceOf(selectedMissile(own)) !== "ir" && own.damage.radar <= 0;
+  const failed = !stores.missiles && !!stores.selected && failedOf(stores.inventory ?? [], stores.selected) > 0;
+  const tone = failed ? "FAIL" : !stores.missiles ? "EMPTY" : radar ? "RDR OUT" : stores.launchCooldownS > 0 ? "WAIT"
+    : SEEKER_LABEL[own.seeker.tone];
+  return missileSpec(selectedMissile(own)).name.toUpperCase() + " " + stores.missiles + (tone ? " " + tone : "");
 }
 
 function clock(bearingDeg: number): number {

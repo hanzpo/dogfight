@@ -1,7 +1,7 @@
 import { guidanceOf, selectedMissile } from "../../sim/missile";
 import { BORESIGHT_RAD } from "../../sim/weapons/radar";
 import { hudView, leadLayout, visibleMark } from "../cueLayout";
-import { airAction, airPrimary } from "../flightCues";
+import { airAction, primaryBandit, selectedWeapon } from "../flightCues";
 import type { PilotInput } from "../input/pilot-input";
 import { applyHudStyle } from "../hudStyles";
 import { useEffect, useRef, type RefObject } from "react";
@@ -51,15 +51,15 @@ export function TacticalOverlay({
       if (!state || !viewer || !svg) return;
 
       const own = state.aircraft.find((aircraft) => aircraft.id === followId);
-      const bandit = state.aircraft.find((aircraft) => aircraft.id !== followId);
       const width = svg.clientWidth;
       const height = svg.clientHeight;
-      if (!own || !bandit || !width || !height) return;
+      if (!own || !width || !height) return;
+      const bandit = primaryBandit(state, own);
 
       const hide = (element: SVGElement | null) => element?.setAttribute("visibility", "hidden");
       const show = (element: SVGElement | null) => element?.setAttribute("visibility", "visible");
 
-      if (!own.alive || !bandit.alive) {
+      if (!own.alive || !bandit) {
         for (const element of [
           lead.current,
           reticle.current,
@@ -89,7 +89,9 @@ export function TacticalOverlay({
       });
 
       const sight = hudView(viewer.viewMode);
-      const gunActive = airPrimary(own, pilot) === "gun";
+      const weapon = selectedWeapon(state, own, pilot);
+      const blank = own.damage.hudFailedAt !== undefined;
+      const gunActive = weapon === "gun" && !blank;
       const target = viewer.project(bandit.position);
       const screenTarget = visibleMark(target, width, height, 2);
       const onScreen = !!screenTarget;
@@ -134,7 +136,8 @@ export function TacticalOverlay({
        */
       const drawSeeker = () => {
         const seeker = own.seeker;
-        if (!sight || own.stores.missiles <= 0 || seeker.tone === "off" || canHit || (gunActive && seeker.tone !== "lock")) {
+        if (!sight || blank || weapon === "ground" || own.stores.missiles <= 0 || seeker.tone === "off" || canHit ||
+            (gunActive && seeker.tone !== "lock")) {
           hide(seekerCircle.current);
           hide(lockDiamond.current);
           return;
