@@ -26,7 +26,7 @@ import { buildPlaceholder } from "./placeholder";
 import { CloudRenderer, SCENERY, SUN_DIRECTION } from "./clouds";
 import { AIM9_LENGTH_M, aim9Materials, createAim9 } from "./aim9";
 import { mountStations, StoreModels, viewerStations } from "./stores";
-import { storeOf } from "../sim/weapons/catalog";
+import { storeOf, STORES, type StoreId } from "../sim/weapons/catalog";
 import {
   TERRAIN_CHUNKS,
   TERRAIN_CHUNK_SEGMENTS,
@@ -65,9 +65,13 @@ export function snapshotFromMatch(
   events: readonly SimEvent[] = state.events,
 ): ViewerSnapshot {
   const byId = new Map(state.aircraft.map((aircraft) => [aircraft.id, aircraft]));
-  const impacts: Array<[number, number, number]> = [];
+  const impacts: Array<[number, number, number, number?]> = [];
   const fresh = events.slice(sinceEventIndex);
   for (const event of fresh) {
+    if (event.type === "detonation" && event.position) {
+      impacts.push([...event.position, event.radiusM ?? 10]);
+      continue;
+    }
     if (event.type !== "scene-impact" && event.type !== "hit" && event.type !== "kill" && event.type !== "ground-impact") continue;
     if (state.sortie && event.type === "ground-impact") continue;
     if (event.position) {
@@ -157,6 +161,37 @@ export function aboutCentreOfGravity(frame: Airframe, model: THREE.Object3D): TH
 const PYLON_MATERIAL = new THREE.MeshStandardMaterial({ color: 0x8a8f94, roughness: 0.7, metalness: 0.2, flatShading: true });
 
 /** A point in body axes (right, up, nose) as a point in model space, where +x is left. */
+const ROCKET_MATERIALS = [
+  new THREE.MeshStandardMaterial({ color: 0x9aa0a3, roughness: .55, metalness: .4 }),
+  new THREE.MeshStandardMaterial({ color: 0x4b5340, roughness: .7 }),
+];
+
+/** One folding-fin rocket, nose along +z: a motor tube, a warhead and four fins. */
+function rocketModel(store: StoreId): THREE.Object3D | undefined {
+  const pod = STORES[store];
+  if (pod.kind !== "rockets") return undefined;
+  const radius = pod.rocket.diameterM / 2;
+  const length = radius * 40;
+  const group = new THREE.Group();
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length * .68, 10), ROCKET_MATERIALS[0]);
+  motor.rotation.x = Math.PI / 2;
+  motor.position.z = -length * .16;
+  const warhead = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length * .2, 10), ROCKET_MATERIALS[1]);
+  warhead.rotation.x = Math.PI / 2;
+  warhead.position.z = length * .28;
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(radius, length * .12, 10), ROCKET_MATERIALS[1]);
+  nose.rotation.x = Math.PI / 2;
+  nose.position.z = length * .44;
+  group.add(motor, warhead, nose);
+  for (let i = 0; i < 2; i++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(radius * 5, radius * .15, length * .09), ROCKET_MATERIALS[0]);
+    fin.rotation.z = Math.PI / 4 + i * Math.PI / 2;
+    fin.position.z = -length * .46;
+    group.add(fin);
+  }
+  return group;
+}
+
 function modelPoint([right, up, nose]: readonly [number, number, number]): THREE.Vector3 {
   return new THREE.Vector3(-right, up, nose);
 }
@@ -871,8 +906,13 @@ export class DogfightViewer {
   private spawnEffects(snapshot: ViewerSnapshot): void {
     if (snapshot.impacts?.length && this.lastImpactTime !== snapshot.time) {
       this.lastImpactTime = snapshot.time;
-      for (const impact of snapshot.impacts) {
-        this.addEffect(this.sparkMaterial,impact,snapshot.time,{life:.55,grow:9,size:3,peak:.9});
+      for (const [x, y, z, radius] of snapshot.impacts) {
+        if (radius === undefined) {
+          this.addEffect(this.sparkMaterial,[x,y,z],snapshot.time,{life:.55,grow:9,size:3,peak:.9});
+          continue;
+        }
+        this.addEffect(this.sparkMaterial,[x,y+radius*.15,z],snapshot.time,{life:.5+radius*.012,grow:2.2,size:radius*.7,peak:1});
+        this.addEffect(this.smokeMaterial,[x,y+radius*.2,z],snapshot.time,{life:3+radius*.12,grow:1.6,size:radius*.9,peak:.85,rise:radius*.12});
       }
     }
 
@@ -923,11 +963,10 @@ export class DogfightViewer {
     const forward = new THREE.Vector3(0, 0, 1);
     const seen = new Set<number>();
     for (const item of items) {
-      if (item.kind !== "bomb") continue;
       seen.add(item.id);
       let mesh = this.itemMeshes.get(item.id);
       if (!mesh) {
-        mesh = this.storeModels.part("stores", item.store);
+        mesh = item.kind === "rocket" ? rocketModel(item.store) : this.storeModels.part("stores", item.store);
         if (!mesh) continue;
         this.itemMeshes.set(item.id, mesh);
         this.scene.add(mesh);

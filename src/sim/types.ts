@@ -200,6 +200,8 @@ export interface SimEvent {
   detail?: string;
   /** Where it happened, for events that are a place rather than an aircraft. */
   position?: [number, number, number];
+  /** Lethal radius of a warhead that went off here. */
+  radiusM?: number;
 }
 
 export interface MatchState {

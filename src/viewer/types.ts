@@ -57,7 +57,8 @@ export interface ViewerSnapshot {
   aircraft: ViewerAircraft[];
   tracers: ViewerTracer[];
   /** Impacts recorded since the previous snapshot. */
-  impacts?: Array<[number, number, number]>;
+  /** Where rounds struck. A fourth number is the lethal radius of a warhead that went off there. */
+  impacts?: Array<[number, number, number, number?]>;
   missiles?: ViewerMissile[];
   flares?: Array<[number, number, number]>;
   /** Missile bursts near the present; the viewer draws each one once. */

@@ -128,7 +128,7 @@ function resolveItem(state: SortieState, item: FlightItem) {
   }
   const radius = entry.kind === "bomb" ? entry.lethalRadiusM : entry.kind === "rockets" ? entry.rocket.lethalRadiusM : 0;
   const name = entry.kind === "rockets" ? entry.rocket.name : entry.name;
-  state.events.push({time:state.time,type:"detonation",actorId,position,detail:name});
+  state.events.push({time:state.time,type:"detonation",actorId,position,detail:name,radiusM:radius});
   blast(state, at, radius, name, contact.prop);
   return true;
 }
