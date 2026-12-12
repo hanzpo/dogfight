@@ -69,15 +69,12 @@ it("separates the Flanker compass, attitude symbol and lower readouts across asp
     [932,430,14,334], [1024,768,14,674], [320,568,138,374], [390,844,200,590],
     [768,1024,280,815], [1280,720,76,562],
   ] as const) {
-    for (const chase of [true,false]) {
-      const {y,scale,rise,rail} = su27Placement({width,height,top,bottom,chase});
-      expect(y - (rise + 40)*scale).toBeGreaterThanOrEqual(top - .01);
-      expect(y + (rail + 20)*scale).toBeLessThanOrEqual(bottom + .01);
-      expect(rise - 19).toBeGreaterThan(55);
-      expect(rise - rail).toBeGreaterThanOrEqual(25.99);
-      expect(rail).toBeGreaterThanOrEqual(55.99);
-      if (chase) expect(y + 26 * scale).toBeLessThan(height * .5);
-      else expect(Math.abs(y - height / 2)).toBeLessThan(2);
-    }
+    const {y,scale,rise,rail} = su27Placement({width,height,top,bottom});
+    expect(y - (rise + 40)*scale).toBeGreaterThanOrEqual(top - .01);
+    expect(y + (rail + 20)*scale).toBeLessThanOrEqual(bottom + .01);
+    expect(rise - 19).toBeGreaterThan(55);
+    expect(rise - rail).toBeGreaterThanOrEqual(25.99);
+    expect(rail).toBeGreaterThanOrEqual(55.99);
+    expect(Math.abs(y - height / 2)).toBeLessThan(2);
   }
 });

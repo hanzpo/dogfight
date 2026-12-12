@@ -9,7 +9,6 @@ interface Placement {
   height: number;
   top: number;
   bottom: number;
-  chase?: boolean;
   leftInset?: number;
 }
 
@@ -29,13 +28,12 @@ export function compassMarks(heading: number) {
 
 // Draw the instruments in a common coordinate system with the attitude symbol at (0, 0).
 // Short screens compress the spacing between rows without squashing the lettering.
-export function su27Placement({width, height, top, bottom, chase, leftInset = 0}: Placement) {
+export function su27Placement({width, height, top, bottom, leftInset = 0}: Placement) {
   const room = Math.max(1, bottom - top);
   // Allow 40 units for the upper figures, 82 between the compass and
   // attitude datum, and 76 for the lower end of the shortest rail.
   const scale = Math.min(1.45, width / 390, room / 198, Math.max(.74, room / 415));
-  const preferred = height * (chase ? .40 : .5);
-  const y = clamp(preferred, top + 122 * scale, bottom - 76 * scale);
+  const y = clamp(height * .5, top + 122 * scale, bottom - 76 * scale);
   const rise = Math.min(145, (y - top) / scale - 40);
   const rail = Math.min(118, rise - 26, (bottom - y) / scale - 20);
   const showAux = width / 2 - 194 * scale >= leftInset;
@@ -63,7 +61,7 @@ export function Su27Instruments({ref}: {ref: Ref<Su27Display>}) {
     };
     return {
       update(aircraft, axes, heading, indicated, mach, box) {
-        const signature = [box.width, box.height, box.top, box.bottom, box.chase, box.leftInset].join("/");
+        const signature = [box.width, box.height, box.top, box.bottom, box.leftInset].join("/");
         if (signature !== lastBox) {
           const {scale, rise, rail: half, y, showAux} = su27Placement(box);
           span = half;

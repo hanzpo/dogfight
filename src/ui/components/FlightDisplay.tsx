@@ -13,7 +13,8 @@ import { airframe, missileSpec } from "../../sim/airframes";
 import { selectedMissile } from "../../sim/missile";
 import { totalFuelKg } from "../../sim/external-stores";
 import { weaponCueMarkup } from "../weaponCues";
-import type { MatchState } from "../../sim/types";
+import { hudView } from "../cueLayout";
+import type { AircraftState, MatchState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
 import { clamp, radians } from "../../math";
 
@@ -80,12 +81,14 @@ export function FlightDisplay({
 
       const frameSpec = airframe(own.airframe);
       const style = applyHudStyle(svg, frameSpec.id);
-      const box = layout(groups.current, width, height, details.current, style, viewer.viewMode === "chase");
+      const cockpit = hudView(viewer.viewMode);
+      const view = cockpit ? "cockpit" : "outside";
+      if (svg.dataset.view !== view) svg.dataset.view = view;
+      const box = layout(groups.current, width, height, details.current, style, cockpit);
 
       const axes = bodyAxes(own.orientation);
       const speed = own.velocity.length();
       const air = atmosphere(own.position.y);
-      const cockpit = viewer.viewMode === "cockpit";
       const heading = compass(axes.nose);
 
       const set = (key: string, value: string) => {
@@ -108,10 +111,13 @@ export function FlightDisplay({
       const rate = Math.round(own.velocity.y * (style.metric ? 1 : FEET * 60));
       set("vs", `${rate >= 0 ? "+" : ""}${rate}`);
       set("heading", String(Math.round(heading) % 360).padStart(3, "0"));
-      set("throttleLabel", throttleLabel(own.engine.afterburner, own.controls.throttle));
+      const throttle = throttleLabel(own.engine.afterburner, own.controls.throttle);
+      set("throttleLabel", throttle);
       const fuel = Math.round(totalFuelKg(state, own));
-      set("fuel", fuel < BINGO_KG ? `BINGO ${fuel}` : `FUEL ${fuel}`);
-      text.current["fuel"]?.setAttribute("class", fuel < BINGO_KG ? "hud-sub hud-caution" : "hud-sub");
+      const fuelLabel = fuel < BINGO_KG ? `BINGO ${fuel}` : `FUEL ${fuel}`;
+      const fuelClass = fuel < BINGO_KG ? "hud-sub hud-caution" : "hud-sub";
+      set("fuel", fuelLabel);
+      text.current["fuel"]?.setAttribute("class", fuelClass);
 
       const mission = state.sortie;
       const armed = own.stores.missileStations > 0;
@@ -126,30 +132,55 @@ export function FlightDisplay({
       const flap = flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad);
       set("gear", config.gear && flap ? config.gear + " " + flap : config.gear || flap);
       set("brake", config.brake);
-      set("fieldAlert", mission ? fieldAlert(mission, own) : "");
-      set("ammo", "GUN " + own.ammo);
+      const alert = mission ? fieldAlert(mission, own) : "";
+      set("fieldAlert", alert);
+      const gun = "GUN " + own.ammo;
+      set("ammo", gun);
       if (mission && showStations) {
         set("missiles", missionStation(mission.stores, 1));
         set("flares", missionStation(mission.stores, 2));
       }
+      const missile = armed ? missileLine(own) : "";
+      let inbound: RwrContact | undefined;
       if (armed) {
-        const tone = !own.stores.missiles ? "EMPTY" : own.stores.launchCooldownS > 0 ? "WAIT" : SEEKER_LABEL[own.seeker.tone];
-        set("missiles", missileSpec(selectedMissile(own)).name.toUpperCase() + " " + own.stores.missiles + (tone ? " " + tone : ""));
+        set("missiles", missile);
         set("flares", "FLR " + own.stores.flares);
         const contacts = rwrContacts(state, own.id);
         drawRwr(rwrContactsGroup.current, rendered.current, contacts);
-        const inbound = contacts
+        inbound = contacts
           .filter((contact) => contact.kind === "missile")
           .sort((a, b) => (a.timeToGoS ?? Infinity) - (b.timeToGoS ?? Infinity))[0];
-        missileWarning.current?.setAttribute("visibility", inbound ? "visible" : "hidden");
-        if (inbound) {
-          set(
-            "warning",
-            `MISSILE ${clock(inbound.bearingDeg)} O'CLOCK  ${(inbound.rangeM / 1_000).toFixed(1)} KM`,
-          );
-        }
-      } else {
-        missileWarning.current?.setAttribute("visibility", "hidden");
+      }
+      missileWarning.current?.setAttribute("visibility", inbound ? "visible" : "hidden");
+      if (inbound) {
+        const range = cockpit ? `  ${(inbound.rangeM / 1_000).toFixed(1)} KM` : "";
+        set("warning", `MISSILE ${clock(inbound.bearingDeg)} O'CLOCK${range}`);
+      }
+      const stalled = own.alive && own.heightAboveGroundM > 3 && speed > 1 &&
+        Math.abs(own.aoaRad) > frameSpec.aero.clMaxAlphaRad;
+      text.current["stall"]?.setAttribute("visibility", stalled ? "inherit" : "hidden");
+      let row = 0;
+      for (const [key, shown] of [["fieldAlert", !!alert], ["stall", stalled], ["missileWarning", !!inbound]] as const) {
+        const node = key === "missileWarning" ? missileWarning.current : text.current[key];
+        if (shown) node?.setAttribute("transform", `translate(0 ${row++ * 15})`);
+      }
+      if (box.summary) {
+        const rise = box.summary.up ? -15 * row - 8 : 66;
+        groups.current["warning"]?.setAttribute("transform", `translate(${box.summary.x.toFixed(1)} ${(box.summary.y + rise).toFixed(1)})`);
+      }
+
+      if (!cockpit) {
+        set("sumSpeed", Math.round(equivalentAirspeed(speed, own.position.y) * KNOTS) + " KT");
+        set("sumAlt", Math.round(own.position.y * FEET) + " FT");
+        set("sumHeading", "HDG " + String(Math.round(heading) % 360).padStart(3, "0"));
+        set("sumG", `G ${tenths(own.loadFactor)}`);
+        set("sumThrottle", throttle);
+        set("sumFuel", fuelLabel);
+        text.current["sumFuel"]?.setAttribute("class", fuelClass);
+        const selection = mission && showStations
+          ? selected > 0 ? missionStation(mission.stores, selected) : gun
+          : airPrimary(own, pilot) === "missile" ? missile : gun;
+        set("sumWeapon", selection);
       }
 
       if (showControls) {
@@ -164,12 +195,10 @@ export function FlightDisplay({
         rudderBar.current?.setAttribute("width", Math.abs(rudder).toFixed(1));
       }
 
+      if (!cockpit) return;
+
       const cues = weaponCueMarkup({ state, own, project: (point) => viewer.project(point), width, height });
-      if (weaponCues.current) {
-        setMarkup(weaponCues.current, rendered.current, "weapon-cues", cues.markup);
-        if (cockpit) weaponCues.current.setAttribute("clip-path", "url(#hud-field)");
-        else weaponCues.current.removeAttribute("clip-path");
-      }
+      if (weaponCues.current) setMarkup(weaponCues.current, rendered.current, "weapon-cues", cues.markup);
       set("weaponMode", cues.readout);
 
       const scales = style.readout === "rail" || style.readout === "tape";
@@ -182,38 +211,33 @@ export function FlightDisplay({
       }
       if (style.readout === "stack") {
         su27.current?.update(own, axes, heading, indicated, speed / air.speedOfSoundMps, box.field);
-        conformal.current?.setAttribute("visibility", cockpit ? "visible" : "hidden");
+        conformal.current?.setAttribute("visibility", "visible");
         return;
       }
       renderHeadingTape(headingTicks.current, rendered.current, heading, box.halfWidth, style);
 
-      if (cockpit) {
-        conformal.current?.setAttribute("visibility", "visible");
-        const field = sizeHudField(hudField.current, viewer, width, height);
-        drawLadder(ladder.current, rendered.current, own.position, axes.nose, viewer, width, height, style.ladder, field);
+      conformal.current?.setAttribute("visibility", "visible");
+      const field = sizeHudField(hudField.current, viewer, width, height);
+      drawLadder(ladder.current, rendered.current, own.position, axes.nose, viewer, width, height, style.ladder, field);
 
-        if (speed > 1) {
-          const marker = viewer.project(own.position.clone().addScaledVector(own.velocity.clone().normalize(), HUD_RANGE));
-          // "inherit", never "visible": in SVG a child marked visible shows
-          // through a hidden parent, so leaving the cockpit left the marker
-          // frozen on screen where it last was.
-          if (!marker.behind) {
-            flightPath.current?.setAttribute("visibility", "inherit");
-            flightPath.current?.setAttribute(
-              "transform",
-              `translate(${(marker.x * width).toFixed(1)} ${(marker.y * height).toFixed(1)})`,
-            );
-            aoaBracket.current?.setAttribute("visibility", own.flcs.limiterActive ? "inherit" : "hidden");
-          } else {
-            flightPath.current?.setAttribute("visibility", "hidden");
-            aoaBracket.current?.setAttribute("visibility", "hidden");
-          }
+      if (speed > 1) {
+        const marker = viewer.project(own.position.clone().addScaledVector(own.velocity.clone().normalize(), HUD_RANGE));
+        // "inherit", never "visible": in SVG a child marked visible shows
+        // through a hidden parent.
+        if (!marker.behind) {
+          flightPath.current?.setAttribute("visibility", "inherit");
+          flightPath.current?.setAttribute(
+            "transform",
+            `translate(${(marker.x * width).toFixed(1)} ${(marker.y * height).toFixed(1)})`,
+          );
+          aoaBracket.current?.setAttribute("visibility", own.flcs.limiterActive ? "inherit" : "hidden");
         } else {
           flightPath.current?.setAttribute("visibility", "hidden");
           aoaBracket.current?.setAttribute("visibility", "hidden");
         }
       } else {
-        conformal.current?.setAttribute("visibility", "hidden");
+        flightPath.current?.setAttribute("visibility", "hidden");
+        aoaBracket.current?.setAttribute("visibility", "hidden");
       }
     };
 
@@ -247,7 +271,7 @@ export function FlightDisplay({
         </g>
       </g>
 
-      <g ref={weaponCues} className="weapon-cues" />
+      <g ref={weaponCues} className="weapon-cues" clipPath="url(#hud-field)" />
 
       <g ref={group("speed")} className="tape-group speed-group">
         <g ref={speedTicks} className="tape-ticks" />
@@ -336,8 +360,21 @@ export function FlightDisplay({
         <g ref={rwrContactsGroup} />
       </g>
 
-      <g ref={group("warning")}>
+      <g ref={group("summary")} className="hud-summary">
+        <text ref={label("sumSpeed")} className="hud-sub" />
+        <text ref={label("sumAlt")} className="hud-sub" x={SUMMARY_COLUMN} />
+        <text ref={label("sumHeading")} className="hud-sub" y="15" />
+        <text ref={label("sumG")} className="hud-sub" x={SUMMARY_COLUMN} y="15" />
+        <text ref={label("sumThrottle")} className="hud-sub" y="30" />
+        <text ref={label("sumFuel")} className="hud-sub" x={SUMMARY_COLUMN} y="30" />
+        <text ref={label("sumWeapon")} className="hud-sub" y="45" />
+      </g>
+
+      <g ref={group("warning")} className="warning-group">
         <text ref={label("fieldAlert")} className="hud-sub hud-caution" textAnchor="middle" />
+        <text ref={label("stall")} className="hud-sub hud-caution" textAnchor="middle" visibility="hidden">
+          STALL
+        </text>
         <g ref={missileWarning} className="missile-warning" visibility="hidden">
           <text ref={label("warning")} className="missile-warning-title" textAnchor="middle">
             MISSILE
@@ -351,6 +388,13 @@ export function FlightDisplay({
 const UP = new Vector3(0, 1, 0);
 
 const SEEKER_LABEL = { off: "", search: "", growl: "TONE", lock: "LOCK" } as const;
+const SUMMARY_COLUMN = 92;
+const SUMMARY_HEIGHT = 60;
+
+function missileLine(own: AircraftState): string {
+  const tone = !own.stores.missiles ? "EMPTY" : own.stores.launchCooldownS > 0 ? "WAIT" : SEEKER_LABEL[own.seeker.tone];
+  return missileSpec(selectedMissile(own)).name.toUpperCase() + " " + own.stores.missiles + (tone ? " " + tone : "");
+}
 
 function clock(bearingDeg: number): number {
   const hour = Math.round((((bearingDeg % 360) + 360) % 360) / 30) % 12;
@@ -395,7 +439,7 @@ function layout(
   height: number,
   detailsOpen: boolean,
   style: HudStyle,
-  chase: boolean,
+  cockpit: boolean,
 ) {
   // The details panel takes the right edge; the box moves over for it.
   const usable = detailsOpen && width >= 620 ? width - 300 : width;
@@ -447,16 +491,19 @@ function layout(
   const margin = clamp(width * 0.03, 20, 40);
   if (touch) place("rwr", wideTouch ? width - touch.insetRight - 40 : cx, touch.top + 38);
   else place("rwr", margin + RWR_RADIUS, floor - margin - RWR_RADIUS);
-  place("controls", margin + 2 * RWR_RADIUS + 90, floor - margin - 30);
+  place("controls", margin + (cockpit ? 2 * RWR_RADIUS + 90 : 2 * SUMMARY_COLUMN + 100), floor - margin - 30);
+  const summary = cockpit ? undefined : touch
+    ? { x: touch.insetLeft + 20, y: touch.top + 70, up: false }
+    : { x: margin, y: floor - margin - SUMMARY_HEIGHT + 15, up: true };
+  if (summary) place("summary", summary.x, summary.y);
   const field = {
     width: usable,
     height,
-    chase,
     leftInset: lower ? touch.left + 3 : 0,
     top: lower ? touch.top + 4 : touch ? instrumentsY + 54 : Math.max(35, cy - halfHeight - 68),
     bottom: lower ? instrumentsY - 18 : touch ? heading + 39 : instrumentsY - 8,
   };
-  return { halfWidth: offset, halfHeight, field, scales: fit?.scales ?? true };
+  return { halfWidth: offset, halfHeight, field, summary, scales: fit?.scales ?? true };
 }
 
 function sizeHudField(

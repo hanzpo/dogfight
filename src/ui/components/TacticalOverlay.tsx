@@ -1,6 +1,6 @@
 import { guidanceOf, selectedMissile } from "../../sim/missile";
 import { BORESIGHT_RAD } from "../../sim/weapons/radar";
-import { forwardView, leadLayout, visibleMark } from "../cueLayout";
+import { hudView, leadLayout, visibleMark } from "../cueLayout";
 import { airAction, airPrimary } from "../flightCues";
 import type { PilotInput } from "../input/pilot-input";
 import { applyHudStyle } from "../hudStyles";
@@ -88,16 +88,17 @@ export function TacticalOverlay({
         gun,
       });
 
+      const sight = hudView(viewer.viewMode);
       const gunActive = airPrimary(own, pilot) === "gun";
       const target = viewer.project(bandit.position);
       const screenTarget = visibleMark(target, width, height, 2);
       const onScreen = !!screenTarget;
-      const canHit = gunActive && wouldConnect(solution, gun) && own.ammo > 0;
+      const canHit = sight && gunActive && wouldConnect(solution, gun) && own.ammo > 0;
       const half = clamp(Math.atan2(16, Math.max(range, 1)) / radians(viewer.camera.fov) * height, 11, 220);
       // Render the game's existing sight solution in the same projection as
       // the aircraft. Nothing in the HUD writes back to the simulation.
       const assisted = pilot?.settings.showLead !== false && gunActive && own.ammo > 0 &&
-        solution.inLethalRange && forwardView(viewer.viewMode);
+        solution.inLethalRange && sight;
       const mark = assisted && screenTarget
         ? visibleMark(viewer.project(own.position.clone().addScaledVector(solution.direction, range)), width, height, 17)
         : undefined;
@@ -115,7 +116,7 @@ export function TacticalOverlay({
       const aim = viewer.project(point);
       const aimX = aim.x * width;
       const aimY = aim.y * height;
-      if (!visibleMark(aim, width, height, 0) || !gunActive || !own.ammo) {
+      if (!sight || !visibleMark(aim, width, height, 0) || !gunActive || !own.ammo) {
         hide(reticle.current);
       } else {
         show(reticle.current);
@@ -133,7 +134,7 @@ export function TacticalOverlay({
        */
       const drawSeeker = () => {
         const seeker = own.seeker;
-        if (own.stores.missiles <= 0 || seeker.tone === "off" || canHit || (gunActive && seeker.tone !== "lock")) {
+        if (!sight || own.stores.missiles <= 0 || seeker.tone === "off" || canHit || (gunActive && seeker.tone !== "lock")) {
           hide(seekerCircle.current);
           hide(lockDiamond.current);
           return;

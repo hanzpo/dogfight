@@ -30,8 +30,8 @@ export function leader(a: ScreenMark, b: ScreenMark, from: number, to: number) {
   return "M" + start(a.x,dx) + " " + start(a.y,dy) + "L" + end(b.x,dx) + " " + end(b.y,dy);
 }
 
-export function forwardView(view: ViewMode) {
-  return view === "cockpit" || view === "chase";
+export function hudView(view: ViewMode) {
+  return view === "cockpit";
 }
 
 export function leadLayout(target: ScreenMark, point: ScreenMark, half: number) {
