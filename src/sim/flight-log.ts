@@ -51,12 +51,21 @@ export function cloneFlight(state: SortieState): SortieState {
 
 export function copySortie(state: SortieState): SortieState {
   const copy = structuredClone(state);
-  const jet = state.aircraft[0]!;
-  Object.assign(copy.aircraft[0]!, {
+  state.aircraft.forEach((jet, i) => Object.assign(copy.aircraft[i]!, {
     position:jet.position.clone(), velocity:jet.velocity.clone(), acceleration:jet.acceleration.clone(),
     orientation:jet.orientation.clone(), angularVelocity:jet.angularVelocity.clone(),
-  });
+  }));
   copy.projectiles = state.projectiles.map(copyItem);
+  copy.missiles.forEach((missile, i) => {
+    const from = state.missiles[i]!;
+    Object.assign(missile, {
+      position:from.position.clone(), previousPosition:from.previousPosition.clone(), velocity:from.velocity.clone(),
+    });
+    if (from.uplink) missile.uplink = { ...from.uplink, position:from.uplink.position.clone(), velocity:from.uplink.velocity.clone() };
+  });
+  copy.flares.forEach((flare, i) => Object.assign(flare, {
+    position:state.flares[i]!.position.clone(), velocity:state.flares[i]!.velocity.clone(),
+  }));
   copy.sortie.items = state.sortie.items.map(copyItem);
   copy.sortie.particles = state.sortie.particles.map(copyItem);
   return copy;

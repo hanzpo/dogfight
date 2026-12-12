@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { ArrowUUpLeft, Balloon, Check, CircleDashed, Target, Trash, X } from "@phosphor-icons/react";
+import { AirplaneTilt, ArrowUUpLeft, Balloon, Check, CircleDashed, Target, Trash, X } from "@phosphor-icons/react";
 import { bodyAxes } from "../../sim/flight-model";
 import type { Setup } from "../setup";
 import type { TrackPoint } from "../../sim/flight-track";
@@ -15,7 +15,7 @@ import { loadPracticeLayout } from "../practiceLayout";
 import { FlightChart } from "./FlightChart";
 import type { PilotInput } from "../input/pilot-input";
 
-const ICONS = {Bullseye:Target, Balloon, Ring:CircleDashed};
+const ICONS = {Bullseye:Target, Balloon, Ring:CircleDashed, Opponent:AirplaneTilt};
 
 interface Props {
   brief?: Setup;

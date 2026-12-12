@@ -2,17 +2,27 @@ import { Quaternion, Vector3 } from "three";
 import { airStart, type StartPosition } from "./flight-start";
 import { logContact, type FlightLog } from "./flight-log";
 import { groundLoss, resolveLoss } from "./damage";
-import { stepAircraft } from "./flight-model";
-import { feedFromTanks, pollJettison } from "./external-stores";
+import { pollJettison } from "./external-stores";
+import { checkLoss, flyAirframe } from "./air-combat";
+import { FLARE } from "./config";
+import { mixSeed } from "./random";
+import {
+  commandOpponents, DEFAULT_OPPONENT, opponentAircraft, spawnOpponent, type Opponent, type OpponentSpec,
+} from "./opponents";
+import { syncMissiles } from "./weapons/inventory";
 import { stepCourseHazards, type CourseParticle } from "./course-hazards";
 import { stepFlightItems, type FlightItem } from "./flight-items";
 import { airframe, type AirframeId } from "./airframes";
 import {
-  DEFAULT_MISSION, equip, selectStore, toggleMode, type MissionLoadout, type MissionStores, type StoreChoice,
+  airStore, armAir, DEFAULT_MISSION, equip, missionLoad, selectStore, toggleMode,
+  type MissionLoadout, type MissionStores, type StoreChoice,
 } from "./loadout";
 import { BASE, groundAt, onRunway, RAMP, roadX, runwayPoint } from "./airfield";
 import { GEAR_LAYOUT } from "./gear-geometry";
-import { crossedRing, FLIGHT_RADIUS, placeObjects, samePlacement, type FreeFlight, type Placement, type PracticeObject } from "./practice";
+import {
+  crossedRing, FLIGHT_RADIUS, isTarget, placeObjects, readLayout, samePlacement,
+  type FreeFlight, type Placement, type PracticeObject,
+} from "./practice";
 import { advanceWheels, createUndercarriage, groundEnvironment, type Undercarriage } from "./landing-gear";
 import {
   advanceGear, FAILURES, recovered, contactPhase, SORTIE_HZ, type Phase,
@@ -38,6 +48,11 @@ export interface Sortie extends Undercarriage {
   log: FlightLog;
   shotSequence: number;
   randomState: number;
+  missileRandomState: number;
+  /** Enemy aircraft, by the id each has in `aircraft`. */
+  opponents: Opponent[];
+  /** The pilot has opened fire, and every patrol knows it. */
+  alarm: boolean;
   freeFlight?: FreeFlight;
   vehicles: Vehicle[];
   phase: Phase;
@@ -61,6 +76,12 @@ export interface SortieSwitches {
 
 export type SortieState = MatchState & { sortie: Sortie };
 
+/** The combat air patrol over the far end of the road. */
+export const MISSION_PATROL: readonly OpponentSpec[] = [
+  { id: "red-1", airframe: "mig29a", weapons: "single", centre: [roadX(-3890), 4_000, -7_500], phase: 0 },
+  { id: "red-2", airframe: "mig29a", weapons: "single", centre: [roadX(-3890), 4_400, -7_500], phase: Math.PI },
+];
+
 export function createSortie(id: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION): SortieState {
   const column = ["AAA", "Tank", "Tank", "SAM", "Tank"] as const;
   const vehicles = column.map((kind, i) => {
@@ -68,14 +89,31 @@ export function createSortie(id: AirframeId, loadout: MissionLoadout = DEFAULT_M
     const x = roadX(z);
     return { kind, startZ: z, x, z, y: groundAt(x, z) };
   });
-  return runwayStart(id, loadout, vehicles);
+  const state = runwayStart(id, loadout, vehicles, true);
+  for (const spec of MISSION_PATROL) addOpponent(state, spec);
+  return state;
+}
+
+function addOpponent(state: SortieState, spec: OpponentSpec) {
+  const { aircraft, opponent } = spawnOpponent(spec);
+  state.aircraft.push(aircraft);
+  state.sortie.opponents.push(opponent);
+}
+
+function opponentSpec(point: Placement): OpponentSpec {
+  return {
+    id: "red-" + point.id, airframe: point.airframe ?? DEFAULT_OPPONENT, weapons: "fox2", placement: point,
+    centre: [point.x, groundAt(point.x, point.z) + point.height, point.z],
+  };
 }
 
 export function createFreeFlight(
   id: AirframeId, layout: readonly Placement[] = [], loadout: MissionLoadout = DEFAULT_MISSION,
   start: StartPosition = "runway",
 ): SortieState {
-  const state = runwayStart(id, loadout, placeObjects(layout));
+  const opponents = readLayout(layout).filter(point => !isTarget(point));
+  const state = runwayStart(id, loadout, placeObjects(layout), opponents.length > 0);
+  for (const point of opponents) addOpponent(state, opponentSpec(point));
   state.sortie.freeFlight = {home:start === "final", hits:0, rings:0};
   if (start === "ramp") {
     const jet = state.aircraft[0]!;
@@ -86,11 +124,17 @@ export function createFreeFlight(
   return state;
 }
 
-function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[]): SortieState {
+function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[], air: boolean): SortieState {
   const jet = createAircraft({
     id:"blue-1", team:"blue", headingDeg:180,
     position:new Vector3(BASE.x, BASE.height + GEAR_LAYOUT[id].height, BASE.z + BASE.halfLength - 110),
-  }, id, { fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:BASE.height });
+  }, id, {
+    fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:BASE.height,
+    load:missionLoad(id, loadout),
+  });
+  const stores = equip(id, loadout, air);
+  shareStores(jet, stores);
+  jet.stores.flares = FLARE.carried;
   const flap = airframe(id).aero.highLift;
   const gear = createUndercarriage();
   if (flap) {
@@ -102,21 +146,46 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
     sortie: {
       ...gear, vehicles, phase: "departure", brake: false,
       log: {landings:0, airborne:false}, shotSequence:0, randomState:0xd06f16,
-      focus: 0, items: [], stores: equip(id, loadout), loadout,
+      missileRandomState: mixSeed(0xd06f16 ^ 0x5a17_f0c5), opponents: [], alarm: false,
+      focus: 0, items: [], stores, loadout,
       particles: [], hitAt: -10,
     },
   };
+}
+
+/** The jet's own stores are the mission's: one inventory, read by the missiles and the bombs alike. */
+function shareStores(jet: AircraftState, stores: MissionStores) {
+  jet.stores.inventory = stores.inventory;
+  syncMissiles(jet.stores);
 }
 
 export function placedObjects(s: Sortie) {
   return s.vehicles.filter((v): v is PracticeObject => "id" in v);
 }
 
+function placedOpponents(s: Sortie): Placement[] {
+  return s.opponents.flatMap(opponent => opponent.placement ? [opponent.placement] : []);
+}
+
+/** Every marker on the free-flight map, targets and opponents; a shot-down opponent counts as cleared. */
+export function placedMarkers(state: SortieState): Array<Placement & { cleared?: number }> {
+  const opponents = state.sortie.opponents.flatMap(opponent => {
+    const jet = opponentAircraft(state, opponent);
+    return opponent.placement ? [{ ...opponent.placement, ...(jet && !jet.alive ? { cleared: 0 } : {}) }] : [];
+  });
+  return [...placedObjects(state.sortie), ...opponents];
+}
+
 /** Panning, inspecting a marker and undoing all changes leave the flight alone.
  * Order matters because it defines each ring's entry direction. */
 export function mapChanged(s: Sortie, layout: readonly Placement[], reset: boolean, home: boolean) {
-  return !!s.freeFlight && (reset || s.freeFlight.home !== home || layout.length !== s.vehicles.length ||
-    s.vehicles.some((v,i) => !("id" in v) || !samePlacement(v,layout[i]!)));
+  if (!s.freeFlight) return false;
+  const targets = layout.filter(isTarget);
+  const opponents = layout.filter(point => !isTarget(point));
+  const placed = placedOpponents(s);
+  return reset || s.freeFlight.home !== home || targets.length !== s.vehicles.length ||
+    s.vehicles.some((v,i) => !("id" in v) || !samePlacement(v,targets[i]!)) ||
+    opponents.length !== placed.length || placed.some((p,i) => !samePlacement(p,opponents[i]!));
 }
 
 // Apply a paused edit in place. Unchanged markers keep their completion time.
@@ -129,31 +198,70 @@ export function editFreeFlight(
   const jet = state.aircraft[0]!;
   const previous = s.vehicles[s.focus];
   s.vehicles = placeObjects(layout, reset ? [] : placedObjects(s));
+  placeOpponents(state, readLayout(layout).filter(point => !isTarget(point)), reset);
   s.focus = previous && "id" in previous ? s.vehicles.findIndex(v => "id" in v && v.id === previous.id) : -1;
   s.lastClear = undefined;
   s.freeFlight.home = home;
   if (reset) {
     const { selected, mode } = s.stores;
-    s.stores = { ...equip(jet.airframe, s.loadout), mode };
+    s.stores = { ...equip(jet.airframe, s.loadout, s.opponents.length > 0), mode };
     selectStore(s.stores,selected);
+    shareStores(jet, s.stores);
+    jet.stores.flares = FLARE.carried;
+    state.missiles.length = 0;
+    state.flares.length = 0;
+    s.alarm = false;
     jet.ammo = airframe(jet.airframe).gun.ammunition;
     s.items.length = 0;
     state.projectiles.length = 0;
     jet.pendingShot = false;
     jet.gunAccumulator = jet.gunSpin = jet.roundsThisBurst = 0;
   }
+  armAir(s.stores, s.opponents.length > 0);
   refreshObjectives(s, jet);
   return true;
+}
+
+/** Keeps the free-flight opponents in step with their markers. A moved marker moves the patrol, not the aircraft;
+ * a reset brings every one back fresh, wrecks included. */
+function placeOpponents(state: SortieState, points: readonly Placement[], reset: boolean) {
+  const s = state.sortie;
+  const kept: Opponent[] = [];
+  const aircraft = [state.aircraft[0]!];
+  for (const point of points) {
+    const spec = opponentSpec(point);
+    const existing = s.opponents.find(o => o.placement?.id === point.id);
+    const jet = existing && opponentAircraft(state, existing);
+    if (existing && jet && !reset && jet.airframe === spec.airframe) {
+      existing.centre = spec.centre;
+      existing.placement = point;
+      kept.push(existing);
+      aircraft.push(jet);
+      continue;
+    }
+    const fresh = spawnOpponent(spec);
+    kept.push(fresh.opponent);
+    aircraft.push(fresh.aircraft);
+  }
+  s.opponents = kept;
+  state.aircraft = aircraft;
 }
 
 export function destination(s: Sortie, z: number) {
   return s.vehicles[s.focus] ?? runwayPoint(z);
 }
 
+function shotDown(jet: AircraftState) {
+  const weapon = jet.destroyedWeapon;
+  if (!weapon) return;
+  return weapon.kind === "gun" ? "Shot down by guns." : `Shot down by ${/^(A|E|I|O|R-)/.test(weapon.name) ? "an" : "a"} ${weapon.name}.`;
+}
+
 function fail(state: SortieState, cause: keyof typeof FAILURES) {
   state.finished = true;
-  state.finishReason = state.sortie.freeFlight && cause === "boundary" ? "Left the free flight area." : FAILURES[cause];
   const jet = state.aircraft[0]!;
+  state.finishReason = state.sortie.freeFlight && cause === "boundary" ? "Left the free flight area."
+    : (cause === "damage" && shotDown(jet)) || FAILURES[cause];
   if (cause === "boundary") jet.forfeitReason = "left the arena";
   else if (cause !== "damage") groundLoss(state,jet);
 }
@@ -227,15 +335,27 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   if (switches.aimMode) toggleMode(s.stores);
   pollJettison(state, jet, s.stores.inventory, input.jettison === true);
   s.brake = switches.brake;
-  jet.commandedControls = s.brake && !input.airbrake ? { ...input, airbrake:true } : input;
+  const air = airStore(s.stores);
+  if (air) {
+    jet.stores.selected = air;
+    syncMissiles(jet.stores);
+  }
+  const pickle = input.missile === true || (!!air && input.fire && !s.stores.waitForRelease);
+  let commanded = s.brake && !input.airbrake ? { ...input, airbrake:true } : input;
+  if (pickle && !input.missile) commanded = { ...commanded, missile:true };
+  jet.commandedControls = commanded;
+  commandOpponents(state);
   const environment = groundEnvironment(jet, s, s.brake);
   const sink = -jet.velocity.y;
   startPosition.copy(jet.position);
   if (!s.freeFlight) startOrientation.copy(jet.orientation);
-  const internalFuelKg = jet.engine.fuelKg;
-  stepAircraft(jet, DT, environment);
-  feedFromTanks(jet, s.stores.inventory, internalFuelKg);
+  flyAirframe(jet, DT, s.stores.inventory, environment);
   advanceWheels(jet, s, s.brake, DT);
+  for (const other of state.aircraft) {
+    if (other === jet) continue;
+    flyAirframe(other, DT);
+    if (other.alive) checkLoss(state, other);
+  }
 
   if (resolveLoss(state,jet)) return fail(state,"damage");
   const { x, z } = jet.position;
@@ -249,7 +369,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   s.phase = contactPhase(s.phase, s.weightOnWheels);
   logContact(state, sink);
   updateCourse(state, jet, startPosition);
-  if (resolveLoss(state,jet)) return fail(state,"damage");
+  if (!jet.alive || resolveLoss(state,jet)) return fail(state,"damage");
   if (!s.freeFlight && !state.finished && recovered(s.phase, onRunway(x, z), jet.velocity.length(), s.focus < 0)) {
     state.finished = true;
     state.winnerId = jet.id;
