@@ -1,3 +1,4 @@
+import { F16_REFERENCE, massProperties } from "./mass-properties";
 import { radians } from "../math";
 import { F16_LOW_SPEED_RATES } from "./f16-rates";
 
@@ -7,6 +8,8 @@ export const FLIGHT_DT = 1 / FLIGHT_HZ;
 export const GEOMETRY = {
   wingAreaM2: 27.87,
   wingSpanM: 9.96,
+  // The coefficient reference excludes the tips included in the outer span.
+  referenceSpanM: F16_REFERENCE.spanM,
   meanChordM: 3.45,
   lengthM: 15.03,
   aspectRatio: (9.96 * 9.96) / 27.87,
@@ -27,19 +30,7 @@ export const NOZZLE = {
  */
 export const F16_CG = [0, 0, -1.37] as const;
 
-export const MASS = {
-  emptyKg: 9_200,
-  internalFuelKg: 3_175,
-  startFuelFraction: 0.6,
-  // NASA TP-1538's F-16 inertia, which is in slug·ft² (9,496, 55,814, 63,100
-  // and 982), converted. The raw figures were used as kg·m² until 2026-09-23,
-  // which left the jet a quarter lighter to turn than it is.
-  ixxKgM2: 9_496 * 1.355_818,
-  iyyKgM2: 55_814 * 1.355_818,
-  izzKgM2: 63_100 * 1.355_818,
-  ixzKgM2: 982 * 1.355_818,
-  fuelInertiaFraction: 0.22,
-} as const;
+export const MASS = massProperties(9_200, 3_175, 0.6, F16_REFERENCE);
 
 export const ENGINE = {
   militaryThrustSlN: 76_300,
@@ -70,6 +61,8 @@ export const AERO = {
   cyBeta: -1.05,
   // Body-axis force increments per nondimensional rotation rate.
   cxQ: 0, cyP: 0, cyR: 0, czQ: 0,
+  // Unsteady increments per change of incidence, normalized by c/(2V).
+  czAlphaDot: 0, cmAlphaDot: 0,
   cmZero: 0.02,
   cmAlpha: -0.34,
   cmQ: -5.2,
@@ -256,10 +249,23 @@ type RateSample = readonly [
 ];
 export interface RateTable {
   readonly fullThroughMach: number;
+  /** Small-angle pitch terms, faded with the low-speed data. */
+  readonly cmAlpha?: number;
+  readonly czAlphaDot?: number;
+  readonly cmAlphaDot?: number;
   readonly rows: readonly [RateSample, RateSample, ...RateSample[]];
 }
 export type AeroSpec = Numbers<typeof AERO> & { readonly rateTable?: RateTable };
-export type SurfaceSpec = Numbers<typeof SURFACES>;
+export type SurfaceSpec = Numbers<typeof SURFACES> & {
+  /** Small-signal time constants in seconds, before reaching the slew limit. */
+  readonly actuatorLag?: { readonly pitch: number; readonly roll: number; readonly yaw: number };
+  /** Differential roll travel of one tail half at full aileron. */
+  readonly differentialTailRad?: number;
+  /** Positive magnitude of the nose-down stop for an asymmetric tail. */
+  readonly elevatorDownRad?: number;
+  /** Starting neutral position of the linkage. Air starts solve their own trim. */
+  readonly initialElevatorRad?: number;
+};
 export type FlcsSpec = Numbers<typeof FLCS>;
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
@@ -279,6 +285,6 @@ export const F16_FLIGHT: FlightSpec = {
   mass: MASS,
   engine: ENGINE,
   aero: { ...AERO, rateTable:F16_LOW_SPEED_RATES },
-  surfaces: SURFACES,
+  surfaces: { ...SURFACES, differentialTailRad:radians(5.375) },
   flcs: FLCS,
 };

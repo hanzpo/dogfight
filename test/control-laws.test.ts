@@ -133,6 +133,9 @@ it.each(AIRFRAME_IDS)("%s actuator rates hold at every command reversal", id => 
   for (const dt of [1/60,1/120,1/240]) {
     for (const v of [-1,1,.25,-4,4,0]) {
       const limit = Math.max(-1,Math.min(v,1));
+      const lower = -(s.elevatorDownRad ?? s.elevatorMaxRad)/s.elevatorMaxRad;
+      const target = {pitch:Math.max(lower,limit),roll:limit,yaw:limit};
+      const start = {...state};
       for (let i = 0; i < 1/dt; i++) {
         const prev = {...state};
         stepActuators(state,{pitch:v,roll:v,yaw:v},dt,s);
@@ -142,13 +145,35 @@ it.each(AIRFRAME_IDS)("%s actuator rates hold at every command reversal", id => 
           ["yaw",s.rudderMaxRad,s.rudderRateRadS],
         ] as const) {
           assert(Math.abs(state[key]-prev[key])*max <= rate*dt+1e-12);
-          assert(Math.abs(state[key]-limit) <= Math.abs(prev[key]-limit)+1e-12);
+          assert(Math.abs(state[key]-target[key]) <= Math.abs(prev[key]-target[key])+1e-12);
           assert(Math.abs(state[key]) <= 1);
         }
       }
-      expect(state).toEqual({pitch:limit,roll:limit,yaw:limit});
+      if (!s.actuatorLag) {
+        expect(state).toEqual(target);
+        continue;
+      }
+      // A held command must give the same response in one step as in
+      // 60, 120 or 240 steps, including the switch from slew to lag.
+      stepActuators(start,target,1,s);
+      for (const key of ["pitch","roll","yaw"] as const) {
+        expect(state[key]).toBeCloseTo(start[key],12);
+      }
     }
   }
+});
+
+it("matches the Hornet small-signal response and the transition out of rate limiting", () => {
+  const s = airframe("fa18c").surfaces;
+  const small = {pitch:0,roll:0,yaw:0};
+  stepActuators(small,{pitch:.01,roll:-.01,yaw:.01},.03,s);
+  expect(small.pitch).toBeCloseTo(.01*(1-Math.exp(-30*.03)),12);
+  expect(small.roll).toBeCloseTo(-.01*(1-Math.exp(-48*.03)),12);
+  expect(small.yaw).toBeCloseTo(.01*(1-Math.exp(-40*.03)),12);
+  // 24 degrees at 40 deg/s, then one time constant of exponential settling.
+  const large = {pitch:0,roll:0,yaw:0};
+  stepActuators(large,{pitch:1,roll:0,yaw:0},.6,s);
+  expect(large.pitch * 24).toBeCloseTo(24 - 40/30/Math.E,12);
 });
 
 it("separates flight control memory from physical travel and schedules approach roll continuously", () => {
@@ -198,6 +223,21 @@ it("distinguishes fully commanded axes, direct damped linkages and limited serie
       expect(Math.abs(result-lever)).toBeLessThanOrEqual(axis.servoTravel+1e-12);
     }
   }
+});
+
+it("reaches both physical stops from the F-5 trim without a wheel-dependent command", () => {
+  const jet = airframe("f5e");
+  const {surfaces} = jet;
+  const state = createFlcsState(surfaces);
+  const input = {...sensors,dynamicPressurePa:0};
+  for (const pitchStick of [-1,-.5,0,.5,1]) {
+    const demand = (weightOnWheels:boolean) =>
+      controlLaws(state,{...input,pitchStick,weightOnWheels},FLIGHT_DT,jet).pitch;
+    const angle = demand(false)*surfaces.elevatorMaxRad;
+    expect(angle).toBeCloseTo(radians(1.5 + pitchStick*(pitchStick < 0 ? 7 : 15.5)),12);
+    expect(demand(true)).toBe(demand(false));
+  }
+  expect(state.wheelBlend).toBeUndefined();
 });
 
 it("does not sneak an angle or g hold into the mechanically linked elevator", () => {

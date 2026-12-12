@@ -3,7 +3,7 @@ import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep }
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
 import { aeroAtFlow, coefficients, momentCoefficients } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
-import { airData, incidenceHoldRate, relativeFlow, windForce } from "./air-data";
+import { airData, incidenceHoldRate, incidenceRate, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
@@ -134,9 +134,9 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   aircraft.massKg = currentMass(aircraft);
 
   const rateScale = speed > 0 ? .5 / speed : 0;
-  const pHat = p * geometry.wingSpanM * rateScale;
+  const pHat = p * geometry.referenceSpanM * rateScale;
   const qHat = q * geometry.meanChordM * rateScale;
-  const rHat = r * geometry.wingSpanM * rateScale;
+  const rHat = r * geometry.referenceSpanM * rateScale;
   const aero = coefficients(alpha, beta, mach, agl, model, geometry.wingSpanM);
   const cl = aero.cl * damage.lift;
   const cd = aero.cd + damage.drag;
@@ -152,23 +152,32 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
     .addScaledVector(axes.right, scale*(model.cyP*pHat + model.cyR*rHat))
     .addScaledVector(axes.down, scale*model.czQ*qHat*damage.lift)
     .multiplyScalar(1 / aircraft.massKg);
+  aircraft.acceleration.copy(specificForce).addScaledVector(WORLD_DOWN, GRAVITY_MPS2);
+  let alphaDotHat = 0;
+  if (flow.u > 0 && (model.czAlphaDot || model.cmAlphaDot)) {
+    const chordTime = geometry.meanChordM * rateScale;
+    const gain = scale * model.czAlphaDot * chordTime * damage.lift / aircraft.massKg;
+    const alphaDot = incidenceRate(flow,aircraft.acceleration,axes,aircraft.angularVelocity,gain);
+    alphaDotHat = alphaDot * chordTime;
+    specificForce.addScaledVector(axes.down,gain*alphaDot);
+    aircraft.acceleration.addScaledVector(axes.down,gain*alphaDot);
+  }
   aircraft.loadFactor = specificForce.dot(axes.up) / GRAVITY_MPS2;
   aircraft.specificExcessPowerMps = relative.dot(specificForce) / GRAVITY_MPS2;
-  aircraft.acceleration.copy(specificForce).addScaledVector(WORLD_DOWN, GRAVITY_MPS2);
 
   const moments = momentCoefficients(
     alpha, beta, pHat, qHat, rHat,
     aircraft.flcs.pitch * damage.pitch,
     aircraft.flcs.roll * damage.roll,
     aircraft.flcs.yaw * damage.yaw,
-    model,
+    model, alphaDotHat,
   );
   const asymmetricRoll = damage.differential * aero.cl * .065;
   const asymmetricYaw = damage.differential * .007;
 
-  const rollMoment = scale * geometry.wingSpanM * (moments.roll + asymmetricRoll);
+  const rollMoment = scale * geometry.referenceSpanM * (moments.roll + asymmetricRoll);
   const pitchMoment = scale * geometry.meanChordM * moments.pitch;
-  const yawMoment = scale * geometry.wingSpanM * (moments.yaw + asymmetricYaw);
+  const yawMoment = scale * geometry.referenceSpanM * (moments.yaw + asymmetricYaw);
 
   advanceBody(aircraft, tensor, new Vector3(rollMoment, pitchMoment, yawMoment), dt, environment?.contact);
 }

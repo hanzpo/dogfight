@@ -6,7 +6,6 @@ import {
   FLCS,
   GEOMETRY,
   GUN,
-  MASS,
   MISSILE,
   NOZZLE,
   SURFACES,
@@ -18,7 +17,9 @@ import {
   type GunSpec,
   type MissileSpec,
 } from "./config";
-import { F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES } from "./subsonic-rates";
+import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
+import { GRAVITY_MPS2 } from "./atmosphere";
+import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
@@ -302,38 +303,16 @@ export type MissileId = keyof typeof MISSILES;
 
 // ---------------------------------------------------------------- airframes
 
-/**
- * Moments of inertia from the F-16's, scaled by mass and by the square of
- * the dimension each axis turns through. Rough, and the right shape: a Su-27
- * is slow to roll because it is heavy and wide, not because of a number
- * picked for it.
- */
+/** Fallback for airframes with no measured mass distribution. */
 function scaledMass(
-  emptyKg: number,
-  internalFuelKg: number,
-  startFuelFraction: number,
-  spanM: number,
-  lengthM: number,
+  emptyKg: number, internalFuelKg: number, startFuelFraction: number, spanM: number, lengthM: number,
 ): FlightSpec["mass"] {
-  const reference = MASS.emptyKg + MASS.internalFuelKg;
-  const massRatio = (emptyKg + internalFuelKg) / reference;
-  const span = (spanM / GEOMETRY.wingSpanM) ** 2;
-  const length = (lengthM / GEOMETRY.lengthM) ** 2;
-  const both = (spanM ** 2 + lengthM ** 2) / (GEOMETRY.wingSpanM ** 2 + GEOMETRY.lengthM ** 2);
-  return {
-    ...MASS,
-    emptyKg,
-    internalFuelKg,
-    startFuelFraction,
-    ixxKgM2: MASS.ixxKgM2 * massRatio * span,
-    iyyKgM2: MASS.iyyKgM2 * massRatio * length,
-    izzKgM2: MASS.izzKgM2 * massRatio * both,
-    ixzKgM2: MASS.ixzKgM2 * massRatio * length,
-  };
+  const estimate = stretchInertia(F16_REFERENCE, lengthM / GEOMETRY.lengthM, spanM / F16_REFERENCE.spanM);
+  return massProperties(emptyKg, internalFuelKg, startFuelFraction, estimate);
 }
 
 function geometry(wingAreaM2: number, wingSpanM: number, lengthM: number, meanChordM: number): FlightSpec["geometry"] {
-  return { wingAreaM2, wingSpanM, lengthM, meanChordM, aspectRatio: (wingSpanM * wingSpanM) / wingAreaM2 };
+  return { wingAreaM2, wingSpanM, referenceSpanM:wingSpanM, lengthM, meanChordM, aspectRatio: (wingSpanM * wingSpanM) / wingAreaM2 };
 }
 
 /** Induced drag from aspect ratio and a span efficiency; deltas are less efficient than swept wings. */
@@ -381,37 +360,34 @@ function pylons(outM: number, along: number, up: number): readonly BodyPoint[] {
 
 const SLUG_FT2_TO_KG_M2 = 1.355_818;
 
-/**
- * The F/A-18 High Alpha Research Vehicle's measured inertia, from NASA
- * TP-1998-208464, at its 1,111.6 slug (16,223 kg).
- */
-const HORNET_HARV = {
-  massKg: 1_111.6 * 14.593_9,
-  ixx: 22_632 * SLUG_FT2_TO_KG_M2,
-  iyy: 174_246.3 * SLUG_FT2_TO_KG_M2,
-  izz: 189_336.4 * SLUG_FT2_TO_KG_M2,
-  ixz: 2_131.8 * SLUG_FT2_TO_KG_M2,
+// AFIT/GAE/ENY/90D-16, appendix A, table II. Half fuel, gear up.
+// https://zaretto.com/sites/zaretto.com/files/F-15-data/ADA230462.pdf#page=84
+const EAGLE = {
+  massKg: 37_000 * .45359237,
+  ixx: 25_480 * SLUG_FT2_TO_KG_M2,
+  iyy: 166_620 * SLUG_FT2_TO_KG_M2,
+  izz: 186_930 * SLUG_FT2_TO_KG_M2,
+  ixz: -1_000 * SLUG_FT2_TO_KG_M2,
 };
 
-/** Measured inertia, scaled to this airframe's weight with full fuel. */
-function measuredMass(
-  emptyKg: number,
-  internalFuelKg: number,
-  startFuelFraction: number,
-  measured: typeof HORNET_HARV,
-): FlightSpec["mass"] {
-  const ratio = (emptyKg + internalFuelKg) / measured.massKg;
-  return {
-    ...MASS,
-    emptyKg,
-    internalFuelKg,
-    startFuelFraction,
-    ixxKgM2: measured.ixx * ratio,
-    iyyKgM2: measured.iyy * ratio,
-    izzKgM2: measured.izz * ratio,
-    ixzKgM2: measured.ixz * ratio,
-  };
-}
+// NASA TP-1999-206573, table 3. Unmodified aircraft at 60% fuel.
+// https://ntrs.nasa.gov/api/citations/19990019364/downloads/19990019364.pdf#page=17
+const HORNET = {
+  massKg: 31_980 * .45359237,
+  ixx: 22_040 * SLUG_FT2_TO_KG_M2,
+  iyy: 124_554 * SLUG_FT2_TO_KG_M2,
+  izz: 139_382 * SLUG_FT2_TO_KG_M2,
+  ixz: -2_039 * SLUG_FT2_TO_KG_M2,
+};
+
+// NASA TM X-3556, table II, airplane loading 1 (55% fuel). The
+// principal moments are tabulated in SI. Assume zero cross inertia
+// because the paper does not resolve the principal-axis inclination.
+// https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=22
+const TIGER_CLEAN = {
+  massKg: 57_827 / GRAVITY_MPS2,
+  ixx: 4_610, iyy: 52_063, izz: 55_317, ixz: 0,
+};
 
 /** The F-16's hit table with each volume moved onto another model: same damage, new place and size. */
 function onModel(places: Record<HitVolume["subsystem"], [BodyPoint, number]>): readonly HitVolume[] {
@@ -497,8 +473,17 @@ const FA18C: Airframe = {
   id: "fa18c",
   name: "F/A-18C",
   role: "Slow-speed knife fighter",
-  geometry: geometry(37.16, 11.43, 17.07, 3.51),
-  mass: measuredMass(10_400, 4_900, 0.55, HORNET_HARV),
+  geometry: { ...geometry(37.16, 11.43, 17.07, 3.51), referenceSpanM:37.4 * .3048 },
+  // NASA TM-110216 table 2.3. Use only changes with fuel from the
+  // modified vehicle. Extend the light-to-heavy slope above 8,004 lb.
+  // https://ntrs.nasa.gov/api/citations/19960027892/downloads/19960027892.pdf#page=19
+  mass: massProperties(10_400, 4_900, .55, HORNET, {
+    referenceFill: .6,
+    segments: [
+      [2_002.7/10_800, .776, 1.571, 2.111, -.113],
+      [1, .386, 3.433, 3.576, -.231],
+    ],
+  }),
   engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5),
   aero: aero({
     rateTable:FA18_LOW_SPEED_RATES,
@@ -507,7 +492,15 @@ const FA18C: Airframe = {
     cd0: 0.0235, waveDragPeak: 0.045, inducedK: inducedK(11.43, 37.16, 0.7),
     alphaDepartureRad: radians(55), betaDepartureRad: radians(26),
   }),
-  surfaces: SURFACES,
+  // NASA TM-107601, table 8.7. Symmetric roll uses the smaller
+  // aileron stop. The remaining downward travel is for flap deflection.
+  // https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87
+  surfaces: {
+    elevatorMaxRad:radians(24), elevatorDownRad:radians(10.5),
+    aileronMaxRad:radians(25), rudderMaxRad:radians(30),
+    elevatorRateRadS:radians(40), aileronRateRadS:radians(100), rudderRateRadS:radians(61),
+    actuatorLag:{ pitch:1/30, roll:1/48, yaw:1/40 },
+  },
   flcs: flcs(7.5, 35, 240, {
     slowTrimAlphaRad:radians(14), approachRollFraction:.42, approachPitchGain:.7, loadedRollReduction:.43,
     alphaTrackingGain:3.2, pitchRateGain:.33, yawDamperGain:.95, sideslipGain:2.8,
@@ -556,7 +549,19 @@ const F15C: Airframe = {
   name: "F-15C",
   role: "Energy fighter",
   geometry: geometry(56.5, 13.05, 19.43, 4.86),
-  mass: scaledMass(12_700, 6_100, 0.5, 13.05, 19.43),
+  // Slopes estimated from NASA TP-3627 fig. 14(a), gross 30,035 to
+  // 40,000 lb. Transfer the shape by fraction of its 11,600 lb capacity.
+  // Extend the last slope to full fuel. Hold cross inertia constant.
+  // https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=29
+  mass: massProperties(12_700, 6_100, .5, EAGLE, {
+    referenceFill: .5,
+    segments: [
+      [2_465/11_600, .06, .24, .24],
+      [4_965/11_600, 2.87, 2.93, 5.44],
+      [7_465/11_600, 3.71, 3.29, 6.52],
+      [1, 4.42, 3.23, 6.82],
+    ],
+  }),
   engine: engine(125_000, 202_000, 2.1e-5, 5.5e-5),
   aero: aero({
     rateTable:F15_LOW_SPEED_RATES,
@@ -564,9 +569,15 @@ const F15C: Airframe = {
     clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28), cd0: 0.0185,
     inducedK: inducedK(13.05, 56.5, 0.64), alphaDepartureRad: radians(34),
   }),
-  surfaces: SURFACES,
+  // NASA TM-72861 table I and the control system description. Slew rates are estimates
+  // from the modified ACTIVE simulation (Shin, table 2).
+  surfaces: {
+    elevatorMaxRad:radians(26), elevatorDownRad:radians(15), differentialTailRad:radians(6),
+    aileronMaxRad:radians(20), rudderMaxRad:radians(30),
+    elevatorRateRadS:radians(46), aileronRateRadS:radians(100), rudderRateRadS:radians(105),
+  },
   flcs: flcs(9, 27, 205, {
-    pitchControl:linkage(.4,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(.52,10500,.51),
+    pitchControl:linkage(10/26,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(.52,10500,.51),
     slowTrimAlphaRad:radians(12), approachRollFraction:.63, loadedRollReduction:.42, coordinationGain:.9,
     pitchRateGain:.31, pitchRateDamping:.08, rollRateGain:.17,
   }),
@@ -607,10 +618,16 @@ const SU27S: Airframe = {
   id: "su27s",
   name: "Su-27S",
   role: "Long-haul brawler",
-  geometry: geometry(62, 14.7, 21.9, 4.22),
-  mass: scaledMass(16_380, 9_400, 0.55, 14.7, 21.9),
+  geometry: geometry(62, 14.7, 21.9, 4.68),
+  // Scale the ideal model's radii of gyration by 5.5 (tables 1–2).
+  // Assume positive Ixz and the same normalized distribution at all fills.
+  // https://ijtech.eng.ui.ac.id/download/article/179#page=6
+  mass: massProperties(16_380, 9_400, .55, {
+    massKg:232.96, ixx:28.31*5.5**2, iyy:131.5*5.5**2, izz:157.2*5.5**2, ixz:3.2*5.5**2,
+  }),
   engine: engine(149_000, 245_200, 2.1e-5, 5.4e-5),
   aero: aero({
+    rateTable:SU27_LOW_SPEED_RATES,
     cmAlpha:-.095, cmQ:-8.2, cmPitchCommand:1.08,
     clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.55,
     cd0: 0.0225, inducedK: inducedK(14.7, 62, 0.74), alphaDepartureRad: radians(40),
@@ -705,18 +722,25 @@ const F5E: Airframe = {
   id: "f5e",
   name: "F-5E",
   role: "Underdog",
-  geometry: geometry(17.28, 8.13, 14.45, 2.36),
-  mass: scaledMass(4_350, 2_000, 0.6, 8.13, 14.45),
+  geometry: geometry(17.30, 8.13, 14.45, 2.4557),
+  mass: massProperties(4_350, 2_000, 0.6, TIGER_CLEAN),
   engine: engine(31_000, 44_400, 2.7e-5, 6.4e-5, 0.7),
   aero: aero({
-    cmAlpha:-.85, cmQ:-11.8, cmPitchCommand:.89,
+    rateTable:F5_LOW_SPEED_RATES,
+    // Approximate F-5A control derivative per radian, scaled to full aft travel.
+    cmAlpha:-.85, cmQ:-10.0, cmPitchCommand:1.24*radians(17),
     clAlpha: 4.4, clMax: 1.78, clMaxAlphaRad: radians(27), cd0: 0.0195,
-    waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.28, 0.84),
+    waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.30, 0.84),
     alphaDepartureRad: radians(32),
   }),
-  surfaces: SURFACES,
+  // Normal travel from NASA TM X-3556. The 1.5 degree trim and actuator
+  // speed are estimates. The same trim persists when the wheels unload.
+  surfaces: {
+    ...SURFACES, differentialTailRad:0, elevatorMaxRad:radians(17), elevatorDownRad:radians(5.5), initialElevatorRad:radians(1.5),
+  },
   flcs: flcs(7.3, 26, 240, {
-    pitchControl:linkage(0,10500,.26), rollControl:linkage(0,8900,.035), yawControl:linkage(0,12600,.44),
+    // The linkage's half-travel pressure is an estimate.
+    pitchControl:linkage(0,FLCS.referenceQ,.26), rollControl:linkage(0,8900,.035), yawControl:linkage(0,12600,.44),
     slowTrimAlphaRad:radians(12), approachRollFraction:.65, loadedRollReduction:.32, coordinationGain:.62,
     pitchRateDamping:.1, yawDamperGain:.72,
   }),
@@ -734,9 +758,7 @@ const F5E: Airframe = {
     [4.115, 0.06, -2.0],
   ],
   cockpitEye: [0, 1.05, 1.9],
-  // A quarter of the way along the mean aerodynamic chord of the wing with
-  // the published 17.28 m² and the model's tip and trailing edge: 2.43 m
-  // long, its leading edge 0.87 m behind the origin.
+  // Quarter-chord on the mesh, whose leading edge starts .87 m aft of the origin.
   cg: [0, 0, -1.48],
   hitVolumes: onModel({
     cockpit: [[0, 0.9, 2.2], 0.93],

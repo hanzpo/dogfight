@@ -1,6 +1,6 @@
 import { Euler } from "three";
 import { solveIncreasing } from "../math";
-import { coefficients, momentCoefficients } from "./aero";
+import { aeroAtFlow, coefficients, momentCoefficients } from "./aero";
 import { airData } from "./air-data";
 import { airframe } from "./airframes";
 import { GRAVITY_MPS2 } from "./atmosphere";
@@ -66,8 +66,9 @@ export function trimFlight(
   const actual = forces(alphaRad,output.thrustN);
   const forceErrorN = Math.hypot(actual.normal-normal,actual.along-along);
   const bodyLoad = Math.cos(path+alphaRad);
-  const surfaces = trimFlcs(alphaRad,qbar,massKg,flight);
-  const pitchErrorNm = momentCoefficients(alphaRad,0,0,0,0,surfaces.pitch,0,0,flight.aero).pitch
+  const aero = aeroAtFlow(flight.aero,alphaRad,0,mach);
+  const surfaces = trimFlcs(alphaRad,qbar,massKg,{...flight,aero});
+  const pitchErrorNm = momentCoefficients(alphaRad,0,0,0,0,surfaces.pitch,0,0,aero).pitch
     * qbar * flight.geometry.wingAreaM2 * flight.geometry.meanChordM;
   return {
     alphaRad, mach, bodyLoad, power, output, surfaces, forceErrorN, pitchErrorNm,

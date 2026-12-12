@@ -31,6 +31,16 @@ function prove(name: string, variables: string, conditions: string, claim: strin
   console.log("Proved  " + name);
 }
 
+// The direct path is independent of the wheel switch. With damper
+// and servo at rest, pressure can reduce travel toward the datum only.
+prove("A trimmed linkage is monotone between asymmetric tail stops", "lo trim g a b", `
+  (assert (and (<= (- 1) lo) (< lo 0) (< lo trim) (< trim 1)
+               (< 0 g) (<= g 1) (<= (- 1) a) (< a b) (<= b 1)))
+  (define-fun lever ((x Real)) Real (* x (ite (< x 0) (- trim lo) (- 1 trim))))
+  (define-fun demand ((x Real)) Real (+ trim (* g (lever x))))`,
+`(and (<= lo (demand a)) (< (demand a) (demand b)) (<= (demand b) 1)
+      (= (demand 0) trim) (= (+ trim (lever (- 1))) lo) (= (+ trim (lever 1)) 1))`);
+
 // Normalize lengths by the pad diameter. Subtracting the retained grab
 // offset lets the thumb land anywhere on the knob without commanding motion.
 prove("A stick press starts neutral on the knob, increases monotonically and reaches full travel", "a b", `
@@ -84,15 +94,28 @@ prove("Static reactions support the weight and balance pitch", "nose main weight
 
 for (const id of AIRFRAME_IDS) {
   const m = airframe(id).mass;
-  // Sylvester's criterion for the pitch-decoupled, roll/yaw-coupled tensor.
-  prove(id + " inertia is positive definite at every fuel fraction", "fill", `
-    (assert (<= 0 fill 1))
-    (define-fun s () Real (- 1 (* ${m.fuelInertiaFraction} (- 1 fill))))
-    (define-fun xx () Real (* ${m.ixxKgM2} s))
-    (define-fun yy () Real (* ${m.iyyKgM2} s))
-    (define-fun zz () Real (* ${m.izzKgM2} s))
-    (define-fun xz () Real (* ${m.ixzKgM2} s))`,
-    "(and (> xx 0) (> yy 0) (> (- (* xx zz) (* xz xz)) 0))");
+  const curve = m.inertiaCurve;
+  if (curve.length < 2 || curve[0]!.fuelKg !== 0 || curve.at(-1)!.fuelKg !== m.internalFuelKg) {
+    throw new Error(id + " does not cover the fuel range");
+  }
+  // Test both the complete aircraft and the fuel added in each interval.
+  // The tensor and its implied second moments must be positive definite,
+  // including the cross term.
+  for (let i = 1; i < curve.length; i++) {
+    const a = curve[i-1]!, b = curve[i]!;
+    if (!(b.fuelKg > a.fuelKg)) throw new Error(id + " fuel stations out of order");
+    const mix = (lo: number, hi: number) => `(+ (* (- 1 f) ${lo}) (* f ${hi}))`;
+    prove(id + " has realizable inertia in fuel interval " + i, "f", `
+      (assert (<= 0 f 1))
+      (define-fun realizable ((xx Real) (yy Real) (zz Real) (xz Real)) Bool
+        (let ((x (/ (- (+ yy zz) xx) 2))
+              (y (/ (- (+ xx zz) yy) 2))
+              (z (/ (- (+ xx yy) zz) 2)))
+          (and (> xx 0) (> yy 0) (> (* xx zz) (* xz xz))
+               (> x 0) (> y 0) (> (* x z) (* xz xz)))))`,
+      `(and (realizable ${mix(a.ixx,b.ixx)} ${mix(a.iyy,b.iyy)} ${mix(a.izz,b.izz)} ${mix(a.ixz,b.ixz)})
+            (realizable (- ${b.ixx} ${a.ixx}) (- ${b.iyy} ${a.iyy}) (- ${b.izz} ${a.izz}) (- ${b.ixz} ${a.ixz})))`);
+  }
 }
 
 // Heights relative to sea level, with normalized perspective weights
@@ -279,6 +302,12 @@ prove("Incidence rate includes both the flight path and roll/yaw coupling",
   (define-fun hold () Real (+ (* w ax) (- (* u az)) (* v (+ (* p u) (* r w)))))`,
   "(= (- (* u dw) (* w du)) (- (* q speed2) hold))");
 
+prove("The unsteady normal force has a unique incidence rate in forward flight",
+  "u scale free gain rate", `
+  (assert (and (>= u 0) (> scale 0) (<= gain 0)))
+  (assert (= (* scale rate) (+ free (* u gain rate))))`,
+  "(and (> (- scale (* u gain)) 0) (= rate (/ free (- scale (* u gain)))))");
+
 // Direction cosines a,b and s,c for angle of attack and sideslip.
 prove("Only drag does work along the relative airflow", "a b s c lift drag side", `
   (assert (and (= (+ (* a a) (* b b)) 1) (= (+ (* s s) (* c c)) 1) (>= drag 0)))
@@ -299,6 +328,15 @@ prove("The reduced-authority stick response is strictly increasing and reaches e
   `(and (> (d x) 0) (> (d y) 0)
         (= (n knee) (* knee (d knee))) (= (n k) (d k))
         (< (* (n x) (d y)) (* (n y) (d x))))`);
+
+// Over a lag interval of duration u*tau, its remaining gap is at
+// most rate*tau. Assume the analytic bound 0 <= 1-exp(-u) <= min(u,1).
+prove("A surface can change from rate limiting to lag inside one step", "gap rate slew tau u gain", `
+  (assert (and (> rate 0) (>= slew 0) (> tau 0) (>= u 0) (<= 0 gain 1) (<= gain u)))
+  (define-fun left () Real (- gap (* rate slew)))
+  (assert (<= 0 left (* rate tau)))
+  (define-fun travel () Real (+ (* rate slew) (* left gain)))`,
+  "(and (<= 0 travel gap) (<= travel (* rate (+ slew (* u tau)))))");
 
 prove("A surface update respects rate and travel, and never overshoots the demand", "a b r dt", `
   (assert (and (<= (- 1) a 1) (<= (- 1) b 1) (>= r 0) (>= dt 0)))

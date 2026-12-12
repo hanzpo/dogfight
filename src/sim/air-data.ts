@@ -26,15 +26,35 @@ export function relativeFlow(velocity: Vector3, axes: BodyAxes, wind?: Vector3) 
   };
 }
 
-/** Pitch rate for zero change in incidence, in a steady wind. Differentiating
- * atan2(w,u) in the rotating body frame gives alphaDot = q - this rate.
- * Only the controller's estimate fades as longitudinal flow vanishes. */
-export function incidenceHoldRate(
+// Differentiating atan2(w,u) gives alphaDot = q - numerator/(u²+w²).
+function incidenceNumerator(
   {u,v,w}: ReturnType<typeof relativeFlow>, acceleration: Vector3, axes: BodyAxes, rates: Vector3,
 ) {
   const ax = acceleration.dot(axes.nose);
   const az = acceleration.dot(axes.down);
-  return (w*ax - u*az + v*(u*rates.x + w*rates.z)) / Math.max(u*u+w*w,30**2);
+  return w*ax - u*az + v*(u*rates.x + w*rates.z);
+}
+
+const INCIDENCE_SPEED_SQUARED = 30**2;
+
+/** Pitch rate for zero change in incidence, in a steady wind. */
+export function incidenceHoldRate(
+  flow: ReturnType<typeof relativeFlow>, acceleration: Vector3, axes: BodyAxes, rates: Vector3,
+) {
+  return incidenceNumerator(flow,acceleration,axes,rates) / Math.max(flow.u**2+flow.w**2,INCIDENCE_SPEED_SQUARED);
+}
+
+/**
+ * Solve incidence rate and normal acceleration together. The unsteady
+ * force adds gain * alphaDot to az. Moving that term to the left adds
+ * -u * gain to the denominator. Fade the response near zero airspeed.
+ */
+export function incidenceRate(
+  flow: ReturnType<typeof relativeFlow>, acceleration: Vector3, axes: BodyAxes, rates: Vector3, gain: number,
+) {
+  const speed2 = flow.u**2 + flow.w**2;
+  const change = rates.y*speed2 - incidenceNumerator(flow,acceleration,axes,rates);
+  return change / (Math.max(speed2,INCIDENCE_SPEED_SQUARED) - flow.u*gain);
 }
 
 /** Rotate the wind-axis force into world space. Lift and side force

@@ -15,7 +15,7 @@ function smooth(t: number) {
 
 /** Sample once per step. The table is for longitudinal flow. Its influence
  * vanishes in pure sideslip, in reverse flow and above the subsonic range.
- * All static coefficients and the unsampled airframe spec remain intact. */
+ * Keep the steady force polar and the unsampled airframe spec intact. */
 export function aeroAtFlow(aero: AeroSpec, alphaRad: number, betaRad: number, mach: number): AeroSpec {
   const table = aero.rateTable;
   if (!table || mach >= aero.waveDragOnsetMach) return aero;
@@ -41,6 +41,9 @@ export function aeroAtFlow(aero: AeroSpec, alphaRad: number, betaRad: number, ma
   const sample = (col:number, fallback:number) => lerp(fallback,lerp(from[col]!,to[col]!,f),weight);
   return {
     ...aero,
+    cmAlpha:lerp(aero.cmAlpha,table.cmAlpha ?? aero.cmAlpha,weight),
+    czAlphaDot:lerp(aero.czAlphaDot,table.czAlphaDot ?? aero.czAlphaDot,weight),
+    cmAlphaDot:lerp(aero.cmAlphaDot,table.cmAlphaDot ?? aero.cmAlphaDot,weight),
     cxQ:sample(1,aero.cxQ), cyP:sample(2,aero.cyP), cyR:sample(3,aero.cyR), czQ:sample(4,aero.czQ),
     clP:sample(5,aero.clP), clR:sample(6,aero.clR), cmQ:sample(7,aero.cmQ),
     cnP:sample(8,aero.cnP), cnR:sample(9,aero.cnR),
@@ -148,6 +151,7 @@ export function momentCoefficients(
   rollCommand: number,
   yawCommand: number,
   aero: AeroSpec = AERO,
+  alphaDotHat = 0,
 ): MomentCoefficients {
   // A departure flag has hysteresis. It must never switch the physical
   // forces discontinuously as a sensor crosses a threshold.
@@ -159,7 +163,7 @@ export function momentCoefficients(
   const incidence = lerp(.5 * Math.sin(2 * alphaRad), alphaRad, attached);
   const pitch =
     (aero.cmZero + aero.cmAlpha * incidence) * spanFlow +
-    aero.cmQ * qHat + aero.cmPitchCommand * pitchCommand * eff;
+    aero.cmQ * qHat + aero.cmAlphaDot * alphaDotHat + aero.cmPitchCommand * pitchCommand * eff;
   const roll =
     aero.clBeta * betaRad +
     aero.clP * pHat +

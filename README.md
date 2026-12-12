@@ -173,6 +173,14 @@ A bounded separated-flow model extends it through reverse flow. The
 [NACA full-angle study](https://ntrs.nasa.gov/citations/19930084501)
 provides a qualitative check on that extension for an isolated airfoil.
 
+The [inertia calculations](src/sim/mass-properties.ts) scale each reference
+tensor from its published mass. With no tank or fuel-curve data the model
+assumes the same distribution for fuel and airframe. The fallback for missing
+inertia data stretches the mass distribution of the
+[NASA research F-16, table I](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=49)
+to the aircraft's length and span. Depth scales by the geometric mean of
+those two ratios. These estimates do not model centre of gravity travel.
+
 Low-speed damping varies with incidence. The game interpolates body-axis
 derivatives, then blends toward the estimated values near wave drag,
 outside the sampled angles and in strong sideslip. These blends and the
@@ -181,9 +189,28 @@ variants in the game.
 
 | Airframe | Basis for the rate response |
 | --- | --- |
-| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The separate leading-edge flap increments are omitted. |
+| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The coefficient span is 9.144 m and each tail half has 5.375° of differential travel. The separate leading-edge flap increments are omitted. |
 | F-15C | [Five moment derivatives](src/sim/subsonic-rates.ts) read from the [3/8-scale flight study, figures 5(b) and 6(h–i)](https://ntrs.nasa.gov/api/citations/19760008088/downloads/19760008088.pdf#page=21). The dynamic force increments remain zero. |
 | F/A-18C | [Eight derivatives](src/sim/subsonic-rates.ts) read from the [baseline wind-tunnel model, figures 15, 20 and 21](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=56). Axial force due to pitch rate remains zero. |
+| Su-27S | A [similar layout at Mach 0.2](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/183.webp) with [pitch](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/192.webp) and [lateral](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/193.webp) trends from forced oscillations. [Sukhoi](https://www.icas.org/icas_archive/ICAS2002/PAPERS/R72.PDF#page=3) describes nearly neutral longitudinal stability. Inertia is scaled from a [similarity study, table 2](https://ijtech.eng.ui.ac.id/download/article/179#page=6). |
+| F-5E | [Geometry, control stops and scaled inertia](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21) from NASA TM X-3556. [F-5A table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) approximates pitch response. The lateral derivatives are estimates from the game mesh. |
+
+The F-15 uses its [half-fuel mass distribution](https://zaretto.com/sites/zaretto.com/files/F-15-data/ADA230462.pdf#page=84)
+as a reference. Changes with fuel are estimated from the
+[NASA research aircraft, figure 14(a)](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=29).
+Roll inertia changes very little at low fill and increases faster with
+fuel in the wings. The control travel and pitch servo authority follow
+[NASA TM-72861](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=17).
+The slew rates are estimates from the
+[modified ACTIVE simulation, table 2](https://repository.gatech.edu/bitstreams/66d4e4c7-28ea-45c5-a0be-7f425553bea0/download#page=76).
+
+The F/A-18 uses the [unmodified research aircraft at 60% fuel](https://ntrs.nasa.gov/api/citations/19990019364/downloads/19990019364.pdf#page=17).
+Changes with fuel come from the [modified aircraft, table 2.3](https://ntrs.nasa.gov/api/citations/19960027892/downloads/19960027892.pdf#page=19),
+extrapolated above the heaviest test case. Small control movements
+follow the [simulator actuator time constants, table 8.7](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87).
+Larger movements slew at their individual rate limits until the
+first-order response takes over. The ailerons use the smaller travel
+limit in both directions for differential roll control.
 
 See the [verification guide](tools/verify/README.md) for the numerical checks.
 

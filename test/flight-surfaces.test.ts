@@ -26,6 +26,7 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
     const model = await aircraftModel(id);
     const update = mountFlightSurfaces(model, frame)!;
     model.updateMatrixWorld(true);
+    const { elevatorMaxRad, elevatorDownRad = elevatorMaxRad, aileronMaxRad } = frame.surfaces;
     const panels = names.map(name => {
       const part = model.getObjectByName(name) as Mesh;
       const pivot = part.getWorldPosition(new Vector3());
@@ -45,7 +46,8 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
       model.updateMatrixWorld(true);
       for (const { part, pivot, axis, edge, rest } of panels) {
         const moved = edge.clone().applyMatrix4(part.matrixWorld);
-        const expected = rest.clone().sub(pivot).applyAxisAngle(axis, pitchSign * pitch * frame.surfaces.elevatorMaxRad).add(pivot);
+        const angle = pitchSign * Math.max(-elevatorDownRad,pitch * elevatorMaxRad);
+        const expected = rest.clone().sub(pivot).applyAxisAngle(axis,angle).add(pivot);
         expect(part.getWorldPosition(new Vector3()).distanceTo(pivot)).toBeLessThan(1e-7);
         expect(moved.distanceTo(expected)).toBeLessThan(1e-6);
         if (i) expect(Math.sign(moved.y - rest.y)).toBe(pitchSign * Math.sign(i));
@@ -62,15 +64,16 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
     }
     // An oblique elevon must stay on its own axis even when the two
     // controls together ask for more than the available travel.
-    const { elevatorMaxRad, aileronMaxRad } = frame.surfaces;
-    const gain = foreplane || id === "f5e" ? 0 : elevon ? 1 : .5;
+    if (id === "f16c") expect(frame.surfaces.differentialTailRad).toBeCloseTo(5.375 * Math.PI / 180, 10);
+    const differential = foreplane ? 0 : elevon ? aileronMaxRad :
+      frame.surfaces.differentialTailRad ?? .5 * aileronMaxRad;
     for (const pitch of [-1, -.64, .07, .4, 1]) for (const roll of [-1, -.37, 0, .35, 1]) {
       update({ pitch, roll, yaw: 1 });
       model.updateMatrixWorld(true);
       for (const { part, pivot, axis, edge, rest } of panels) {
-        const request = pitchSign * pitch * elevatorMaxRad - Math.sign(pivot.x) * gain * roll * aileronMaxRad;
+        const request = pitch * elevatorMaxRad - Math.sign(pivot.x) * roll * differential;
         const expected = rest.clone().sub(pivot)
-          .applyAxisAngle(axis, Math.max(-elevatorMaxRad, Math.min(elevatorMaxRad, request))).add(pivot);
+          .applyAxisAngle(axis, pitchSign * Math.max(-elevatorDownRad, Math.min(elevatorMaxRad, request))).add(pivot);
         expect(edge.clone().applyMatrix4(part.matrixWorld).distanceTo(expected)).toBeLessThan(1e-6);
       }
     }
@@ -95,9 +98,13 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
       return Math.sign(x) * 2 * Math.atan2(Math.hypot(x, y, z), w);
     };
     const poses = [];
+    const {elevatorMaxRad, elevatorDownRad = elevatorMaxRad, elevatorRateRadS} = frame.surfaces;
+    // Let the stick reverse and give even the slower tails a full traverse.
+    const travel = (elevatorMaxRad+elevatorDownRad)/elevatorRateRadS;
+    const ticks = Math.ceil((travel+.4)*SORTIE_HZ);
     for (const request of [1, -1, 0]) {
       input.setTouchStick(0, request);
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < ticks; i++) {
         stepSortie(state, input.sample(1 / SORTIE_HZ), input.groundControls());
         const jet = snapshotFromMatch(state).aircraft[0]!;
         expect(jet.surfaces).toMatchObject({ pitch: pilot.flcs.pitch, roll: pilot.flcs.roll, yaw: pilot.flcs.yaw });
@@ -110,8 +117,11 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
         }
       }
     }
-    expect(Math.max(...poses.map(p => p.angle))).toBeGreaterThan(.3);
-    expect(Math.min(...poses.map(p => p.angle))).toBeLessThan(-.3);
+    const angles = poses.map(p => p.angle * sign);
+    expect(Math.max(...angles)).toBeGreaterThan(.9 * elevatorMaxRad);
+    expect(Math.min(...angles)).toBeLessThan(-.9 * elevatorDownRad);
+    expect(Math.max(...angles)).toBeLessThanOrEqual(elevatorMaxRad + 1e-7);
+    expect(Math.min(...angles)).toBeGreaterThanOrEqual(-elevatorDownRad - 1e-7);
     const replay = parseReplay(recorder.toJSON());
     for (let i = poses.length - 1; i > 0; i--) {
       const a = poses[i]!, b = poses[i - 1]!;

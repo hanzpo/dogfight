@@ -3,11 +3,68 @@ import { Euler, Quaternion, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
+import { stretchInertia } from "../src/sim/mass-properties";
 import { Random } from "../src/sim/random";
 import {
   advanceBody, angularAcceleration, body, bodyAxes, inertia, inverseInertia,
   type InertiaTensor, type RigidBody,
 } from "../src/sim/rigid-body";
+
+it("recovers the TP-1538 tensor at its published loading", () => {
+  const mass = airframe("f16c").mass;
+  const fuel = 91_188 / GRAVITY_MPS2 - mass.emptyKg;
+  assert(fuel >= 0 && fuel <= mass.internalFuelKg);
+  const t = inertia(fuel, mass);
+  expect(t.ixx).toBeCloseTo(12_875, 8);
+  expect(t.iyy).toBeCloseTo(75_674, 8);
+  expect(t.izz).toBeCloseTo(85_552, 8);
+  expect(t.ixz).toBeCloseTo(1_331, 8);
+});
+
+it("anchors F-15 inertia at half fuel and changes each axis at the tank breakpoints", () => {
+  const mass = airframe("f15c").mass;
+  const at = (fill: number) => inertia(mass.internalFuelKg * fill, mass);
+  const scale = 1.355818 * (mass.emptyKg + .5*mass.internalFuelKg) / (37_000 * .45359237);
+  expect(at(.5).ixx).toBeCloseTo(25_480*scale, 7);
+  expect(at(.5).iyy).toBeCloseTo(166_620*scale, 7);
+  expect(at(.5).izz).toBeCloseTo(186_930*scale, 7);
+  expect(at(.5).ixz).toBeCloseTo(-1_000*scale, 7);
+  const fuel = .1*mass.internalFuelKg;
+  expect((at(.1).ixx-at(0).ixx)/fuel).toBeCloseTo(.06, 2);
+  expect((at(1).ixx-at(.9).ixx)/fuel).toBeCloseTo(4.42, 2);
+  expect((at(1).iyy-at(.9).iyy)/fuel).toBeCloseTo(3.23, 2);
+  expect(at(-.1)).toEqual(at(0));
+  expect(at(1.1)).toEqual(at(1));
+});
+
+it("uses the unmodified Hornet at 60% fuel with its signed roll-yaw coupling", () => {
+  const mass = airframe("fa18c").mass;
+  const fuel = .6*mass.internalFuelKg;
+  const t = inertia(fuel,mass);
+  const k = 1.355818 * (mass.emptyKg + fuel) / (31_980 * .45359237);
+  expect(t.ixx).toBeCloseTo(22_040*k,7);
+  expect(t.iyy).toBeCloseTo(124_554*k,7);
+  expect(t.izz).toBeCloseTo(139_382*k,7);
+  expect(t.ixz).toBeCloseTo(-2_039*k,7);
+  expect(inverseInertia(t,new Vector3(1,0,0)).z).toBeLessThan(0);
+});
+
+it("stretching the inertia tensor agrees with moving each point mass", () => {
+  // Opposite pairs about the CG and their mirror images across the xz plane.
+  const points = [[2, 1, -3], [4, 3, 1], [0, 5, 2]] as const;
+  function placed(length: number, span: number, depth: number) {
+    const t = { massKg: 4 * points.length, ixx: 0, iyy: 0, izz: 0, ixz: 0 };
+    for (const [a,b,c] of points) {
+      const x = length*a, y = span*b, z = depth*c;
+      t.ixx += 4*(y*y + z*z);
+      t.iyy += 4*(x*x + z*z);
+      t.izz += 4*(x*x + y*y);
+      t.ixz += 4*x*z;
+    }
+    return t;
+  }
+  expect(stretchInertia(placed(1,1,1), 1.5, .5, 2)).toEqual(placed(1.5,.5,2));
+});
 
 function freeBody(): RigidBody {
   return {
