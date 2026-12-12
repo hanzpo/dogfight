@@ -8,7 +8,7 @@ import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
 import { stepFlcs } from "./flcs";
-import { AIRBRAKE_TICKS, FLIGHT_HZ } from "./config";
+import { advanceAirbrake, airbrakeArea } from "./airbrake";
 import { heightAboveGround } from "./terrain";
 import type { AircraftState, ControlInput } from "./types";
 import { clamp, moveToward } from "../math";
@@ -70,6 +70,7 @@ export interface FlightEnvironment {
   gearFraction?: number;
   dragAreaM2: number;
   weightOnWheels: boolean;
+  noseCompressed?: boolean;
   // Resolve tyre impulses after unconstrained acceleration and before the
   // common rigid-body integrator advances the attitude and position.
   contact?: ContactStep;
@@ -83,8 +84,6 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const frame = airframe(aircraft.airframe);
   const geometry = frame.geometry;
 
-  aircraft.airbrakeTicks = moveToward(aircraft.airbrakeTicks ?? 0,
-    controls.airbrake ? AIRBRAKE_TICKS : 0, dt * FLIGHT_HZ);
   const axes = bodyAxes(aircraft.orientation);
   const agl = environment
     ? aircraft.position.y - environment.groundHeightM
@@ -99,6 +98,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   aircraft.aoaRad = alpha * signal;
   aircraft.sideslipRad = beta * signal;
   aircraft.mach = mach;
+  aircraft.airbrakeTicks = advanceAirbrake(frame.id, aircraft.airbrakeTicks ?? 0,
+    !!controls.airbrake, dt, mach, aircraft.position.y, environment?.gearFraction, environment?.noseCompressed);
 
   const p = aircraft.angularVelocity.x;
   const q = aircraft.angularVelocity.y;
@@ -147,8 +148,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const cd = aero.cd + damage.drag;
   const scale = qbar * geometry.wingAreaM2;
   const lift = scale * cl;
-  const brakeCd = .046 * aircraft.airbrakeTicks / AIRBRAKE_TICKS;
-  const drag = scale * (cd + brakeCd) + qbar * (environment?.dragAreaM2 ?? 0);
+  const brakeArea = airbrakeArea(frame.id, aircraft.airbrakeTicks, mach, geometry.wingAreaM2);
+  const drag = scale * cd + qbar * (brakeArea + (environment?.dragAreaM2 ?? 0));
   const side = scale * aero.cy;
 
   // The steady polar is in wind axes. The rate increments are in body

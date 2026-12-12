@@ -258,6 +258,30 @@ derivatives, servo travel and approach schedules are estimates for this
 simulation. The checks below establish properties of the implementation.
 Validation against measured flight traces remains open.
 
+### Airbrakes
+
+Hold **B** or **Brake** to extend. The same input also applies the wheel
+brakes on the ground. Releasing it retracts the panels at their actuator
+rate. Drag acts along the relative wind at the actual panel position.
+At high thrust the jet can still gain speed.
+
+The [panel model](src/sim/airbrake.ts) estimates projected area and drag
+from [NACA RM L57J23a, figure 12](https://ntrs.nasa.gov/api/citations/19930090297/downloads/19930090297.pdf#page=31).
+It interpolates in angle and Mach, holding the end curves outside Mach
+0.2–1.3. Local airflow, separation and installation effects are uncertain.
+It omits direct pitching moments. Stroke times other than the Hornet's
+are estimates.
+
+| Aircraft | Basis for drag and travel |
+| --- | --- |
+| Su-27S | [2.6 m² dorsal panel at 54°](https://djvu.online/jpg1/1/q/R/1qRd9wB0WWdDY/249.webp). The [operating limits](https://rykovodstvo.ru/exspl/34153/index.html?page=3) do not establish an automatic retraction. |
+| MiG-29A | [Figure 2.9](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/029.webp) gives drag versus Mach and altitude. The [gear interlock and three-second bound](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84) apply to both doors. They share one travel fraction here. |
+| F-16C | [Gear and nose-strut logic](https://device.report/m/2bc18bfa5bef55765b2f150c1a78ffdd391f240e8928cd116f7fdbfead59bc7c.pdf#page=132) gives 43° or 60° in normal operation. [F-16XL extension rate](https://ntrs.nasa.gov/api/citations/19960047507/downloads/19960047507.pdf#page=5) and [simulated return time](https://www.amvi.it/upload/Files/Falcon/Manuali/BMS-Manual.pdf#page=37). |
+| F-15C | [F-15B simulation, ATAB27](https://zaretto.com/sites/zaretto.com/files/F-15-data/ADA230462.pdf#page=95) gives a full-travel drag increment of 0.0436. |
+| F/A-18C | [NASA TM-107601, §§5.4.5 and 8.3](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=88) gives 24°/s and linear scaling with extension. |
+| Mirage 2000C | [Four panels with different upper and lower stops](https://letsflyvfr.com/wp-content/uploads/2024/11/mirage-2000c-flight-manual-2-pdf-free.pdf#page=6). |
+| F-5E and Gripen | The [F-5 drawing](https://www.eduard.com/out/media/11182.pdf#page=20) and [Gripen photograph](https://wings-aviation.ch/02-Reports/2018/RSA-Zwartkop/Bilder/Gripen-07.JPG) constrain approximate sizes. The Gripen opening angle is a visual estimate. |
+
 ### Models
 
 Every jet has a model. The Mirage, Gripen, Su-27 and F-5 are built from

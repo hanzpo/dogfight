@@ -25,7 +25,7 @@ describe("aircraft shadow", () => {
     // Rotation preserves the radius of each vertex. The norm of each
     // projection row bounds its coordinate for all quaternions.
     const jet = await aircraftModel(id);
-    mountSpeedbrake(jet)?.(AIRBRAKE_TICKS);
+    mountSpeedbrake(jet,id)?.(AIRBRAKE_TICKS);
     jet.updateWorldMatrix(true,true);
     const m = sunProjection().elements;
     const scale = Math.max(...[0,1,2].map(i=>Math.hypot(m[i]!,m[i+4]!,m[i+8]!)));
@@ -46,7 +46,7 @@ describe("aircraft shadow", () => {
     const terrain = new T.ShaderMaterial();
     const shadow = new AircraftShadow(terrain);
     const jet = await aircraftModel("f15c");
-    const panel = mountSpeedbrake(jet)!;
+    const panel = mountSpeedbrake(jet,"f15c")!;
     const renderer = {getRenderTarget:()=>null, setRenderTarget:vi.fn(), render:vi.fn()};
     const draw = (distance: number) => shadow.update(renderer as unknown as T.WebGLRenderer, jet,
       jet.position.clone().add(new T.Vector3(0,0,distance)));
@@ -115,7 +115,7 @@ describe("aircraft shadow", () => {
     const shadow = new AircraftShadow(terrain);
     const origin = terrain.uniforms["caster"]!.value;
     const jet = await aircraftModel("f15c");
-    const brake = mountSpeedbrake(jet)!;
+    const brake = mountSpeedbrake(jet,"f15c")!;
     const skin = jet.children[0]!;
     const panel = jet.getObjectByName("Speedbrake")!;
     let passes = 0;

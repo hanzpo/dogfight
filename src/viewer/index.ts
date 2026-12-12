@@ -613,7 +613,7 @@ export class DogfightViewer {
       mesh.userData["airframe"] = frame.id;
       mesh.name = aircraft.id;
       this.cameraTargets.set(mesh, mountCameraTarget(mesh));
-      const brake = mountSpeedbrake(mesh);
+      const brake = mountSpeedbrake(mesh,frame.id);
       if (brake) this.speedbrakes.set(mesh, brake);
       const surfaces = mountFlightSurfaces(mesh, frame);
       if (surfaces) this.surfaces.set(mesh, surfaces);

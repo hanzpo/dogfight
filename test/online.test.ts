@@ -6,6 +6,7 @@ import { contextFromState, resolveTactical } from "../src/agents/autopilot";
 import { OnlineClient } from "../src/net/client";
 import type { ClientMessage, Seat, ServerMessage } from "../src/net/protocol";
 import { MatchRoom, type Connection } from "../src/net/room";
+import type { AirframeId } from "../src/sim/airframes";
 import { AIRBRAKE_TICKS } from "../src/sim/config";
 import { Random } from "../src/sim/random";
 import type { ControlInput, MatchState } from "../src/sim/types";
@@ -39,7 +40,7 @@ const wire = <T>(message: T): T => JSON.parse(JSON.stringify(message)) as T;
 /** Bytes of every state message sent, to keep an eye on what a player downloads. */
 const stateBytes: number[] = [];
 
-function player(room: MatchRoom, net: Network, name: string, oneWayMs: number, jitterMs: number): OnlineClient {
+function player(room: MatchRoom, net: Network, name: string, oneWayMs: number, jitterMs: number, airframe: AirframeId = "f16c"): OnlineClient {
   let client: OnlineClient;
   const connection: Connection = {
     send: (message: ServerMessage) => {
@@ -51,7 +52,7 @@ function player(room: MatchRoom, net: Network, name: string, oneWayMs: number, j
   client = new OnlineClient((message: ClientMessage) =>
     net.later(`${name}-up`, oneWayMs, jitterMs, () => room.receive(connection, wire(message))),
   );
-  room.join(connection, name, "f16c");
+  room.join(connection, name, airframe);
   return client;
 }
 
@@ -87,7 +88,7 @@ describe("an online match", () => {
   it("keeps a held airbrake on the right aircraft through prediction and reconciliation", () => {
     const net = new Network();
     const room = new MatchRoom("BRAKE");
-    const a = player(room,net,"Alpha",40,10);
+    const a = player(room,net,"Alpha",40,10,"su27s");
     const b = player(room,net,"Bravo",60,15);
     toFlying(net,room,a,b);
     for (const airbrake of [true,false]) {

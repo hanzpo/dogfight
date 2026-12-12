@@ -5,11 +5,13 @@ import { bodyAxes } from "../src/sim/flight-model";
 import { trimFlight } from "../src/sim/trim";
 import { copySortie } from "../src/sim/flight-log";
 import { expect, it } from "vitest";
+import { AIRBRAKE_TICKS } from "../src/sim/config";
+import { AIRBRAKES } from "../src/sim/airbrake";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { createSortie, stepSortie } from "../src/sim/sortie";
 import { GEAR_LAYOUT } from "../src/sim/gear-geometry";
 import { BASE } from "../src/sim/airfield";
-import { AIRBRAKE_TICKS, GEAR_TICKS, SORTIE_HZ } from "../src/sim/runway";
+import { GEAR_TICKS, SORTIE_HZ } from "../src/sim/runway";
 import { PilotInput } from "../src/ui/input/pilot-input";
 import { readSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../src/ui/setup";
 
@@ -155,7 +157,7 @@ it.each(AIRFRAME_IDS)("%s can reject a takeoff on keyboard and taxi in either di
     const pilot = new PilotInput();
     pilot.reset(0);
     pilot.setKey("KeyR",true);
-    let cut = 0;
+    let cut = 0, brakeSeconds = 0;
     for (let tick = 0; tick < 34*SORTIE_HZ; tick++) {
       if (turn && pilot.touchThrottle > .25) pilot.setKey("KeyR",false);
       if (!cut && jet.velocity.length() > (turn ? 8 : 62)) {
@@ -169,11 +171,14 @@ it.each(AIRFRAME_IDS)("%s can reject a takeoff on keyboard and taxi in either di
         pilot.setKey("KeyB", !turn || state.time - cut > 2);
       }
       stepSortie(state,pilot.sample(dt),pilot.groundControls());
+      if (state.sortie.brake) brakeSeconds += dt;
       if (cut && jet.velocity.length() < .01) break;
     }
     expect(cut).toBeGreaterThan(0);
     expect(state.sortie.phase).toBe("departure");
-    expect(state.aircraft[0]!.airbrakeTicks).toBe(AIRBRAKE_TICKS);
+    // The MiG gear interlock leaves only the wheel brakes available.
+    const fraction = id === "mig29a" ? 0 : Math.min(1,brakeSeconds/AIRBRAKES[id].openS);
+    expect(jet.airbrakeTicks).toBeCloseTo(AIRBRAKE_TICKS*fraction,8);
     expect(state.finished).toBe(false);
     expect(jet.velocity.length()).toBeLessThan(.01);
     const drift = jet.position.x-BASE.x;

@@ -1,5 +1,8 @@
 import { type Object3D, Vector3 } from "three";
-import { AIRBRAKE_TICKS } from "../sim/runway";
+import { radians } from "../math";
+import { AIRBRAKES } from "../sim/airbrake";
+import type { AirframeId } from "../sim/airframes";
+import { AIRBRAKE_TICKS } from "../sim/config";
 
 /**
  * The panel pivots at the hinge, the sleeve sits on a fixed pin and the rod
@@ -23,16 +26,13 @@ function linkage(assembly: Object3D, name: string, travel: number) {
   };
 }
 
-export function mountSpeedbrake(aircraft: Object3D) {
+export function mountSpeedbrake(aircraft: Object3D, id: AirframeId) {
   const assembly = aircraft.getObjectByName("SpeedbrakeAssembly");
   if (!assembly) return;
-  const degrees: unknown = assembly.userData["travelDegrees"];
-  const travel = typeof degrees === "number" && degrees > 0 && degrees <= 90 ? degrees * Math.PI / 180 : Math.PI / 4;
-  const upper = linkage(assembly, "Speedbrake", travel);
+  const { degrees, lowerDegrees } = AIRBRAKES[id];
+  const upper = linkage(assembly, "Speedbrake", radians(degrees));
   if (!upper) return;
-  const down: unknown = assembly.userData["lowerTravelDegrees"];
-  const lower = typeof down === "number" && down < 0 && down >= -90 ?
-    linkage(assembly, "SpeedbrakeLower", down * Math.PI / 180) : undefined;
+  const lower = lowerDegrees ? linkage(assembly, "SpeedbrakeLower", -radians(lowerDegrees)) : undefined;
 
   // Keep moving parts out of the static geometry baked for damage.
   // attach preserves the airframe's centre-of-gravity offset.

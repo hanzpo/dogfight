@@ -126,7 +126,10 @@ export function groundEnvironment(jet: AircraftState, gear: Undercarriage, brake
     // The gear interlock follows actual travel until the tyre separates.
     env.weightOnWheels = gear.weightOnWheels = true;
     gear.compression[index] = compression;
-    if (wheel.steerable) gear.steering = -.41 * jet.controls.yaw;
+    if (wheel.steerable) {
+      env.noseCompressed = true;
+      gear.steering = -.41 * jet.controls.yaw;
+    }
     const n = body(normal, axes);
     const arm = new Vector3(forward, right, down - compression).addScaledVector(n, -radius);
     const speed = jet.velocity.dot(normal) + jet.angularVelocity.dot(arm.clone().cross(n));
