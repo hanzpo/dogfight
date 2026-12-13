@@ -78,6 +78,13 @@ or missing executable fails the check.
   The additional normal force proportional to incidence rate has a unique
   simultaneous solution for forward flow and nonpositive gain. A numerical
   check substitutes that force back into the kinematic equation.
+- In clean level flight, if the smallest slope of the symmetric drag
+  curve in squared lift is k > 0 and the signed linear term is b CL,
+  total drag coefficient is at least CD0 − b²/(4k). This holds segment
+  by segment and on the final extrapolation. The table checks require
+  a positive lower bound. Past the last Mach sample, thrust is constant
+  and drag exceeds it once dynamic pressure times area times this bound
+  exceeds thrust. This bounds the performance search for either sign of lift.
 - For every fuel fraction the inertia tensor and the implied matrix of
   mass second moments are both positive definite. This checks the
   triangle inequalities and the cross term. Each linear segment is
@@ -301,8 +308,9 @@ The [engine](../../src/sim/engine.ts) blends the low-speed approximation
 into [thrust curves](../../src/sim/thrust-curves.ts). Each altitude row has
 its own Mach range. Between rows the simulation interpolates net thrust
 in ambient pressure. It holds the last Mach sample outside each row and
-scales thrust with pressure above the highest row. These extrapolations
-are estimates. A lookup boundary never limits velocity.
+scales thrust with pressure above the highest row. The low-speed density
+fits continue in proportion to pressure above the tropopause. These
+extrapolations are estimates. A lookup boundary never limits velocity.
 
 [Drag polars](../../src/sim/mach-drag.ts) give the complete clean drag
 coefficient. The solver interpolates the symmetric part in Mach and squared
@@ -457,6 +465,8 @@ of selectable fuel from [Sina’s account of exhibition data](https://mil.sina.c
 Vayu lists 9,750 kg. The [AL-31F ratings](https://airshow.ru/expo/696/prod_1002_r.htm)
 approximate the [AL-31FN installation](https://roe.ru/pdfs/pdf_4785.pdf#page=1).
 The weight distribution, installation losses and fuel flow are estimates.
+The drag table samples the original J-10A estimate with a peak of .0445
+at Mach 1.08 and a gradual decline. There is no measured J-10A polar here.
 
 Reproduce the low-speed derivatives with
 `uv run --with aerosandbox==4.2.10 python tools/verify/j10_lattice.py`.

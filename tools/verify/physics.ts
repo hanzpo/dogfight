@@ -335,6 +335,26 @@ prove("Wind-axis projections recover drag and the lift-axis load", "a b s c lift
   `(and (= (+ (* x b c) (* y s) (* z a c)) (- drag))
         (= (- (* (+ x thrust) a) (* z b)) (+ lift (* thrust a))))`);
 
+// Induct over the rows of one clean drag column. At CL² = 0 the
+// symmetric term equals cd0. Each new segment has slope m >= k > 0.
+// x is the previous row's CL², y its symmetric term. This also covers
+// extrapolation of the last slope, on either side of zero lift.
+prove("The shifted drag polar stays above cd0 minus b²/(4k)", "cd0 k m x y cl b", `
+  (assert (and (> k 0) (>= m k) (>= x 0) (>= (* cl cl) x) (>= y (+ cd0 (* k x)))))
+  (define-fun symmetric () Real (+ y (* m (- (* cl cl) x))))
+  (define-fun total () Real (+ symmetric (* b cl)))`,
+  `(and (>= symmetric (+ cd0 (* k cl cl)))
+        (>= (+ (* 4 k (- total cd0)) (* b b)) 0))`);
+
+// After the last Mach column at fixed altitude, net thrust is constant.
+// qS includes the actual speed squared. The solver starts with qS
+// strictly above thrust / cdMin, where no angle can sustain the speed.
+prove("Excess power is negative above the clean level-speed search bound",
+  "qs thrust cd floor cosine", `
+  (assert (and (>= thrust 0) (<= cosine 1) (> floor 0) (>= cd floor)
+               (> qs 0) (> (* qs floor) thrust)))`,
+  "(< (- (* thrust cosine) (* qs cd)) 0)");
+
 // For x=k*|stick| and x>knee, the response increment is
 // (x-knee)*a/(a+b*(x-knee)). Denominators are positive throughout.
 prove("The reduced-authority stick response is strictly increasing and reaches exactly full travel",

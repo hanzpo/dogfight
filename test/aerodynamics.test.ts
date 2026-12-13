@@ -20,7 +20,7 @@ it("samples low-speed derivatives without changing the steady polar or other air
       continue;
     }
     expect(table.czAlphaDot ?? 0).toBeLessThanOrEqual(0);
-    expect(table.fullThroughMach).toBeLessThan(aero.waveDragOnsetMach);
+    expect(table.fullThroughMach).toBeLessThan(aero.rateFadeMach);
     let last = -180;
     for (const row of table.rows) {
       assert(row.every(Number.isFinite) && row[0] > last && row[0] < 180);
@@ -31,7 +31,7 @@ it("samples low-speed derivatives without changing the steady polar or other air
       sample.forEach((value,i) => assert(Math.abs(value-row[i+1]!) < 1e-11));
       expect(coefficients(a,0,.3,100,m)).toEqual(coefficients(a,0,.3,100,aero));
     }
-    expect(aeroAtFlow(aero,.2,0,aero.waveDragOnsetMach)).toBe(aero);
+    expect(aeroAtFlow(aero,.2,0,aero.rateFadeMach)).toBe(aero);
     for (const angle of [-Math.PI,Math.PI]) expect(aeroAtFlow(aero,angle,0,.3)).toBe(aero);
     expect(aeroAtFlow(aero,.2,Math.PI/2,.3).cmQ).toBe(aero.cmQ);
   }

@@ -1,4 +1,4 @@
-import { atmosphere, SEA_LEVEL_DENSITY } from "./atmosphere";
+import { atmosphere, SEA_LEVEL_DENSITY, TROPOPAUSE_ALT } from "./atmosphere";
 import { ENGINE, type EngineSpec, type ThrustCurve } from "./config";
 import { clamp, lerp, sample, smooth } from "../math";
 
@@ -39,13 +39,18 @@ function thrust(curve: ThrustCurve | undefined, pressurePa: number, mach: number
   return lerp(baselineN,staticN * ratio,smooth((mach-blendFromMach)/(fullFromMach-blendFromMach)));
 }
 
+const tropopause = atmosphere(TROPOPAUSE_ALT);
+
 /** The envelope, trim and running engine sample the same thrust curve.
  * TSFC is referenced to uninstalled thrust and includes the idle core. */
 export function engineOutput(power: number, altitudeM: number, mach: number, spec: EngineSpec = ENGINE) {
   const air = atmosphere(altitudeM);
-  const sigma = air.densityKgM3 / SEA_LEVEL_DENSITY;
-  const coreLapse = sigma ** .82 * (1 - .18 * mach + .16 * mach * mach);
-  const burnerLapse = sigma ** .70 * (1 - .10 * mach + .34 * mach * mach);
+  // The density fits describe the troposphere. Continue their values
+  // above it in proportion to static pressure, just like the tables.
+  const sigma = Math.max(air.densityKgM3,tropopause.densityKgM3) / SEA_LEVEL_DENSITY;
+  const pressureRatio = Math.min(1,air.pressurePa / tropopause.pressurePa);
+  const coreLapse = pressureRatio * sigma ** .82 * (1 - .18 * mach + .16 * mach * mach);
+  const burnerLapse = pressureRatio * sigma ** .70 * (1 - .10 * mach + .34 * mach * mach);
   const baseDry = spec.militaryThrustSlN * coreLapse;
   const baseFull = baseDry + (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * burnerLapse;
   const full = thrust(spec.maximum,air.pressurePa,mach,spec.afterburnerThrustSlN,baseFull);

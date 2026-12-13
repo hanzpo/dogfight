@@ -24,12 +24,12 @@ export function engine(
   wetN: number,
   tsfcMilitary: number,
   tsfcAfterburner: number,
-  spoolUpTau: number = BASE_ENGINE.spoolUpTau,
+  curves: Pick<EngineSpec, "maximum" | "military"> & { spoolUpTau?: number },
 ): EngineSpec {
-  return { ...BASE_ENGINE, militaryThrustSlN: dryN, afterburnerThrustSlN: wetN, tsfcMilitary, tsfcAfterburner, spoolUpTau };
+  return { ...BASE_ENGINE, militaryThrustSlN: dryN, afterburnerThrustSlN: wetN, tsfcMilitary, tsfcAfterburner, ...curves };
 }
 
-export function aero(overrides: Partial<AeroSpec>): AeroSpec {
+export function aero(overrides: Partial<AeroSpec> & Pick<AeroSpec, "dragPolar">): AeroSpec {
   return { ...BASE_AERO, clZero:.09, ...overrides };
 }
 

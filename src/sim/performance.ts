@@ -1,6 +1,7 @@
 import { liftCoefficient } from "./aero";
 import { GRAVITY_MPS2, atmosphere } from "./atmosphere";
-import { F16_FLIGHT, type FlightSpec } from "./config";
+import { F16_FLIGHT, type DragPolar, type FlightSpec } from "./config";
+import { thrustAtPower } from "./engine";
 import { steadyFlight } from "./trim";
 import { degrees, solveIncreasing } from "../math";
 
@@ -104,6 +105,21 @@ export function combatMass(flight: FlightSpec = F16_FLIGHT): number {
   return flight.mass.emptyKg + flight.mass.internalFuelKg * flight.mass.startFuelFraction;
 }
 
+/** At a fixed Mach the symmetric part of each polar is piecewise
+ * linear in CL². A parabola through CD0 with the smallest segment
+ * slope bounds all its segments from below. Complete the square to
+ * include the signed term. This bound is for clean, free flight. */
+export function dragLowerBound(polar: DragPolar, column: number) {
+  const { clSquared, cd, linear } = polar;
+  let k = Infinity;
+  for (let i=1; i<clSquared.length; ++i) {
+    const rise = cd[i]![column]! - cd[i-1]![column]!;
+    k = Math.min(k,rise / (clSquared[i]! - clSquared[i-1]!));
+  }
+  const b = linear?.[column] ?? 0;
+  return cd[0]![column]! - b*b/(4*k);
+}
+
 /** Upper level-flight equilibrium at the reference fuel load. The transonic
  * drag rise can split the feasible speeds, so search from the fast side. */
 export function maximumLevelSpeed(altitudeM: number, flight: FlightSpec = F16_FLIGHT): number {
@@ -111,17 +127,16 @@ export function maximumLevelSpeed(altitudeM: number, flight: FlightSpec = F16_FL
   const mass = combatMass(flight);
   const { aero,engine } = flight;
   const excess = (speed: number) => specificExcessPower(altitudeM,speed,1,mass,true,flight);
-  let lastMach = Math.max(aero.waveDragPeakMach,aero.dragPolar?.mach.at(-1) ?? 0);
-  for (const row of engine.maximum?.levels ?? []) lastMach = Math.max(lastMach,row.mach.at(-1)!);
-  // Continue beyond the data until drag wins. A generic extrapolation can
-  // lack a finite crossing in very thin air. Never report the search endpoint.
-  let high = lastMach * air.speedOfSoundMps;
-  while (true) {
-    const margin = excess(high);
-    if (!Number.isFinite(margin)) return Infinity;
-    if (margin < 0) break;
-    high *= 2;
-  }
+  if (air.densityKgM3 <= 0) return 0;
+  // Beyond both final Mach samples, thrust is constant and drag is
+  // at least q S CDmin. This is a search bound, never a velocity limit.
+  const { dragPolar } = aero;
+  let lastMach = dragPolar.mach.at(-1)!;
+  for (const row of engine.maximum.levels) lastMach = Math.max(lastMach,row.mach.at(-1)!);
+  const floor = dragLowerBound(dragPolar,dragPolar.mach.length-1);
+  const maxThrust = thrustAtPower(2,altitudeM,lastMach,engine);
+  const bound = Math.sqrt(2*maxThrust/(air.densityKgM3*flight.geometry.wingAreaM2*floor));
+  const high = Math.max(bound,lastMach*air.speedOfSoundMps) + 1;
   const step = Math.max(1,high/2_000);
   for (let low = high-step; low > 0; low -= step) {
     if (excess(low) < 0) continue;

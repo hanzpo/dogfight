@@ -7,7 +7,7 @@ import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { FLIGHT_DT } from "../src/sim/config";
 import { engineOutput } from "../src/sim/engine";
 import { stepAircraft } from "../src/sim/flight-model";
-import { combatMass, maximumLevelSpeed, specificExcessPower } from "../src/sim/performance";
+import { combatMass, dragLowerBound, maximumLevelSpeed, specificExcessPower } from "../src/sim/performance";
 import { startInFlight } from "../src/sim/trim";
 
 it("keeps each flight table ordered and complete", () => {
@@ -28,7 +28,6 @@ it("keeps each flight table ordered and complete", () => {
       }
     }
     const polar = aero.dragPolar;
-    if (!polar) continue;
     ascending(polar.mach);
     ascending(polar.clSquared);
     if (polar.linear) {
@@ -39,7 +38,27 @@ it("keeps each flight table ordered and complete", () => {
     expect(polar.cd).toHaveLength(polar.clSquared.length);
     expect(polar.cd[0]![0]).toBe(aero.cd0);
     for (const row of polar.cd) expect(row).toHaveLength(polar.mach.length);
-    polar.mach.forEach((_,j) => ascending(polar.cd.map(row => row[j]!)));
+    polar.mach.forEach((_,j) => {
+      ascending(polar.cd.map(row => row[j]!));
+      expect(dragLowerBound(polar,j)).toBeGreaterThan(0);
+    });
+  }
+});
+
+it("runs out of level-flight performance in thin air on every aircraft", () => {
+  for (const id of AIRFRAME_IDS) {
+    const frame = airframe(id);
+    // Above the last altitude row, thrust and pressure have the same
+    // ratio at fixed Mach, including in each low-speed blend.
+    const a = 19_000, b = 24_000;
+    const ratio = atmosphere(b).pressurePa / atmosphere(a).pressurePa;
+    for (const mach of [.3,.5,.85,1,1.6,2.5]) {
+      for (const power of [1,1.5,2]) {
+        const force = (h:number) => engineOutput(power,h,mach,frame.engine).thrustN;
+        expect(force(b)/force(a)).toBeCloseTo(ratio,12);
+      }
+    }
+    expect(maximumLevelSpeed(b,frame),id).toBe(0);
   }
 });
 

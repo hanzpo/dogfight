@@ -1,5 +1,6 @@
 import { radians } from "../math";
 import { GRAVITY_MPS2 } from "./atmosphere";
+import { j10Drag } from "./mach-drag";
 import { AL31_DRY, AL31_MAX } from "./thrust-curves";
 import { SURFACES, type FlightSpec, type RateTable } from "./config";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
@@ -43,17 +44,16 @@ export const J10_FLIGHT: FlightSpec = {
   // https://mil.sina.cn/sd/2019-05-14/detail-ihvhiews1757107.d.html?vt=4
   // Exclude the estimated 0.85 m nose probe from the inertia scaling.
   mass: scaledMass(8_890, 3_200, .6, span, length - .85),
-  engine: {
-    ...engine(dryN, wetN, .75 * perKgfHour, 1.92 * perKgfHour, 1),
-    military: AL31_DRY, maximum: AL31_MAX,
-  },
+  engine: engine(dryN, wetN, .75 * perKgfHour, 1.92 * perKgfHour, {
+    military: AL31_DRY, maximum: AL31_MAX, spoolUpTau: 1,
+  }),
   aero: aero({
     rateTable: rates,
     // Small-angle lift from the same lattice. Vortex strength from the
     // Polhamus curve near AR 2.88. One polar includes scheduled high
     // lift like the Gripen. Separation and drag are estimates.
     ...deltaLift(3.25, 3.33), clZero: .06, clMax: 1.88, clMaxAlphaRad: radians(30), clSeparated: .55,
-    cd0: .0205, waveDragPeak: .024, waveDragSupersonicFloor: .0135, inducedK: inducedK(span, area, .73),
+    ...j10Drag(inducedK(span, area, .73)),
     // Assume 4% relaxed stability for the complete canard aircraft.
     cmAlpha: .13, cmZero: -.01, cmQ: -6.9,
     // Lattice slopes per radian at ±2°. One pitch channel couples the

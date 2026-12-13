@@ -63,10 +63,8 @@ export const BASE_AERO = {
   gearCd: .018,
   inducedK: 0.1235,
   cdBroadside: 1.5,
-  waveDragOnsetMach: 0.86,
-  waveDragPeakMach: 1.08,
-  waveDragPeak: 0.0345,
-  waveDragSupersonicFloor: 0.0205,
+  // Fade low-speed rate derivatives out by the transonic regime.
+  rateFadeMach: .86,
   cyBeta: -1.05,
   // Body-axis force increments per nondimensional rotation rate.
   cxQ: 0, cyP: 0, cyR: 0, czQ: 0,
@@ -268,7 +266,7 @@ export interface ThrustCurve {
   }[];
 }
 export type EngineSpec = Numbers<typeof BASE_ENGINE> & {
-  readonly maximum?: ThrustCurve;
+  readonly maximum: ThrustCurve;
   readonly military?: ThrustCurve;
 };
 type RateSample = readonly [
@@ -335,7 +333,7 @@ export interface DragPolar {
   readonly linear?: readonly number[];
 }
 export type AeroSpec = Numbers<typeof BASE_AERO> & {
-  readonly dragPolar?: DragPolar;
+  readonly dragPolar: DragPolar;
   readonly dynamicGround?: DynamicGround;
   /** Optional point between zero incidence and peak lift. The change in
    * CL mirrors about clZero, with the same per-radian slope on both sides. */

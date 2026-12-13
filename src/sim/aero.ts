@@ -1,5 +1,4 @@
 import { clamp, degrees, lerp, sample, smooth, solveIncreasing } from "../math";
-import { inducedRise } from "./mach-drag";
 import { AERO, GEOMETRY, type AeroSpec } from "./config";
 
 export interface AeroCoefficients {
@@ -62,12 +61,12 @@ export function rollAtFlow(aero: AeroSpec, alphaRad: number, mach: number, press
  * Keep the steady force polar and the unsampled airframe spec intact. */
 export function aeroAtFlow(aero: AeroSpec, alphaRad: number, betaRad: number, mach: number): AeroSpec {
   const table = aero.rateTable;
-  if (!table || mach >= aero.waveDragOnsetMach) return aero;
+  if (!table || mach >= aero.rateFadeMach) return aero;
   const {rows,fullThroughMach} = table;
   const angle = degrees(alphaRad);
   const low = rows[0][0], high = rows[rows.length-1]![0];
   const a = clamp(angle,low,high);
-  const machFade = smooth((mach-fullThroughMach)/(aero.waveDragOnsetMach-fullThroughMach));
+  const machFade = smooth((mach-fullThroughMach)/(aero.rateFadeMach-fullThroughMach));
   // A short table must not impose its last measured rate throughout
   // separated flow. Fade out over one attached-flow interval at most.
   const margin = Math.min(degrees(aero.clMaxAlphaRad),180-Math.abs(a));
@@ -145,16 +144,6 @@ export function alphaForLiftCoefficient(cl: number, aero: AeroSpec = AERO): numb
   return alphaForNormalForce(cl,1,0,aero);
 }
 
-export function waveDrag(mach: number, aero: AeroSpec = AERO): number {
-  if (mach <= aero.waveDragOnsetMach) return 0;
-  if (mach <= aero.waveDragPeakMach) {
-    const t = (mach - aero.waveDragOnsetMach) / (aero.waveDragPeakMach - aero.waveDragOnsetMach);
-    return aero.waveDragPeak * t * t * (3 - 2 * t);
-  }
-  const decay = Math.exp(-(mach - aero.waveDragPeakMach) / 0.9);
-  return aero.waveDragSupersonicFloor + (aero.waveDragPeak - aero.waveDragSupersonicFloor) * decay;
-}
-
 /** Smoothly lose the ground increment by one span above the surface. */
 function groundProximity(heightAboveGroundM: number, spanM: number) {
   return (1 - clamp(heightAboveGroundM/spanM,0,1)) ** 2;
@@ -163,9 +152,7 @@ function groundProximity(heightAboveGroundM: number, spanM: number) {
 function dragFromLiftCoefficient(cl: number, mach: number, aero: AeroSpec = AERO, groundFactor = 1): number {
   const table = aero.dragPolar;
   const cl2 = cl * cl;
-  if (!table || mach <= table.mach[0]!) {
-    return aero.cd0 + waveDrag(mach,aero) + inducedRise(mach,aero.inducedK) * cl2 * groundFactor;
-  }
+  if (mach <= table.mach[0]!) return aero.cd0 + aero.inducedK * cl2 * groundFactor;
   const { mach:axis, clSquared, cd } = table;
   // Interpolate in CL² so a parabolic polar stays parabolic. Extend the
   // final slope for higher loads. Camber introduces signed lift drag.

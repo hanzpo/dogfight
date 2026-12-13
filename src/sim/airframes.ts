@@ -402,7 +402,7 @@ const MIG29A: Airframe = {
   role: "Brawler",
   geometry: geometry(38, 11.36, 17.32, 3.768),
   mass: scaledMass(11_000, 3_380, 0.6, 11.36, 17.32),
-  engine: { ...engine(98_800, 162_600, 2.2e-5, 5.9e-5, 0.8), maximum: FULCRUM_MAX },
+  engine: engine(98_800, 162_600, 2.2e-5, 5.9e-5, { maximum: FULCRUM_MAX, spoolUpTau: 0.8 }),
   aero: aero({
     rateTable:MIG29_LOW_SPEED_RATES, rollResponse:MIG29_ROLL,
     cmAlpha:-.60, cmQ:-9.8, cmPitchCommand:1.02,
@@ -482,7 +482,7 @@ const FA18C: Airframe = {
       [1, .386, 3.433, 3.576, -.231],
     ],
   }),
-  engine: { ...engine(97_900, 158_400, 2.3e-5, 4.9e-5), military: F404_DRY, maximum: F404_MAX },
+  engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5, { military: F404_DRY, maximum: F404_MAX }),
   aero: aero({
     rateTable:FA18_LOW_SPEED_RATES,
     highLift:{
@@ -565,7 +565,7 @@ const F15C: Airframe = {
       [1, 4.42, 3.23, 6.82],
     ],
   }),
-  engine: { ...engine(125_000, 202_000, 2.1e-5, 5.5e-5), maximum: EAGLE_MAX },
+  engine: engine(125_000, 202_000, 2.1e-5, 5.5e-5, { maximum: EAGLE_MAX }),
   aero: aero({
     rateTable:F15_LOW_SPEED_RATES,
     // NASA F-15 flight tests, equations 10–13. The model CG is about
@@ -640,7 +640,7 @@ const SU27S: Airframe = {
   mass: massProperties(16_380, 9_400, .55, {
     massKg:232.96, ixx:28.31*5.5**2, iyy:131.5*5.5**2, izz:157.2*5.5**2, ixz:3.2*5.5**2,
   }),
-  engine: { ...engine(149_000, 245_200, 2.1e-5, 5.4e-5), military: AL31_DRY, maximum: AL31_MAX },
+  engine: engine(149_000, 245_200, 2.1e-5, 5.4e-5, { military: AL31_DRY, maximum: AL31_MAX }),
   aero: aero({
     rateTable:SU27_LOW_SPEED_RATES,
     highLift:{
@@ -697,7 +697,7 @@ const M2000C: Airframe = {
   role: "First-turn delta",
   geometry: geometry(41, 9.13, 14.36, 5.5),
   mass: scaledMass(7_500, 3_160, 0.6, 9.13, 14.36),
-  engine: { ...engine(64_300, 95_100, 2.2e-5, 5.6e-5), military: MIRAGE_DRY, maximum: MIRAGE_MAX },
+  engine: engine(64_300, 95_100, 2.2e-5, 5.6e-5, { military: MIRAGE_DRY, maximum: MIRAGE_MAX }),
   aero: aero({
     rateTable:MIRAGE_LOW_SPEED_RATES,
     cmAlpha:.12, cmZero:-.008, cmQ:-6.2, cmPitchCommand:.93,
@@ -747,7 +747,7 @@ const F5E: Airframe = {
   role: "Underdog",
   geometry: geometry(17.30, 8.13, 14.45, 2.4557),
   mass: massProperties(4_350, 2_000, 0.6, TIGER_CLEAN),
-  engine: { ...engine(31_000, 44_400, 2.7e-5, 6.4e-5, .7), maximum: TIGER_MAX },
+  engine: engine(31_000, 44_400, 2.7e-5, 6.4e-5, { maximum: TIGER_MAX, spoolUpTau: .7 }),
   aero: aero({
     rateTable:F5_LOW_SPEED_RATES,
     // Approximate F-5A control derivative per radian, scaled to full aft travel.
@@ -811,7 +811,7 @@ const JAS39C: Airframe = {
   role: "Precision dogfighter",
   geometry: geometry(25.54, 8.4, 14.1, 3.8),
   mass: scaledMass(6_800, 2_400, 0.6, 8.4, 14.1),
-  engine: { ...engine(54_000, 80_500, 2.1e-5, 5.3e-5), military: F404_DRY, maximum: F404_MAX },
+  engine: engine(54_000, 80_500, 2.1e-5, 5.3e-5, { military: F404_DRY, maximum: F404_MAX }),
   aero: aero({
     rateTable:GRIPEN_LOW_SPEED_RATES,
     cmAlpha:.15, cmZero:-.01, cmQ:-6.9, cmPitchCommand:1.09,

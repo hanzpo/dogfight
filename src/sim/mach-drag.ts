@@ -27,7 +27,7 @@ function parabolic(inducedK: number, points: readonly PolarPoint[], trace?: Lift
   return { cd0: points[0]![1], inducedK, dragPolar };
 }
 
-export function inducedRise(mach: number, k: number): number {
+function inducedRise(mach: number, k: number): number {
   return k * (1 + 1.9 * Math.min(Math.max(mach - .9, 0), .8));
 }
 
@@ -115,4 +115,12 @@ export const mirageDrag = (k: number) => parabolic(k, [
   [.55, .019], [.75, .019], [.9, .0195], [.94, .021], [.96, .024],
   [1, .033], [1.1, .0345], [1.2, .035], [1.3, .035], [1.46, .0345],
   [1.7, .0340], [2, .0335], [2.2, .0333], [2.47, .033],
+]);
+
+// J-10A. Retain the estimated transonic peak and supersonic decline
+// from the original flight fit. No measured polar for this installation.
+export const j10Drag = (k: number) => parabolic(k, [
+  [.6, .0205], [.86, .0205], [.9, .0226], [.94, .0277], [.98, .0341],
+  [1.02, .0401], [1.06, .0439], [1.08, .0445], [1.2, .0432],
+  [1.4, .0414], [1.7, .0393], [2, .0378], [2.3, .0367], [2.8, .0356],
 ]);
