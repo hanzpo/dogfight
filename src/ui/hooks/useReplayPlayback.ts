@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from "three";
 import { atmosphere } from "../../sim/atmosphere";
 import { AIRBRAKE_TICKS, MISSILE } from "../../sim/config";
 import { airframe } from "../../sim/airframes";
-import { isMissile, missileStore } from "../../sim/weapons/inventory";
+import { isMissile, missileStore, missileTypes } from "../../sim/weapons/inventory";
 import { readCondition } from "../../sim/damage";
 import { createFlcsState } from "../../sim/flcs";
 import { heightAboveGround } from "../../sim/terrain";
@@ -148,7 +148,7 @@ function bracket(replay: ReplayFile, time: number): { current: ReplayFrame; next
   return { current, next, blend: span > 1e-6 ? Math.min(1, Math.max(0, (time - current.t) / span)) : 0 };
 }
 
-function rebuildState(replay: ReplayFile, time: number): MatchState {
+export function rebuildState(replay: ReplayFile, time: number): MatchState {
   const { current, next, blend } = bracket(replay, time);
   const frameOf = (id: string) => replay.scenario.airframes?.[id] ?? "f16c";
   return {
@@ -238,6 +238,7 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
         stores: {
           missileStations: missileCount(inventory),
           inventory,
+          selected: frame.w ?? missileTypes(inventory)[0],
           missiles,
           flares,
           chaff: frame.c ?? 0,

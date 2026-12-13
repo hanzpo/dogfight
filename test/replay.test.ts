@@ -4,7 +4,8 @@ import { EnergyFighterAgent } from "../src/agents/baselines";
 import { REPLAY_VERSION, ReplayAgent, ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { fox2Merge, neutralMerge } from "../src/sim/scenario";
 import { DogfightSimulation } from "../src/sim/simulation";
-import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
+import { rebuildState, sampleAt } from "../src/ui/hooks/useReplayPlayback";
+import { duelScenario } from "../src/sim/scenario";
 
 async function recordMatch(maxTime = 25) {
   const scenario = { ...neutralMerge, maxTime };
@@ -21,6 +22,25 @@ async function recordMatch(maxTime = 25) {
 }
 
 describe("replays", () => {
+  it("shows the missile the pilot had selected, not the airframe's usual one", () => {
+    const scenario = duelScenario("full");
+    const sim = new DogfightSimulation(scenario);
+    const recorder = new ReplayRecorder(scenario, {});
+    const fly = (missileType?: number) => {
+      sim.setHumanControls("blue-1", { pitch: 0, roll: 0, yaw: 0, throttle: 0.85, fire: false, ...(missileType === undefined ? {} : { missileType }) });
+      sim.setHumanControls("red-1", { pitch: 0, roll: 0, yaw: 0, throttle: 0.85, fire: false });
+      sim.step();
+      recorder.captureNow(sim.state);
+    };
+    fly();
+    const first = sim.state.time;
+    expect(sim.state.aircraft[0]!.stores.selected).toBe("aim120c");
+    for (let tick = 0; tick < 4; tick++) fly(1);
+    expect(sim.state.aircraft[0]!.stores.selected).toBe("aim9m");
+    expect(rebuildState(recorder.replay, first).aircraft[0]!.stores.selected).toBe("aim120c");
+    expect(rebuildState(recorder.replay, sim.state.time).aircraft[0]!.stores.selected).toBe("aim9m");
+  });
+
   it("records frames, events, decisions and the result", async () => {
     const { sim, recorder } = await recordMatch();
     const replay = recorder.replay;

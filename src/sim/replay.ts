@@ -40,6 +40,8 @@ export interface ReplayAircraftFrame {
   c?: number;
   /** What is left on each loaded station, in inventory order; -1 once jettisoned. Older files omit it. */
   r?: number[];
+  /** The missile type selected. Older files omit it. */
+  w?: StoreId;
 }
 
 /**
@@ -180,6 +182,7 @@ export class ReplayRecorder {
         ...(aircraft.stores.inventory?.length
           ? { r: aircraft.stores.inventory.map((entry) => (entry.jettisoned ? -1 : entry.remaining)) }
           : {}),
+        ...(aircraft.stores.selected ? { w: aircraft.stores.selected } : {}),
       })),
     };
     if (state.missiles.length) {
