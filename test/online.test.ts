@@ -386,6 +386,35 @@ describe("an online match", () => {
     expect(room.simulation?.state.aircraft[0]?.airframe).toBe("f16c");
   });
 
+  it("flies every switch a player sends: chaff, radar mode and missile type", () => {
+    const net = new Network();
+    const room = new MatchRoom("SWTCH");
+    const a: Connection = { send: () => {}, close: () => {} };
+    const b: Connection = { send: () => {}, close: () => {} };
+    room.join(a, "Alpha", "f16c");
+    room.join(b, "Bravo", "f16c");
+    room.receive(a, { type: "weapons", weapons: "full" });
+    room.receive(a, { type: "ready", ready: true });
+    room.receive(b, { type: "ready", ready: true });
+    const ping = () => {
+      room.receive(a, { type: "ping", id: 1 });
+      room.receive(b, { type: "ping", id: 1 });
+    };
+    run(net, room, 3_500, ping);
+    const sim = room.simulation!;
+    const blue = sim.state.aircraft[0]!;
+    const chaff = blue.stores.chaff;
+    const send = (controls: Partial<ControlInput> & Record<string, unknown>) =>
+      room.receive(a, wire({ type: "input", tick: sim.state.tick, controls: { ...LEVEL, ...controls } }));
+    send({ chaff: true, radarMode: true, missileType: 1 });
+    run(net, room, 100, ping);
+    send({});
+    run(net, room, 1_000, ping);
+    expect(blue.stores.chaff).toBeLessThan(chaff);
+    expect(blue.radar?.mode).toBe("combat");
+    expect(blue.stores.selected).toBe("aim9m");
+  });
+
   it("never starts a quick match against a seat held for someone who has gone", () => {
     const net = new Network();
     const room = new MatchRoom("TESTA", { quick: true });

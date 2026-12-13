@@ -63,6 +63,7 @@ const controls = z.object({
   chaff: z.boolean().optional(),
   radarMode: z.boolean().optional(),
   jettison: z.boolean().optional(),
+  missileType: z.number().int().nonnegative().optional(),
 });
 
 export const clientMessage = z.discriminatedUnion("type", [

@@ -259,8 +259,14 @@ export class MatchRoom {
         const last = player.inputs.at(-1);
         if (last && tick < last.tick) return;
         if (last && tick === last.tick) player.inputs.pop();
-        const controls = sanitizeControls(message.controls);
-        player.inputs.push({ tick, controls: message.controls.jettison ? { ...controls, jettison: true } : controls });
+        const { chaff, radarMode, jettison } = message.controls;
+        const controls = {
+          ...sanitizeControls(message.controls),
+          ...(chaff ? { chaff } : {}),
+          ...(radarMode ? { radarMode } : {}),
+          ...(jettison ? { jettison } : {}),
+        };
+        player.inputs.push({ tick, controls });
         if (player.inputs.length > MAX_LEAD_TICKS) player.inputs.shift();
         player.ackTick = Math.max(player.ackTick, message.tick);
         break;
