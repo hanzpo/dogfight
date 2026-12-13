@@ -535,7 +535,12 @@ function layout(
   const warning = Math.max(cy - halfHeight + 4, touch && !wideTouch ? touch.top + 106 : 0);
   place("warning", cx, lower ? instrumentsY - 22 : top ? upperY + 60 : warning);
   const margin = clamp(width * 0.03, 20, 40);
-  if (touch) place("rwr", wideTouch ? width - touch.insetRight - 40 : cx, touch.top + 38);
+  const mapRow = touch && !wideTouch && touch.stackedMapRight === undefined && document.querySelector(".quick-map");
+  if (touch && mapRow) place("rwr", touch.insetLeft + 12 + RWR_RADIUS, touch.top + 52 + RWR_RADIUS);
+  else if (touch && wideTouch) {
+    const gear = document.querySelector(".touch-gear")?.getBoundingClientRect();
+    place("rwr", gear ? gear.left - 10 - RWR_RADIUS : width - touch.insetRight - 40, touch.top + 38);
+  } else if (touch) place("rwr", cx, touch.top + 38);
   else if (width < 2 * halfWidth + 4 * RWR_RADIUS + 2 * margin) place("rwr", width - margin - RWR_RADIUS, margin + RWR_RADIUS + 56);
   else place("rwr", margin + RWR_RADIUS, floor - margin - RWR_RADIUS);
   place("controls", margin + (cockpit ? 2 * RWR_RADIUS + 90 : 2 * SUMMARY_COLUMN + 100), floor - margin - 30);
