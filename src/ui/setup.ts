@@ -6,6 +6,7 @@ import { defaultScheme, type ControlScheme } from "./input/pilot-input";
 import type { MatchSetup } from "./hooks/useLiveMatch";
 import type { StartPosition } from "../sim/flight-start";
 import { AIRBASES, MAIN_BASE } from "../sim/world";
+import { scenarioById } from "../sim/scenarios";
 
 export interface Choice<T extends string> {
   value: T;
@@ -93,6 +94,8 @@ export interface Setup {
   weapons: Loadout;
   mission: MissionLoadout;
   scheme: ControlScheme;
+  /** A free-flight scenario to start in, at its own base. */
+  scenario?: string;
 }
 
 export const DEFAULT_SETUP: Setup = {
@@ -123,8 +126,10 @@ export function readSetup(source: Record<string, unknown>): Setup {
   }
   const mode = pick(MODES, source["mode"], DEFAULT_SETUP.mode);
   const aircraft = pick(AIRCRAFT, source["jet"] ?? source["aircraft"], DEFAULT_SETUP.aircraft);
+  const scenario = mode === "free" ? scenarioById(source["scenario"] as string | undefined) : undefined;
   return {
     ...(Object.keys(liveries).length ? { liveries } : {}),
+    ...(scenario ? { scenario: scenario.id } : {}),
     mode,
     start: pick(STARTS, source["start"], "runway"),
     base: pick(BASES, source["base"], MAIN_BASE.id),
@@ -143,7 +148,8 @@ export function setupFromSearch(search: string): Setup {
   const jet = pick(AIRCRAFT, params.get("jet") ?? stored.aircraft, DEFAULT_SETUP.aircraft);
   const load = params.get("load");
   return readSetup({
-    mode: params.get("mode") ?? (isCombatAirframeId(jet) ? "training" : "free"),
+    mode: params.get("mode") ?? (params.has("scenario") || !isCombatAirframeId(jet) ? "free" : "training"),
+    scenario: params.get("scenario"),
     start: params.get("start"),
     base: params.get("base"),
     jet,
@@ -159,10 +165,12 @@ export function setupFromSearch(search: string): Setup {
 }
 
 export function setupToSearch(setup: Setup): string {
+  const scenario = setup.mode === "free" ? setup.scenario : undefined;
   return `?${new URLSearchParams({
     ...(setup.mode === "airquake" ? {mode:setup.mode} : {}),
-    ...(runwayMode(setup.mode) && setup.start !== "runway" ? {start:setup.start} : {}),
-    ...(runwayMode(setup.mode) && setup.base !== MAIN_BASE.id ? {base:setup.base} : {}),
+    ...(scenario ? {scenario} : {}),
+    ...(runwayMode(setup.mode) && !scenario && setup.start !== "runway" ? {start:setup.start} : {}),
+    ...(runwayMode(setup.mode) && !scenario && setup.base !== MAIN_BASE.id ? {base:setup.base} : {}),
     ...(runwayMode(setup.mode) ? {
       mode: setup.mode, preset: setup.mission.preset,
       ...(setup.mission.loads?.[setup.aircraft] ? { load: encodeLoad(setup.mission.loads[setup.aircraft]!) } : {}),
@@ -197,12 +205,14 @@ export function saveSetup(setup: Setup): void {
 }
 
 export function toMatchSetup(setup: Setup): MatchSetup {
+  const scenario = setup.mode === "free" ? scenarioById(setup.scenario) : undefined;
   return {
     sortie: runwayMode(setup.mode),
     freeFlight: setup.mode === "free",
     airQuake: setup.mode === "airquake",
-    start: runwayMode(setup.mode) ? setup.start : "runway",
-    base: runwayMode(setup.mode) ? setup.base : MAIN_BASE.id,
+    ...(scenario ? { scenario: scenario.id } : {}),
+    start: scenario?.start.position ?? (runwayMode(setup.mode) ? setup.start : "runway"),
+    base: scenario?.start.base ?? (runwayMode(setup.mode) ? setup.base : MAIN_BASE.id),
     opponent: setup.opponent,
     weapons: runwayMode(setup.mode) ? "guns" : setup.weapons,
     mission: setup.mission,

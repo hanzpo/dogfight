@@ -96,6 +96,8 @@ function buildAgent(
 export interface MatchSetup {
   sortie?: boolean;
   freeFlight?: boolean;
+  /** A scenario to load as the free flight starts. */
+  scenario?: string;
   start?: StartPosition;
   base?: string;
   airQuake?: boolean;
