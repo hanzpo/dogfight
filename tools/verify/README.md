@@ -410,6 +410,37 @@ ratio. The game estimates the onset through the gap in the measurements.
 [Saab's fact sheet](https://www.saab.com/globalassets/products/aeronautics/gripen-c-series/gripen_c_factsheet.pdf#page=1)
 gives a high-altitude speed check but does not specify a flight-test polar.
 
+### F-5E
+
+[Roth's installed power diagram, fig. 3](https://repository.gatech.edu/server/api/core/bitstreams/3ff2e0b9-2e7f-4671-b250-e947dded9a0f/content#page=3)
+estimates shaft-equivalent propulsive power for one J85-GE-21. Divide
+mechanical horsepower by true speed in m/s and multiply by .7457 for kN.
+The first sea-level contour is about 19.7 kN near Mach .118. This sets
+the reference for scaling the installed curves to the game's static rating.
+Interpolating between the 30,000 and 40,000 ft rows gives a check against
+the intermediate contours at 11 km. Dry thrust retains the generic estimate.
+
+Sum the friction and wave drag near 36,000 ft in
+[Roth's clean F-5E drag plot, fig. 2](https://repository.gatech.edu/server/api/core/bitstreams/f662b597-d70b-4d57-94fd-9bc4a98c84a6/content#page=6).
+The fit omits Reynolds-number variation with altitude. The simulated clean
+aircraft can sustain Mach 1.43 at 32,000 ft. A standard F-5E accompanied
+[NASA's sonic boom experiment at that speed](https://www.nasa.gov/wp-content/uploads/2020/03/QuietingtheBoom-ebook.pdf#page=236)
+following a descent. That observation does not establish a level-flight
+maximum. The model reaches about Mach 1.53 at 40,000 ft at the reference
+mass, below the [Swiss figure of Mach 1.64](https://www.vtg.admin.ch/de/patrouille-suisse-tiger).
+
+### Mirage 2000C
+
+The M53-P2 estimates use the solid curves in
+[Roux, fig. 5.7](http://www.elodieroux.com/ReportFiles/ModelesMoteurVersionPublique.pdf#page=183).
+These are analytical estimates of uninstalled thrust. Equation 5.2
+supplies the supersonic pressure recovery. The table ends at Mach 2.2.
+The drag increment comes from a different
+[tailless delta in free flight, fig. 12](https://ntrs.nasa.gov/api/citations/20090022754/downloads/20090022754.pdf#page=43).
+Beyond Mach 1.46 the estimate follows the shallow decline of the
+canard-delta experiment. [Dassault's published speed](https://www.dassault-aviation.com/en/defense/customer-support/operational-aircraft/mirage-2000/)
+provides a broad check. The plateau in thrust beyond the data is uncertain.
+
 ## J-10A flight estimates
 
 The [clean J-10A](../../src/sim/j10-flight.ts) uses the same integration,

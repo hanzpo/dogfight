@@ -118,10 +118,27 @@ it("checks relative F404 thrust against the separate area-pressure estimates", (
   }
 });
 
+it("checks the Tiger power contours and the Mirage intake loss", () => {
+  // Intermediate altitude and Mach readings that are absent from the tables.
+  const tiger = airframe("f5e").engine;
+  const reference = engineOutput(2,0,0,tiger).thrustN;
+  for (const [mach,kn] of [[.8,8.69],[1,9.42],[1.2,10.26],[1.6,12.23]] as const) {
+    const ratio = engineOutput(2,11_000,mach,tiger).thrustN / reference;
+    expect(Math.abs(ratio*19.7/kn-1)).toBeLessThan(.04);
+  }
+  // Roux fig. 5.7, Mach 2 and 12 km. Pressure recovery is .925.
+  const mirage = airframe("m2000c").engine;
+  const ratio = (p:number) => engineOutput(p,12_000,2,mirage).thrustN / engineOutput(p,0,0,mirage).thrustN;
+  expect(ratio(1)).toBeCloseTo(.925*42.35/61.14,6);
+  expect(ratio(2)).toBeCloseTo(.925*98.75/95.52,6);
+});
+
 it.each([
   ["f16c", 40_000 * .3048, 1.85, 2.1],
   ["fa18c", 11_000, 1.68, 1.93],
   ["jas39c", 40_000 * .3048, 1.8, 2.1],
+  ["f5e", 32_000 * .3048, 1.43, 1.65],
+  ["m2000c", 12_000, 2.1, 2.4],
   ["f15c", 40_000 * .3048, 2.35, 2.6],
   ["mig29a", 11_000, 2.15, 2.48],
   ["su27s", 11_000, 2.15, 2.48],

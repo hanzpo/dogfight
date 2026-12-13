@@ -97,3 +97,22 @@ export const gripenDrag = (k: number) => parabolic(k, [
   [1, .030], [1.05, .035], [1.2, .0359], [1.7, .0348],
   [2, .0342], [2.17, .0339], [2.47, .0337],
 ]);
+
+// Roth, fig. 2, clean F-5E. Sum of the friction and wave contours
+// near 36 kft. Altitude variation of skin friction is unresolved.
+// https://repository.gatech.edu/server/api/core/bitstreams/f662b597-d70b-4d57-94fd-9bc4a98c84a6/content#page=6
+export const tigerDrag = (k: number) => parabolic(k, [
+  [.4, .0195], [.6, .0176], [.8, .0170], [.85, .0213], [.9, .0256],
+  [.95, .0297], [1, .0335], [1.05, .0352], [1.1, .0366], [1.2, .0388],
+  [1.4, .0385], [1.6, .0380], [1.7, .0378], [1.8, .0375],
+]);
+
+// Mirage estimate. Add the drag rise of a tailless delta in free
+// flight to the Mirage's own profile. Above Mach 1.46 extrapolate
+// the small decline seen in the slender delta tunnel data.
+// https://ntrs.nasa.gov/api/citations/20090022754/downloads/20090022754.pdf#page=43
+export const mirageDrag = (k: number) => parabolic(k, [
+  [.55, .019], [.75, .019], [.9, .0195], [.94, .021], [.96, .024],
+  [1, .033], [1.1, .0345], [1.2, .035], [1.3, .035], [1.46, .0345],
+  [1.7, .0340], [2, .0335], [2.2, .0333], [2.47, .033],
+]);

@@ -100,3 +100,45 @@ export const F404_MAX = curve(.28, .4, 16, [
   [30 * kft, [.4, .8, .9, 1.2, 1.4, 1.6, 1.8, 2], [5.75, 7.4, 8.022, 10.477, 11.9, 13.3, 13.6, 13.2]],
   [40 * kft, [.4, .8, 1, 1.2, 1.4, 1.6, 1.8, 2], [3.6, 4.654, 5.65, 6.8, 7.95, 9.012, 9.6, 9.6]],
 ]);
+
+// F-5E. Roth, AIAA 2001-3301 fig. 3 gives installed power per J85
+// in hp. The first sea-level contour (1061 hp at M .118) implies
+// 19.7 kN. Normalize the installed deck to that near-static reference
+// before applying the game's rating. Below the first available Mach
+// above 10 kft estimate the slope from the lower-altitude curves.
+// https://repository.gatech.edu/server/api/core/bitstreams/3ff2e0b9-2e7f-4671-b250-e947dded9a0f/content#page=3
+export const TIGER_MAX = curve(.32, .55, 19.7, [
+  [0,        [.4, .6, .8, .9, 1, 1.1], [20.46, 21.85, 23.43, 24.59, 25.55, 26.60]],
+  [10 * kft, [.4, .6, .8, .9, 1, 1.1, 1.2], [15.93, 17.01, 18.39, 19.02, 20.04, 20.74, 21.64]],
+  [20 * kft, [.4, .6, .8, .9, 1, 1.1, 1.2, 1.4], [12, 13.04, 13.99, 14.62, 15.37, 15.83, 16.59, 18.37]],
+  [30 * kft, [.4, .6, .8, .9, 1, 1.1, 1.2, 1.4, 1.6], [9, 9.7, 10.49, 10.94, 11.4, 11.83, 12.4, 13.73, 14.96]],
+  [40 * kft, [.4, .6, .8, .9, 1, 1.1, 1.2, 1.4, 1.6, 1.8, 2], [6.2, 6.7, 7.23, 7.60, 7.9, 8.26, 8.58, 9.50, 10.33, 10.63, 10.91]],
+  [50 * kft, [.4, .6, .8, 1, 1.1, 1.2, 1.4, 1.6, 1.8], [3.8, 4.1, 4.5, 4.9, 5.12, 5.42, 5.91, 6.44, 6.68]],
+]);
+
+// M53-P2, Roux fig. 5.7 (Toussaint curves), kN. Apply the supersonic
+// pressure recovery of eq. 5.2 to the chart samples once at startup.
+// http://www.elodieroux.com/ReportFiles/ModelesMoteurVersionPublique.pdf#page=183
+function mirageCurve(rating:number, data: readonly [altitudeM:number, force:readonly number[]][]) {
+  const mach = [.4, .6, .8, 1, 1.2, 1.4, 1.6, 1.8, 2, 2.2];
+  const rows: Row[] = data.map(([height,force]) => [
+    height, mach.slice(0,force.length),
+    force.map((kn,i) => kn * (1 - .075 * Math.max(0,mach[i]!-1)**1.35)),
+  ]);
+  return curve(.32,.5,rating,rows);
+}
+
+export const MIRAGE_DRY = mirageCurve(61.14, [
+  [0,      [53.38, 54.04, 56.77, 61.45, 67.88]],
+  [4_000,  [40, 40.88, 43.39, 47.4, 52.64, 59.22]],
+  [8_000,  [27.43, 28.39, 30.53, 33.72, 37.93, 43.03, 49.09, 56.18]],
+  [12_000, [16.93, 17.67, 19.14, 21.37, 24.33, 27.88, 32.01, 36.89, 42.35, 48.63]],
+  [16_000, [8.95, 9.31, 10.13, 11.32, 12.86, 14.72, 17, 19.52, 22.47, 25.8]],
+]);
+export const MIRAGE_MAX = mirageCurve(95.52, [
+  [0,      [90.93, 96.76, 107.09, 122.39, 142.94]],
+  [4_000,  [67.79, 72.44, 80.56, 92.22, 107.59, 127.25]],
+  [8_000,  [46.35, 49.89, 55.87, 64.34, 75.58, 89.69, 107.27, 128.85]],
+  [12_000, [28.46, 30.82, 34.73, 40.31, 47.63, 56.86, 68.24, 82.05, 98.75, 119.2]],
+  [16_000, [15.08, 16.26, 18.33, 21.3, 25.22, 30.1, 36.15, 43.54, 52.4, 63.26]],
+]);

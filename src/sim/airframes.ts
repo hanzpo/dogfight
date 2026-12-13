@@ -11,8 +11,10 @@ import {
   type GunSpec,
   type MissileSpec,
 } from "./config";
-import { EAGLE_DRAG, flankerDrag, fulcrumDrag, gripenDrag, hornetDrag } from "./mach-drag";
-import { AL31_DRY, AL31_MAX, EAGLE_MAX, F404_DRY, F404_MAX, FULCRUM_MAX } from "./thrust-curves";
+import { EAGLE_DRAG, flankerDrag, fulcrumDrag, gripenDrag, hornetDrag, mirageDrag, tigerDrag } from "./mach-drag";
+import {
+  AL31_DRY, AL31_MAX, EAGLE_MAX, F404_DRY, F404_MAX, FULCRUM_MAX, MIRAGE_DRY, MIRAGE_MAX, TIGER_MAX,
+} from "./thrust-curves";
 import { J10_FLIGHT } from "./j10-flight";
 import { massProperties } from "./mass-properties";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
@@ -695,12 +697,12 @@ const M2000C: Airframe = {
   role: "First-turn delta",
   geometry: geometry(41, 9.13, 14.36, 5.5),
   mass: scaledMass(7_500, 3_160, 0.6, 9.13, 14.36),
-  engine: engine(64_300, 95_100, 2.2e-5, 5.6e-5),
+  engine: { ...engine(64_300, 95_100, 2.2e-5, 5.6e-5), military: MIRAGE_DRY, maximum: MIRAGE_MAX },
   aero: aero({
     rateTable:MIRAGE_LOW_SPEED_RATES,
     cmAlpha:.12, cmZero:-.008, cmQ:-6.2, cmPitchCommand:.93,
     ...deltaLift(2.45,3.24), clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
-    cd0: 0.019, waveDragPeak: 0.022, waveDragSupersonicFloor: 0.014, inducedK: inducedK(9.13, 41, 0.66),
+    ...mirageDrag(inducedK(9.13, 41, .66)),
     alphaDepartureRad: radians(38),
   }),
   surfaces: SURFACES,
@@ -745,17 +747,17 @@ const F5E: Airframe = {
   role: "Underdog",
   geometry: geometry(17.30, 8.13, 14.45, 2.4557),
   mass: massProperties(4_350, 2_000, 0.6, TIGER_CLEAN),
-  engine: engine(31_000, 44_400, 2.7e-5, 6.4e-5, 0.7),
+  engine: { ...engine(31_000, 44_400, 2.7e-5, 6.4e-5, .7), maximum: TIGER_MAX },
   aero: aero({
     rateTable:F5_LOW_SPEED_RATES,
     // Approximate F-5A control derivative per radian, scaled to full aft travel.
     cmAlpha:-.85, cmQ:-10.0, cmPitchCommand:1.24*radians(17),
-    clZero:.04, clAlpha:3.6, clMax:1.54, clMaxAlphaRad:radians(31), cd0:.0195,
+    clZero:.04, clAlpha:3.6, clMax:1.54, clMaxAlphaRad:radians(31),
     highLift:{
       travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(200), cleanAtPa:pressureAtKeas(250),
       clZero:.2, clAlpha:3.6, profileCd:.0033,
     },
-    waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.30, 0.84),
+    ...tigerDrag(inducedK(8.13, 17.30, .84)),
     alphaDepartureRad: radians(32),
   }),
   // Normal travel from NASA TM X-3556. The 1.5 degree trim and actuator
