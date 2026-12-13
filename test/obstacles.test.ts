@@ -112,18 +112,16 @@ describe("structures on the map", () => {
 
   const single = (kind: string) => LANDMARKS.find(mark => mark.kind === kind)!;
 
-  it("crashes into a mast, the lighthouse, a turbine tower, the platform and a ship", () => {
+  it("crashes into a mast, the lighthouse, a turbine tower and the platform", () => {
     const mast = single("mast");
     const lighthouse = single("lighthouse");
     const turbine = turbines(single("windfarm"))[0]!;
     const platform = single("platform");
-    const ship = single("ship");
     const targets: [x: number, z: number, y: number, size: number][] = [
       [mast.x, mast.z, footing(mast.x, mast.z, 4) + 100, 12],
       [lighthouse.x, lighthouse.z, footing(lighthouse.x, lighthouse.z, 6) + 22, 15],
       [turbine.x, turbine.z, turbine.y + 50, 12],
       [platform.x, platform.z, 30, 50],
-      [ship.x, ship.z, 5, 75],
     ];
     for (const [x, z, y, size] of targets) {
       const { from, target } = runIn(x, z, y);

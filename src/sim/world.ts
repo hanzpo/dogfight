@@ -139,11 +139,11 @@ export function toWorld(base: Airbase, u: number, v: number) {
 export const WORLD = { x: 0, z: 0, radius: 38_000 } as const;
 
 export interface Landmark {
-  kind: "town" | "bridge" | "lighthouse" | "mast" | "windfarm" | "platform" | "ship" | "dam";
+  kind: "town" | "bridge" | "lighthouse" | "mast" | "windfarm" | "platform" | "dam";
   name?: string;
   x: number;
   z: number;
-  /** Heading in degrees, for bridges, ships and rows. */
+  /** Heading in degrees, for bridges and rows. */
   heading?: number;
   /** Span or extent in metres. */
   size?: number;
@@ -162,9 +162,4 @@ export const LANDMARKS: readonly Landmark[] = [
   { kind: "mast", x: -2200, z: 21000 },
   { kind: "windfarm", name: "Wind farm", x: -25500, z: -26500, heading: 20, size: 3200 },
   { kind: "platform", name: "Platform", x: -16500, z: -9000 },
-  { kind: "ship", x: -12000, z: -5500, heading: 70 },
-  { kind: "ship", x: -21000, z: -14000, heading: 300 },
-  { kind: "ship", x: 1500, z: -13500, heading: 200 },
-  { kind: "ship", x: 31000, z: -9000, heading: 10 },
-  { kind: "ship", x: 26500, z: 21500, heading: 120 },
 ];
