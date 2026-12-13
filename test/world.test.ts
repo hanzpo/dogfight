@@ -212,6 +212,9 @@ describe("apron service", () => {
     const fuel = jet.engine.fuelKg;
     const stores = structuredClone(s.stores.inventory);
     jet.ammo = 0;
+    const { flares, chaff } = jet.stores;
+    jet.stores.flares = 0;
+    jet.stores.chaff = 0;
     jet.engine.fuelKg = fuel / 4;
     for (const entry of s.stores.inventory) entry.count = 0;
     for (let i = 0; i < (SERVICE_SECONDS - 1) * SORTIE_HZ; i++) stepSortie(state, idle, {gear:false, brake:true});
@@ -220,6 +223,8 @@ describe("apron service", () => {
     for (let i = 0; i < 2 * SORTIE_HZ; i++) stepSortie(state, idle, {gear:false, brake:true});
     expect(s.service).toMatchObject({base:base.id});
     expect(jet.ammo).toBe(airframe("f16c").gun.ammunition);
+    expect([jet.stores.flares, jet.stores.chaff]).toEqual([flares, chaff]);
+    expect(flares * chaff).toBeGreaterThan(0);
     expect(jet.engine.fuelKg).toBeGreaterThan(fuel * .99);
     expect(s.stores.inventory.map(e => e.count)).toEqual(stores.map(e => e.count));
     const time = s.service!.time;

@@ -1,5 +1,7 @@
 import { airframe } from "./airframes";
 import { apronAt } from "./airfield";
+import { FLARE } from "./config";
+import { CHAFF } from "./countermeasures";
 import { equip, restock, shareStores } from "./loadout";
 import type { SortieState } from "./sortie";
 import { sideOf } from "./world";
@@ -26,5 +28,7 @@ export function serviceOnApron(state: SortieState, dt: number) {
   s.stores = restock(s.stores, equip(jet.airframe, s.loadout));
   shareStores(jet, s.stores);
   jet.ammo = frame.gun.ammunition;
+  jet.stores.flares = FLARE.carried;
+  jet.stores.chaff = CHAFF.carried;
   s.service = { base: base.id, time: state.time };
 }
