@@ -33,6 +33,9 @@
 .chart-surface text {
   font: 600 11px var(--mono); stroke: #101314d9; stroke-width: 3; paint-order: stroke; stroke-linejoin: round;
 }
+.chart-surface .chart-places text {
+  font: italic 500 11px system-ui, sans-serif; fill: #eef3ec; fill-opacity: .82; stroke: #101314a6; stroke-width: 2.5;
+}
 .chart-tools {
   position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column;
   border-radius: var(--radius); background: var(--glass); overflow: hidden;

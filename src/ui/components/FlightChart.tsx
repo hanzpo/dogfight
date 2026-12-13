@@ -68,7 +68,7 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
   const path = track?.length && track.length > 1 ?
     track.map(p=>{const {x,y}=project(p); return x.toFixed(1)+","+y.toFixed(1);}).join(" ") : "";
   const marks = points.map((p,index)=>({...project(p), id:p.id,index,selected:p.id===selected}));
-  const {airport,numbers} = chartLabels(size,marks,own ?? mark,base,k);
+  const {airport,numbers,places} = chartLabels(size,marks,own ?? mark,base,k);
   const centred = own && Math.hypot(own.x-w/2,own.y-h/2)<22;
   const iconSize = plane?.onGround && k>=.04 ? Math.min(1,Math.max(.66,k*.72)) : 1;
   const pinSize = Math.min(1,Math.max(.55,k*50));
@@ -90,6 +90,9 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
       <polyline points={path} stroke="#06202cc2" strokeWidth="4.5"/>
       <polyline points={path} stroke="#a0eaff" strokeWidth="1.7"/>
     </g>}
+    <g className="chart-places" textAnchor="middle" data-chart="places">
+      {places.map(({text,key,x,y,width})=><text key={key} x={x+width/2} y={y+12}>{text}</text>)}
+    </g>
     <g fill="#c3f7df" textAnchor="middle">
       {airport.map(({text,key,x,y,width})=><text key={key} x={x+width/2} y={y+12}>{text}</text>)}
     </g>
