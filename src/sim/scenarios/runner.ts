@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { airframe } from "../airframes";
-import { groundAt, nearestBase, touchdownDistance, touchdownPoint } from "../airfield";
+import { groundAt, nearestBase, paved, touchdownDistance, touchdownPoint } from "../airfield";
 import { opponentAircraft, spawnOpponent } from "../opponents";
 import { crossedRing, isTarget, placeObjects, readLayout, ringYaw, type Placement, type PracticeObject } from "../practice";
 import { placeOpponents, refreshObjectives, type RoadVehicle, type SortieState } from "../sortie";
@@ -262,9 +262,7 @@ function complete(state: SortieState, objective: Objective, active: ActiveScenar
       return Math.hypot(x - objective.x, z - objective.z) <= objective.radius && (objective.below === undefined || y <= objective.below);
     case "land": {
       if (!active.flown || !s.weightOnWheels || jet.velocity.length() > STOPPED_MPS) return false;
-      const base = baseById(objective.base);
-      const { u, v } = toLocal(base, x, z);
-      return nearestBase(x, z) === base && Math.abs(u) < base.halfLength && Math.abs(v) < base.halfLength + 300;
+      return nearestBase(x, z).id === objective.base && paved(x, z);
     }
     case "refuel":
       return active.flown && !!s.service && s.service.time >= active.stageAt;

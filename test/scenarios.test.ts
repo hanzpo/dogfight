@@ -239,6 +239,17 @@ describe("scenarios", () => {
     expect(state.sortie.scenarioResult!.score).toBeGreaterThan(30);
   });
 
+  it("does not count a stop on the grass beside the strip as a landing", () => {
+    const state = start(scenarioById("tarn-short-field")!);
+    parkAt(state, "tarn", "runway");
+    const base = baseById("tarn");
+    state.aircraft[0]!.position.x -= 70 * base.cos;
+    state.aircraft[0]!.position.z += 70 * base.sin;
+    step(state, 2, { ...level, throttle: 0 });
+    expect(state.sortie.weightOnWheels).toBe(true);
+    expect(state.sortie.scenarioResult).toBeUndefined();
+  });
+
   it("fails on the time limit and returns to free roam", () => {
     const scenario = scenarioById("redwall-run")!;
     const state = start(scenario);

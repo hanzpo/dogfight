@@ -224,4 +224,5 @@
   width: min(200px, 48vw); padding: 8px 10px 9px;
 }
 .game:has(.touch-flight) .scenario-offer { top: 30%; bottom: auto; }
+.game:has(.touch-flight) .scenario-result { top: 22%; }
 .scenario-panel .mission-count, .scenario-offer strong { white-space: nowrap; }
