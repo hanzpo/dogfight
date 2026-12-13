@@ -282,6 +282,25 @@ describe("flying with others", () => {
     expect(state.time * 1000).toBeLessThan(ROOM_MS + 200);
   });
 
+  it("starts jets in the air one behind the other, and lets jets on the ground pass through each other", () => {
+    const first = setup(false);
+    const sent: SharedClientMessage[] = [];
+    const second = new SharedFlight((message) => sent.push(message), () => 0.5);
+    second.receive({
+      type: "welcome", you: "p3", time: ROOM_MS, code: "K7QMX", public: false, host: "p1", combat: false,
+      players: [entry("p1", "Alpha"), entry("p3", "Charlie")],
+    }, 0);
+    const behind = createFreeFlight("f16c", [], DEFAULT_MISSION, "airborne");
+    second.spawn(behind, 0);
+    expect(behind.aircraft[0]!.position.distanceTo(first.state.aircraft[0]!.position)).toBeGreaterThan(700);
+
+    const parked = setup(false);
+    parked.state = createFreeFlight("f16c", [], DEFAULT_MISSION, "ramp");
+    parked.shared.spawn(parked.state, 0);
+    for (let index = 0; index < 60; index += 1) tick(parked, ahead(0));
+    expect(parked.sent.some((message) => message.type === "collide")).toBe(false);
+  });
+
   it("reports gun hits on the other jet only with combat on", () => {
     for (const combat of [false, true]) {
       const world = setup(combat);

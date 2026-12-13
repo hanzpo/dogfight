@@ -36,6 +36,8 @@ import { followRoomClock, joinRoomClock } from "./world-clock";
 export const RESPAWN_MS = 4_000;
 /** A jet nobody has heard from for this long is taken off the screen. */
 export const STALE_MS = 5_000;
+/** How far apart, one behind the other, jets that start in the air start. */
+const SPREAD_M = 400;
 const PING_EVERY_MS = 1_000;
 /** A dead jet's wreck is still sent, but seldom. */
 const WRECK_EVERY_MS = 1_000;
@@ -132,6 +134,15 @@ function settleCondition(jet: AircraftState, current: FlightState): void {
   damage.fire = c ? c[7] : 0;
   jet.alive = current.alive;
   jet.destroyedBy = jet.destroyedReason = jet.destroyedWeapon = jet.lastHit = undefined;
+}
+
+/** Jets that start in the air start one behind the other, by seat, so nobody starts inside anybody. */
+function spreadStart(state: SortieState, seat: number): void {
+  const jet = state.aircraft[0]!;
+  if (state.sortie.weightOnWheels || seat <= 0 || jet.velocity.lengthSq() < 1) return;
+  scratch.copy(jet.velocity).normalize();
+  jet.position.addScaledVector(scratch, -SPREAD_M * seat);
+  jet.position.y += SPREAD_M * seat * Math.tan((3 * Math.PI) / 180);
 }
 
 function puppetFor(id: string, frame: AirframeId): AircraftState {
@@ -344,6 +355,7 @@ export class SharedFlight {
   /** A new flight, or the same one again after a loss: on the room's clock, and a fresh life. */
   spawn(state: SortieState, localNow: number): void {
     joinRoomClock(state, this.clock.now(localNow));
+    spreadStart(state, Number(this.you?.slice(1) ?? 1) - 1);
     this.flight = state;
     this.life += 1;
     this.eventMark = state.events.length;
@@ -613,11 +625,11 @@ export class SharedFlight {
 
   private checkCollisions(state: SortieState): void {
     const jet = state.aircraft[0]!;
-    if (!jet.alive || state.finished || this.collidedWith) return;
+    if (!jet.alive || state.finished || this.collidedWith || state.sortie.weightOnWheels) return;
     const mine = hitVolumesFor(airframe(jet.airframe));
     axesOf(jet.orientation, right, up, nose);
     for (const remote of this.remotes.values()) {
-      if (!remote.current?.alive) continue;
+      if (!remote.current?.alive || remote.current.wc.some((compression) => compression > 0)) continue;
       const theirs = hitVolumesFor(airframe(remote.entry.airframe));
       const other = remote.puppet;
       if (other.position.distanceTo(jet.position) > mine.hullRadiusM + theirs.hullRadiusM) continue;
