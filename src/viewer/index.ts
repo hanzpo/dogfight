@@ -39,8 +39,10 @@ import {
   TERRAIN_CHUNK_SEGMENTS,
   TERRAIN_EXTENT_M,
   terrainElevation,
+  isWater,
   terrainHeight,
 } from "../sim/terrain";
+import { airBurstParts, blastSeed, cloudTexture, Craters, groundBlastParts, type BlastPart } from "./blast";
 import { landscape } from "./landscape";
 import { landGeometry } from "./terrain-geometry";
 import { skyMaterial } from "./sky";
@@ -317,9 +319,6 @@ const DROP_SECONDS = 2.5;
 const DROP_EJECT_MPS = 2;
 const DROP_DRAG = 4e-4;
 const DROP_PITCH_RAD_S = 0.35;
-const DUST = 0x9a8668;
-const BLAST_SMOKE = 0x3a3530;
-const FIRE = 0xff9a3c;
 
 export class DogfightViewer {
   readonly renderer: THREE.WebGLRenderer;
@@ -380,7 +379,15 @@ export class DogfightViewer {
     hold?: number;
     fadeIn?: number;
     aspect?: number;
+    from?: THREE.Color;
+    to?: THREE.Color;
+    cool?: number;
+    start?: THREE.Vector3;
+    velocity?: [number, number, number];
+    gravity?: number;
+    drag?: number;
   }> = [];
+  private readonly craters = new Craters();
   private lastFrameTime = -Infinity;
   private lastImpactTime = -Infinity;
   private damageTrail?: DamageTrail;
@@ -432,6 +439,12 @@ export class DogfightViewer {
     color: 0xffb257,
     transparent: true,
     blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  private readonly cloudTexture = cloudTexture();
+  private readonly cloudMaterial = new THREE.SpriteMaterial({
+    map: this.cloudTexture,
+    transparent: true,
     depthWrite: false,
   });
   private readonly smokeMaterial = new THREE.SpriteMaterial({
@@ -502,6 +515,7 @@ export class DogfightViewer {
     this.scene.add(this.tracerLines);
     if (sortie) this.scene.add(this.course=new CourseEffects());
     this.scene.add(this.effectGroup);
+    this.scene.add(this.craters);
     this.createSky();
     this.createTerrain();
     this.resize();
@@ -587,6 +601,7 @@ export class DogfightViewer {
     this.director.stopInspecting();
     this.director.reset();
     this.resetEffects();
+    this.craters.prune(time);
     this.lastSortieTime = time;
     for (const part of this.damage.values()) part.dispose();
     this.damage.clear();
@@ -851,12 +866,13 @@ export class DogfightViewer {
       damage?.update(aircraft,snapshot.time,watching);
       if (damage?.impactTime !== undefined && impacted === undefined) {
         const severity = damage.impactSeverity;
-        if (severity > .1) {
-          this.addEffect(this.sparkMaterial,mesh.position,snapshot.time,{life:.58,grow:3,size:8*severity,peak:.92*severity});
+        if (severity > .35) {
+          this.groundBlast(mesh.position.x,mesh.position.y,mesh.position.z,5+11*severity,snapshot.time);
+        } else {
+          this.addEffect(this.smokeMaterial,mesh.position,snapshot.time,{
+            life:1+4*severity,grow:2+2*severity,size:1+8*severity,peak:.14+.54*severity,
+          });
         }
-        this.addEffect(this.smokeMaterial,mesh.position,snapshot.time,{
-          life:1+4*severity,grow:2+2*severity,size:1+8*severity,peak:.14+.54*severity,
-        });
       }
       const stations = this.stationMounts.get(mesh)?.(watching ? undefined : aircraft.stations, damage?.separated,
         (store) => this.dropStore(store, aircraft.velocity, snapshot.time));
@@ -898,6 +914,7 @@ export class DogfightViewer {
     this.drawChaff(snapshot);
     this.drawBursts(snapshot);
     this.ageEffects(snapshot.time);
+    this.craters.update(snapshot.time, this.camera.position);
 
     let vertex = 0;
     for (const tracer of snapshot.tracers) {
@@ -1063,16 +1080,17 @@ export class DogfightViewer {
   }
 
   private groundBlast(x: number, y: number, z: number, radius: number, time: number): void {
-    const r = radius;
-    this.addEffect(this.sparkMaterial, [x, y + r * .55, z], time, { life: .3 + r * .004, grow: .8, size: r * 1.6, peak: 1 });
-    this.addEffect(this.sparkMaterial, [x, y + r * .85, z], time, { life: .7 + r * .012, grow: 1, size: r * 2.2, peak: .9 });
-    this.addEffect(this.smokeMaterial, [x, y + r * .9, z], time, {
-      life: 8 + r * .15, grow: .6, size: r * 3.4, aspect: .4, peak: .8, rise: r * .02, hold: .3, fadeIn: .15, color: DUST,
-    });
-    for (const [height, size, rise] of [[1, 2.2, .15], [1.7, 1.8, .2], [2.4, 1.4, .25]] as const) {
-      this.addEffect(this.smokeMaterial, [x, y + r * height, z], time, {
-        life: 10 + r * .2, grow: 1.5, size: r * size, peak: .95, rise: r * rise, hold: .35, fadeIn: .2, color: BLAST_SMOKE,
-      });
+    this.spawnParts(groundBlastParts(radius * .5, blastSeed(x, y, z)), x, y, z, time);
+    if (this.ship?.heightAt(x, z) !== undefined) return;
+    const ground = this.floor(x, z);
+    if (y - ground > 3 + radius * .15 || (!this.field && isWater(x, z))) return;
+    this.craters.mark(x, z, radius * .75, time, this.floor);
+  }
+
+  private spawnParts(parts: BlastPart[], x: number, y: number, z: number, time: number): void {
+    for (const { kind, offset, ...shape } of parts) {
+      this.addEffect(kind === "glow" ? this.sparkMaterial : kind === "cloud" ? this.cloudMaterial : this.smokeMaterial,
+        [x + offset[0], y + offset[1], z + offset[2]], time, shape);
     }
   }
 
@@ -1080,17 +1098,23 @@ export class DogfightViewer {
     material: THREE.SpriteMaterial,
     position: THREE.Vector3 | [number, number, number],
     time: number,
-    shape: { life: number; grow: number; size: number; peak: number; rise?: number; hold?: number; fadeIn?: number; aspect?: number; color?: number },
+    shape: Omit<BlastPart, "kind" | "offset">,
   ): void {
     if (this.effects.length >= MAX_EFFECTS) return;
     const sprite = new THREE.Sprite(material.clone());
     if (shape.color !== undefined) sprite.material.color.setHex(shape.color);
+    if (shape.turn) sprite.material.rotation = shape.turn;
     if (Array.isArray(position)) sprite.position.fromArray(position);
     else sprite.position.copy(position);
     sprite.scale.set(shape.size, shape.size * (shape.aspect ?? 1), 1);
     if (shape.rise) sprite.userData["startHeight"] = sprite.position.y;
     this.effectGroup.add(sprite);
-    this.effects.push({ mesh: sprite, born: time, ...shape });
+    const { to, turn: _turn, ...rest } = shape;
+    this.effects.push({
+      mesh: sprite, born: time, ...rest,
+      ...(to !== undefined ? { from: sprite.material.color.clone(), to: new THREE.Color(to) } : {}),
+      ...(shape.velocity ? { start: sprite.position.clone() } : {}),
+    });
   }
 
   /** Bombs on their way down, nose along the fall. */
@@ -1271,11 +1295,8 @@ export class DogfightViewer {
       this.drawnBursts.add(key);
       if (this.drawnBursts.size > 64) this.drawnBursts.delete(this.drawnBursts.values().next().value!);
       if (burst.kind === "warhead") {
-        this.addEffect(this.sparkMaterial, burst.position, snapshot.time, { life: .35, grow: 3, size: 12, peak: 1 });
-        this.addEffect(this.smokeMaterial, burst.position, snapshot.time, { life: .7, grow: 2, size: 14, peak: .95, color: FIRE });
-        this.addEffect(this.smokeMaterial, burst.position, snapshot.time, {
-          life: 8, grow: 3, size: 14, peak: .85, hold: .25, fadeIn: .15, color: BLAST_SMOKE,
-        });
+        const [x, y, z] = burst.position;
+        this.spawnParts(airBurstParts(14, blastSeed(x, y, z)), x, y, z, snapshot.time);
         continue;
       }
       this.addEffect(this.sparkMaterial, burst.position, snapshot.time, { life: .5, grow: 3, size: 3, peak: 1 });
@@ -1293,9 +1314,20 @@ export class DogfightViewer {
         this.effects.splice(index, 1);
         continue;
       }
-      if (effect.rise) effect.mesh.position.y = effect.mesh.userData["startHeight"] + age * effect.rise;
+      if (effect.start && effect.velocity) {
+        const drag = effect.drag ?? 0;
+        const reach = drag ? (1 - Math.exp(-drag * age)) / drag : age;
+        effect.mesh.position.set(
+          effect.start.x + effect.velocity[0] * reach,
+          effect.start.y + effect.velocity[1] * reach + (effect.rise ?? 0) * age - .5 * (effect.gravity ?? 0) * age * age,
+          effect.start.z + effect.velocity[2] * reach,
+        );
+      } else if (effect.rise) effect.mesh.position.y = effect.mesh.userData["startHeight"] + age * effect.rise;
       const progress = age / effect.life;
-      const size = effect.size * (1 + progress * effect.grow);
+      if (effect.from && effect.to) {
+        (effect.mesh.material as THREE.SpriteMaterial).color.lerpColors(effect.from, effect.to, Math.min(1, age / (effect.cool ?? 1)));
+      }
+      const size = effect.size * Math.max(.05, 1 + progress * effect.grow);
       effect.mesh.scale.set(size, size * (effect.aspect ?? 1), 1);
       const hold = effect.hold ?? 0;
       const fade = Math.min(1, (1 - progress) / (1 - hold));
@@ -1368,6 +1400,7 @@ export class DogfightViewer {
     for (const damage of this.damage.values()) damage.dispose();
     this.damage.clear();
     this.damageTrail?.dispose();
+    this.craters.dispose();
     for (const sections of this.prepared.values()) sections.dispose();
     this.prepared.clear();
     for (const effect of this.effects) {
@@ -1408,6 +1441,8 @@ export class DogfightViewer {
     this.tracerGeometry.dispose();
     this.tracerMaterial.dispose();
     this.puffTexture.dispose();
+    this.cloudTexture.dispose();
+    this.cloudMaterial.dispose();
     this.sparkMaterial.dispose();
     this.smokeMaterial.dispose();
     this.flareMaterial.dispose();
