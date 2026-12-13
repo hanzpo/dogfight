@@ -89,10 +89,17 @@ export function useFlightView({
     return () => removeEventListener("keydown", onKey);
   }, [enabled, menu, onMenu, onMap, inputRef]);
 
+  // Changing Esc from pause to debrief must not release a stick held through a win.
   useEffect(() => {
     if (!enabled) return;
     const input = inputRef.current;
     input.setFlightActive(true);
+    return () => input.setFlightActive(false);
+  }, [enabled, inputRef]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const input = inputRef.current;
     let held = input.inspectionControls().start;
     let frame = 0;
     const orbit = () => {
@@ -115,7 +122,6 @@ export function useFlightView({
     return () => {
       cancelAnimationFrame(frame);
       viewerRef.current?.holdLook(false, 0, 0);
-      input.setFlightActive(false);
     };
   }, [enabled, viewerRef, inputRef, menu, onMenu, onMap]);
 

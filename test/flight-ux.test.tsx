@@ -18,6 +18,7 @@ import { LoadoutEditor } from "../src/ui/components/LoadoutEditor";
 import { FlightMenu, LandingLog } from "../src/ui/components/FlightMenu";
 import { FlightMap } from "../src/ui/components/FlightMap";
 import { FlightDisplay } from "../src/ui/components/FlightDisplay";
+import { EndFlight } from "../src/ui/components/FlightEnd";
 import { FlightTools } from "../src/ui/components/FlightTools";
 import { SortiePanel } from "../src/ui/components/SortiePanel";
 import { TouchControls } from "../src/ui/components/TouchControls";
@@ -326,6 +327,19 @@ describe("quiet cockpit",()=>{
 });
 
 describe("flight menus and bindings",()=>{
+  it("only gives touch pilots clickable end-of-flight controls",()=>{
+    for (const scheme of ["desktop", "gamepad"] as const) {
+      const html=render(<EndFlight scheme={scheme} onEnd={noop} next={noop}/>);
+      expect(html).not.toMatch(/<button|tabindex|role="button"/i);
+      expect(html).toContain(scheme === "desktop" ? "<kbd>Esc</kbd>" : "<kbd>Start</kbd>");
+      expect(html).toContain("<kbd>Enter</kbd> Next round");
+    }
+    const touch=render(<EndFlight scheme="touch" onEnd={noop} next={noop}/>);
+    expect(touch.match(/<button/g)).toHaveLength(2);
+    expect(touch).not.toContain("<kbd>");
+    expect(render(<EndFlight scheme="desktop" onEnd={noop}/>)).toContain("<kbd>Esc</kbd> End flight");
+  });
+
   it("provides checkpoint and restart actions only in free flight, with controls tucked away",()=>{
     for (const mode of ["free","sortie","airquake","training"] as const) {
       const state=mode==="free"?createFreeFlight("f16c"):mode==="sortie"?createSortie("f16c"):createNeutralMerge();

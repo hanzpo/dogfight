@@ -70,14 +70,12 @@ export function useFlightEnd(
 }
 
 export function EndFlight({scheme, onEnd, next}: { scheme: ControlScheme; onEnd: () => void; next?: () => void }) {
+  const action = (key: string, label: string, activate: () => void) => scheme === "touch"
+    ? <button type="button" className="end-flight" onClick={activate}>{label}</button>
+    : <span className="end-flight"><kbd>{key}</kbd> {label}</span>;
   return <div className="end-options">
-    <button type="button" className="end-flight" onClick={onEnd}>
-    {scheme !== "touch" && <kbd>{scheme === "gamepad" ? "Start" : "Esc"}</kbd>}
-    {next ? "Debrief" : "End flight"}
-    </button>
-    {next && <button type="button" className="end-flight" onClick={next}>
-      {scheme === "desktop" && <kbd>Enter</kbd>} Next round
-    </button>}
+    {action(scheme === "gamepad" ? "Start" : "Esc", next ? "Debrief" : "End flight", onEnd)}
+    {next && action("Enter", "Next round", next)}
   </div>;
 }
 

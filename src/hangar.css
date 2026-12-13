@@ -288,8 +288,13 @@
   display: flex;
   gap: 8px;
 }
-.end-options { bottom: max(28px,calc(12px + env(safe-area-inset-bottom))); }
-button.end-flight, .airframe-status {
+/* Keep the whole prompt strip, including its gaps, transparent to the stick. */
+.end-options {
+  bottom: max(28px,calc(12px + env(safe-area-inset-bottom)));
+  pointer-events: none;
+}
+button.end-flight { pointer-events: auto; }
+.end-flight, .airframe-status {
   background: rgb(10 17 26 / 85%);
   color: #f6f9ff;
   border: 1px solid #ffffff36;
@@ -299,13 +304,13 @@ button.end-flight, .airframe-status {
   gap: 10px;
   white-space: nowrap;
 }
-button.end-flight {
+.end-flight {
   padding: 10px clamp(7px,2vw,18px);
   font-size: 15px;
   min-height: 46px;
 }
 @media(max-width:420px) {
-  button.end-flight { font-size: 13px; gap: 5px; }
+  .end-flight { font-size: 13px; gap: 5px; }
 }
 button.end-flight:hover { background: #202d3d; }
 .end-flight kbd { font: inherit; font-size: 12px; padding: 2px 6px; border: 1px solid #ffffff55; border-radius: 4px; }

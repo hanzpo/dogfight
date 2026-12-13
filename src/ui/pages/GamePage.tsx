@@ -153,9 +153,8 @@ function FlightSession({ search }: {search: string}) {
   useEffect(() => {
     if (!finished) return;
     held.current = undefined;
-    inputRef.current.releaseControls();
     setPanel(undefined);
-  }, [finished, inputRef]);
+  }, [finished]);
 
   // In quick rounds a player can go straight from wreck inspection to the
   // next flight. Escape still reveals a debrief and never forces a restart.
@@ -163,7 +162,8 @@ function FlightSession({ search }: {search: string}) {
   useEffect(()=>{
     if (!quick || !end.watching) return;
     const next = (event:KeyboardEvent) => {
-      if (event.code !== "Enter" || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+      if (event.code !== "Enter" && event.code !== "NumpadEnter") return;
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
           event.target instanceof HTMLButtonElement) return;
       event.preventDefault();
       nextRound();

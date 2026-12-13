@@ -581,10 +581,11 @@ airframe can shed individual pieces that tumble, hit the ground and
 settle. Drag to orbit and scroll or pinch to zoom. On a keyboard use
 the arrows and **+** / **−**. A gamepad uses the right stick and triggers.
 
-Press **Esc**, press **Start** on a gamepad or tap **End flight** to open
-the result. You can stay with the aircraft as long as you like. Wins and
-rule-based endings still go straight to results. Saved replays include
-damage up to the final scored tick.
+Press **Esc** or **Start** on a gamepad to open the debrief. In Air Quake,
+press **Enter** to go straight to the next round. On touchscreens, tap the
+corresponding button in Touch mode. With mouse steering, the prompts are
+just reminders. You can fly through them and keep flying after a win until
+you choose to leave. Saved replays include damage up to the final scored tick.
 
 ## Touch controls
 
