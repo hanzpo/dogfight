@@ -255,7 +255,20 @@ type Numbers<T> = { readonly [K in keyof T]: Widen<T[K]> };
 
 export type GeometrySpec = Numbers<typeof GEOMETRY>;
 export type MassSpec = Numbers<typeof MASS>;
-export type EngineSpec = Numbers<typeof ENGINE>;
+export interface ThrustCurve {
+  readonly blendFromMach: number;
+  readonly fullFromMach: number;
+  /** Descending static pressure. Each altitude can cover a different Mach range. */
+  readonly levels: readonly {
+    pressurePa: number;
+    mach: readonly number[];
+    ratio: readonly number[];
+  }[];
+}
+export type EngineSpec = Numbers<typeof ENGINE> & {
+  readonly maximum?: ThrustCurve;
+  readonly military?: ThrustCurve;
+};
 type RateSample = readonly [
   alphaDeg:number, cxQ:number, cyP:number, cyR:number, czQ:number,
   clP:number, clR:number, cmQ:number, cnP:number, cnR:number,
@@ -311,7 +324,14 @@ export interface DynamicGround {
   readonly drag: readonly [base:number, slope:number];
   readonly pitch: readonly [retracted:number, extended:number];
 }
+export interface DragPolar {
+  /** Clean drag over Mach (columns) and squared lift coefficient (rows). */
+  readonly mach: readonly number[];
+  readonly clSquared: readonly number[];
+  readonly cd: readonly (readonly number[])[];
+}
 export type AeroSpec = Numbers<typeof AERO> & {
+  readonly dragPolar?: DragPolar;
   readonly dynamicGround?: DynamicGround;
   /** Optional point between zero incidence and peak lift. The change in
    * CL mirrors about clZero, with the same per-radian slope on both sides. */

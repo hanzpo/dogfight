@@ -1,6 +1,6 @@
-import { densityRatio } from "./atmosphere";
-import { ENGINE, type EngineSpec } from "./config";
-import { clamp, lerp } from "../math";
+import { atmosphere, SEA_LEVEL_DENSITY } from "./atmosphere";
+import { ENGINE, type EngineSpec, type ThrustCurve } from "./config";
+import { clamp, lerp, sample, smooth } from "../math";
 
 export interface EngineState {
   /** Normalized power with idle at 0, military at 1 and maximum at 2. */
@@ -22,19 +22,41 @@ export function throttleForPower(power: number, spec: EngineSpec = ENGINE): numb
   return p <= 1 ? p * spec.afterburnerThreshold : lerp(spec.afterburnerThreshold,1,p - 1);
 }
 
+/** Sample each altitude at the current Mach. Interpolate in static pressure.
+ * Above the last row thrust scales with pressure at a fixed Mach number. */
+function thrust(curve: ThrustCurve | undefined, pressurePa: number, mach: number, staticN: number, baselineN: number) {
+  if (!curve || mach <= curve.blendFromMach) return baselineN;
+  const { levels, fullFromMach, blendFromMach } = curve;
+  let i = 1;
+  while (i < levels.length-1 && pressurePa < levels[i]!.pressurePa) ++i;
+  const lower = levels[i-1]!, upper = levels[i]!;
+  const b = sample(mach,upper.mach,upper.ratio);
+  const ratio = pressurePa <= upper.pressurePa
+    ? b * pressurePa / upper.pressurePa
+    : lerp(b,sample(mach,lower.mach,lower.ratio),
+      (pressurePa-upper.pressurePa)/(lower.pressurePa-upper.pressurePa));
+  if (mach >= fullFromMach) return staticN * ratio;
+  return lerp(baselineN,staticN * ratio,smooth((mach-blendFromMach)/(fullFromMach-blendFromMach)));
+}
+
 /** The envelope, trim and running engine sample the same thrust curve.
  * TSFC is referenced to uninstalled thrust and includes the idle core. */
 export function engineOutput(power: number, altitudeM: number, mach: number, spec: EngineSpec = ENGINE) {
-  const sigma = densityRatio(altitudeM);
+  const air = atmosphere(altitudeM);
+  const sigma = air.densityKgM3 / SEA_LEVEL_DENSITY;
   const coreLapse = sigma ** .82 * (1 - .18 * mach + .16 * mach * mach);
   const burnerLapse = sigma ** .70 * (1 - .10 * mach + .34 * mach * mach);
-  const dry = spec.militaryThrustSlN * coreLapse * lerp(spec.idleFraction,1,clamp(power,0,1));
+  const baseDry = spec.militaryThrustSlN * coreLapse;
+  const baseFull = baseDry + (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * burnerLapse;
+  const full = thrust(spec.maximum,air.pressurePa,mach,spec.afterburnerThrustSlN,baseFull);
+  const military = Math.min(full, thrust(spec.military,air.pressurePa,mach,spec.militaryThrustSlN,baseDry));
+  const dry = military * lerp(spec.idleFraction,1,clamp(power,0,1));
   const fraction = clamp(power-1,0,1);
-  const boost = (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * burnerLapse;
+  const boost = full - military;
   // The full-power TSFC includes core fuel. Interpolate whole-engine flow
   // between the two ratings, keeping the same thrust schedule.
   const dryFlow = dry * spec.tsfcMilitary;
-  const fullFlow = (dry + boost) * spec.tsfcAfterburner;
+  const fullFlow = full * spec.tsfcAfterburner;
   return {
     thrustN: (dry + fraction * boost) * spec.installationEfficiency,
     fuelFlowKgS: lerp(dryFlow,fullFlow,fraction),

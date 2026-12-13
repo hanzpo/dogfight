@@ -14,6 +14,19 @@ export function lerp(from: number, to: number, fraction: number): number {
   return from + (to - from) * fraction;
 }
 
+/** Linear interpolation on an ascending axis, holding both end values. */
+export function sample(x: number, axis: readonly number[], values: readonly number[]) {
+  let i = 1;
+  while (i < axis.length - 1 && x > axis[i]!) i++;
+  const fraction = clamp((x - axis[i-1]!) / (axis[i]! - axis[i-1]!), 0, 1);
+  return lerp(values[i-1]!, values[i]!, fraction);
+}
+
+export function smooth(t: number) {
+  const x = clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+
 /** Find a zero of an increasing scalar residual, or the nearest bound
  * when no zero is bracketed. Callers check feasibility in physical units. */
 export function solveIncreasing(low: number, high: number, residual: (value:number) => number, steps = 44) {

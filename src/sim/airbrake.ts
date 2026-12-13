@@ -1,4 +1,4 @@
-import { clamp, lerp, moveToward, radians } from "../math";
+import { clamp, lerp, moveToward, radians, sample } from "../math";
 import type { AirframeId } from "./airframes";
 import { atmosphere } from "./atmosphere";
 import { AIRBRAKE_TICKS } from "./config";
@@ -49,13 +49,6 @@ const SQUARE = [
 ];
 const MACH = [.2,.5,.9,1.3];
 const ANGLE = [0,15,30,45,60,90];
-
-function sample(x: number, axis: readonly number[], values: readonly number[]) {
-  let i = 1;
-  while (i < axis.length - 1 && x > axis[i]!) i++;
-  const fraction = clamp((x - axis[i-1]!) / (axis[i]! - axis[i-1]!), 0, 1);
-  return lerp(values[i-1]!, values[i]!, fraction);
-}
 
 function plate(degrees: number, mach: number, square: boolean) {
   const rows = square ? SQUARE : NARROW;

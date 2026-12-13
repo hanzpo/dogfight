@@ -295,6 +295,43 @@ gives 12° on a normal approach and about 270 km/h at touchdown.
 The sources omit matching masses, and touchdown speed can differ from
 approach speed. These checks constrain the scale of the estimates.
 
+## High-speed flight
+
+The [engine](../../src/sim/engine.ts) blends the low-speed approximation
+into [thrust curves](../../src/sim/thrust-curves.ts). Each altitude row has
+its own Mach range. Between rows the simulation interpolates net thrust
+in ambient pressure. It holds the last Mach sample outside each row and
+scales thrust with pressure above the highest row. These extrapolations
+are estimates. A lookup boundary never limits velocity.
+
+[Drag polars](../../src/sim/mach-drag.ts) give the complete clean drag
+coefficient. The solver interpolates in Mach and squared lift coefficient,
+assumes symmetric drag for negative lift and extends the final slope at
+high loads. Gear and flap drag still add to the clean value. Induced drag
+alone gets the ground-effect correction.
+
+### F-15C
+
+[NASA TM-86042, fig. 2](https://ntrs.nasa.gov/api/citations/19860014116/downloads/19860014116.pdf#page=11)
+is a flight-derived F-15 polar used for a research aircraft. The game
+blends it in from Mach 0.6 to 0.85. The same report's
+[fig. 6](https://ntrs.nasa.gov/api/citations/19860014116/downloads/19860014116.pdf#page=15)
+gives estimated maximum thrust for an engine derivative at six altitudes.
+Each trace is normalized to the game's installed static thrust of roughly
+96 kN per engine. The C model and those research aircraft differ.
+The [F-15C comparison in TP-3414, fig. 23](https://stanford.edu/~cantwell/AA200_Course_Material/NASA_Tech_paper_3414_X29_performance_1994.pdf#page=51)
+shows higher drag at Mach 1.3. Its exact configuration is unspecified.
+The fuller lift-dependent surface from TM-86042 supplies the clean estimate.
+
+The [checks](../../test/high-speed.test.ts) compare net thrust with
+[Ray et al., fig. 11](https://ntrs.nasa.gov/api/citations/19860019465/downloads/19860019465.pdf#page=32)
+and compare the level-flight equilibrium at 40,000 ft with 15 seconds of
+integration. The [Dryden acceleration comparison](https://ntrs.nasa.gov/api/citations/19950026596/downloads/19950026596.pdf#page=4)
+is a separate sanity check. The reported baseline is about 174 seconds.
+Game results vary with fuel mass. The plotted net propulsive force includes
+[installation and trim drag](https://ntrs.nasa.gov/api/citations/19940006733/downloads/19940006733.pdf#page=8),
+so it cannot directly validate the thrust column.
+
 ## J-10A flight estimates
 
 The [clean J-10A](../../src/sim/j10-flight.ts) uses the same integration,

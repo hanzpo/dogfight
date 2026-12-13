@@ -104,14 +104,31 @@ export function combatMass(flight: FlightSpec = F16_FLIGHT): number {
   return flight.mass.emptyKg + flight.mass.internalFuelKg * flight.mass.startFuelFraction;
 }
 
+/** Upper level-flight equilibrium at the reference fuel load. The transonic
+ * drag rise can split the feasible speeds, so search from the fast side. */
 export function maximumLevelSpeed(altitudeM: number, flight: FlightSpec = F16_FLIGHT): number {
   const air = atmosphere(altitudeM);
   const mass = combatMass(flight);
-  let fastest = 0;
-  for (let speed = 100; speed <= 2.3 * air.speedOfSoundMps; speed += 1) {
-    if (specificExcessPower(altitudeM, speed, 1, mass, true, flight) > 0) fastest = speed;
+  const { aero,engine } = flight;
+  const excess = (speed: number) => specificExcessPower(altitudeM,speed,1,mass,true,flight);
+  let lastMach = Math.max(aero.waveDragPeakMach,aero.dragPolar?.mach.at(-1) ?? 0);
+  for (const row of engine.maximum?.levels ?? []) lastMach = Math.max(lastMach,row.mach.at(-1)!);
+  // Continue beyond the data until drag wins. A generic extrapolation can
+  // lack a finite crossing in very thin air. Never report the search endpoint.
+  let high = lastMach * air.speedOfSoundMps;
+  while (true) {
+    const margin = excess(high);
+    if (!Number.isFinite(margin)) return Infinity;
+    if (margin < 0) break;
+    high *= 2;
   }
-  return fastest;
+  const step = Math.max(1,high/2_000);
+  for (let low = high-step; low > 0; low -= step) {
+    if (excess(low) < 0) continue;
+    if (availableLoadFactor(altitudeM,low,mass,flight) < 1) continue;
+    return solveIncreasing(low,low+step,v => -excess(v),30);
+  }
+  return 0;
 }
 
 export function stallSpeed(altitudeM: number, massKg: number, flight: FlightSpec = F16_FLIGHT): number {

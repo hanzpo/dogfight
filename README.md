@@ -169,6 +169,8 @@ All nine share the same flight solver. The [aircraft roster](src/sim/airframes.t
 specifies geometry, mass, thrust, aerodynamic coefficients, control response,
 cockpit position and nozzle placement for each jet.
 The aerodynamics use approximate curves with per-aircraft parameters.
+[High-speed flight](tools/verify/README.md#high-speed-flight) uses the same
+force balance for the performance calculations, air starts and live flight.
 The wind-axis rotation follows the [force directions described by NASA](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/forces-in-a-climb/).
 The lift curve is continuous through the zero-angle intercept and stall.
 A bounded separated-flow model extends it through reverse flow. The

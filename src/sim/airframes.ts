@@ -11,6 +11,8 @@ import {
   type GunSpec,
   type MissileSpec,
 } from "./config";
+import { EAGLE_DRAG } from "./mach-drag";
+import { EAGLE_MAX } from "./thrust-curves";
 import { J10_FLIGHT } from "./j10-flight";
 import { massProperties } from "./mass-properties";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
@@ -553,7 +555,7 @@ const F15C: Airframe = {
       [1, 4.42, 3.23, 6.82],
     ],
   }),
-  engine: engine(125_000, 202_000, 2.1e-5, 5.5e-5),
+  engine: { ...engine(125_000, 202_000, 2.1e-5, 5.5e-5), maximum: EAGLE_MAX },
   aero: aero({
     rateTable:F15_LOW_SPEED_RATES,
     // NASA F-15 flight tests, equations 10–13. The model CG is about
@@ -568,7 +570,8 @@ const F15C: Airframe = {
       travelRad:radians(30), strokeS:2, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(250),
       clZero:.24, clAlpha:4.2, profileCd:.0024,
     },
-    clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28), cd0: 0.0185,
+    clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28),
+    cd0: .0196, dragPolar: EAGLE_DRAG,
     inducedK: inducedK(13.05, 56.5, 0.64), alphaDepartureRad: radians(34),
   }),
   // NASA TM-72861 table I and the control system description. Slew rates are estimates

@@ -1,6 +1,6 @@
 {
   "name": "dogfight",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "bench": "tsx --env-file-if-exists=.env server/cli.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "test:sim": "vitest run test/rigid-body.test.ts test/aerodynamics.test.ts test/propulsion-trim.test.ts test/control-laws.test.ts test/flight-envelope.test.ts test/course-contact.test.ts",
+    "test:sim": "vitest run test/rigid-body.test.ts test/aerodynamics.test.ts test/propulsion-trim.test.ts test/high-speed.test.ts test/control-laws.test.ts test/flight-envelope.test.ts test/course-contact.test.ts",
     "verify:audio": "tsx tools/verify/audio.mjs",
     "verify:taxi": "tsx tools/verify/taxi.ts",
     "verify:flight": "tsx tools/verify/flight.ts",

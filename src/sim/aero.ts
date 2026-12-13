@@ -1,4 +1,4 @@
-import { clamp, degrees, lerp, solveIncreasing } from "../math";
+import { clamp, degrees, lerp, sample, smooth, solveIncreasing } from "../math";
 import { AERO, GEOMETRY, type AeroSpec } from "./config";
 
 export interface AeroCoefficients {
@@ -7,11 +7,6 @@ export interface AeroCoefficients {
   cy: number;
   groundCm: number;
   stalled: boolean;
-}
-
-function smooth(t: number) {
-  const x = clamp(t, 0, 1);
-  return x * x * (3 - 2 * x);
 }
 
 /** The selector sets the maximum requested travel. At higher speeds either
@@ -163,7 +158,24 @@ function groundProximity(heightAboveGroundM: number, spanM: number) {
 }
 
 function dragFromLiftCoefficient(cl: number, mach: number, aero: AeroSpec = AERO, groundFactor = 1): number {
-  return aero.cd0 + waveDrag(mach, aero) + inducedFactor(mach, aero) * cl * cl * groundFactor;
+  const table = aero.dragPolar;
+  const cl2 = cl * cl;
+  if (!table || mach <= table.mach[0]!) {
+    return aero.cd0 + waveDrag(mach,aero) + inducedFactor(mach,aero) * cl2 * groundFactor;
+  }
+  const { mach:axis, clSquared, cd } = table;
+  // Interpolate in CL² so a parabolic polar stays parabolic. Extend the
+  // final slope for higher loads and reflect the data for negative lift.
+  let i = 1;
+  while (i < clSquared.length - 1 && cl2 > clSquared[i]!) ++i;
+  const t = (cl2-clSquared[i-1]!) / (clSquared[i]!-clSquared[i-1]!);
+  const zero = sample(mach,axis,cd[0]!);
+  const lower = i === 1 ? zero : sample(mach,axis,cd[i-1]!);
+  const total = lerp(lower,sample(mach,axis,cd[i]!),t);
+  // Gear and flap drag remain in cd0. Ground effect acts on induced drag.
+  const delta = zero - cd[0]![0]! + (total-zero) * groundFactor;
+  const w = smooth((mach-axis[0]!) / (axis[1]!-axis[0]!));
+  return aero.cd0 + lerp(aero.inducedK*cl2*groundFactor,delta,w);
 }
 
 export function coefficients(
