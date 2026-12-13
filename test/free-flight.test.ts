@@ -19,6 +19,8 @@ import { loadoutLabels } from "../src/ui/loadoutSummary";
 import { missionCue } from "../src/ui/cueLayout";
 import { SORTIE_HZ } from "../src/sim/runway";
 
+const armed = <T extends { sortie: { stores: { safe?: boolean } } }>(state: T) => { state.sortie.stores.safe = false; return state; };
+
 const idle = {pitch:0,roll:0,yaw:0,throttle:0,fire:false};
 const released = {gear:false,brake:false};
 const layout: Placement[] = [
@@ -41,7 +43,8 @@ describe("free flight", () => {
     const jet=state.aircraft[0]!;
     expect(jet).toEqual(createSortie(id,mission).aircraft[0]);
     expect(jet.engine.fuelKg).toBeCloseTo(.7*airframe(id).mass.internalFuelKg,9);
-    expect(state.sortie.stores).toEqual(equip(id,mission));
+    expect(state.sortie.stores).toEqual({...equip(id,mission),safe:true});
+    expect(createFreeFlight(id,[],match.mission,"airborne").sortie.stores.safe).toBeFalsy();
     expect(state.sortie).toMatchObject({focus:-1,vehicles:[],phase:"departure",gearDown:true});
     state.tick=2*3600*SORTIE_HZ;
     for (let i=0;i<120;i++) stepSortie(state,idle,{gear:false,brake:true});
@@ -175,7 +178,7 @@ describe("practice objects", () => {
   });
 
   it("counts passage on the crossing tick independently of a trigger tap", () => {
-    const state=createFreeFlight("f15c",[layout[2]!]);
+    const state=armed(createFreeFlight("f15c",[layout[2]!]));
     const jet=state.aircraft[0]!;
     const s=state.sortie;
     const ring=placedObjects(s)[0]!;

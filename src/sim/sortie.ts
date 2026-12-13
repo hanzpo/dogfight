@@ -157,6 +157,7 @@ export function createFreeFlight(
   for (const point of opponents) addOpponent(state, opponentSpec(point));
   state.sortie.freeFlight = {home:start === "final", hits:0, rings:0};
   placeStart(state, start, home);
+  if (start === "ramp" || start === "runway") selectStore(state.sortie.stores, "safe");
   refreshObjectives(state.sortie, state.aircraft[0]!);
   return state;
 }

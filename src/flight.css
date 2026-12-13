@@ -176,23 +176,13 @@
 .scenario-panel p { margin: 5px 0 0; color: var(--text-muted); }
 .scenario-panel .mission-legs { margin-top: 8px; }
 .scenario-offer {
-  position: fixed; z-index: 5; left: 50%; bottom: max(24px, env(safe-area-inset-bottom));
-  transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
-  min-height: 48px; padding: 6px 8px 6px 12px; border: 0; border-radius: 8px;
-  background: rgb(14 18 22 / 78%); color: white; font-size: 14px; text-transform: none; letter-spacing: normal;
+  position: fixed; z-index: 4; top: 62px; left: 12px; display: grid; gap: 2px; text-align: left;
+  padding: 7px 10px 8px; border: 0; border-radius: 8px; background: rgb(14 18 22 / 42%);
+  color: white; font-size: 13px; text-transform: none; letter-spacing: normal;
 }
-.scenario-offer > svg { font-size: 18px; color: #ffce84; flex: none; }
-.scenario-offer span { display: grid; text-align: left; }
-.scenario-offer small { color: var(--text-muted); font-size: 12px; }
-.scenario-offer kbd, .scenario-offer b {
-  margin-left: 4px; padding: 5px 7px; border-radius: 5px; background: var(--surface-raised);
-  font: 500 12px/1 var(--mono); color: white;
-}
-.scenario-offer b { font: 600 13px/1 system-ui, sans-serif; background: var(--accent); color: var(--accent-ink); padding: 8px 10px; }
-.scenario-offer kbd.pad-button {
-  display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: 50%;
-  font: 600 13px/1 system-ui, sans-serif;
-}
+.scenario-offer strong { font-weight: 600; }
+.scenario-offer small { color: rgb(255 255 255 / 72%); font-size: 12px; }
+.scenario-offer kbd { font: inherit; color: white; }
 .scenario-result {
   position: fixed; z-index: 5; top: 16%; left: 50%; transform: translateX(-50%);
   display: flex; gap: 12px; align-items: flex-start; width: max-content; max-width: min(380px, calc(100vw - 24px));
@@ -234,6 +224,6 @@
   .game:has(.touch-flight) .scenario-panel p { margin-top: 2px; }
   .game:has(.touch-flight) .scenario-panel .mission-legs { margin-top: 5px; }
 }
-.game:has(.touch-flight) .scenario-offer { top: calc(22% + 92px); bottom: auto; }
+.game:has(.touch-flight) .scenario-offer { top: calc(max(8px, env(safe-area-inset-top)) + 58px); left: auto; right: max(8px, env(safe-area-inset-right)); }
 .game:has(.touch-flight) .scenario-result { top: 22%; }
 .scenario-panel .mission-count, .scenario-offer strong { white-space: nowrap; }

@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
-import { Check, Flag, X } from "@phosphor-icons/react";
+import { Check, X } from "@phosphor-icons/react";
 import type { Sortie } from "../../sim/sortie";
 import type { ControlScheme, PilotInput } from "../input/pilot-input";
 import type { AircraftState } from "../../sim/types";
@@ -66,9 +66,8 @@ export function ScenarioOffer({sortie, scheme, input, accept}: {
   }, [pad, input]);
   if (!scenario) return null;
   return <FlightPrompt className="scenario-offer" touch={scheme === "touch"} enter action={() => accept(scenario.id, ring)}>
-    <Flag weight="fill" aria-hidden/>
-    <span><strong>{scenario.name}</strong><small>{scenario.kind}</small></span>
-    {scheme === "desktop" ? <kbd>Enter</kbd> : scheme === "gamepad" ? <kbd className="pad-button" aria-label="A button">A</kbd> : <b>Start</b>}
+    <strong>{scenario.name}</strong>
+    <small>{scheme === "desktop" ? <kbd>Enter</kbd> : scheme === "gamepad" ? <kbd aria-label="A button">A</kbd> : "Tap"} to start</small>
   </FlightPrompt>;
 }
 

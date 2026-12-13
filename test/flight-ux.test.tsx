@@ -30,6 +30,8 @@ import { DEFAULT_SETTINGS, PilotInput } from "../src/ui/input/pilot-input";
 import { DEFAULT_KEYS, readBindings, rebind } from "../src/ui/input/bindings";
 import { MODES, readSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../src/ui/setup";
 
+const armed = <T extends { sortie: { stores: { safe?: boolean } } }>(state: T) => { state.sortie.stores.safe = false; return state; };
+
 const noop = () => {};
 const viewer = {current:undefined};
 const ring = {id:1,kind:"Ring",height:600,x:BASE.x,z:BASE.z-4500} as const;
@@ -271,7 +273,7 @@ describe("quiet cockpit",()=>{
     const input=new PilotInput(DEFAULT_SETTINGS);
     input.scheme="touch";
     for (const points of [[],[ring],[balloon],[ring,balloon]]) {
-      const f=createFreeFlight("su27s",points);
+      const f=armed(createFreeFlight("su27s",points));
       const controls=()=>render(<TouchControls input={input} extra={false} view="chase" setView={noop}
         sortie gearDown canCycle selected={selectionLabel(f.sortie.stores)}/>);
       const markup=controls();

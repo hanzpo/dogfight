@@ -6,6 +6,8 @@ import { DogfightSimulation } from "../src/sim/simulation";
 import { createFreeFlight, createSortie, stepSortie, type SortieState } from "../src/sim/sortie";
 import { snapshotFromMatch } from "../src/viewer";
 
+const armed = <T extends { sortie: { stores: { safe?: boolean } } }>(state: T) => { state.sortie.stores.safe = false; return state; };
+
 const released = {gear:false,brake:false};
 const controls = (fire:boolean) => ({pitch:0,roll:0,yaw:0,throttle:0,fire});
 function step(state: SortieState, ticks: number, fire = false) {
@@ -15,7 +17,7 @@ function step(state: SortieState, ticks: number, fire = false) {
 it.each(COMBAT_AIRFRAME_IDS)("%s accepts a one-tick tap and a held trigger with no selection", id => {
   const duel = new DogfightSimulation({...neutralMerge,airframes:{"blue-1":id}});
   const modes = [
-    createFreeFlight(id),
+    armed(createFreeFlight(id)),
     createFreeFlight(id,[],undefined,"airborne"),
     createSortie(id),
   ];
@@ -80,7 +82,7 @@ it("a highlighted marker is never scored for a miss and impacts appear at the pr
 });
 
 it("releases the last round once and never fires an empty inventory", () => {
-  const state=createFreeFlight("f15c");
+  const state=armed(createFreeFlight("f15c"));
   const jet=state.aircraft[0]!;
   jet.ammo=1;
   step(state,120,true);

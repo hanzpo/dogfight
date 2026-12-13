@@ -145,6 +145,7 @@ export function loadScenario(state: SortieState, scenario: Scenario, layout: rea
     state.aircraft.push(aircraft);
     s.opponents.push(opponent);
   }
+  s.stores.safe = false;
   s.sides = { ...scenario.sides };
   s.side = scenario.side;
   s.offer = undefined;
