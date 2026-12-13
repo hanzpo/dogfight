@@ -11,6 +11,8 @@ export interface ViewerStation {
   count: number;
   /** Per slot on the rack: still there. */
   loaded: boolean[];
+  /** Jettisoned: its stores fall away rather than vanish. */
+  dropped?: boolean;
 }
 
 /** Rocket pods stay on the jet when empty; everything else leaves its slot. */
@@ -22,6 +24,7 @@ export function viewerStations(inventory: ReadonlyArray<{ station: string; store
     count: entry.count,
     loaded: Array.from({ length: entry.count }, (_, i) =>
       !entry.jettisoned && (STORES[entry.store].kind === "rockets" || i >= entry.count - entry.remaining)),
+    ...(entry.jettisoned ? { dropped: true } : {}),
   }));
 }
 
@@ -154,7 +157,11 @@ export function mountStations(mesh: THREE.Object3D, frame: Airframe, models: Sto
     return parts;
   };
 
-  return (stations: readonly ViewerStation[] | undefined, separated?: { has(side: "left" | "right"): boolean }) => {
+  return (
+    stations: readonly ViewerStation[] | undefined,
+    separated?: { has(side: "left" | "right"): boolean },
+    onDrop?: (store: THREE.Object3D) => void,
+  ) => {
     const next = stations?.map((entry) => `${entry.station}:${entry.store}:${entry.count}`).join(",") ?? "";
     if (next !== key) {
       for (const part of hung ?? []) mesh.remove(part.group);
@@ -162,13 +169,16 @@ export function mountStations(mesh: THREE.Object3D, frame: Airframe, models: Sto
       key = next;
     }
     if (!stations?.length) return false;
+    const built = !hung;
     hung ??= build(stations);
     if (!hung) return true;
     for (const part of hung) {
       const entry = stations.find((station) => station.station === part.station);
       part.group.visible = part.side === "centre" || !separated?.has(part.side);
       part.stores.forEach((store, index) => {
-        store.visible = entry?.loaded[index] ?? false;
+        const loaded = entry?.loaded[index] ?? false;
+        if (!built && store.visible && !loaded && entry?.dropped && part.group.visible) onDrop?.(store);
+        store.visible = loaded;
       });
     }
     return true;

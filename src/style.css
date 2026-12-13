@@ -316,10 +316,11 @@ button.recording:hover { border-color: var(--line-strong); color: var(--text); b
 .weapon-cues .ccip-dot { fill: var(--hud); stroke: none; }
 .weapon-cues .fall-line, .weapon-cues .steering-line { stroke-width: 1.1; }
 .weapon-cues .release-cue { stroke-width: 2.2; }
-.flight-display .weapon-cues .lock-range { font-size: 11px; fill: var(--hud); }
 .flight-display[data-view="outside"] > :not(defs, .hud-summary, .warning-group, .control-indicator),
 .flight-display:not([data-view="outside"]) .hud-summary { display: none; }
 .flight-display[data-view="outside"] .warning-group text { text-anchor: start; }
+.flight-display .summary-plate { fill: rgb(10 17 26 / 55%); stroke: none; }
+.flight-display .hud-summary text:not(.hud-caution) { fill: #3ddc6a; }
 
 .reticle { stroke: var(--hud); stroke-width: 1.1; fill: none; }
 
@@ -672,7 +673,7 @@ kbd {
 }
 
 .results .dialog-title { font-size: 40px; }
-.results-matchup { margin: 18px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); }
+.results-matchup { margin: 18px 0 0; font-size: 14px; font-weight: 500; color: var(--text-faint); }
 
 .results-won .dialog-title { color: var(--good); }
 .results-lost .dialog-title { color: var(--danger); }
@@ -703,10 +704,9 @@ kbd {
   position: fixed; z-index: 4; top: 16px; left: 16px;
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
   background: #141618a6; border: 1px solid var(--line); border-radius: var(--radius);
-  font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  font-size: 14px; font-weight: 600;
   backdrop-filter: blur(10px);
 }
-.replay-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); animation: pulse 1.2s ease-in-out infinite; }
 
 .replay-bar {
   position: fixed; z-index: 4; left: 50%; bottom: 20px; transform: translateX(-50%);

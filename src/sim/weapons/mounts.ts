@@ -30,14 +30,20 @@ export function mountStack(airframe: AirframeId, station: string, storeId: Store
   const top = hardpointPosition(airframe, station);
   const foot = fit.pylon ? add(top, PYLONS[fit.pylon].bottom) : top;
   const slots = fit.launcher ? [LAUNCHERS[fit.launcher].slot] : fit.rack ? RACKS[fit.rack].slots.slice(0, count) : [{ at: [0, 0, 0] as BodyPoint, rollDeg: 0 }];
-  if (!hardpoint(airframe, station)?.outboard) return { carriage: fit, top, foot, slots, rollDeg: 0 };
-  const rollDeg = top[0] < 0 ? -90 : 90;
-  const side = Math.sign(rollDeg);
+  const point = hardpoint(airframe, station);
+  const turn = point?.outboard ? 90 : point?.cantDeg ?? 0;
+  if (!turn) return { carriage: fit, top, foot, slots, rollDeg: 0 };
+  const rollDeg = top[0] < 0 ? -turn : turn;
+  const angle = (rollDeg * Math.PI) / 180;
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
   // The measured point is under the tip. The rail moves up to the wing's own level.
-  const level: BodyPoint = [foot[0], foot[1] + TIP_RISE_M, foot[2]];
+  const at: BodyPoint = point?.outboard ? [foot[0], foot[1] + TIP_RISE_M, foot[2]] : foot;
   return {
-    carriage: fit, top: level, foot: level, rollDeg,
-    slots: slots.map((slot) => ({ at: [-slot.at[1] * side, slot.at[0] * side, slot.at[2]] as BodyPoint, rollDeg: slot.rollDeg + rollDeg })),
+    carriage: fit, top: point?.outboard ? at : top, foot: at, rollDeg,
+    slots: slots.map((slot) => ({
+      at: [slot.at[0] * cos - slot.at[1] * sin, slot.at[0] * sin + slot.at[1] * cos, slot.at[2]] as BodyPoint,
+      rollDeg: slot.rollDeg + rollDeg,
+    })),
   };
 }
 

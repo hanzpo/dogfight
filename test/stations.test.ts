@@ -4,6 +4,7 @@ import { AIRFRAME_IDS } from "../src/sim/airframes";
 import { STORES, type StoreId } from "../src/sim/weapons/catalog";
 import { carriage, hardpointPosition, hardpoints } from "../src/sim/weapons/hardpoints";
 import { PRESETS, presets, validLoad } from "../src/sim/weapons/loadouts";
+import { mountStack, placeStore } from "../src/sim/weapons/mounts";
 
 const manifest = JSON.parse(readFileSync("public/stores/manifest.json", "utf8")) as { stores: Record<string, unknown> };
 const modelled = (id: StoreId) => id in manifest.stores && existsSync(`public/stores/${id}.glb`);
@@ -24,6 +25,24 @@ describe("stations", () => {
           if (part) expect(existsSync(`public/stores/mounts/${part}.glb`), part).toBe(true);
         }
       }
+    }
+  });
+
+  it.each([
+    ["f15c", ["l3", "r7", "l4", "r6"]],
+    ["fa18c", ["l4", "r6"]],
+  ] as const)("%s cants its fuselage launchers 45° outboard, so the Sparrow's fins straddle the corner", (id, stations) => {
+    for (const station of stations) {
+      const stack = mountStack(id, station, "aim7m", 1);
+      const side = Math.sign(stack.top[0]);
+      expect(stack.rollDeg, station).toBe(45 * side);
+      const { centre, rollDeg } = placeStore(stack, "aim7m", 0);
+      expect(rollDeg, station).toBe(45 * side);
+      const out = (centre[0] - stack.top[0]) * side;
+      const down = stack.top[1] - centre[1];
+      expect(out, station).toBeGreaterThan(0.15);
+      expect(out, station).toBeCloseTo(down, 6);
+      expect(centre[2], station).toBeCloseTo(stack.top[2], 6);
     }
   });
 

@@ -324,4 +324,12 @@ button.end-flight:hover { background: #202d3d; }
   .game:has(.touch-flight):has(.sortie) .airframe-status {
     top: calc(max(8px, env(safe-area-inset-top)) + 68px);
   }
+  .game:has(.touch-flight):has(.scenario-panel) .airframe-status {
+    top: calc(max(8px, env(safe-area-inset-top)) + 124px);
+  }
+}
+@media (orientation: landscape) {
+  .game:has(.touch-flight):has(.scenario-panel) .airframe-status {
+    top: auto; bottom: max(10px, env(safe-area-inset-bottom));
+  }
 }

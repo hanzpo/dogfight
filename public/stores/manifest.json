@@ -878,7 +878,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 1030,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -886,7 +886,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17808
+      "bytes": 20432
     },
     "tank370": {
       "name": "370 gal tank",
@@ -912,7 +912,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 1030,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -920,7 +920,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17792
+      "bytes": 20416
     },
     "tank330": {
       "name": "330 gal tank",
@@ -946,7 +946,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 1100,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -954,7 +954,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17804
+      "bytes": 24828
     },
     "tank610": {
       "name": "610 gal tank",
@@ -980,7 +980,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 1030,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -988,7 +988,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17800
+      "bytes": 20424
     },
     "tank275": {
       "name": "275 gal tank",
@@ -1014,7 +1014,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 838,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -1022,7 +1022,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17804
+      "bytes": 17356
     },
     "ptb1150": {
       "name": "PTB-1150",
@@ -1048,7 +1048,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 838,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -1056,7 +1056,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17808
+      "bytes": 17880
     },
     "rpl522": {
       "name": "RPL-522",
@@ -1082,7 +1082,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 884,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -1090,7 +1090,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17804
+      "bytes": 18572
     },
     "tank1100": {
       "name": "1,100 L tank",
@@ -1116,7 +1116,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 1030,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -1124,7 +1124,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17808
+      "bytes": 20432
     },
     "tank1600": {
       "name": "1,600 L tank",
@@ -1150,7 +1150,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 884,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -1158,7 +1158,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17804
+      "bytes": 18572
     },
     "tank800": {
       "name": "800 L tank",
@@ -1184,7 +1184,7 @@
         -0.381
       ],
       "lugSpacingM": 0.762,
-      "triangles": 836,
+      "triangles": 884,
       "check": {
         "components": 1,
         "nonmanifold_edges": 0,
@@ -1192,7 +1192,7 @@
         "degenerate_faces": 0,
         "inward_faces": 0
       },
-      "bytes": 17804
+      "bytes": 18572
     }
   }
 }

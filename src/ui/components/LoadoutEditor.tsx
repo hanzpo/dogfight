@@ -99,7 +99,8 @@ function StationPicker({aircraft, load, change}: {
   load: StationLoads;
   change: (next: StationLoads) => void;
 }) {
-  const stations = [...hardpoints(aircraft)].sort((a, b) => hardpointPosition(aircraft, a.id)[0] - hardpointPosition(aircraft, b.id)[0]);
+  const stations = [...hardpoints(aircraft)].sort((a, b) =>
+    hardpointPosition(aircraft, a.id)[0] - hardpointPosition(aircraft, b.id)[0] || a.label.localeCompare(b.label, undefined, { numeric: true }));
   const [picked, setPicked] = useState(stations[0]!.id);
   const [paired, setPaired] = useState(true);
   const station = hardpoint(aircraft, picked) ?? stations[0]!;

@@ -29,14 +29,14 @@
 .loadout-editor .dialog-actions button { min-height: 46px; font-size: 15px; padding-inline: 14px; }
 .preset-setting { margin: 0 0 14px; gap: 12px; }
 .preset-setting select { flex: 1; min-height: 44px; font-size: 15px; background-color: var(--surface-raised); }
-.station-row { display: flex; gap: 4px; }
+.station-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); gap: 4px; }
 .station-row button {
-  flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px 2px;
+  min-width: 0; min-height: 62px; padding: 6px 2px;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
   background: transparent; border: 1px solid var(--line); border-radius: 8px; color: var(--text-muted);
 }
 .station-row button b { font-size: 13px; font-weight: 600; }
-.station-row button span { font-size: 11px; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.station-row button span { font-size: 11px; line-height: 1.2; max-width: 100%; overflow-wrap: normal; text-align: center; }
 .station-row button.loaded { color: var(--text); background: var(--surface-raised); }
 .station-row button[aria-checked="true"] { border-color: white; color: white; }
 .station-stores { margin-top: 8px; max-height: 236px; overflow-y: auto; }
@@ -176,7 +176,7 @@
 .scenario-panel p { margin: 5px 0 0; color: var(--text-muted); }
 .scenario-panel .mission-legs { margin-top: 8px; }
 .scenario-offer {
-  position: fixed; z-index: 5; left: 50%; bottom: calc(var(--controls-bottom) + var(--controls-height) + 18px);
+  position: fixed; z-index: 5; left: 50%; bottom: max(24px, env(safe-area-inset-bottom));
   transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
   min-height: 48px; padding: 6px 8px 6px 12px; border: 0; border-radius: 8px;
   background: rgb(14 18 22 / 78%); color: white; font-size: 14px; text-transform: none; letter-spacing: normal;
@@ -196,7 +196,7 @@
 .scenario-result {
   position: fixed; z-index: 5; top: 16%; left: 50%; transform: translateX(-50%);
   display: flex; gap: 12px; align-items: flex-start; width: max-content; max-width: min(380px, calc(100vw - 24px));
-  padding: 12px 16px 12px 12px; border-radius: 8px; background: rgb(14 18 22 / 82%); color: white; pointer-events: none;
+  padding: 12px 16px 12px 12px; border-radius: 8px; background: rgb(14 18 22 / 92%); color: white; pointer-events: none;
 }
 .scenario-result strong { font-size: 15px; font-weight: 600; }
 .scenario-result p { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; }
@@ -225,8 +225,15 @@
 .scenario-list .dialog-actions { margin-top: 12px; }
 .game:has(.touch-flight) .scenario-panel {
   top: calc(max(8px, env(safe-area-inset-top)) + 58px); left: auto; right: max(8px, env(safe-area-inset-right));
-  width: min(200px, 48vw); padding: 8px 10px 9px;
+  width: min(300px, calc(100vw - 100px)); padding: 8px 10px 9px;
 }
-.game:has(.touch-flight) .scenario-offer { top: 30%; bottom: auto; }
+@media (orientation: landscape) {
+  .game:has(.touch-flight) .scenario-panel {
+    top: max(4px, env(safe-area-inset-top)); right: auto; left: 50%; transform: translateX(-50%); width: 236px; padding: 6px 10px 7px;
+  }
+  .game:has(.touch-flight) .scenario-panel p { margin-top: 2px; }
+  .game:has(.touch-flight) .scenario-panel .mission-legs { margin-top: 5px; }
+}
+.game:has(.touch-flight) .scenario-offer { top: calc(22% + 92px); bottom: auto; }
 .game:has(.touch-flight) .scenario-result { top: 22%; }
 .scenario-panel .mission-count, .scenario-offer strong { white-space: nowrap; }

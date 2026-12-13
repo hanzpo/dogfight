@@ -265,9 +265,13 @@ def assemble(aircraft, load, stores, used, points, pylons, launchers, racks):
             part = fit["rack"]
         else:
             slots, part = [([0, 0, 0], 0.0)], None
+        turn = info["cant"] if top[0] > 0 else -info["cant"]
+        if turn:
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            slots = [([at[0] * c - at[1] * s, at[0] * s + at[1] * c, at[2]], roll + turn) for at, roll in slots]
         if part:
             roots = import_glb(OUT / f"{part}.glb")
-            place([o for o in roots if o.parent is None], foot)
+            place([o for o in roots if o.parent is None], foot, turn)
             tint(roots, COLOURS["rack" if fit.get("rack") else "launcher"])
             groups[f"{station} {part}"] = roots
         hang = stores[store]["diameter"] / 2 + LUG

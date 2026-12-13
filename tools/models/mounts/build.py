@@ -50,6 +50,13 @@ def measure():
                 if spec[0] == "wing":
                     point, chord = stations.wing_point(tree, side * spec[1], spec[2], p.width / 2, p.top_chord / 2 + p.top_shift)
                     entry["chord"] = [round(c, 3) for c in chord]
+                elif spec[0] == "corner":
+                    store = spec[3]
+                    diameter, span = stations.store_size(store)
+                    launcher = parts.EJECTORS[used[aircraft][station]["launchers"][store]]
+                    standoff = launcher.height + 0.02 + diameter / 2 + 0.02
+                    point, out = stations.corner_point(tree, side * spec[1], spec[2], standoff, span / 2, 1.8)
+                    entry["out"] = round(out, 3)
                 elif spec[0] == "wingz":
                     point = stations.foot(tree, side * spec[1], spec[2])
                     entry["chord"] = [round(c, 3) for c in stations.wing_chord(tree, side * spec[1])]
