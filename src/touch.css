@@ -158,6 +158,23 @@
   .touch-flight button.touch-power { width: 44px; }
 }
 
+/* On phones there may be no gap between the two thumbs after a win.
+   Put the round actions opposite the menu while the pilot can still fly. */
+@media (max-width: 560px) {
+  .game:has(.touch-flight) .end-options {
+    inset: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) auto auto;
+    transform: none;
+  }
+  .game:has(.touch-flight) .end-options ~ .airframe-status {
+    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
+    left: auto;
+    right: max(10px, env(safe-area-inset-right));
+    transform: none;
+    max-width: 45vw;
+    white-space: normal;
+  }
+}
+
 /* Keep Map clear of the uppermost action on short, mirrored layouts. */
 @media (orientation: landscape) and (max-height: 350px) {
   #app:has(.touch-flight[data-stick=right]) .quick-map { width: 44px; gap: 0; font-size: 0; }
