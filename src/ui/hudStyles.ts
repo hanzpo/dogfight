@@ -19,6 +19,13 @@ export interface HudStyle {
 const circle = "M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0";
 const diamond = "M0 -13 13 0 0 13 -13 0Z";
 export const HUD_STYLES: Record<AirframeId, HudStyle> = {
+  j10a: {
+    metric: true, readout: "number", highHeading: true, lift: .42,
+    ladder: { angle: .14, gap: .35, step: 5, hook: 5 },
+    marker: circle + " M-19 0H-6M6 0H19M0 -6V-15",
+    arrow: "M-11 -7 0 0 -11 7ZM-15 0H-9", badge: "",
+    cueFrame: "", ring: "none", corners: "none", radius: 0,
+  },
   f16c: {
     metric: false, readout: "tape", highHeading: false, lift: 0,
     ladder: { angle: .13, gap: .34, step: 5, hook: 6 },

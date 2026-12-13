@@ -14,6 +14,7 @@ export interface RadarSpec {
 }
 
 export const RADARS: Record<AirframeId, RadarSpec> = {
+  j10a: { name: "Off", lockRangeM: 0, gimbalRad: 0 },
   f16c: { name: "APG-68", lockRangeM: 55_000, gimbalRad: radians(60) },
   fa18c: { name: "APG-73", lockRangeM: 60_000, gimbalRad: radians(60) },
   f15c: { name: "APG-63", lockRangeM: 75_000, gimbalRad: radians(60) },

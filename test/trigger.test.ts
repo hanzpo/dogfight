@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { AIRFRAME_IDS } from "../src/sim/airframes";
+import { COMBAT_AIRFRAME_IDS } from "../src/sim/airframes";
 import { cloneFlight } from "../src/sim/flight-log";
 import { neutralMerge } from "../src/sim/scenario";
 import { DogfightSimulation } from "../src/sim/simulation";
@@ -12,7 +12,7 @@ function step(state: SortieState, ticks: number, fire = false) {
   for (let i=0; i<ticks; ++i) stepSortie(state,controls(fire),released);
 }
 
-it.each(AIRFRAME_IDS)("%s accepts a one-tick tap and a held trigger with no selection", id => {
+it.each(COMBAT_AIRFRAME_IDS)("%s accepts a one-tick tap and a held trigger with no selection", id => {
   const duel = new DogfightSimulation({...neutralMerge,airframes:{"blue-1":id}});
   const modes = [
     createFreeFlight(id),

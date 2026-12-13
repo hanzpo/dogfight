@@ -4,7 +4,7 @@ import { AIRBRAKE_TICKS, SORTIE_HZ } from "../src/sim/runway";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 import { airData } from "../src/sim/air-data";
 import { airframe, AIRFRAME_IDS } from "../src/sim/airframes";
-import { advanceAirbrake, airbrakeArea } from "../src/sim/airbrake";
+import { AIRBRAKES, advanceAirbrake, airbrakeArea } from "../src/sim/airbrake";
 import { speedOfSound } from "../src/sim/atmosphere";
 import { DogfightSimulation } from "../src/sim/simulation";
 import { neutralMerge } from "../src/sim/scenario";
@@ -108,6 +108,8 @@ describe("aircraft speedbrakes", () => {
     { jetId: "su27s", name: "Speedbrake", lift: 2, rear: .702, deg: 54, seconds: .85, travel: 2.60, rest: new Vector3(0, 1.393, .994) },
     { jetId: "mig29a", name: "Speedbrake", lift: 1.3, rear: -5.222, deg: 56, seconds: 3, travel: 1.276, rest: new Vector3(0, -.062, -5.971) },
     { jetId: "mig29a", name: "SpeedbrakeLower", lift: 1.4, rear: -5.199, deg: -60, seconds: 3, travel: 1.122, rest: new Vector3(0, -.373, -5.928) },
+    { jetId: "j10a", name: "Speedbrake", lift: .46, rear: -4.312, deg: 50, seconds: 1, travel: .71, rest: new Vector3(0, .487921, -5.423862) },
+    { jetId: "j10a", name: "SpeedbrakeLower", lift: .46, rear: -4.312, deg: -50, seconds: 1, travel: .71, rest: new Vector3(0, -.717398, -5.423862) },
   ] as const)("$jetId $name follows the live brake on every tick, including reversal", async ({ jetId, name, lift, rear, deg, seconds, travel, rest }) => {
     const template = await aircraftModel(jetId);
     const jet = template.clone(true);
@@ -130,13 +132,14 @@ describe("aircraft speedbrakes", () => {
     const pilot = new PilotInput();
     pilot.scheme = "touch";
     pilot.reset(0);
-    let elapsed = 0;
-    const stroke = seconds*SORTIE_HZ;
-    for (const [pressed, count] of [[true,53],[false,19],[true,stroke],[false,stroke]] as const) {
+    let fraction = 0;
+    const openTicks = seconds*SORTIE_HZ;
+    const closeTicks = (AIRBRAKES[jetId].closeS ?? seconds)*SORTIE_HZ;
+    for (const [pressed, count] of [[true,53],[false,19],[true,openTicks],[false,closeTicks]] as const) {
       pilot.setTouchAction("brake",pressed);
       for (let t=0;t<count;t++) {
-        elapsed = Math.max(0,Math.min(stroke,elapsed + (pressed ? 1 : -1)));
-        const ticks = elapsed/stroke*AIRBRAKE_TICKS;
+        fraction = Math.max(0,Math.min(1,fraction + (pressed ? 1/openTicks : -1/closeTicks)));
+        const ticks = fraction*AIRBRAKE_TICKS;
         stepSortie(state,pilot.sample(1/SORTIE_HZ),pilot.groundControls());
         const shot = snapshotFromMatch(state);
         expect(shot.aircraft[0]?.airbrakeTicks).toBeCloseTo(ticks,9);

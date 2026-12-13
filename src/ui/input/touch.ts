@@ -49,6 +49,8 @@ export interface ThumbZones {
   baseline: number;
   insetLeft: number;
   insetRight: number;
+  /** Right edge of the toolbar when Map is stacked under the camera. */
+  stackedMapRight?: number;
 }
 
 const surfaces = new WeakMap<Element, ThumbZones>();
@@ -58,14 +60,17 @@ export function observeThumbZones(surface: HTMLElement) {
   const steering = surface.querySelector<HTMLElement>(".touch-steering")!;
   const actions = surface.querySelector<HTMLElement>(".touch-actions")!;
   const camera = surface.querySelector<HTMLElement>(".touch-view")!;
+  const map = surface.parentElement?.querySelector<HTMLElement>(".quick-map");
   const measure = () => {
     const stick = steering.getBoundingClientRect();
     const buttons = actions.getBoundingClientRect();
     const view = camera.getBoundingClientRect();
+    const tool = map?.getBoundingClientRect();
     surfaces.set(surface, {
       left: Math.min(stick.right, buttons.right),
       right: Math.max(stick.left, buttons.left),
       top: view.top,
+      stackedMapRight: tool && tool.top >= view.bottom ? Math.max(view.right, tool.right) : undefined,
       baseline: buttons.bottom,
       // Four 44px actions separated by 6px, even with the shorter stack.
       bottom: Math.min(stick.top, buttons.bottom - 194),
@@ -78,6 +83,7 @@ export function observeThumbZones(surface: HTMLElement) {
   observer.observe(surface);
   observer.observe(steering);
   observer.observe(actions);
+  if (map) observer.observe(map);
   return () => {
     observer.disconnect();
     surfaces.delete(surface);

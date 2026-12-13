@@ -28,6 +28,16 @@ it.each(AIRFRAME_IDS)("%s keeps throttle, spool and initial conditions consisten
   }
 });
 
+it("reconstructs total static J-10A fuel flow from the core and burner increments", () => {
+  const engine = airframe("j10a").engine;
+  for (const [power,kgf,tsfc] of [[1,7770,.75],[2,12500,1.92]] as const) {
+    const output = engineOutput(power,0,0,engine);
+    const uninstalledKgf = output.thrustN / (engine.installationEfficiency * GRAVITY_MPS2);
+    expect(uninstalledKgf).toBeCloseTo(kgf,2);
+    expect(output.fuelFlowKgS * 3600 / uninstalledKgf).toBeCloseTo(tsfc,6);
+  }
+});
+
 it.each(AIRFRAME_IDS)("%s consumes fuel at idle and limits the last impulse to the fuel actually available", id => {
   const e = airframe(id).engine;
   const idle = initial(0);

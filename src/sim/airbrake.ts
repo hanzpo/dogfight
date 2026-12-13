@@ -26,6 +26,8 @@ export const AIRBRAKES: Record<AirframeId, Airbrake> = {
   mig29a: { degrees:56, lowerDegrees:60, openS:3, model:"blowback" },
   m2000c: { degrees:55, lowerDegrees:68, openS:.85, model:"plate", areaM2:.4, aspectOne:true },
   f5e:    { degrees:45, openS:1, model:"plate", areaM2:.70, aspectOne:true },
+  // J-10A projected planform per pair, measured on the moving panels. Travel estimated.
+  j10a:   { degrees:50, lowerDegrees:50, openS:1, closeS:1.2, model:"plate", areaM2:.518 },
   jas39c: { degrees:85, openS:.85, model:"plate", areaM2:1, aspectOne:true },
 };
 

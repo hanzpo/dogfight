@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { COMBAT_AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { EnergyFighterAgent } from "../../agents/baselines";
 import { fox2Merge, scenarioVariant } from "../../sim/scenario";
 import { DogfightSimulation } from "../../sim/simulation";
@@ -12,7 +12,7 @@ const MAX_SHOW_S = 75;
 const HEAD_START_S = 7;
 
 function newFight(round: number, blue: AirframeId, red: AirframeId | "random"): DogfightSimulation {
-  const enemy = red === "random" ? AIRFRAME_IDS[Math.floor(Math.random() * AIRFRAME_IDS.length)]! : red;
+  const enemy = red === "random" ? COMBAT_AIRFRAME_IDS[Math.floor(Math.random() * COMBAT_AIRFRAME_IDS.length)]! : red;
   const scenario = scenarioVariant(fox2Merge.seed + round * 7_919, fox2Merge);
   const sim = new DogfightSimulation(
     { ...scenario, airframes: { "blue-1": blue, "red-1": enemy } },

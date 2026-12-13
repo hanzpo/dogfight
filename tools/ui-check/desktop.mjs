@@ -25,8 +25,8 @@ async function steer(page, base) {
     }, [x,y], {timeout:5000});
   };
   await waitStick(0,0);
-  const engine = page.locator(".engine-group");
-  const indicated = async pattern => engine.locator("text").filter({hasText:pattern}).first().waitFor({timeout:6000});
+  const indicated = async pattern => page.locator(".hud-summary:visible, .engine-group:visible")
+    .locator("text").filter({hasText:pattern}).first().waitFor({timeout:6000});
   await indicated(/^FLP 20$/);
   await page.keyboard.press("r");
   await indicated(/^FLP \d+\/0$/);
@@ -38,6 +38,13 @@ async function steer(page, base) {
   await page.keyboard.down("s");
   await indicated(/^IDLE$/);
   await page.keyboard.up("s");
+  await page.keyboard.down("b");
+  await indicated(/^FLP 20 BRK$/);
+  await page.keyboard.up("b");
+  await indicated(/^FLP 20$/);
+  await page.keyboard.press("F1");
+  await page.locator(".engine-group").waitFor({state:"visible"});
+  await indicated(/^FLP 20$/);
   await checkTrigger(page);
   // Store selection works before any targets are placed. Coming back
   // to the gun must immediately accept a fresh press.
@@ -46,6 +53,8 @@ async function steer(page, base) {
     await page.locator('[data-hud="ammo"][data-selection="' + selected + '"]').waitFor({timeout:5000});
   }
   await checkTrigger(page);
+  await page.keyboard.press("F2");
+  await page.locator(".hud-summary").waitFor({state:"visible"});
   await page.mouse.move(640,230);
   await waitStick(10,-5);
   await page.mouse.move(950,300);

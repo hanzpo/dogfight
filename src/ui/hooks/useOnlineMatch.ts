@@ -2,7 +2,7 @@ import { missileTypes } from "../../sim/weapons/inventory";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { OnlineClient, type LobbyMessage } from "../../net/client";
 import type { Seat } from "../../net/protocol";
-import type { AirframeId } from "../../sim/airframes";
+import { isCombatAirframeId, type AirframeId } from "../../sim/airframes";
 import type { Loadout, MatchState } from "../../sim/types";
 import { snapshotFromMatch, type ViewerSnapshot } from "../../viewer";
 import { usePilotInput, type PilotControls } from "./usePilotInput";
@@ -192,6 +192,8 @@ export function useOnlineMatch(setup: OnlineSetup): OnlineMatch {
     ...controls,
     setReady: useCallback((ready: boolean) => send({ type: "ready", ready }), [send]),
     setWeapons: useCallback((weapons: Loadout) => send({ type: "weapons", weapons }), [send]),
-    chooseAircraft: useCallback((airframe: AirframeId) => send({ type: "choose", airframe, livery: opening.current.liveries?.[airframe] }), [send]),
+    chooseAircraft: useCallback((airframe: AirframeId) => {
+      if (isCombatAirframeId(airframe)) send({ type: "choose", airframe, livery: opening.current.liveries?.[airframe] });
+    }, [send]),
   };
 }

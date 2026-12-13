@@ -14,10 +14,23 @@ import { mountFlightSurfaces } from "../src/viewer/flight-surfaces";
 import { AirframeSections } from "../src/viewer/fracture";
 import { aircraftModel } from "./aircraftModel";
 
-describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
-  const foreplane = id === "jas39c";
-  const elevon = id === "m2000c";
-  const prefix = foreplane ? "Canard" : elevon ? "Elevon" : "Stabilator";
+function verticesOf(part: Mesh) {
+  const pos = part.geometry.getAttribute("position");
+  return Array.from({ length: pos.count }, (_, i) => {
+    const point = new Vector3().fromBufferAttribute(pos, i);
+    return { point, rest: point.clone().applyMatrix4(part.matrixWorld) };
+  });
+}
+
+// A single pitch command drives both sets of surfaces on the J-10A.
+const pitchChannels = AIRFRAME_IDS.flatMap(id => {
+  const panels = id === "j10a" ? ["Canard", "Elevon"] :
+    [id === "jas39c" ? "Canard" : id === "m2000c" ? "Elevon" : "Stabilator"];
+  return panels.map(prefix => ({ id, prefix }));
+});
+describe.each(pitchChannels)("$id $prefix pitch surfaces", ({ id, prefix }) => {
+  const foreplane = prefix === "Canard";
+  const elevon = prefix === "Elevon";
   const names = [prefix + "_L", prefix + "_R"] as const;
   const pitchSign = foreplane ? -1 : 1;
   const section = foreplane ? "nose" : elevon ? "left" : "aft";
@@ -28,55 +41,70 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
     const update = mountFlightSurfaces(model, frame)!;
     model.updateMatrixWorld(true);
     const { elevatorMaxRad, elevatorDownRad = elevatorMaxRad, aileronMaxRad } = frame.surfaces;
+    if (id === "f16c") expect(frame.surfaces.differentialTailRad).toBeCloseTo(radians(5.375), 10);
+    const differential = foreplane ? 0 : elevon ? aileronMaxRad :
+      frame.surfaces.differentialTailRad ?? .5 * aileronMaxRad;
     const panels = names.map(name => {
       const part = model.getObjectByName(name) as Mesh;
       const pivot = part.getWorldPosition(new Vector3());
-      const pos = part.geometry.getAttribute("position");
-      const points = Array.from({ length: pos.count }, (_, i) => new Vector3().fromBufferAttribute(pos, i));
-      const edge = points.reduce((a, b) =>
-        a.clone().applyMatrix4(part.matrixWorld).z < b.clone().applyMatrix4(part.matrixWorld).z ? a : b);
+      const vertices = verticesOf(part);
       // Independent of the GLB extras, from the two ends of the hinge.
       const side = Math.sign(pivot.x);
-      const axis = elevon ? new Vector3(3, -.303 * side, -.41 * side).normalize() : new Vector3(1, 0, 0);
-      return { part, pivot, axis, edge, rest: edge.clone().applyMatrix4(part.matrixWorld) };
+      const axis = !elevon ? new Vector3(1, 0, 0) : id === "j10a"
+        ? new Vector3(1, -.0376 * side, 0).normalize()
+        : new Vector3(3, -.303 * side, -.41 * side).normalize();
+      const split = id === "j10a" && elevon;
+      if (id === "j10a") {
+        expect(Math.abs(pivot.x)).toBeCloseTo(foreplane ? .66384 : 1.05611, 3);
+        expect(pivot.y).toBeCloseTo(foreplane ? .30552 : -.54314, 3);
+        expect(pivot.z + frame.cg[2]).toBeCloseTo(foreplane ? 2.05941 : -4.80528, 3);
+      }
+      // Each J-10A mesh carries two leaves on the same hinge with a
+      // 1 cm gap at 2.655 m from the centreline. Check both trailing edges.
+      const leaves = split ? [
+        vertices.filter(v => Math.abs(v.rest.x) < 2.655),
+        vertices.filter(v => Math.abs(v.rest.x) >= 2.655),
+      ] : [vertices];
+      if (split) {
+        const inboard = Math.max(...leaves[0]!.map(v => Math.abs(v.rest.x)));
+        const outboard = Math.min(...leaves[1]!.map(v => Math.abs(v.rest.x)));
+        expect(outboard - inboard).toBeCloseTo(.011, 3);
+        // A visible seam alone would also pass the edge tests.
+        const index = part.geometry.index;
+        const outer = (i: number) => Math.abs(vertices[index?.getX(i) ?? i]!.rest.x) >= 2.655;
+        for (let i = 0; i < (index?.count ?? vertices.length); i += 3) {
+          expect(outer(i) === outer(i + 1) && outer(i) === outer(i + 2)).toBe(true);
+        }
+      }
+      const edges = leaves.map(leaf => leaf.reduce((a, b) => a.rest.z < b.rest.z ? a : b));
+      return { part, pivot, side, axis, vertices, edges };
     });
-    expect(panels[0]!.pivot.x * panels[1]!.pivot.x).toBeLessThan(0);
-    for (let i = -50; i <= 50; i++) {
-      const pitch = i / 50;
-      update({ pitch, roll: 0, yaw: 0 });
+    expect(panels[0]!.side * panels[1]!.side).toBe(-1);
+    const exercise = (pitch: number, roll: number, yaw: number) => {
+      update({ pitch, roll, yaw });
       model.updateMatrixWorld(true);
-      for (const { part, pivot, axis, edge, rest } of panels) {
-        const moved = edge.clone().applyMatrix4(part.matrixWorld);
-        const angle = pitchSign * Math.max(-elevatorDownRad,pitch * elevatorMaxRad);
-        const expected = rest.clone().sub(pivot).applyAxisAngle(axis,angle).add(pivot);
+      for (const { part, pivot, side, axis, vertices, edges } of panels) {
+        const request = pitch * elevatorMaxRad - side * roll * differential;
+        const angle = pitchSign * Math.max(-elevatorDownRad, Math.min(elevatorMaxRad, request));
         expect(part.getWorldPosition(new Vector3()).distanceTo(pivot)).toBeLessThan(1e-7);
-        expect(moved.distanceTo(expected)).toBeLessThan(1e-6);
-        if (i) expect(Math.sign(moved.y - rest.y)).toBe(pitchSign * Math.sign(i));
+        let worst = 0;
+        for (const { point, rest } of vertices) {
+          const expected = rest.clone().sub(pivot).applyAxisAngle(axis, angle).add(pivot);
+          worst = Math.max(worst, point.clone().applyMatrix4(part.matrixWorld).distanceTo(expected));
+        }
+        expect(worst).toBeLessThan(1e-6);
+        for (const { point, rest } of edges) {
+          const moved = point.clone().applyMatrix4(part.matrixWorld);
+          if (!pitch && (id === "f5e" || foreplane)) expect(moved.distanceTo(rest)).toBeLessThan(1e-7);
+          else if (angle) expect(Math.sign(moved.y - rest.y)).toBe(Math.sign(angle));
+        }
       }
-    }
-    for (const roll of [-1, 1]) {
-      update({ pitch: 0, roll, yaw: 0 });
-      model.updateMatrixWorld(true);
-      for (const { part, pivot, edge, rest } of panels) {
-        const moved = edge.clone().applyMatrix4(part.matrixWorld);
-        if (id === "f5e" || foreplane) expect(moved.distanceTo(rest)).toBeLessThan(1e-7);
-        else expect(Math.sign(moved.y - rest.y)).toBe(-Math.sign(pivot.x * roll));
-      }
-    }
-    // An oblique elevon must stay on its own axis even when the two
-    // controls together ask for more than the available travel.
-    if (id === "f16c") expect(frame.surfaces.differentialTailRad).toBeCloseTo(5.375 * Math.PI / 180, 10);
-    const differential = foreplane ? 0 : elevon ? aileronMaxRad :
-      frame.surfaces.differentialTailRad ?? .5 * aileronMaxRad;
+    };
+    for (let i = -50; i <= 50; i++) exercise(i / 50, 0, 0);
+    for (const roll of [-1, 1]) exercise(0, roll, 0);
+    // Combined commands include saturation at either end of travel.
     for (const pitch of [-1, -.64, .07, .4, 1]) for (const roll of [-1, -.37, 0, .35, 1]) {
-      update({ pitch, roll, yaw: 1 });
-      model.updateMatrixWorld(true);
-      for (const { part, pivot, axis, edge, rest } of panels) {
-        const request = pitch * elevatorMaxRad - Math.sign(pivot.x) * roll * differential;
-        const expected = rest.clone().sub(pivot)
-          .applyAxisAngle(axis, pitchSign * Math.max(-elevatorDownRad, Math.min(elevatorMaxRad, request))).add(pivot);
-        expect(edge.clone().applyMatrix4(part.matrixWorld).distanceTo(expected)).toBeLessThan(1e-6);
-      }
+      exercise(pitch, roll, 1);
     }
     update();
     for (const { part } of panels) expect(part.quaternion.w).toBe(1);
@@ -92,50 +120,65 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
     input.scheme = "touch";
     input.reset(0);
     const pilot = state.aircraft[0]!;
-    const panel = model.getObjectByName(names[0])!;
+    const {elevatorMaxRad, elevatorDownRad = elevatorMaxRad, elevatorRateRadS, aileronMaxRad} = frame.surfaces;
     const sign = frame.modelYawDeg === 180 ? -1 : pitchSign;
-    const angle = () => {
-      const { x, y, z, w } = panel.quaternion;
-      return Math.sign(x) * 2 * Math.atan2(Math.hypot(x, y, z), w);
+    const panels = names.map(name => {
+      const panel = model.getObjectByName(name)!;
+      const side = Math.sign(panel.getWorldPosition(new Vector3()).x);
+      return { panel, side };
+    });
+    const checkPose = (pitch: number, roll: number) => {
+      for (const { panel, side } of panels) {
+        const { x, y, z, w } = panel.quaternion;
+        const angle = Math.sign(x) * 2 * Math.atan2(Math.hypot(x, y, z), w);
+        const demand = pitch * elevatorMaxRad - (elevon ? side * roll * aileronMaxRad : 0);
+        expect(angle * sign).toBeCloseTo(Math.max(-elevatorDownRad, Math.min(elevatorMaxRad, demand)), 3);
+        expect(angle * sign).toBeLessThanOrEqual(elevatorMaxRad + 1e-7);
+        expect(angle * sign).toBeGreaterThanOrEqual(-elevatorDownRad - 1e-7);
+      }
     };
     const poses = [];
-    const {elevatorMaxRad, elevatorDownRad = elevatorMaxRad, elevatorRateRadS} = frame.surfaces;
     // Let the stick reverse and give even the slower tails a full traverse.
     const travel = (elevatorMaxRad+elevatorDownRad)/elevatorRateRadS;
     const ticks = Math.ceil((travel+.4)*SORTIE_HZ);
-    for (const request of [1, -1, 0]) {
-      input.setTouchStick(0, request);
+    const commands: [number, number][] = [[0, 1], [0, -1], [0, 0]];
+    if (id === "j10a") commands.push([.7, .7], [-.7, -.7]);
+    for (const [lateral, request] of commands) {
+      input.setTouchStick(lateral, request);
       for (let i = 0; i < ticks; i++) {
         stepSortie(state, input.sample(1 / SORTIE_HZ), input.groundControls());
         const jet = snapshotFromMatch(state).aircraft[0]!;
         expect(jet.surfaces).toMatchObject({ pitch: pilot.flcs.pitch, roll: pilot.flcs.roll, yaw: pilot.flcs.yaw });
         update(jet.surfaces);
-        expect(angle() * sign).toBeCloseTo(pilot.flcs.pitch * frame.surfaces.elevatorMaxRad, 3);
-        if (i === 0) expect(Math.abs(pilot.flcs.pitch - request)).toBeGreaterThan(.25);
+        checkPose(pilot.flcs.pitch, pilot.flcs.roll);
+        if (!lateral && i === 0) expect(Math.abs(pilot.flcs.pitch - request)).toBeGreaterThan(.25);
         if (i % 10 === 0) {
           recorder.captureNow(state);
-          poses.push({ time: recorder.replay.frames.at(-1)!.t, angle: angle() });
+          poses.push({ time: recorder.replay.frames.at(-1)!.t, pitch: pilot.flcs.pitch, roll: pilot.flcs.roll });
         }
       }
     }
-    const angles = poses.map(p => p.angle * sign);
+    if (id === "j10a") {
+      expect(Math.max(...poses.map(p => p.roll))).toBeGreaterThan(.2);
+      expect(Math.min(...poses.map(p => p.roll))).toBeLessThan(-.2);
+    }
+    const angles = poses.map(p => p.pitch * elevatorMaxRad);
     expect(Math.max(...angles)).toBeGreaterThan(.9 * elevatorMaxRad);
     expect(Math.min(...angles)).toBeLessThan(-.9 * elevatorDownRad);
-    expect(Math.max(...angles)).toBeLessThanOrEqual(elevatorMaxRad + 1e-7);
-    expect(Math.min(...angles)).toBeGreaterThanOrEqual(-elevatorDownRad - 1e-7);
     const replay = parseReplay(recorder.toJSON());
     for (let i = poses.length - 1; i > 0; i--) {
       const a = poses[i]!, b = poses[i - 1]!;
       update(sampleAt(replay, a.time)!.aircraft[0]!.surfaces);
-      expect(angle()).toBeCloseTo(a.angle, 3);
+      checkPose(a.pitch, a.roll);
       update(sampleAt(replay, (a.time + b.time) / 2)!.aircraft[0]!.surfaces);
-      expect(angle()).toBeCloseTo((a.angle + b.angle) / 2, 3);
+      // Replay interpolates the actuators before mixing and clipping each side.
+      checkPose((a.pitch + b.pitch) / 2, (a.roll + b.roll) / 2);
     }
     for (const frame of replay.frames) delete frame.aircraft[0]!.u;
     const old = sampleAt(replay, .4)!.aircraft[0]!;
     expect(old.surfaces).toBeUndefined();
     update(old.surfaces);
-    expect(angle()).toBeCloseTo(0, 10);
+    for (const { panel } of panels) expect(panel.quaternion.w).toBe(1);
   });
 
   it("retains all moving vertices through damage and freezes the pose when the section separates", async () => {
@@ -179,6 +222,7 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
       model.updateMatrixWorld(true);
       match(names[0], elevon ? sections.parts.get("right")! : fragment);
       match(names[1]);
+      if (id === "j10a") match("Rudder_L", sections.parts.get("fin")!);
       if (id === "fa18c") {
         match("Rudder_L");
         match("Rudder_R");
@@ -190,19 +234,20 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
         match(panel + "_R", sections.parts.get(reversed ? "right" : "left")!);
       }
     }
-    const mesh = fragment.getObjectByName(names[1])!;
-    const frozen = mesh.matrix.clone();
-    const rudder = fragment.getObjectByName("Rudder_R");
-    const lastYaw = rudder?.matrix.clone();
+    const frozen = (elevon ? [names[1]] : names).map(name => fragment.getObjectByName(name)!);
+    if (id === "fa18c") frozen.push(fragment.getObjectByName("Rudder_R")!);
+    const shedFin = id === "j10a" && elevon;
+    if (shedFin) frozen.push(sections.parts.get("fin")!.getObjectByName("Rudder_L")!);
+    const last = frozen.map(mesh => mesh.matrix.clone());
     damage.update({
       ...jet, alive: false, integrity: 0, loss: "breakup",
-      condition: elevon ? [0, 1, 1, 1, 1, 1, 0, 0]
+      condition: elevon ? [0, 1, shedFin ? 0 : 1, 1, 1, 1, 0, 0]
         : foreplane ? [1, 1, 1, 1, 0, 1, 0, 0] : [1, 1, 1, 0, 1, 1, 0, 0],
     }, time, true);
     expect(damage.separated.has(section)).toBe(true);
     sections.pose({ pitch: 1, roll: 1, yaw: 0 });
-    expect(mesh.matrix.equals(frozen)).toBe(true);
-    if (id === "fa18c") expect(rudder!.matrix.equals(lastYaw!)).toBe(true);
+    if (shedFin) expect(damage.separated.has("fin")).toBe(true);
+    for (const [i, mesh] of frozen.entries()) expect(mesh.matrix.equals(last[i]!)).toBe(true);
     if (elevon) {
       expect(damage.separated.has("right")).toBe(false);
       const active = sections.parts.get("right")!.getObjectByName(names[0])!;
@@ -336,30 +381,34 @@ it("shows actuator travel between key presses and across replay seeks, including
   expect(flap(time / 2)).toBe(0);
 });
 
-describe("Hornet rudders", () => {
-  it("turns both trailing edges to the pedal side around separate canted hinges", async () => {
-    const frame = airframe("fa18c");
+describe.each(["fa18c", "j10a"] as const)("%s rudders", id => {
+  it("turns each trailing edge to the pedal side around its own swept hinge", async () => {
+    const frame = airframe(id);
     const model = await aircraftModel(frame.id);
     const update = mountFlightSurfaces(model, frame)!;
     model.updateMatrixWorld(true);
-    const rudders = ["Rudder_L", "Rudder_R"].map(name => {
+    const names = id === "j10a" ? ["Rudder_L"] : ["Rudder_L", "Rudder_R"];
+    const rudders = names.map(name => {
       const part = model.getObjectByName(name) as Mesh;
       const pivot = part.getWorldPosition(new Vector3());
       const side = Math.sign(pivot.x);
       // Measured from the two ends of the hinge in the Blender file,
       // independently of the glTF extras or the panel's local orientation.
-      const axis = new Vector3(.626 * side, 1.755, -.387).normalize();
-      const pos = part.geometry.getAttribute("position");
-      const vertices = Array.from({ length: pos.count }, (_, i) => {
-        const point = new Vector3().fromBufferAttribute(pos, i);
-        return { point, rest: point.clone().applyMatrix4(part.matrixWorld) };
-      });
-      expect(Math.abs(pivot.x)).toBeCloseTo(1.254, 6);
-      expect(pivot.y).toBeCloseTo(1.3645, 6);
+      const axis = id === "j10a" ? new Vector3(0, 131, -96).normalize()
+        : new Vector3(.626 * side, 1.755, -.387).normalize();
+      const vertices = verticesOf(part);
+      if (id === "j10a") {
+        expect(pivot.x).toBe(0);
+        expect(pivot.y).toBeCloseTo(1.252, 3);
+        expect(pivot.z + frame.cg[2]).toBeCloseTo(-6.812, 3);
+      } else {
+        expect(Math.abs(pivot.x)).toBeCloseTo(1.254, 6);
+        expect(pivot.y).toBeCloseTo(1.3645, 6);
+      }
       const aft = vertices.reduce((a, b) => a.rest.z < b.rest.z ? a : b);
       return { part, pivot, side, axis, vertices, aft };
     });
-    expect(rudders[0]!.side * rudders[1]!.side).toBe(-1);
+    if (id === "fa18c") expect(rudders[0]!.side * rudders[1]!.side).toBe(-1);
     for (let i = -60; i <= 60; i++) {
       const yaw = i / 60;
       update({ pitch: i % 2 ? -1 : 1, roll: -yaw, yaw });
@@ -384,8 +433,8 @@ describe("Hornet rudders", () => {
   });
 
   it("uses the recorded surface angle through pedal reversals, including a backwards seek", async () => {
-    const state = createFreeFlight("fa18c");
-    const recorder = new ReplayRecorder({ ...neutralMerge, airframes: { "blue-1": "fa18c" } }, {});
+    const state = createFreeFlight(id);
+    const recorder = new ReplayRecorder({ ...neutralMerge, airframes: { "blue-1": id } }, {});
     const input = new PilotInput();
     input.scheme = "touch";
     input.reset(0);

@@ -1,7 +1,7 @@
 import { decodeLoad, DEFAULT_MISSION, encodeLoad, readMissionLoadout, type MissionLoadout } from "../sim/loadout";
 import { liveryFor } from "../sim/liveries";
 import type { Loadout } from "../sim/types";
-import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
+import { AIRFRAMES, AIRFRAME_IDS, isCombatAirframeId, type AirframeId } from "../sim/airframes";
 import { defaultScheme, type ControlScheme } from "./input/pilot-input";
 import type { MatchSetup } from "./hooks/useLiveMatch";
 import type { StartPosition } from "../sim/flight-start";
@@ -53,12 +53,16 @@ export const AIRCRAFT: readonly (Choice<AirframeId> & { role: string })[] = AIRF
   role: AIRFRAMES[id].role,
 }));
 
+export function aircraftForMode(mode: Mode, aircraft: AirframeId): AirframeId {
+  return mode === "free" || isCombatAirframeId(aircraft) ? aircraft : DEFAULT_SETUP.aircraft;
+}
+
 export type EnemyAircraft = AirframeId | "same" | "random";
 
 export const ENEMY_AIRCRAFT: readonly Choice<EnemyAircraft>[] = [
   { value: "same", label: "Same as mine" },
   { value: "random", label: "Random" },
-  ...AIRCRAFT.map(({ value, label }) => ({ value, label })),
+  ...AIRCRAFT.filter(({ value }) => isCombatAirframeId(value)).map(({ value, label }) => ({ value, label })),
 ];
 
 export const SCHEMES: readonly Choice<ControlScheme>[] = [
@@ -111,11 +115,13 @@ export function readSetup(source: Record<string, unknown>): Setup {
       if (id) liveries[jet] = id;
     }
   }
+  const mode = pick(MODES, source["mode"], DEFAULT_SETUP.mode);
+  const aircraft = pick(AIRCRAFT, source["jet"] ?? source["aircraft"], DEFAULT_SETUP.aircraft);
   return {
     ...(Object.keys(liveries).length ? { liveries } : {}),
-    mode: pick(MODES, source["mode"], DEFAULT_SETUP.mode),
+    mode,
     start: pick(STARTS, source["start"], "runway"),
-    aircraft: pick(AIRCRAFT, source["jet"] ?? source["aircraft"], DEFAULT_SETUP.aircraft),
+    aircraft: aircraftForMode(mode, aircraft),
     enemyAircraft: pick(ENEMY_AIRCRAFT, source["enemy"] ?? source["enemyAircraft"], DEFAULT_SETUP.enemyAircraft),
     opponent: pick(OPPONENTS, source["opponent"], DEFAULT_SETUP.opponent),
     weapons: pick(LOADOUTS, source["weapons"], DEFAULT_SETUP.weapons),
@@ -130,7 +136,7 @@ export function setupFromSearch(search: string): Setup {
   const jet = pick(AIRCRAFT, params.get("jet") ?? stored.aircraft, DEFAULT_SETUP.aircraft);
   const load = params.get("load");
   return readSetup({
-    mode: params.get("mode") ?? "training",
+    mode: params.get("mode") ?? (isCombatAirframeId(jet) ? "training" : "free"),
     start: params.get("start"),
     jet,
     liveries: params.has("livery") ? { ...stored.liveries, [jet]: params.get("livery") } : stored.liveries,

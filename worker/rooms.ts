@@ -1,7 +1,7 @@
 import { MatchRoom, type Connection } from "../src/net/room";
 import { Matchmaker } from "../src/net/matchmaker";
 import { isRoomCode } from "../src/net/protocol";
-import { isAirframeId } from "../src/sim/airframes";
+import { isCombatAirframeId } from "../src/sim/airframes";
 
 /** A countdown or a fight: a little faster than the fight's 120 Hz, so no tick waits long. */
 const FAST_CLOCK_MS = 4;
@@ -61,7 +61,7 @@ export class MatchRoomObject {
     };
 
     const session = url.searchParams.get("session")?.slice(0, 64) || undefined;
-    const seat = room.join(connection, url.searchParams.get("name") ?? "", isAirframeId(airframe) ? airframe : "f16c", session, url.searchParams.get("livery") ?? undefined);
+    const seat = room.join(connection, url.searchParams.get("name") ?? "", isCombatAirframeId(airframe) ? airframe : "f16c", session, url.searchParams.get("livery") ?? undefined);
     if (seat) {
       server.addEventListener("message", (event) => {
         let message: unknown;

@@ -8,7 +8,7 @@ import { OnlineFlight } from "../components/online/OnlineFlight";
 import { useOnlineMatch, type OnlineMatch } from "../hooks/useOnlineMatch";
 import { loadCallsign } from "../callsign";
 import { tabSession } from "../session";
-import { LOADOUTS, loadSetup, saveSetup } from "../setup";
+import { aircraftForMode, LOADOUTS, loadSetup, saveSetup } from "../setup";
 import { QUICK_STAY_MS } from "../../net/matchmaker";
 import { isRoomCode, SEATS } from "../../net/lobby";
 import type { AirframeId } from "../../sim/airframes";
@@ -94,7 +94,7 @@ export function OnlineStartPage() {
       </Notice>
     );
   }
-  return quick ? <Searching aircraft={loadSetup().aircraft} since={since} /> : <Notice title="Making a room…" />;
+  return quick ? <Searching aircraft={aircraftForMode("quick", loadSetup().aircraft)} since={since} /> : <Notice title="Making a room…" />;
 }
 
 /** `/online/:code`: the room -- its lobby, the fight, and the result. */
@@ -123,7 +123,10 @@ export function OnlineRoomPage() {
 
 function OnlineRoom({ code, quick, weapons }: { code: string; quick: boolean; weapons?: Loadout }) {
   const navigate = useNavigate();
-  const [setup, setSetup] = useState(() => loadSetup());
+  const [setup, setSetup] = useState(() => {
+    const saved = loadSetup();
+    return { ...saved, aircraft: aircraftForMode("friend", saved.aircraft) };
+  });
   const [name] = useState(() => loadCallsign());
   const [arrived] = useState(() => Date.now());
   const match = useOnlineMatch({ code, quick, name, aircraft: setup.aircraft, liveries: setup.liveries, scheme: setup.scheme });

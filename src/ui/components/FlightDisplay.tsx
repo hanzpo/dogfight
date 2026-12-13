@@ -11,7 +11,7 @@ import { Vector3 } from "three";
 import { atmosphere, equivalentAirspeed } from "../../sim/atmosphere";
 import { bodyAxes } from "../../sim/flight-model";
 import { rwrContacts, type RwrContact } from "../../sim/rwr";
-import { airframe, missileSpec } from "../../sim/airframes";
+import { airframe, isCombatAirframeId, missileSpec } from "../../sim/airframes";
 import { guidanceOf, selectedMissile } from "../../sim/missile";
 import { totalFuelKg } from "../../sim/external-stores";
 import { weaponCueMarkup } from "../weaponCues";
@@ -100,9 +100,12 @@ export function FlightDisplay({
 
       const indicated = equivalentAirspeed(speed, own.position.y) * (style.metric ? 3.6 : KNOTS);
       const altitudeScale = style.metric ? 1 : FEET;
-      set("speedUnit", style.metric ? "KM/H" : "KT");
-      set("altUnit", style.metric ? "M" : "FT");
-      set("cas", String(Math.round(indicated)));
+      const speedUnit = style.metric ? "KM/H" : "KT";
+      const altUnit = style.metric ? "M" : "FT";
+      const airspeed = String(Math.round(indicated));
+      set("speedUnit", speedUnit);
+      set("altUnit", altUnit);
+      set("cas", airspeed);
       set("mach", `M ${(speed / air.speedOfSoundMps).toFixed(2)}`);
       set("g", `G ${tenths(own.loadFactor)}`);
       set("aoa", alphaLabel(own,"AOA"));
@@ -124,7 +127,8 @@ export function FlightDisplay({
 
       const mission = state.sortie;
       const stores = mission?.stores;
-      const armed = mission ? mission.opponents.length > 0 || mission.stores.air.length > 0 : own.stores.missileStations > 0;
+      const combat = isCombatAirframeId(frameSpec.id);
+      const armed = combat && (mission ? mission.opponents.length > 0 || mission.stores.air.length > 0 : own.stores.missileStations > 0);
       const showStations = !!stores && (stores.groups.length > 0 || stores.air.length > 0);
       const selected = stores?.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
       const missionAir = !!stores && stores.air.length > 0;
@@ -136,11 +140,12 @@ export function FlightDisplay({
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
       const config = configuration(mission,own.airbrakeTicks);
       const flap = flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad);
-      set("gear", config.gear && flap ? config.gear + " " + flap : config.gear || flap);
+      const gearAndFlaps = config.gear && flap ? config.gear + " " + flap : config.gear || flap;
+      set("gear", gearAndFlaps);
       set("brake", config.brake);
       const alert = mission ? fieldAlert(mission, own) : "";
       set("fieldAlert", alert);
-      const gun = "GUN " + own.ammo;
+      const gun = combat ? "GUN " + own.ammo : "";
       set("ammo", gun);
       const missile = own.stores.missileStations > 0 ? missileLine(own) : "";
       const station = (index: number) => stores && airStore(stores) && index === selected ? missile : stores ? missionStation(stores, index) : "";
@@ -176,13 +181,13 @@ export function FlightDisplay({
         if (shown) node?.setAttribute("transform", `translate(0 ${row++ * 15})`);
       }
       if (box.summary) {
-        const rise = box.summary.up ? -15 * row - 8 : 66;
+        const rise = box.summary.up ? -15 * row - 8 : SUMMARY_HEIGHT + 6;
         groups.current["warning"]?.setAttribute("transform", `translate(${box.summary.x.toFixed(1)} ${(box.summary.y + rise).toFixed(1)})`);
       }
 
       if (!cockpit) {
-        set("sumSpeed", Math.round(equivalentAirspeed(speed, own.position.y) * KNOTS) + " KT");
-        set("sumAlt", Math.round(own.position.y * FEET) + " FT");
+        set("sumSpeed", airspeed + " " + speedUnit);
+        set("sumAlt", altitude + " " + altUnit);
         set("sumHeading", "HDG " + String(Math.round(heading) % 360).padStart(3, "0"));
         set("sumG", `G ${tenths(own.loadFactor)}`);
         set("sumThrottle", throttle);
@@ -192,6 +197,8 @@ export function FlightDisplay({
           ? selected > 0 ? station(selected) : gun
           : airPrimary(own, pilot) === "missile" ? missile : gun;
         set("sumWeapon", selection);
+        set("sumConfig", (gearAndFlaps + " " + config.brake).trim());
+        text.current["sumConfig"]?.setAttribute("y", selection ? "60" : "45");
       }
 
       if (showControls) {
@@ -381,6 +388,7 @@ export function FlightDisplay({
         <text ref={label("sumThrottle")} className="hud-sub" y="30" />
         <text ref={label("sumFuel")} className="hud-sub" x={SUMMARY_COLUMN} y="30" />
         <text ref={label("sumWeapon")} className="hud-sub" y="45" />
+        <text ref={label("sumConfig")} className="hud-sub" y="60" />
       </g>
 
       <g ref={group("warning")} className="warning-group">
@@ -405,7 +413,7 @@ const UP = new Vector3(0, 1, 0);
 
 const SEEKER_LABEL = { off: "", search: "", growl: "TONE", lock: "LOCK" } as const;
 const SUMMARY_COLUMN = 92;
-const SUMMARY_HEIGHT = 60;
+const SUMMARY_HEIGHT = 75;
 
 function missileLine(own: AircraftState): string {
   const stores = own.stores;
@@ -512,9 +520,12 @@ function layout(
   if (touch) place("rwr", wideTouch ? width - touch.insetRight - 40 : cx, touch.top + 38);
   else place("rwr", margin + RWR_RADIUS, floor - margin - RWR_RADIUS);
   place("controls", margin + (cockpit ? 2 * RWR_RADIUS + 90 : 2 * SUMMARY_COLUMN + 100), floor - margin - 30);
-  const summary = cockpit ? undefined : touch
-    ? { x: touch.insetLeft + 20, y: touch.top + 70, up: false }
-    : { x: margin, y: floor - margin - SUMMARY_HEIGHT + 15, up: true };
+  // Fit beside the stacked landscape buttons or under a single toolbar row.
+  const summary = cockpit ? undefined : !touch
+    ? { x: margin, y: floor - margin - SUMMARY_HEIGHT + 15, up: true }
+    : touch.stackedMapRight === undefined
+      ? { x: touch.insetLeft + 20, y: touch.top + 70, up: false }
+      : { x: touch.stackedMapRight + 16, y: touch.top + 16, up: false };
   if (summary) place("summary", summary.x, summary.y);
   const field = {
     width: usable,

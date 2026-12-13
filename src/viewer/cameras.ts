@@ -4,6 +4,7 @@ import { clamp, radians } from "../math";
 import { terrainHeight } from "../sim/terrain";
 import type { ViewerAircraft } from "./types";
 import { airframe, fromModel } from "../sim/airframes";
+import { GEAR_LAYOUT } from "../sim/gear-geometry";
 
 export type ViewMode = "free" | "chase" | "track" | "arena" | "cockpit";
 
@@ -42,6 +43,8 @@ const CHASE_DISTANCE_M = 62;
 // and aim move together, preserving the slope of the view to the runway.
 const CHASE_RISE = 0.22;
 const CHASE_AIM_ABOVE = 0.07;
+// Keep the lower 28% clear for the touch controls and readouts.
+const CHASE_BOTTOM_NDC = .44;
 
 const TRACK_LIFT = 0.1;
 const TRACK_NEAR_M = 46;
@@ -299,16 +302,34 @@ export class CameraDirector {
   // Use the same lens for every jet. Fit wings to the short side so a
   // portrait phone keeps room at the tips and a wide display retains a
   // readable silhouette. A little extra height helps on short screens.
-  private chaseDistance(aircraft: ViewerAircraft): number {
+  private chaseDistance(aircraft: ViewerAircraft, centre: THREE.Vector3, orientation: THREE.Quaternion): number {
     const width = this.viewportWidth, height = this.viewportHeight;
     if (!width || !height) return CHASE_DISTANCE_M * this.framing;
-    const {wingSpanM, lengthM} = airframe(aircraft.airframe).geometry;
+    const frame = airframe(aircraft.airframe);
+    const {wingSpanM, lengthM} = frame.geometry;
     const short = (1 - THREE.MathUtils.smoothstep(height, 430, 720)) *
       THREE.MathUtils.smoothstep(width / height, 1.5, 2.15);
     const span = Math.min(width * .38, height * (.265 + .08 * short));
-    const focalPx = height / (2 * Math.tan(radians(this.baseFov) / 2));
+    const tanHalfFov = Math.tan(radians(this.baseFov) / 2);
+    const focalPx = height / (2 * tanHalfFov);
     // Swept tips sit slightly closer to the eye than the model centre.
-    const base = wingSpanM * focalPx / span + lengthM * .065;
+    let base = wingSpanM * focalPx / span + lengthM * .065;
+
+    // A long low tail can cross the bottom margin before the wings reach
+    // their target span. Fit the neutral hull to that ray in the side view.
+    // At distance D its height at z is D * (rise - slope) - z * slope.
+    const tilt = CHASE_RISE - CHASE_AIM_ABOVE;
+    const margin = CHASE_BOTTOM_NDC * tanHalfFov;
+    const slope = (tilt + margin) / (1 - tilt * margin);
+    if (slope > CHASE_RISE) {
+      const offset = new THREE.Vector3(...aircraft.position).sub(centre).applyQuaternion(orientation.clone().invert());
+      // Contact probes approximate the exported silhouette to 5 cm in every direction.
+      const pad = .05 * Math.hypot(1, slope);
+      for (const [,y,z] of GEAR_LAYOUT[frame.id].probes) {
+        const drop = pad - (y + offset.y) - slope * (z + offset.z);
+        base = Math.max(base, drop / (slope - CHASE_RISE));
+      }
+    }
     if (this.framing >= 1) return base * this.framing;
     const nearest = Math.max(base * MIN_FRAMING, lengthM * .93);
     return THREE.MathUtils.lerp(nearest, base, (this.framing - MIN_FRAMING) / (1 - MIN_FRAMING));
@@ -321,7 +342,7 @@ export class CameraDirector {
     const vertical = clamp((Math.abs(forward.y) - 0.7) / 0.25, 0, 1);
     const up = WORLD_UP.clone().lerp(BODY_UP.clone().applyQuaternion(orientation), vertical).normalize();
 
-    const distance = this.chaseDistance(aircraft);
+    const distance = this.chaseDistance(aircraft, centre, orientation);
     this.place(
       centre,
       forward.clone().multiplyScalar(-distance).addScaledVector(up, distance * CHASE_RISE),

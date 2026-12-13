@@ -3,7 +3,7 @@ import { clamp } from "../../src/math";
 import { BASE, onRunway, paved, RAMP } from "../../src/sim/airfield";
 import { AIRFRAME_IDS } from "../../src/sim/airframes";
 import { bodyAxes } from "../../src/sim/flight-model";
-import { GEAR_LAYOUT, wheelCentre, wheelStations } from "../../src/sim/gear-geometry";
+import { GEAR_LAYOUT, STRUT_TRAVEL, wheelCentre, wheelStations } from "../../src/sim/gear-geometry";
 import { SORTIE_HZ } from "../../src/sim/runway";
 import { createFreeFlight, stepSortie } from "../../src/sim/sortie";
 
@@ -62,6 +62,16 @@ for (const id of AIRFRAME_IDS) for (const fuel of [20,60,100]) {
     stepSortie(flight,{yaw,throttle,roll:0,pitch:0,fire:false},{gear:false,brake});
   }
   assert(i>path.length-40 && jet.velocity.length()<.04 && onRunway(jet.position.x,jet.position.z));
+  // Heading is horizontal. The nose strut can still be compressed when
+  // the wheels first stop, especially with a high CG and short wheelbase.
+  const {nose} = bodyAxes(jet.orientation);
+  assert(Math.abs(Math.atan2(nose.x, -nose.z)) < .001, id+" stopped off heading");
+  const stopped = jet.position.clone();
+  for (let t=0; t<3*SORTIE_HZ; t++) {
+    assert(flight.sortie.compression.every(x => x > 0 && x < STRUT_TRAVEL), id+" unloaded or bottomed a strut");
+    stepSortie(flight,{yaw:0,throttle:0,roll:0,pitch:0,fire:false},{gear:false,brake:true});
+  }
+  assert(!flight.finished && jet.position.distanceTo(stopped)<.2 && jet.velocity.length()<.01, id+" did not settle");
   assert(bodyAxes(jet.orientation).nose.z<-.999);
   ++runs;
 }

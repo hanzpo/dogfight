@@ -1,5 +1,5 @@
 import { BASE, groundAt } from "./airfield";
-import { AIRFRAME_IDS, type AirframeId } from "./airframes";
+import { isCombatAirframeId, type AirframeId } from "./airframes";
 
 // The whole flying area fits inside the high-detail terrain. Leave room for
 // the outermost ring and for turning back after passing a marker.
@@ -57,7 +57,7 @@ export function readLayout(raw: unknown): Placement[] {
     if (!Number.isSafeInteger(id) || id < 1 || ids.has(id) || !PRACTICE_KINDS.includes(kind)) continue;
     if (!Number.isFinite(x) || !Number.isFinite(z) || !inRange({x,z})) continue;
     if (kind !== "Bullseye" && (!Number.isFinite(height) || height < MIN_HEIGHT || height > MAX_HEIGHT)) continue;
-    const flown = kind === "Opponent" ? { airframe: AIRFRAME_IDS.includes(airframe) ? airframe as AirframeId : undefined } : {};
+    const flown = kind === "Opponent" ? { airframe: isCombatAirframeId(airframe) ? airframe : undefined } : {};
     result.push({id, kind, x, z, height: kind === "Bullseye" ? 0 : height, ...(flown.airframe ? flown : {})});
     ids.add(id);
   }

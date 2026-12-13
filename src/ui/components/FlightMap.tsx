@@ -4,7 +4,7 @@ import { bodyAxes } from "../../sim/flight-model";
 import type { Setup } from "../setup";
 import type { TrackPoint } from "../../sim/flight-track";
 import { createFreeFlight, createSortie, mapChanged, placedObjects, type Sortie } from "../../sim/sortie";
-import { AIRFRAME_IDS, airframe, type AirframeId } from "../../sim/airframes";
+import { COMBAT_AIRFRAME_IDS, airframe, type AirframeId } from "../../sim/airframes";
 import { DEFAULT_OPPONENT } from "../../sim/opponents";
 import type { AircraftState } from "../../sim/types";
 import {
@@ -200,7 +200,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
           setFlown(id);
           if (selected) dispatch({type:"airframe",airframe:id});
         }}>
-          {AIRFRAME_IDS.map(id=><option key={id} value={id}>{airframe(id).name}</option>)}
+          {COMBAT_AIRFRAME_IDS.map(id=><option key={id} value={id}>{airframe(id).name}</option>)}
         </select>
       </label>}
       {tool!=="Bullseye" && <label className="map-height">

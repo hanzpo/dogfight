@@ -40,6 +40,7 @@ it("samples low-speed derivatives without changing the steady polar or other air
   expect(aeroAtFlow(airframe("fa18c").aero,radians(8),0,.3).czQ).toBeCloseTo(-3.4,10);
   expect(aeroAtFlow(airframe("m2000c").aero,radians(12),0,.3).clP).toBeCloseTo(-.1961,10);
   expect(aeroAtFlow(airframe("jas39c").aero,radians(12),0,.3).cmQ).toBeCloseTo(-.8587,10);
+  expect(aeroAtFlow(airframe("j10a").aero,radians(12),0,.3).cmQ).toBeCloseTo(-1.8369,10);
   // NASA TP-1538, Table III. Check the pitch moment between 10 and 15
   // degrees, including the sign and nondimensional rate convention.
   const a = radians(12.5);
@@ -72,6 +73,7 @@ it("converts F-16 roll damping to a dimensional torque with the TP-1538 referenc
 it.each([
   {id:"m2000c", potential:2.45, vortex:3.24},
   {id:"jas39c", potential:3, vortex:3.32},
+  {id:"j10a", potential:3.25, vortex:3.33},
 ] as const)("$id tracks delta lift and preserves both tangents at the 15° join", ({id,potential,vortex}) => {
   const {aero} = airframe(id);
   const lift = (a:number) => liftCoefficient(a,aero);

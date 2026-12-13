@@ -31,6 +31,7 @@ function sym(...entries: Array<[string, string, StationLoad]>): Record<string, S
 const CLEAN: Preset = { id: "clean", name: "Clean", role: "ground", load: {} };
 
 const LISTED: Record<AirframeId, readonly Preset[]> = {
+  j10a: [],
   f16c: [
     { id: "air", name: "Air superiority", role: "air", load: sym(["l1", "r9", one("aim120c")], ["l2", "r8", one("aim9m")], ["l3", "r7", one("aim120c")], ["l4", "r6", one("tank370")]) },
     { id: "fox2", name: "Sidewinders", role: "air", load: sym(["l1", "r9", one("aim9m")]) },

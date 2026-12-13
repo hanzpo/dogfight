@@ -35,6 +35,8 @@ const layout: Record<AirframeId, {
   su27s:  { root: 3.38, wingRear: -4.77, finBase: .79, nose: 4.18, aft: -4.73 },
   m2000c: { root: 2.03, wingRear: -4.38, finBase: 1.16, nose: 2.21, aft: -4.26 },
   f5e:    { root: 1.83, wingRear: -2.95, finBase: .97, nose: 1.76, aft: -3.27 },
+  // The J-10A foreplanes end inboard of the wing break.
+  j10a:   { root: 2.4, wingRear: -4.35, finBase: 1.0, finSetback: 2.8, nose: 3.6, aft: -4.38 },
   // Its fin root starts 0.63 m aft of CG. Keep the forward projection
   // of the fin on the same fragment and the spine aerials on the body.
   jas39c: { root: 1.91, wingRear: -3.08, finBase: 1.17, finSetback: .60, nose: 3.31, aft: -3.17 },

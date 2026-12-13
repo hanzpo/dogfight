@@ -1,4 +1,4 @@
-import { AIRFRAMES, AIRFRAME_IDS, missileSpec, type AirframeId } from "../sim/airframes";
+import { AIRFRAMES, AIRFRAME_IDS, isCombatAirframeId, missileSpec, type AirframeId } from "../sim/airframes";
 import { atmosphere } from "../sim/atmosphere";
 import { bestSustainedTurn, combatMass, cornerSpeed, specificExcessPower } from "../sim/performance";
 
@@ -16,18 +16,12 @@ export interface AircraftCard {
   /** What fits on a tile. */
   short: string;
   role: string;
-  gun: string;
-  missile: string;
+  configuration: string;
   stats: AircraftStat[];
 }
 
 /**
- * The numbers the flight model flies by, turned into four bars.
- *
- * Each is measured the way the tests measure it -- turn rates at 1,500 m,
- * specific excess power at Mach 0.9 -- and set against the other seven, so
- * the bars say how a jet compares, not how it rates on some absolute scale.
- * Nothing on this card is written by hand.
+ * Compare performance in the same conditions for each aircraft.
  */
 function measure() {
   return AIRFRAME_IDS.map((id) => {
@@ -48,8 +42,8 @@ let cards: Map<AirframeId, AircraftCard> | undefined;
 export function aircraftCard(id: AirframeId): AircraftCard {
   if (!cards) {
     const all = measure();
-    const scale = (pick: (entry: (typeof all)[number]) => number, invert = false) => {
-      const values = all.map(pick);
+    const scale = (pick: (entry: (typeof all)[number]) => number, invert = false, roster = all) => {
+      const values = roster.map(pick);
       const low = Math.min(...values);
       const high = Math.max(...values);
       return (entry: (typeof all)[number]) => {
@@ -61,7 +55,7 @@ export function aircraftCard(id: AirframeId): AircraftCard {
     const sustained = scale((entry) => entry.sustained);
     const instant = scale((entry) => entry.instant);
     const energy = scale((entry) => entry.energy);
-    const firepower = scale((entry) => entry.firepower);
+    const firepower = scale((entry) => entry.firepower, false, all.filter(entry => isCombatAirframeId(entry.id)));
     const stealth = scale((entry) => entry.heat, true);
     cards = new Map(
       all.map((entry) => [
@@ -71,8 +65,9 @@ export function aircraftCard(id: AirframeId): AircraftCard {
           name: entry.frame.name,
           short: SHORT[entry.id] ?? entry.frame.name,
           role: entry.frame.role,
-          gun: `${entry.frame.gun.name}, ${entry.frame.gun.ammunition} rounds`,
-          missile: missileSpec(entry.frame.missile).name,
+          configuration: isCombatAirframeId(entry.id)
+            ? `${entry.frame.gun.name}, ${entry.frame.gun.ammunition} rounds · ${missileSpec(entry.frame.missile).name}`
+            : "Free flight only",
           stats: [
             {
               label: "Turn",
@@ -84,7 +79,7 @@ export function aircraftCard(id: AirframeId): AircraftCard {
               value: energy(entry),
               detail: `${Math.round(entry.energy)} m/s of climb to spare at Mach 0.9`,
             },
-            {
+            ...(isCombatAirframeId(entry.id) ? [{
               label: "Guns",
               value: firepower(entry),
               detail: entry.frame.gun.name,
@@ -93,7 +88,7 @@ export function aircraftCard(id: AirframeId): AircraftCard {
               label: "Stealth",
               value: stealth(entry),
               detail: entry.heat < 1 ? "Cooler than an F-16: harder to lock" : entry.heat > 1 ? "Hotter than an F-16: easier to lock" : "The reference",
-            },
+            }] : []),
           ],
         },
       ]),

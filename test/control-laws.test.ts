@@ -99,7 +99,7 @@ it.each(AIRFRAME_IDS)("%s lifts off with a light pull without a step in pitch ra
   expect(lightPull.climb).toBeGreaterThan(0);
 });
 
-it.each(["f15c","m2000c","jas39c"] as const)("%s leaves tail clearance to the pilot", id => {
+it.each(["f15c","m2000c","jas39c","j10a"] as const)("%s leaves tail clearance to the pilot", id => {
   const moderate = rotate(id,55,.4);
   expect(moderate.failure).toBeUndefined();
   expect(moderate.climb).toBeGreaterThan(0);
@@ -140,6 +140,47 @@ it("matches MiG-29 roll trends without turning partial stick into a rate demand"
     expect(Math.abs(roll(alt,mach,.1)-.1*full)).toBeLessThan(2);
     expect(roll(alt,mach,-1)).toBeCloseTo(-full,7);
   }
+});
+
+it("tracks the J-10A roll reference in both directions and arrests on release", () => {
+  // Vayu IV/2020 gives 300°/s without a matching altitude or weight.
+  // Exercise the complete actuator, inertia and damping model at high q.
+  for (const sign of [-1,1]) {
+    const jet = createAircraft({id:"roll",team:"blue",headingDeg:0,position:new Vector3(0,4500,0)},"j10a");
+    expect(startInFlight(jet,300).feasible).toBe(true);
+    let peakSlip = 0, roll = 0;
+    for (let tick=0; tick<2/FLIGHT_DT; tick++) {
+      const time = tick*FLIGHT_DT;
+      jet.commandedControls.roll = time < 1 ? sign : 0;
+      stepAircraft(jet,FLIGHT_DT,clearAir);
+      if (time >= .5 && time < 1) roll += sign * jet.angularVelocity.x * FLIGHT_DT;
+      peakSlip = Math.max(peakSlip,Math.abs(jet.sideslipRad));
+    }
+    expect(Math.abs(degrees(roll)/.5 - 300)).toBeLessThan(15);
+    expect(peakSlip).toBeLessThan(radians(3));
+    expect(Math.abs(jet.angularVelocity.x)).toBeLessThan(radians(3));
+  }
+});
+
+it("keeps the J-10A pitch loop damped through rapid stick reversals at altitude", () => {
+  const height = 16_500;
+  const jet = createAircraft({id:"pulse",team:"blue",headingDeg:0,position:new Vector3(0,height,0)},
+    "j10a",{fuelFraction:.2});
+  expect(startInFlight(jet,1.7*atmosphere(height).speedOfSoundMps).feasible).toBe(true);
+  jet.commandedControls.throttle = 1;
+  const pulses = [1,-1,1,-1];
+  let peak = 0, trough = 0;
+  for (let tick=0; tick<4/FLIGHT_DT; tick++) {
+    jet.commandedControls.pitch = pulses[Math.floor(tick*FLIGHT_DT/.5)] ?? 0;
+    stepAircraft(jet,FLIGHT_DT,clearAir);
+    peak = Math.max(peak,jet.loadFactor);
+    trough = Math.min(trough,jet.loadFactor);
+  }
+  expect(peak).toBeGreaterThan(5);
+  expect(trough).toBeLessThan(0);
+  expect(trough).toBeGreaterThan(-4);
+  expect(Math.abs(jet.loadFactor-1)).toBeLessThan(.1);
+  expect(Math.abs(jet.angularVelocity.y)).toBeLessThan(radians(2));
 });
 
 it("MiG-29 reduces aileron throw with incidence and limits only the damper contribution", () => {

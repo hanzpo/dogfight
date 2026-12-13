@@ -283,6 +283,39 @@ describe("quiet cockpit",()=>{
       expect(emptyPractice(f.sortie)).toBe(!points.some(point => point.kind === "Balloon"));
     }
   });
+  it("keeps the clean J-10A in Free Flight with fuel and flight controls", () => {
+    const setup = setupFromSearch("?jet=j10a&livery=bayi&fuel=41&start=final");
+    expect(setup).toMatchObject({mode:"free", aircraft:"j10a", start:"final", liveries:{j10a:"bayi"}});
+    expect(setupFromSearch(setupToSearch(setup))).toEqual(setup);
+    const plan = render(<FlightPlan setup={setup} update={noop} open={noop} go={noop}/>);
+    const editor = render(<LoadoutEditor initial={setup} apply={noop} cancel={noop}/>);
+    expect(plan).toContain("Fly approach");
+    expect(plan).toContain("41%");
+    expect(editor).toContain('aria-label="Starting fuel"');
+    expect(editor).toContain("Apply fuel");
+    expect(editor).not.toMatch(/Station|Gun|Start from/);
+    for (const scheme of ["desktop", "gamepad", "touch"] as const) {
+      const actions = flightBindings({aircraft:setup.aircraft, sortie:true, freeFlight:true, scheme,
+        settings:DEFAULT_SETTINGS, weapons:setup.weapons}).map(row => row.action);
+      expect(actions).toContain("Landing gear");
+      expect(actions.join(" ")).not.toMatch(/weapon|jettison|flaps/i);
+    }
+    const controls = render(<TouchControls input={new PilotInput()} view="chase" setView={noop}
+      flightOnly sortie extra={false}/>);
+    expect(controls).toContain("Throttle");
+    expect(controls).not.toContain("Fire");
+    const jet = createFreeFlight(setup.aircraft, [], setup.mission, setup.start);
+    expect(jet.aircraft[0]!.ammo).toBe(0);
+    expect(jet.sortie.stores.inventory).toEqual([]);
+    expect(jet.aircraft[0]!.engine.fuelKg).toBeCloseTo(.41 * 3200, 6);
+    for (const {value:mode} of MODES) {
+      if (mode === "free") continue;
+      const duel = readSetup({mode, jet:"j10a", enemy:"j10a"});
+      expect(duel).toMatchObject({mode, aircraft:"f16c", enemyAircraft:"same"});
+      expect(render(<FlightPlan setup={duel} update={noop} open={noop} go={noop}/>)).not.toContain("j10a");
+    }
+  });
+
   it("offers the correct stations and starting fuel before launch",()=>{
     for (const mode of ["free","sortie"] as const) {
       const setup=readSetup({mode,jet:"f16c",mission:{preset:"cas",fuel:41}});

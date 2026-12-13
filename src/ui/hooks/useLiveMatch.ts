@@ -16,7 +16,7 @@ import { neutralMerge } from "../../sim/scenario";
 import { localDuel } from "../flightSession";
 import { DogfightSimulation, type DecisionRecord } from "../../sim/simulation";
 import type { Loadout, MatchState } from "../../sim/types";
-import { AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { COMBAT_AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { snapshotFromMatch, type ViewerSnapshot } from "../../viewer";
 import { api } from "../api";
 import { keyHeaders } from "../keys";
@@ -223,7 +223,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
       wanted === "same"
         ? mine
         : wanted === "random"
-          ? AIRFRAME_IDS[Math.floor(Math.random() * AIRFRAME_IDS.length)]!
+          ? COMBAT_AIRFRAME_IDS[Math.floor(Math.random() * COMBAT_AIRFRAME_IDS.length)]!
           : wanted;
     const casual = !!setupRef.current.airQuake;
     const scenario = localDuel(weaponsRef.current,mine,theirs,casual,livery);

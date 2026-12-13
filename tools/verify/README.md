@@ -11,7 +11,7 @@ root. None of these commands opens a browser.
 | `npm test` | Fixed-step dynamics, complete mission flights, aircraft geometry, damage, network and replay behaviour | None after `npm install` |
 | `npm run verify:audio` | Audio transitions and peak levels in rendered PCM | Optional native Node audio library, see below |
 | `npm run verify:flight` | Mode agreement, lift inversion and wind-axis work | None after `npm install` |
-| `npm run verify:taxi` | Ramp to runway, steering, braking and wheel clearances on all eight aircraft | None after `npm install` |
+| `npm run verify:taxi` | Ramp to runway, steering, braking and wheel clearances on all nine aircraft | None after `npm install` |
 | `npm run verify:physics` | Exact-real properties of the equations | `z3` on PATH |
 | `npm run verify:shaders` | Compilation and linking of the GLSL ES shader pairs | `glslangValidator` on PATH or the executable named by `GLSLANG_VALIDATOR` |
 
@@ -23,10 +23,13 @@ The verifier runs in Node. The game has no dependency on this package.
 
 The taxi check drives the unmodified simulation with ordinary control inputs.
 It follows the apron lead-out, both turns and the connector to runway 36,
-then brakes to a stop. The 24 runs cover 20%, 60% and full fuel. The test
+then brakes to a stop. The 27 runs cover 20%, 60% and full fuel. The test
 checks every wheel centre at 40 Hz and 16 points spaced around a 10 m
 circle at 4 Hz. These are sampled clearances for the tested driving path.
-The game includes no steering or throttle commands from the test.
+Heading is measured in the horizontal plane when the wheels stop. The
+check then holds the brakes for three seconds and verifies strut travel,
+settled attitude, speed and displacement. Steering and throttle commands
+come from the test pilot.
 
 ## Browser checks
 
@@ -140,13 +143,13 @@ exercise that implementation.
   The low-speed trim check measures drift for four seconds, then checks
   the response to forward stick on every aircraft. The liftoff check
   measures the first 100 ms of pitch response to a sustained light pull
-  on all eight aircraft. It checks for positive climb a second later.
-  The F-15 and both deltas distinguish a clean rotation from a physical
+  on all nine aircraft. It checks for positive climb a second later.
+  The F-15 and all three deltas distinguish a clean rotation from a physical
   tailstrike. In a slow roll, jets with electronic roll commands must respond in both directions,
   keep sideslip below half the departure threshold and stop within 10°/s
   of zero one second after release. A three-second control trace at 60, 120 and 240 Hz must converge in
   position, velocity, attitude and angular rate toward a 480 Hz run.
-- [Flight verification](flight.ts) includes 864 stress runs spanning six
+- [Flight verification](flight.ts) includes 972 stress runs spanning six
   speeds, three altitudes and six stick positions on each aircraft.
   Several initial conditions cannot hold level flight. The check prints
   peak loads and detected departures and requires finite dynamics, unit
@@ -158,9 +161,9 @@ exercise that implementation.
   with separate core and augmentation estimates. Twin engines still share
   an aggregate thrust and fuel model.
 - [Start and checkpoint tests](../../test/flight-start.test.ts) check the
-  initial force and moment balance for 1,296 air starts. The matrix covers
-  eight jets, two positions and every selectable fuel percentage. A test
-  pilot flies 24 approaches to landing. Restored flights replay the same
+  initial force and moment balance for 1,458 air starts. The matrix covers
+  nine jets, two positions and every selectable fuel percentage. A test
+  pilot flies 27 approaches to landing. Restored flights replay the same
   control sequence for 600 more ticks and require exact state equality.
 - [Flight log tests](../../test/flight-review.test.tsx) simulate a two-hour
   trace, compare instrumented and uninstrumented states, verify exact
@@ -176,13 +179,13 @@ exercise that implementation.
   batched into three instanced meshes. [Chart checks](../../test/flight-map.test.ts)
   compare the chart with both terrain triangles in each editable cell and
   cover pointer transforms, pinch zoom, labels, controller input and storage.
-  The circuit tests also land all eight jets, stop, then take off and climb
+  The circuit tests also land all nine jets, stop, then take off and climb
   again in the same session.
 - [Runway state tests](../../test/runway-model.test.ts) cover all 2,460
   gear combinations and exhaust the reachable graph, including reversals.
   [Wheel tests](../../test/wheel-contact.test.ts) check impulse energy
   including wheel spin, terrain gradients and contact geometry.
-- [Mission flights](../../test/mission-flight.test.ts) fly all eight jets from
+- [Mission flights](../../test/mission-flight.test.ts) fly all nine jets from
   rest through takeoff, the route and landing. Merely passing the objectives
   cannot give credit. The pilot, route and control inputs exist only in the tests.
   [Course tests](../../test/course-contact.test.ts) cover misses, damage to
@@ -191,7 +194,7 @@ exercise that implementation.
   compare the full clean aircraft state in mission, free flight and the
   actual duel loop against the standalone step. [Flight verification](flight.ts)
   runs 30 seconds at an initial 10 km and 18 seconds starting at 6 km.
-  Each trace passes through inverted flight. The 46,080 comparisons per
+  Each trace passes through inverted flight. The 51,840 comparisons per
   mode use exact equality. This checks consistency across modes. A game
   can be consistent across modes and still have inaccurate aircraft data.
 - [Rigid-body checks](../../test/rigid-body.test.ts) compare free fall and
@@ -205,7 +208,7 @@ exercise that implementation.
   intercept, inverse lift, flow reversal and moving air. They also check
   that each tabulated rate derivative is reproduced at its sample angles
   and leaves the zero-rate polar unchanged. The flight verifier
-  samples 106,856 combinations of aircraft, incidence and sideslip and
+  samples 120,213 combinations of aircraft, incidence and sideslip and
   checks the work done by the simulated forces.
 - [Asset tests](../../test/asset.test.ts) measure the GLBs. They check that
   cutting the airframe preserves skin area and material coordinates. The
@@ -289,6 +292,38 @@ reports 13°. A [Czech Gripen account](https://czechairforce.com/news/alternativ
 gives 12° on a normal approach and about 270 km/h at touchdown.
 The sources omit matching masses, and touchdown speed can differ from
 approach speed. These checks constrain the scale of the estimates.
+
+## J-10A flight estimates
+
+The [clean J-10A](../../src/sim/j10-flight.ts) uses the same integration,
+wheel contacts and actuator solvers as the other aircraft. Its dimensions
+and load limits come from [Vayu IV/2020, p. 35](https://www.vayuaerospace.in/Issue/202010071813439609.pdf#page=37).
+The 33 m² reference area and 9.75 m span set the coefficient scales.
+The [three-view](https://commons.wikimedia.org/wiki/File:Chengdu_J-10.svg)
+gives a mean chord of about 4.62 m from the integral of squared local
+chords. The centre of gravity is estimated 1.33 m aft of the model origin.
+
+Empty weight and engine ratings differ across published sources and variants.
+The game uses the early single-seat estimate of 8,890 kg empty with 3,200 kg
+of selectable fuel from [Sina’s account of exhibition data](https://mil.sina.cn/sd/2019-05-14/detail-ihvhiews1757107.d.html?vt=4).
+Vayu lists 9,750 kg. The [AL-31F ratings](https://airshow.ru/expo/696/prod_1002_r.htm)
+approximate the [AL-31FN installation](https://roe.ru/pdfs/pdf_4785.pdf#page=1).
+The weight distribution, installation losses and fuel flow are estimates.
+
+Reproduce the low-speed derivatives with
+`uv run --with aerosandbox==4.2.10 python tools/verify/j10_lattice.py`.
+The [script](j10_lattice.py) uses the wing, foreplanes and fins at 90 m/s.
+It excludes the fuselage, viscosity and separation. At 13 × 8 panels per
+section the lift slope from ±0.1° is 3.25 per radian. The rate derivatives
+use central differences of ±0.001 in nondimensional body rates. A separate
+lattice measures the effects of ±2° control movements. The canards and
+elevons deflect in opposite directions in pitch.
+
+The nonlinear lift curve follows the delta-wing approximation above. The
+4% relaxed static margin, feedback gains, surface travel and 12° approach
+incidence are simulation assumptions. Load commands drive the actuators.
+Transient acceleration can exceed the command during rapid reversals.
+No manufacturer control laws or flight-test traces are available here.
 
 ## Unsteady pitch response
 

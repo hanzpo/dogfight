@@ -36,6 +36,10 @@ export const LIVERIES: Record<AirframeId, readonly [Livery, ...Livery[]]> = {
     { id: "", name: "Le Bourget · 388", colors: ["#a6bdce", "#b5c7d2", "#cecfca"] },
     { id: "pixel", name: "Ukraine · Blue 58", colors: ["#105294", "#1485c8", "#65b6e4"] },
   ],
+  j10a: [
+    { id: "", name: "PLAAF · 50655", colors: ["#8d9baa", "#aebbc9", "#535861"] },
+    { id: "bayi", name: "Bayi · 07", colors: ["#17264b", "#e1e7ef", "#cc223a"] },
+  ],
   m2000c: [
     { id: "", name: "Orange · 2-EY", colors: ["#8fa2b5", "#bebfc2", "#324e69"] },
     { id: "aegean", name: "Hellenic Air Force · 217", colors: ["#7895a9", "#c0c8cf", "#172d4d"] },

@@ -47,6 +47,7 @@ def check_wing_panels(group, parts):
     # Name, shell count per wing, signed mechanical stops in degrees.
     layout = {
         "m2000c": [("Elevon", 2, -25, 25)],
+        "j10a": [("Elevon", 2, -25, 25)],
         "f16c": [("Flaperon", 1, -20, 23)],
         "su27s": [("Flaperon", 1, -34, 22)],
         "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25)],
@@ -129,14 +130,16 @@ def check_wing_panels(group, parts):
 
 def check_yaw_surfaces(group, parts):
     """Check the rudders against the fin, fuselage and moving tailplanes."""
-    if group.name != "fa18c":
+    if group.name not in ("fa18c", "j10a"):
         return
     panels = [p for p in parts if p.obj.name.startswith("Rudder_")]
-    if {p.obj.name.split(".")[0] for p in panels} != {"Rudder_L", "Rudder_R"} or len(panels) != 2:
-        raise ValueError(f"{group.name} needs two rudders")
+    single = group.name == "j10a"
+    expected = {"Rudder_L"} if single else {"Rudder_L", "Rudder_R"}
+    if {p.obj.name.split(".")[0] for p in panels} != expected or len(panels) != len(expected):
+        raise ValueError(f"{group.name} needs {len(expected)} rudder(s)")
     body = max(parts, key=lambda p: len(p.triangles))
     moving = [p for p in parts if p.obj.name.startswith("Stabilator_")]
-    # Blender +Y is forward on this aircraft. The projected chord runs
+    # Blender +Y is forward on the Hornet and aft on the J-10A. The chord runs
     # aft in the plane normal to each canted rotation axis.
     for panel in panels:
         obj = panel.obj
@@ -144,26 +147,36 @@ def check_yaw_surfaces(group, parts):
             raise ValueError(f"Apply rotation and scale to {obj.name} before export")
         origin = obj.matrix_world.translation
         axis = Vector(obj["hingeAxis"]).normalized()
-        if axis.z < .8 or axis.x * origin.x <= 0:
+        mounted = abs(axis.x) < 1e-6 and abs(origin.x) < 1e-6 if single else axis.x * origin.x > 0
+        if axis.z < .8 or not mounted:
             raise ValueError(f"Invalid rudder hinge on {obj.name}")
-        aft = Vector((0, -1, 0))
+        aft = Vector((0, 1 if single else -1, 0))
         chord = (aft - axis * aft.dot(axis)).normalized()
         blade = panel.clipped(lambda p: (p-origin).dot(chord) - .03)
         fixed = [p for p in parts if p not in panels+moving]
-        # Precompute every pitch pose on this side. The two control inputs
-        # are independent. A pitch rotation leaves X unchanged.
-        tail = next(p for p in moving if p.obj.matrix_world.translation.x * origin.x > 0)
-        anchor = tail.obj.matrix_world.translation
-        poses = [tail.moved(anchor, Matrix.Rotation(radians(i/2), 3, "X"), anchor)
-                 for i in range(-50, 51)]
+        # The J-10A fin is a separate shell seated in the dorsal fairing.
+        # Its joint must stay on that same shell throughout rudder travel.
+        fin = body
+        poses = []
+        if single:
+            attached = [part for part in fixed if panel.tree.overlap(part.tree)]
+            if not attached:
+                raise ValueError(f"{obj.name} detached from the fin")
+            fin = max(attached, key=lambda part: len(part.triangles))
+        else:
+            # The Hornet's two inputs are independent. Precompute all pitch poses.
+            tail = next(p for p in moving if p.obj.matrix_world.translation.x * origin.x > 0)
+            anchor = tail.obj.matrix_world.translation
+            poses = [tail.moved(anchor, Matrix.Rotation(radians(i/2), 3, "X"), anchor)
+                     for i in range(-50, 51)]
         for step in range(-60, 61):
             angle = step / 2
             rotation = Matrix.Rotation(radians(angle), 3, axis)
             pose = panel.moved(origin, rotation, origin)
             outer = blade.moved(origin, rotation, origin)
-            if any(v.x * origin.x <= 0 for v in pose.vertices):
+            if not single and any(v.x * origin.x <= 0 for v in pose.vertices):
                 raise ValueError(f"{obj.name} crosses the centreline at {angle} degrees")
-            if not pose.tree.overlap(body.tree):
+            if not pose.tree.overlap(fin.tree):
                 raise ValueError(f"{obj.name} detached from the fin at {angle} degrees")
             for i, other in enumerate(poses):
                 if pose.tree.overlap(other.tree):
@@ -177,6 +190,8 @@ def check_speedbrake(group, parts):
     """Sweep each linkage through the same positions as viewer/speedbrake.ts."""
     assembly = next((o for o in group.all_objects if o.name.startswith("SpeedbrakeAssembly")), None)
     if not assembly:
+        if group.name == "j10a":
+            raise ValueError("Missing J-10A brake assembly")
         return
     suffix = assembly.name.removeprefix("SpeedbrakeAssembly")
     children = {o.name: o for o in assembly.children}
@@ -185,6 +200,9 @@ def check_speedbrake(group, parts):
     skin = max(fixed, key=lambda p: len(p.triangles))
     linkages = []
     count = assembly.get("actuators", 1)
+
+    if group.name == "j10a" and (count != 2 or "SpeedbrakeLower" + suffix not in children):
+        raise ValueError("J-10A needs two upper and two lower brake linkages")
 
     def members(obj):
         # The long shells are barrels and rods. Ignore small collars,
@@ -213,15 +231,25 @@ def check_speedbrake(group, parts):
             transforms = {panel: (hinge, tilt, hinge), sleeve: (base, turn, base), rod: (pin, turn, pickup)}
             pieces = {p: p.moved(*transforms[p.obj]) for p in moving if p.obj in transforms}
             pose.extend(pieces.values())
-            door = max((q for p, q in pieces.items() if p.obj == panel), key=lambda p: len(p.triangles))
+            # The J-10A upper pair share a transform, as do the lower
+            # doors. Test both skins independently of the pins.
+            leaves = sorted((q for p, q in pieces.items() if p.obj == panel),
+                            key=lambda part: len(part.triangles), reverse=True)
+            leaves = leaves[:2 if group.name == "j10a" else 1]
+            if group.name == "j10a" and (
+                    len(leaves) != 2 or not all(
+                        any(all(side * v.x > 0 for v in leaf.vertices) for leaf in leaves)
+                        for side in (-1, 1))):
+                raise ValueError(f"{panel.name} needs one door per side")
             tubes = [pieces[p] for p in barrels]
             rams = [pieces[p] for p in pistons]
-            for part in [door, *tubes, *rams]:
+            for part in [*leaves, *tubes, *rams]:
                 if skin.tree.overlap(part.tree):
                     raise ValueError(f"{part.obj.name} intersects the skin on tick {tick}")
-            if any(door.tree.overlap(p.tree) for p in [*doors, *tubes, *rams]):
-                raise ValueError(f"{panel.name} brake collision on tick {tick}")
-            doors.append(door)
+            for door in leaves:
+                if any(door.tree.overlap(p.tree) for p in [*doors, *tubes, *rams]):
+                    raise ValueError(f"{panel.name} brake collision on tick {tick}")
+                doors.append(door)
             if (not tubes or len(tubes) != count or len(rams) != count or
                     any(sum(bool(t.tree.overlap(r.tree)) for r in rams) != 1 for t in tubes) or
                     any(sum(bool(t.tree.overlap(r.tree)) for t in tubes) != 1 for r in rams)):
@@ -254,7 +282,7 @@ def check_pitch_surfaces(group, parts):
     panels = [p for p in parts if p.obj.name.startswith(("Stabilator_", "Canard_"))]
     if not panels and group.name == "m2000c":
         return
-    prefix = "Canard" if group.name == "jas39c" else "Stabilator"
+    prefix = "Canard" if group.name in ("jas39c", "j10a") else "Stabilator"
     if sorted(panel.obj.name.split(".")[0] for panel in panels) != [f"{prefix}_L", f"{prefix}_R"]:
         raise ValueError(f"{group.name} needs a single shell per {prefix} with L and R suffixes")
     body = max(parts, key=lambda p: len(p.triangles))
@@ -414,7 +442,9 @@ if "--views" in sys.argv:
 
     output = models.parents[1] / "artifacts" / "studio"
     output.mkdir(parents=True, exist_ok=True)
-    for jet in ("f5e", "jas39c", "su27s", "m2000c"):
+    for jet in ("f5e", "jas39c", "su27s", "m2000c", "j10a"):
+        if jet not in scene.collection.children:
+            continue
         for group in scene.collection.children:
             group.hide_render = group.hide_viewport = group.name != jet
         bpy.context.view_layer.update()

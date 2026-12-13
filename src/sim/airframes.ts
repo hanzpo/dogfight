@@ -1,23 +1,19 @@
 import {
-  AERO,
-  ENGINE,
   F16_CG,
   F16_FLIGHT,
   FLCS,
-  GEOMETRY,
   GUN,
   MISSILE,
   NOZZLE,
   SURFACES,
-  type AeroSpec,
   type AxisControl,
-  type EngineSpec,
-  type FlcsSpec,
   type FlightSpec,
   type GunSpec,
   type MissileSpec,
 } from "./config";
-import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
+import { J10_FLIGHT } from "./j10-flight";
+import { massProperties } from "./mass-properties";
+import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
 import { GRAVITY_MPS2, pressureAtKeas } from "./atmosphere";
 import {
   F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, GRIPEN_LOW_SPEED_RATES,
@@ -26,7 +22,9 @@ import {
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
-export const AIRFRAME_IDS = ["f16c", "mig29a", "fa18c", "f15c", "su27s", "m2000c", "f5e", "jas39c"] as const;
+// Free flight also includes aircraft with a clean flight configuration only.
+export const COMBAT_AIRFRAME_IDS = ["f16c", "mig29a", "fa18c", "f15c", "su27s", "m2000c", "f5e", "jas39c"] as const;
+export const AIRFRAME_IDS = [...COMBAT_AIRFRAME_IDS, "j10a"] as const;
 export type AirframeId = (typeof AIRFRAME_IDS)[number];
 
 /** Body axes, metres: right, up, nose. The model's origin is the middle of its length. */
@@ -312,63 +310,10 @@ export type MissileId = keyof typeof MISSILES;
 
 // ---------------------------------------------------------------- airframes
 
-/** Fallback for airframes with no measured mass distribution. */
-function scaledMass(
-  emptyKg: number, internalFuelKg: number, startFuelFraction: number, spanM: number, lengthM: number,
-): FlightSpec["mass"] {
-  const estimate = stretchInertia(F16_REFERENCE, lengthM / GEOMETRY.lengthM, spanM / F16_REFERENCE.spanM);
-  return massProperties(emptyKg, internalFuelKg, startFuelFraction, estimate);
-}
-
-function geometry(wingAreaM2: number, wingSpanM: number, lengthM: number, meanChordM: number): FlightSpec["geometry"] {
-  return { wingAreaM2, wingSpanM, referenceSpanM:wingSpanM, lengthM, meanChordM, aspectRatio: (wingSpanM * wingSpanM) / wingAreaM2 };
-}
-
-/** Induced drag from aspect ratio and a span efficiency; deltas are less efficient than swept wings. */
-function inducedK(wingSpanM: number, wingAreaM2: number, efficiency: number): number {
-  return 1 / (Math.PI * ((wingSpanM * wingSpanM) / wingAreaM2) * efficiency);
-}
-
-function engine(
-  dryN: number,
-  wetN: number,
-  tsfcMilitary: number,
-  tsfcAfterburner: number,
-  spoolUpTau: number = ENGINE.spoolUpTau,
-): EngineSpec {
-  return { ...ENGINE, militaryThrustSlN: dryN, afterburnerThrustSlN: wetN, tsfcMilitary, tsfcAfterburner, spoolUpTau };
-}
-
-function aero(overrides: Partial<AeroSpec>): AeroSpec {
-  return { ...AERO, clZero:.09, ...overrides };
-}
-
-// Polhamus, NASA TN D-3767, eq. 15. Sample the potential and vortex
-// lift and their derivative once, before breakdown becomes important.
-// https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12
-function deltaLift(clAlpha: number, kv: number) {
-  const alphaRad = radians(15);
-  const s = Math.sin(alphaRad), c = Math.cos(alphaRad);
-  const deltaCl = s*c*(clAlpha*c + kv*s);
-  const slope = clAlpha*c*(1 - 3*s*s) + kv*s*(2 - 3*s*s);
-  return {clAlpha, liftKnot:{alphaRad,deltaCl,slope}};
-}
-
 // These schedules describe the game aircraft. Hydraulic gearing,
 // damper gains and limited servo travel are estimates in normalized axes.
 function linkage(servoTravel: number, gearingPa: number, damping: number): AxisControl {
   return {type:"linkage",servoTravel,gearingPa,damping};
-}
-
-function flcs(maxLoadFactor: number, alphaLimitDeg: number, rollRateDegS: number, extra: Partial<FlcsSpec> = {}): FlcsSpec {
-  return {
-    ...FLCS,
-    maxLoadFactor,
-    alphaLimitRad: radians(alphaLimitDeg),
-    rollAlphaFadeStartRad: radians(alphaLimitDeg * 0.6),
-    maxRollRateRadS: radians(rollRateDegS),
-    ...extra,
-  };
 }
 
 function pylons(outM: number, along: number, up: number): readonly BodyPoint[] {
@@ -897,6 +842,35 @@ const JAS39C: Airframe = {
   },
 };
 
+const J10A: Airframe = {
+  ...J10_FLIGHT,
+  id: "j10a",
+  name: "J-10A",
+  role: "Canard delta",
+  // Clean flight configuration. No stations or ammunition.
+  gun: { ...F16C.gun, ammunition: 0 },
+  missile: F16C.missile,
+  infrared: 1,
+  nozzles: [[0, 0, -8.215]],
+  nozzleRadiusM: .477,
+  rails: [],
+  cockpitEye: [0, .965, 3.795],
+  cg: [0, 0, -1.33],
+  hitVolumes: onModel({
+    cockpit: [[0, .94, 3.795], .97],
+    "forward-fuselage": [[0, .1, 1.79], 1.32],
+    "left-wing": [[-2.55, .04, -3.51], 1.62],
+    "right-wing": [[2.55, .04, -3.51], 1.62],
+    engine: [[0, 0, -5.23], 1.24],
+    tail: [[0, 1.4, -5.95], 1.28],
+  }),
+  model: "/aircraft/j10a.glb",
+  placeholder: {
+    fuselageRadiusM: .78, wing: "delta", wingRootAt: .44, wingRootChordM: 6.4, wingTipChordM: .65,
+    wingSweepDeg: 52, tailplane: false, fins: 1, finCantDeg: 0, finHeightM: 2.44, canards: true,
+  },
+};
+
 export const AIRFRAMES: Record<AirframeId, Airframe> = {
   f16c: F16C,
   mig29a: MIG29A,
@@ -906,6 +880,7 @@ export const AIRFRAMES: Record<AirframeId, Airframe> = {
   m2000c: M2000C,
   f5e: F5E,
   jas39c: JAS39C,
+  j10a: J10A,
 };
 
 /** A point measured on the model, as a position from the centre of gravity. */
@@ -925,6 +900,10 @@ export function fromModel(frame: Pick<Airframe, "cg">, point: BodyPoint): BodyPo
 }
 
 export const DEFAULT_AIRFRAME: AirframeId = "f16c";
+
+export function isCombatAirframeId(value: unknown): value is (typeof COMBAT_AIRFRAME_IDS)[number] {
+  return typeof value === "string" && (COMBAT_AIRFRAME_IDS as readonly string[]).includes(value);
+}
 
 export function isAirframeId(value: unknown): value is AirframeId {
   return typeof value === "string" && (AIRFRAME_IDS as readonly string[]).includes(value);

@@ -1,6 +1,6 @@
 # Dogfight
 
-Fly one of eight jets in a browser. Take on a solo mission, find a quick
+Fly one of nine jets in a browser. Take on a solo mission, find a quick
 match, invite a friend, or train against a computer pilot. The Lab also lets you compare AI pilots
 with the same aircraft, telemetry and flight controls.
 
@@ -149,8 +149,9 @@ pilots and people use them.
 
 ## Aircraft
 
-Eight jets, each built to win a different kind of fight rather than to beat
-the others outright. All numbers are in `src/sim/airframes.ts`.
+Free Flight has all nine aircraft. The clean single-seat J-10A is available
+there with a fuel slider and two liveries. The other eight aircraft are also
+available in missions, Air Quake and multiplayer.
 
 | Jet | Role | Gun | IR missile |
 |---|---|---|---|
@@ -162,10 +163,11 @@ the others outright. All numbers are in `src/sim/airframes.ts`.
 | Mirage 2000C | First-turn delta: brutal first turn, bleeds speed | 2× DEFA 554, 250 | Magic II |
 | F-5E | Underdog: small, cool, hard to lock | 2× M39A2, 560 | AIM-9P |
 | Gripen C | Precision dogfighter: quick roll, small | BK-27, 120 | AIM-9M |
+| J-10A | Canard delta for Free Flight | — | — |
 
-Each is a flight-model spec (geometry, mass, thrust, lift and drag, g and
-angle-of-attack limits, roll rate), a gun, a missile, a heat signature, hit
-volumes scaled to its size, and where its nozzles, rails and cockpit are.
+All nine share the same flight solver. The [aircraft roster](src/sim/airframes.ts)
+specifies geometry, mass, thrust, aerodynamic coefficients, control response,
+cockpit position and nozzle placement for each jet.
 The aerodynamics use approximate curves with per-aircraft parameters.
 The wind-axis rotation follows the [force directions described by NASA](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/forces-in-a-climb/).
 The lift curve is continuous through the zero-angle intercept and stall.
@@ -196,6 +198,7 @@ variants in the game.
 | MiG-29A | [Reference roll curves, figure 6-5](https://www.digitalcombatsimulator.com/upload/iblock/dcc/DCS%20FM%20principles%20plus%20MiG-29%20P-47%20F-16.pdf#page=15) constrain a fit of rolling moment at two altitudes. [Aileron throw](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/115.webp) and [aerodynamic effectiveness](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/176.webp) fall separately with angle of attack. Lateral derivatives come from a vortex-lattice estimate. |
 | F-5E | [Geometry, control stops and scaled inertia](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21) from NASA TM X-3556. [F-5A table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) approximates pitch response. The lateral derivatives are estimates from the game mesh. |
 | Mirage 2000C and Gripen C | [Polhamus, equation 15](https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12) supplies the vortex lift term. Each jet has its own [estimated low-speed derivatives and lift curve](tools/verify/README.md#delta-wings-at-low-speed). The final presets trim for 13° and 12° respectively. |
+| J-10A | [Estimated derivatives](src/sim/j10-flight.ts) for the single-seater, with a [reproducible vortex-lattice calculation](tools/verify/README.md#j-10a-flight-estimates). The final approach preset uses 12°. |
 
 The F-15 uses its [half-fuel mass distribution](https://zaretto.com/sites/zaretto.com/files/F-15-data/ADA230462.pdf#page=84)
 as a reference. Changes with fuel are estimated from the
@@ -258,6 +261,7 @@ describes the tradeoff between roll response and lateral stability.
 | Su-27S | Electronic pitch with assisted lateral channels | [Published simulator description of the mixed system](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
 | Mirage 2000C | Electronic commands and relaxed pitch stability | [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
 | Gripen C | Electronic commands, relaxed pitch stability and feedback from incidence, rate and acceleration | [Gripen control study](https://www.sciencedirect.com/science/article/pii/S1474667015332274) |
+| J-10A | Canard and split elevon pitch control with roll mixed into the elevons | [Dimensions and performance figures in Vayu IV/2020, p. 35](https://www.vayuaerospace.in/Issue/202010071813439609.pdf#page=37). The feedback gains are estimates. |
 
 The references inform the choice of architecture. Gains, gearing,
 derivatives, servo travel and approach schedules are estimates for this
@@ -336,9 +340,9 @@ are estimates.
 
 ### Models
 
-Every jet has a model. The Mirage, Gripen, Su-27 and F-5 are built from
-reference three-views by the scripts in
-[`tools/models`](tools/models/README.md). If a model fails to load, the jet
+The [Blender studio](tools/models/README.md) contains the nine editable
+aircraft, including the [J-10A and its photo references](tools/models/studio/j10a.md).
+If a model fails to load, the jet
 is drawn as a placeholder built from its numbers. To use another model, put
 a `.glb` at `public/aircraft/<id>.glb` and set `model: "/aircraft/<id>.glb"`
 on the airframe. The file needs to be:
@@ -380,20 +384,24 @@ on nearby surfaces. It lowers the cloud sample count as frame times rise.
 
 ## Hangar and flight display
 
-Choose an aircraft, then pick **Free flight**, **Coastal run**, **Air Quake**
-or **Online**. The hangar remembers your selections on this device. With the
+Pick **Free flight**, **Coastal run**, **Air Quake** or **Online**, then
+choose your aircraft. The paint swatch below its name switches liveries.
+The hangar remembers your choice for each jet. Try the
+[CF-18 markings on the Hornet](https://dogfight.hanzpo.com/fly?mode=free&jet=fa18c&livery=cf18)
+or the [Bayi J-10A](https://dogfight.hanzpo.com/fly?mode=free&jet=j10a&livery=bayi&start=airborne). With the
 page focused, use the left and right arrows to change aircraft, **N** to
 open a flight map when available and **Enter** to fly. Drag the preview to
 rotate it or double-click to reset the view.
 
 **Loadout** is next to the launch button. Air Quake, Training and private
 rooms share a loadout between the two aircraft. Quick match uses guns only.
-Free flight and Coastal run have two stations and a starting fuel slider.
+Free flight and Coastal run have a starting fuel slider. The J-10A shows **Fuel** in place of **Loadout**.
 Applying a loadout in the pause menu starts a new flight.
 
-The display follows the aircraft in view. Each of the eight jets has its own
-instrument layout and combat artwork. The MiG-29A
-and Su-27S display km/h and metres. The other six display knots and feet.
+The instrument layout and units follow the aircraft in view. The MiG-29A,
+Su-27S and J-10A display km/h and metres in both cockpit and external views.
+The other six display knots and feet. The compact external readout includes
+flap travel, gear and brake indications.
 The same green is used across aircraft, terrain and flight modes. A chevron
 identifies the selected row. The optional air-to-air lead marker appears
 in Chase and Cockpit when the game has a visible solution. **Controls**
@@ -440,6 +448,11 @@ keys. Assigning a key already in use swaps the two actions. You can also
 adjust stick travel in pixels and invert mouse pitch.
 
 ## Free flight
+
+Select **J-10A** here to practise taxiing, approaches, aerobatics and circuits
+in a clean aircraft. Choose a fuel level with **Fuel**. Its canards and
+elevons move under automatic control. The equipment controls below apply
+to the other eight jets.
 
 The gun is selected at the start. Press **Space**, left-click or tap **Fire**
 even on an empty map. Hold for continuous fire. Press **1** to return to the

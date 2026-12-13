@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from "three";
 import { atmosphere } from "../src/sim/atmosphere";
 import { FORM_FACTOR, g1DragCoefficient, kineticEnergyJ, projectileDeceleration, timeOfFlight } from "../src/sim/ballistics";
 import { GUN } from "../src/sim/config";
-import { AIRFRAME_IDS, airframe, burnsTracer, fromModel } from "../src/sim/airframes";
+import { COMBAT_AIRFRAME_IDS, airframe, burnsTracer, fromModel } from "../src/sim/airframes";
 import { bodyAxes } from "../src/sim/flight-model";
 import { solveGunsight } from "../src/sim/gunsight";
 import { HIT_VOLUMES, HULL_RADIUS_M, applyHit, createDamageState, isDestroyed } from "../src/sim/damage";
@@ -82,7 +82,7 @@ describe("the gun", () => {
     expect(state.projectiles.length).toBeGreaterThan(0);
   });
 
-  it.each(AIRFRAME_IDS)("%s fires from each muzzle in turn and shows a tracer on one round in a few", (id) => {
+  it.each(COMBAT_AIRFRAME_IDS)("%s fires from each muzzle in turn and shows a tracer on one round in a few", (id) => {
     const state = createNeutralMerge({ ...neutralMerge, airframes: { "blue-1": id } });
     const rng = new Random(neutralMerge.seed);
     let next = 1;

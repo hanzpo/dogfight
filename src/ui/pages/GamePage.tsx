@@ -26,7 +26,8 @@ import { trackPoints } from "../../sim/flight-track";
 import { placedMarkers, type SortieState } from "../../sim/sortie";
 import type { DogfightViewer } from "../../viewer";
 import type { ReplayFile } from "../../sim/replay";
-import { airframe } from "../../sim/airframes";
+import { loadoutTitle } from "../loadoutSummary";
+import { airframe, isCombatAirframeId } from "../../sim/airframes";
 import { outcomeOf } from "../outcome";
 import { FlightMap } from "../components/FlightMap";
 import { FlightReview } from "../components/FlightReview";
@@ -193,7 +194,8 @@ function FlightSession({ search }: {search: string}) {
 
   const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
   const mission = state?.sortie;
-  const opponents = !!mission && (mission.opponents.length > 0 || mission.stores.air.length > 0);
+  const combat = isCombatAirframeId(setup.aircraft);
+  const opponents = combat && !!mission && (mission.opponents.length > 0 || mission.stores.air.length > 0);
   return <div className="game">
     <ViewerCanvas sortie={sortie} paused={!!dialog} aftermath={end.inspection} snapshotRef={match.snapshotRef} followId={PLAYER}
       onReady={instance => {
@@ -211,7 +213,8 @@ function FlightSession({ search }: {search: string}) {
           <TacticalOverlay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER}/>}
         {pointerFlying && <StickIndicator input={input}/>}
       </>}
-      {scheme === "touch" && <TouchControls viewer={viewer} sortie={sortie} selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
+      {scheme === "touch" && <TouchControls viewer={viewer} sortie={sortie} flightOnly={!combat}
+        selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
         canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} input={input} extra={sortie ? opponents : match.weapons !== "guns"}
         view={view} setView={setView} />}
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
@@ -235,7 +238,7 @@ function FlightSession({ search }: {search: string}) {
         returnToFlight={finished ? undefined : resume}/>
     </Dialog>}
 
-    {dialog === "loadout" && <Dialog open onClose={close} title="Loadout" className="loadout-editor">
+    {dialog === "loadout" && <Dialog open onClose={close} title={loadoutTitle(setup)} className="loadout-editor">
       <LoadoutEditor initial={{...setup, scheme, weapons:sortie ? setup.weapons : match.weapons}}
         actionText={finished ? "Fly again" : "Apply and restart"} cancel={close} apply={switchSetup} />
     </Dialog>}
@@ -271,7 +274,7 @@ function FlightSession({ search }: {search: string}) {
         {free && match.checkpointTime !== undefined && <button className="large" onClick={restore}>
           Restore {clockTime(match.checkpointTime)}
         </button>}
-        <button className="large" onClick={()=>setPanel("loadout")}>Loadout</button>
+        <button className="large" onClick={()=>setPanel("loadout")}>{loadoutTitle(setup)}</button>
         {mission && match.track && <button className="large" onClick={()=>setPanel("review")}>Flight log</button>}
         {!sortie && <button className="large" onClick={watch}>Watch replay</button>}
         <button className="quiet" onClick={leave}>Hangar</button>

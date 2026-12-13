@@ -153,6 +153,7 @@ const JAS39: Layout = [
 ];
 
 export const HARDPOINTS: Record<AirframeId, Layout> = {
+  j10a: [],
   f16c: F16,
   fa18c: FA18,
   f15c: F15,

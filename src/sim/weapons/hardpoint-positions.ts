@@ -2,6 +2,7 @@ import type { AirframeId, BodyPoint } from "../airframes";
 
 /** Where each station meets the airframe, measured off the model by tools/models/mounts/build.py: right, up, nose, metres, origin mid-length. */
 export const HARDPOINT_POSITIONS: Record<AirframeId, Record<string, BodyPoint>> = {
+  j10a: {},
   f16c: {
     l1: [-4.81, -0.102, -2.23], r9: [4.81, -0.102, -2.23],
     l2: [-4, -0.098, -2.6], r8: [4, -0.098, -2.6],

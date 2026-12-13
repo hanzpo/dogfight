@@ -12,6 +12,7 @@ The SVGs and monoline fonts are original artwork for the game. These links recor
 | Mirage 2000C | [cockpit photo](https://faq-fra.aviatechno.net/avion/IA6.php) and [DCS captures](https://forum.dcs.world/topic/238272-angle-of-attack-importance-during-and-after-landing/) | High unboxed row and smaller trailing altitude digits. |
 | F-5E | [forward cockpit photos](https://www.primeportal.net/hangar/bill_spidle_f-5e/f-5e_74-1558_fwd_cockpit/) and [cockpit photo repost](https://in.pinterest.com/pin/cockpit-of-northrop-f5e-tiger-ii--590112357459670680/) | Analogue panel. Minimal digital speed, altitude and heading retained as game aids. |
 | JAS 39C | [Saab C-series gallery](https://www.saab.com/products/gripen-c-series) and [community cockpit images](https://forum.warthunder.com/t/saaf-jas-39c-technical-data-and-discussion/51757?page=231) | Short compass between uprights and small side posts. |
+| J-10A | [Cockpit and display walkaround](https://thelexicans.wordpress.com/2013/12/25/chengdu-j-10-photo-walkaround/) | The upper compass, metric readouts and five-degree pitch ladder are a game interpretation. The cockpit photographs do not establish an exact display layout. |
 
 Run `uv run tools/hud/lettering.py` to rebuild the fonts. The game uses the same shadowless contrast treatment on all displays. Mobile layout, English labels, cues and chase-view placement are adaptations.
 

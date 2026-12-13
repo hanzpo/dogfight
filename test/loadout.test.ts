@@ -3,7 +3,7 @@ import { Vector3 } from "three";
 import { OnlineClient } from "../src/net/client";
 import { MatchRoom, type Connection } from "../src/net/room";
 import { COUNTDOWN_MS } from "../src/net/protocol";
-import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
+import { AIRFRAME_IDS, COMBAT_AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { decodeLoad, DEFAULT_MISSION, encodeLoad, equip, missionLoad, readMissionLoadout, remaining, selectStore } from "../src/sim/loadout";
 import { hardpoints } from "../src/sim/weapons/hardpoints";
 import { STORES } from "../src/sim/weapons/catalog";
@@ -104,7 +104,7 @@ describe("preflight inventory", () => {
     }
   });
 
-  it.each(AIRFRAME_IDS)("%s uses the chosen air inventory in the simulation and replay", id => {
+  it.each(COMBAT_AIRFRAME_IDS)("%s uses the chosen air inventory in the simulation and replay", id => {
     for (const [loadout, n] of [["guns",0],["single",1],["fox2",2]] as const) {
       const scenario = {...duelScenario(loadout),airframes:{"blue-1":id,"red-1":id}};
       const state = createNeutralMerge(scenario);

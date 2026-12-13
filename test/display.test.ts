@@ -11,7 +11,7 @@ describe("aircraft presentation", () => {
     for (const symbol of ["marker", "arrow", "badge", "cueFrame"] as const) {
       expect(new Set(styles.map(style => style[symbol])).size).toBe(AIRFRAME_IDS.length);
     }
-    expect(AIRFRAME_IDS.filter(id => HUD_STYLES[id].metric)).toEqual(["mig29a", "su27s"]);
+    expect(AIRFRAME_IDS.filter(id => HUD_STYLES[id].metric)).toEqual(["mig29a", "su27s", "j10a"]);
   });
 
   it("does not carry a stale flame or heat haze into a new flight after shutdown", () => {

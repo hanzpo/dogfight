@@ -20,7 +20,8 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
   // to the pilot's right. Each fin has its own outward cant and sweep.
   if ((node.name === "Rudder_L" || node.name === "Rudder_R") && node.userData.hingeAxis) {
     return {
-      section: "aft", axis: new Vector3().fromArray(node.userData.hingeAxis).normalize(),
+      section: frame.id === "j10a" ? "fin" : "aft",
+      axis: new Vector3().fromArray(node.userData.hingeAxis).normalize(),
       angle: controls => controls.yaw * frame.surfaces.rudderMaxRad,
     };
   }
@@ -28,7 +29,7 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
   const pitchAngle = (pitch: number, differential = 0) =>
     clamp(pitch * elevatorMaxRad + differential, -elevatorDownRad, elevatorMaxRad);
   if (node.name === "Canard_L" || node.name === "Canard_R") {
-    // Both Gripen foreplanes pivot forward of the CG. A nose-up input
+    // The foreplanes pivot forward of the CG. A nose-up input
     // raises their leading edges, opposite to the tailplanes below.
     return {
       section: "nose", axis: new Vector3(1, 0, 0),

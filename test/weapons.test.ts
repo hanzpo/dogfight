@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { AIRFRAME_IDS } from "../src/sim/airframes";
+import { AIRFRAME_IDS, COMBAT_AIRFRAME_IDS } from "../src/sim/airframes";
 import { createAircraft } from "../src/sim/aircraft";
 import { neutralMerge } from "../src/sim/scenario";
 import { DogfightSimulation } from "../src/sim/simulation";
@@ -28,7 +28,7 @@ describe("loadouts", () => {
   });
 
   it("keeps the duel loadouts to short-range missiles", () => {
-    for (const id of AIRFRAME_IDS) {
+    for (const id of COMBAT_AIRFRAME_IDS) {
       const jet = createAircraft({ id: "a", team: "blue", position: new Vector3(), headingDeg: 0 }, id, { weapons: "fox2" });
       expect(jet.stores.missiles).toBe(2);
       expect(jet.stores.inventory!.every((entry) => STORES[entry.store].kind === "missile")).toBe(true);

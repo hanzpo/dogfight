@@ -1,4 +1,4 @@
-import { AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { COMBAT_AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { CaretDown, Check } from "@phosphor-icons/react";
 import { aircraftCard } from "../aircraftStats";
 import { useEffect, useRef } from "react";
@@ -7,9 +7,10 @@ import { useEffect, useRef } from "react";
  * The hangar: every jet as a tile, and what the chosen one is good at.
  *
  * The tiles are radio buttons underneath, so a keyboard moves through them
- * with the arrow keys and a screen reader hears one choice among eight.
+ * with the arrow keys and a screen reader hears the name and position of the selected jet.
  */
-export function AircraftPicker({ value, onChange, strip = false }: {
+export function AircraftPicker({ value, onChange, strip = false, roster = COMBAT_AIRFRAME_IDS }: {
+  roster?: readonly AirframeId[];
   value: AirframeId;
   onChange: (id: AirframeId) => void;
   strip?: boolean;
@@ -22,7 +23,7 @@ export function AircraftPicker({ value, onChange, strip = false }: {
     <fieldset className={strip ? "hangar aircraft-strip" : "hangar"}>
       <legend>Aircraft</legend>
       <div className="hangar-grid" ref={row}>
-        {AIRFRAME_IDS.map((id) => {
+        {roster.map((id) => {
           const card = aircraftCard(id);
           return (
             <label key={id} className="hangar-tile">
@@ -63,7 +64,7 @@ export function AircraftDetails({ value }: { value: AirframeId }) {
         <div className="hangar-detail-head" aria-live="polite">
           <span className="hangar-role">{chosen.role}</span>
           <span className="hangar-arms">
-            {chosen.gun} · {chosen.missile}
+            {chosen.configuration}
           </span>
         </div>
         <dl className="hangar-stats">

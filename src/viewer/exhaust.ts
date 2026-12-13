@@ -11,6 +11,7 @@ type Glow = {
   streaks: number;
 };
 const glow: Record<AirframeId, Glow> = {
+  j10a:   { liner: [1.44, .267, .061], cells: [.104, .031, .043], depth: 1.29, streaks: .43 },
   f16c:   { liner: [3.4, .824, .024], cells: [.14, .064, .047], depth: 1.56, streaks: .25 },
   f15c:   { liner: [1.66, .36, .025], cells: [.097, .027, .033], depth: 1.58, streaks: .34 },
   fa18c:  { liner: [1.06, .235, .075], cells: [.079, .032, .026], depth: 1.32, streaks: .16 },

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
+import { COMBAT_AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
 import type { SimSnapshot } from "../sim/snapshot";
 import type { Loadout, ScenarioConfig, SimEvent } from "../sim/types";
 import type { Seat } from "./lobby";
@@ -64,8 +64,8 @@ const controls = z.object({
 });
 
 export const clientMessage = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("hello"), name: z.string().max(200), airframe: z.enum(AIRFRAME_IDS), livery: z.string().max(32).optional() }),
-  z.object({ type: z.literal("choose"), airframe: z.enum(AIRFRAME_IDS), livery: z.string().max(32).optional() }),
+  z.object({ type: z.literal("hello"), name: z.string().max(200), airframe: z.enum(COMBAT_AIRFRAME_IDS), livery: z.string().max(32).optional() }),
+  z.object({ type: z.literal("choose"), airframe: z.enum(COMBAT_AIRFRAME_IDS), livery: z.string().max(32).optional() }),
   z.object({ type: z.literal("weapons"), weapons: z.enum(["guns", "single", "fox2", "full"]) }),
   z.object({ type: z.literal("ready"), ready: z.boolean() }),
   /** Fly these controls from this tick on. */

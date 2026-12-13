@@ -3,10 +3,11 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 
+import { paintJ10 } from './j10a-paint.mjs';
 import { LIVERIES } from '../../../src/sim/liveries.ts';
 
 const selection = process.argv.slice(2);
-const aircraft = ['f16c','f15c','fa18c','f5e','jas39c','mig29a','m2000c','su27s'];
+const aircraft = Object.keys(LIVERIES);
 for (const spec of selection) {
  const [id,variant='',extra]=spec.split(':');
  if (!aircraft.includes(id) || extra!==undefined || !LIVERIES[id].some(l=>l.id===variant)) {
@@ -20,7 +21,7 @@ try {
  const page=await browser.newPage();
  for (const spec of selection.length ? new Set(selection) : aircraft) {
  const [id,variant='']=spec.split(':');
- const img=await page.evaluate(async ({id,variant})=>{
+ const img=id==='j10a' ? await page.evaluate(paintJ10,variant==='bayi') : await page.evaluate(async ({id,variant})=>{
  const [length,span,radome,paint,belly,nose,root,tip]={
    f16c:[15.2,9.9,-5.11,'#636a74','#a3a9ad','#797d80',[1.35,-.41,3.38],[4.7,2.28,3.58]],
    f15c:[19.7,13.3,-7.51,...(variant==='aggressor'?['#b1cdda','#b1cdda','#908e90']:['#939ca6','#a4acb3','#5e626a']),[1.95,-.42,4.92],[6.48,4.12,5.79]],

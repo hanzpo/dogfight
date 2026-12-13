@@ -1,6 +1,6 @@
 # Aircraft models
 
-The editable source for all eight aircraft is [studio/aircraft.blend](studio/aircraft.blend).
+The editable source for all nine aircraft is [studio/aircraft.blend](studio/aircraft.blend).
 Each collection contains one aircraft. Enable the collection you want to edit in the
 Outliner and hide the others. For aircraft with alignment guides, enable the matching
 `REF` collection and check the three orthographic views. The reference
@@ -25,7 +25,7 @@ before export. Separate mesh parts such as the helmet and visor can overlap.
 In the neutral pose, the audit also checks that each shell connects to the
 largest shell through a chain of intersecting surfaces. The check uses world
 space so it includes separate control surfaces with their own pivots. For the
-F-15C, Su-27S and MiG-29A the audit repeats that check at all 103 brake positions.
+F-15C, Su-27S, MiG-29A and J-10A the audit repeats that check at all 103 brake positions.
 The main panel, sleeve and ram must clear the fuselage, the sleeve and ram
 must stay connected and neither may cut through the panel. The smaller
 attachment fittings may intersect. The MiG has two panels, each with
@@ -91,6 +91,10 @@ Pass an aircraft ID and a paint ID separated by a colon to update one
 alternate, for example `node tools/models/studio/livery.mjs fa18c:cf18`.
 That writes `public/liveries/fa18c/cf18.webp`. Only UV edits and changes to
 the embedded scheme need a Blender export.
+
+For the J-10A, see the [studio notes, references and paint workflow](studio/j10a.md).
+The default is PLAAF 50655. The Bayi 07 variant uses its own upper and
+lower wing patterns and separate lettering for each side.
 
 The CF-18 option applies the markings of
 [RCAF 188774](https://www.airteamimages.com/mcdonnell-douglas-cf-18-hornet_188774_canada-royal-canadian-air-force_462065)
@@ -395,7 +399,7 @@ The lobby uses vector silhouettes traced from the same models at one scale.
 
 ```sh
 $BLENDER -b --python tools/models/icons.py -- /tmp/icons f16c=public/F16_Clean.glb fa18c=public/aircraft/fa18c.glb@180 ...
-NODE_PATH=<dir with potrace and pngjs> node tools/models/trace-icons.mjs /tmp/icons f16c mig29a fa18c f15c su27s m2000c f5e jas39c
+NODE_PATH=<dir with potrace and pngjs> node tools/models/trace-icons.mjs /tmp/icons f16c mig29a fa18c f15c su27s m2000c f5e jas39c j10a
 ```
 
 ## References
