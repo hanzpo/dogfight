@@ -1,5 +1,5 @@
 import { selectionLabel } from "../../sim/loadout";
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AirframeStatus, EndFlight, useFlightEnd } from "../components/FlightEnd";
 import { FlightTools } from "../components/FlightTools";
@@ -156,22 +156,6 @@ function FlightSession({ search }: {search: string}) {
     setPanel(undefined);
   }, [finished]);
 
-  // In quick rounds a player can go straight from wreck inspection to the
-  // next flight. Escape still reveals a debrief and never forces a restart.
-  const nextRound = useEffectEvent(refly);
-  useEffect(()=>{
-    if (!quick || !end.watching) return;
-    const next = (event:KeyboardEvent) => {
-      if (event.code !== "Enter" && event.code !== "NumpadEnter") return;
-      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-          event.target instanceof HTMLButtonElement) return;
-      event.preventDefault();
-      nextRound();
-    };
-    addEventListener("keydown",next);
-    return ()=>removeEventListener("keydown",next);
-  },[quick, end.watching]);
-
   const watch = () => {
     const file = match.replaySoFar();
     if (!file) return;
@@ -255,7 +239,7 @@ function FlightSession({ search }: {search: string}) {
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
         empty={emptyPractice(mission) && !mission?.scenario}/>
       {free && mission && state && <>
-        <ScenarioOffer sortie={mission} desktop={scheme === "desktop"} accept={acceptOffer}/>
+        <ScenarioOffer sortie={mission} touch={scheme === "touch"} accept={acceptOffer}/>
         <ScenarioResultNotice sortie={mission} time={state.time} records={records}/>
       </>}
     </>}

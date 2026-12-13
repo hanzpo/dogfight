@@ -1,10 +1,10 @@
-import { useEffect, useEffectEvent } from "react";
 import { Check, Flag, X } from "@phosphor-icons/react";
 import type { Sortie } from "../../sim/sortie";
 import type { AircraftState } from "../../sim/types";
 import { SCENARIOS, scenarioById, type Scenario } from "../../sim/scenarios";
 import { objectiveProgress, offerPoint } from "../../sim/scenarios/runner";
 import type { SortieState } from "../../sim/sortie";
+import { FlightPrompt } from "./FlightPrompt";
 import { clockTime } from "../flightSession";
 import { scoreText, type ScenarioRecords } from "../scenarioRecords";
 
@@ -41,31 +41,19 @@ export function ScenarioPanel({state}: {state: SortieState}) {
 }
 
 /** A scenario on offer where the pilot is: a key or a tap starts it. */
-export function ScenarioOffer({sortie, desktop, accept}: {
+export function ScenarioOffer({sortie, touch, accept}: {
   sortie: Sortie;
-  desktop: boolean;
+  touch: boolean;
   accept: (id: string, here: boolean) => void;
 }) {
   const scenario = !sortie.scenario ? scenarioById(sortie.offer?.id) : undefined;
-  const ring = sortie.offer?.until !== undefined;
-  const start = useEffectEvent(() => scenario && accept(scenario.id, ring));
-  useEffect(() => {
-    if (!scenario) return;
-    const key = (event: KeyboardEvent) => {
-      if (event.code !== "Enter" || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-        event.target instanceof HTMLButtonElement || document.querySelector("dialog[open]")) return;
-      event.preventDefault();
-      start();
-    };
-    addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
-  }, [scenario]);
   if (!scenario) return null;
-  return <button type="button" className="scenario-offer" onClick={start}>
+  const ring = sortie.offer?.until !== undefined;
+  return <FlightPrompt className="scenario-offer" touch={touch} enter action={() => accept(scenario.id, ring)}>
     <Flag weight="fill" aria-hidden/>
     <span><strong>{scenario.name}</strong><small>{scenario.kind}</small></span>
-    {desktop ? <kbd>Enter</kbd> : <b>Start</b>}
-  </button>;
+    {touch ? <b>Start</b> : <kbd>Enter</kbd>}
+  </FlightPrompt>;
 }
 
 /** How the last scenario ended, for a few seconds after. */

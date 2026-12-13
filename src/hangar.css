@@ -288,11 +288,9 @@
   display: flex;
   gap: 8px;
 }
-/* Keep the whole prompt strip, including its gaps, transparent to the stick. */
-.end-options {
-  bottom: max(28px,calc(12px + env(safe-area-inset-bottom)));
-  pointer-events: none;
-}
+.end-options { bottom: max(28px,calc(12px + env(safe-area-inset-bottom))); }
+/* Keep the gaps between keyboard hints transparent to the stick, too. */
+.flight-hint, .end-options { pointer-events: none; }
 button.end-flight { pointer-events: auto; }
 .end-flight, .airframe-status {
   background: rgb(10 17 26 / 85%);

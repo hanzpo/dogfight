@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
+import { FlightPrompt } from "./FlightPrompt";
 import { lossKind } from "../../sim/damage";
 import type { AircraftState, MatchState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
@@ -70,12 +71,14 @@ export function useFlightEnd(
 }
 
 export function EndFlight({scheme, onEnd, next}: { scheme: ControlScheme; onEnd: () => void; next?: () => void }) {
-  const action = (key: string, label: string, activate: () => void) => scheme === "touch"
-    ? <button type="button" className="end-flight" onClick={activate}>{label}</button>
-    : <span className="end-flight"><kbd>{key}</kbd> {label}</span>;
+  const touch = scheme === "touch";
   return <div className="end-options">
-    {action(scheme === "gamepad" ? "Start" : "Esc", next ? "Debrief" : "End flight", onEnd)}
-    {next && action("Enter", "Next round", next)}
+    <FlightPrompt className="end-flight" touch={touch} action={onEnd}>
+      {!touch && <kbd>{scheme === "gamepad" ? "Start" : "Esc"}</kbd>} {next ? "Debrief" : "End flight"}
+    </FlightPrompt>
+    {next && <FlightPrompt className="end-flight" touch={touch} enter action={next}>
+      {!touch && <kbd>Enter</kbd>} Next round
+    </FlightPrompt>}
   </div>;
 }
 
