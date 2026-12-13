@@ -1,4 +1,4 @@
-import { COMBAT_AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { CaretDown, Check } from "@phosphor-icons/react";
 import { aircraftCard } from "../aircraftStats";
 import { useEffect, useRef } from "react";
@@ -9,8 +9,7 @@ import { useEffect, useRef } from "react";
  * The tiles are radio buttons underneath, so a keyboard moves through them
  * with the arrow keys and a screen reader hears the name and position of the selected jet.
  */
-export function AircraftPicker({ value, onChange, strip = false, roster = COMBAT_AIRFRAME_IDS }: {
-  roster?: readonly AirframeId[];
+export function AircraftPicker({ value, onChange, strip = false }: {
   value: AirframeId;
   onChange: (id: AirframeId) => void;
   strip?: boolean;
@@ -23,7 +22,7 @@ export function AircraftPicker({ value, onChange, strip = false, roster = COMBAT
     <fieldset className={strip ? "hangar aircraft-strip" : "hangar"}>
       <legend>Aircraft</legend>
       <div className="hangar-grid" ref={row}>
-        {roster.map((id) => {
+        {AIRFRAME_IDS.map((id) => {
           const card = aircraftCard(id);
           return (
             <label key={id} className="hangar-tile">

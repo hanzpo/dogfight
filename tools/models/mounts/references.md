@@ -38,5 +38,10 @@ Photos used to check the pylons, racks, launchers and station positions. All com
 | f5e-underside-1.jpg | F-5E station spacing from below | CC BY-SA 3.0 | BrokenSphere | [Commons](https://commons.wikimedia.org/wiki/File:F-5E_underside_1.JPG) |
 | f5e-underside-2.jpg | F-5E pylons from below | CC BY-SA 3.0 | BrokenSphere | [Commons](https://commons.wikimedia.org/wiki/File:F-5E_underside_2.JPG) |
 | lau7-aimd.jpg | LAU-7 rail | Public domain | Department of Defense. American Forces Information Service. Defense Visual Information Center. 1994 | [Commons](https://commons.wikimedia.org/wiki/File:Two_members_of_the_Aircraft_Intermediate_Maintenance_Department_(AIMD)_armament_section_service_an_LAU-7_Sidewinder_missile_launcher_-_DPLA_-_04d17095a98729a810f8cc0f04183342.jpeg) |
+| j10a-pl8.jpg | J-10A outer and middle wing stations with PL-8 rails | Attribution | 中華民國國防部 | [Commons](https://commons.wikimedia.org/wiki/File:PL-8_missile_carried_by_PLAAF_J-10A.jpg) |
+| j10a-flight.jpg | J-10A wing pylons with PL-8, from below | Attribution | 中華民國國防部 | [Commons](https://commons.wikimedia.org/wiki/File:PLAAF_J-10A_-_1.jpg) |
+| j10b-tanks.jpg | J-10 inner wing tanks, centreline tank and PL-12 on the middle wing stations | CC BY-SA 4.0 | Alert5 | [Commons](https://commons.wikimedia.org/wiki/File:J-10B_with_PL-10_and_PL-12.jpg) |
 
 No freely licensed photo was found for the MBD3-U6-68, P-72, BRU-33, LAU-106 or the Gripen pylon rail. These follow published dimensions and the photos of related parts above.
+
+The J-10A has eleven stations, as listed in the [Chengdu J-10](https://en.wikipedia.org/wiki/Chengdu_J-10) article: three under each wing, a centreline station and two pairs under the intake. The `pl8-rail`, `pl12-rail` and the three J-10 pylons are new parts in the style of the others. No free photo shows the fuselage stations closely; they sit at the corners of the flat intake belly, one pair ahead of the main gear and one behind it.

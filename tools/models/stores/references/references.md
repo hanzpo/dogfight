@@ -50,9 +50,18 @@ MC3 Jared Hall, Public domain
 - `tank275`: [tank275-photo.jpg](tank275-photo.jpg), [File:F-5E drop tank.JPG](https://commons.wikimedia.org/wiki/File:F-5E_drop_tank.JPG), BrokenSphere, CC BY-SA 3.0
 - `tank275`: [tank275-photo2.jpg](tank275-photo2.jpg), [File:F-5 (53878388639).jpg](https://commons.wikimedia.org/wiki/File:F-5_(53878388639).jpg), Airwolfhound from Hertfordshire, UK, CC BY-SA 2.0
 - `tank610`: [tank610-photo.jpg](tank610-photo.jpg), [File:DF-ST-92-10058 (5375909950).jpg](https://commons.wikimedia.org/wiki/File:DF-ST-92-10058_(5375909950).jpg), US Air Force from USA, Public domain
+- `pl8`: [pl8-photo.jpg](pl8-photo.jpg), [File:PL-8 missile carried by PLAAF J-10A.jpg](https://commons.wikimedia.org/wiki/File:PL-8_missile_carried_by_PLAAF_J-10A.jpg), 中華民國國防部, Attribution
+- `pl8`: [pl8-drawing.jpg](pl8-drawing.jpg), [File:Chinese PL-8 Missile.png](https://commons.wikimedia.org/wiki/File:Chinese_PL-8_Missile.png), Hashekemist after נחמיה ג, CC BY-SA 3.0
+- `pl11`: [pl11-photo.jpg](pl11-photo.jpg), [File:Misil Aspide.jpg](https://commons.wikimedia.org/wiki/File:Misil_Aspide.jpg), Martin Garcia from Lima, Peru, CC BY 2.0. The PL-11 is a copy of the Aspide; no free picture of the PL-11 itself was found.
+- `pl12`: [pl12-photo.jpg](pl12-photo.jpg), [File:PL-12AE air-to-air missile.jpg](https://commons.wikimedia.org/wiki/File:PL-12AE_air-to-air_missile.jpg), Z3144228, CC0
+- `pl12`: [pl12-photo2.jpg](pl12-photo2.jpg), [File:PL15 and PL-12 missile.jpg](https://commons.wikimedia.org/wiki/File:PL15_and_PL-12_missile.jpg), Z3144228, CC0
+- `tank1600`, `tank800`, `pl12`: [tank1600-photo.jpg](tank1600-photo.jpg), [File:J-10B with PL-10 and PL-12.jpg](https://commons.wikimedia.org/wiki/File:J-10B_with_PL-10_and_PL-12.jpg), Alert5, CC BY-SA 4.0. The 1,600 L wing tanks and the 800 L centreline tank on a J-10B.
 
 No free picture was found for these. Their shapes follow the sources below and the closest stores above.
 
 - `sampt25`: [SAMP Type 25 (250 kg)](https://wiki.warthunder.com/SAMP_Type_25_(250_kg)), game wiki, not stored.
 - `tank300`: built like the F-16 370 gal tank (`tank370` pictures), shorter.
 - `rpl522`: no picture stored. A plain round tank without fins.
+- `b250_3`: no picture and no published dimensions were found for the Chinese 250-3 low-drag bomb. It is drawn in the 250 kg low-drag class, with the proportions of the Mk 82 (`mk82` pictures) and the 250 mm lug spacing of the Soviet-pattern bombs.
+
+The J-10A tank sizes, 1,600 L under the wings and 800 L on the centreline, are from the [Chengdu J-10](https://en.wikipedia.org/wiki/Chengdu_J-10) article. The PL-8 and PL-11 lengths and the PL-8 diameter, span and mass are from [PL-8 (missile)](https://en.wikipedia.org/wiki/PL-8_(missile)) and [PL-11 (missile)](https://en.wikipedia.org/wiki/PL-11_(missile)); the PL-12 mass is from [PL-12](https://en.wikipedia.org/wiki/PL-12). The other PL-11 and PL-12 sizes are taken from the photos above at the 203 mm body diameter.

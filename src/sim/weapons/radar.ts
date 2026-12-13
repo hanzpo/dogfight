@@ -14,7 +14,6 @@ export interface RadarSpec {
 }
 
 export const RADARS: Record<AirframeId, RadarSpec> = {
-  j10a: { name: "Off", lockRangeM: 0, gimbalRad: 0 },
   f16c: { name: "APG-68", lockRangeM: 55_000, gimbalRad: radians(60) },
   fa18c: { name: "APG-73", lockRangeM: 60_000, gimbalRad: radians(60) },
   f15c: { name: "APG-63", lockRangeM: 75_000, gimbalRad: radians(60) },
@@ -23,6 +22,7 @@ export const RADARS: Record<AirframeId, RadarSpec> = {
   m2000c: { name: "RDI", lockRangeM: 55_000, gimbalRad: radians(60) },
   f5e: { name: "APQ-159", lockRangeM: 25_000, gimbalRad: radians(45) },
   jas39c: { name: "PS-05/A", lockRangeM: 65_000, gimbalRad: radians(60) },
+  j10a: { name: "KLJ-3", lockRangeM: 55_000, gimbalRad: radians(60) },
 };
 
 /** Before a lock the antenna looks along the nose, so the pilot points at the target to take it. */

@@ -43,6 +43,7 @@ export interface ViewerMissile {
   /** Burning motors trail smoke; a coasting missile is all but invisible. */
   motor: boolean;
   kind?: import("../sim/airframes").MissileId;
+  store?: import("../sim/weapons/catalog").StoreId;
 }
 
 export interface ViewerBurst {

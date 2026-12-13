@@ -29,6 +29,9 @@ export const PYLONS: Record<PylonId, { bottom: BodyPoint }> = {
   "f5-centre": { bottom: [0, -0.22, 0] },
   "jas39-wing": { bottom: [0, -0.28, 0.05] },
   "jas39-centre": { bottom: [0, -0.22, 0] },
+  "j10-outer": { bottom: [0, -0.22, 0.05] },
+  "j10-wing": { bottom: [0, -0.3, 0.05] },
+  "j10-centre": { bottom: [0, -0.22, 0] },
 };
 
 export const LAUNCHERS: Record<LauncherId, { slot: Slot }> = {
@@ -42,6 +45,8 @@ export const LAUNCHERS: Record<LauncherId, { slot: Slot }> = {
   lm2000: { slot: { at: [0, -0.155, 0.2], rollDeg: 0 } },
   lm530: { slot: { at: [0, -0.165, 0.25], rollDeg: 0 } },
   "jas-rail": { slot: { at: [0, -0.135, 0.2], rollDeg: 0 } },
+  "pl8-rail": { slot: { at: [0, -0.145, 0.2], rollDeg: 0 } },
+  "pl12-rail": { slot: { at: [0, -0.155, 0.25], rollDeg: 0 } },
   lau116: { slot: { at: [0, -0.12, 0], rollDeg: 0 } },
   lau106: { slot: { at: [0, -0.12, 0], rollDeg: 0 } },
   aku470: { slot: { at: [0, -0.18, 0], rollDeg: 0 } },

@@ -9,7 +9,7 @@ import { terrainHeight } from "./terrain";
 import type { AircraftState, FlareState, MatchState, MissileState, MissileTrack } from "./types";
 import { clamp } from "../math";
 import { missileStore, selectMissileType, syncMissiles, take } from "./weapons/inventory";
-import { storeOf, type Guidance } from "./weapons/catalog";
+import { STORES, storeOf, type Guidance } from "./weapons/catalog";
 import { ACTIVE_SEEKER_CONE_RAD, ACTIVE_SEEKER_RANGE_M, inNotch, updateRadar } from "./weapons/radar";
 import { storeCentre } from "./weapons/mounts";
 import type { MissileId } from "./airframes";
@@ -17,6 +17,10 @@ import type { MissileId } from "./airframes";
 /** The missile the pickle fires now. */
 export function selectedMissile(aircraft: AircraftState): MissileId {
   return missileStore(aircraft.stores.selected)?.missile ?? airframe(aircraft.airframe).missile;
+}
+
+export function missileName(missile: Pick<MissileState, "kind" | "store">): string {
+  return missile.store ? STORES[missile.store].name : missileSpec(missile.kind).name;
 }
 
 export function guidanceOf(kind: MissileId): Guidance {
@@ -224,6 +228,7 @@ export function launchMissile(
   const missile: MissileState = {
     id: nextId(),
     kind,
+    ...(taken ? { store: taken.entry.store } : {}),
     ownerId: aircraft.id,
     position,
     previousPosition: position.clone(),
@@ -250,8 +255,8 @@ export function launchMissile(
     actorId: aircraft.id,
     ...(target ? { targetId: target.id } : {}),
     detail: target
-      ? `${spec.name}, locked at ${(target.position.distanceTo(aircraft.position) / 1_000).toFixed(1)} km`
-      : `${spec.name}, boresight with no lock`,
+      ? `${missileName(missile)}, locked at ${(target.position.distanceTo(aircraft.position) / 1_000).toFixed(1)} km`
+      : `${missileName(missile)}, boresight with no lock`,
     position: position.toArray() as [number, number, number],
   });
   return missile;
@@ -508,7 +513,7 @@ function stepRadarSeeker(state: MatchState, missile: MissileState, guidanceKind:
       type: "missile-active",
       actorId: missile.ownerId,
       ...(target ? { targetId: target.id } : {}),
-      detail: `${spec.name} seeker active`,
+      detail: `${missileName(missile)} seeker active`,
       position: missile.position.toArray() as [number, number, number],
     });
   }
@@ -578,17 +583,17 @@ function detonate(state: MatchState, missile: MissileState, target: AircraftStat
     type: "missile-detonation",
     actorId: missile.ownerId,
     targetId: target.id,
-    detail: `${spec.name} burst at ${distance.toFixed(1)} m`,
+    detail: `${missileName(missile)} burst at ${distance.toFixed(1)} m`,
     position: where,
   });
   if (loss > 0) {
-    target.lastHit = { kind: "missile", name: spec.name, by: missile.ownerId, time: state.time };
+    target.lastHit = { kind: "missile", name: missileName(missile), by: missile.ownerId, time: state.time };
     state.events.push({
       time: state.time,
       type: "hit",
       actorId: missile.ownerId,
       targetId: target.id,
-      detail: `${spec.name} blast, ${Math.round(loss * 100)}% of the airframe`,
+      detail: `${missileName(missile)} blast, ${Math.round(loss * 100)}% of the airframe`,
       position: where,
     });
   }

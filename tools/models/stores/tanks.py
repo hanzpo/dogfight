@@ -47,4 +47,12 @@ def tank1100(d):
     return tank("tank1100", d, 1.45, 1.65)
 
 
-BUILDERS = {f.__name__: f for f in (tank300, tank370, tank330, tank610, tank275, ptb1150, rpl522, tank1100)}
+def tank1600(d):
+    return tank("tank1600", d, 2.10, 2.20, tail_tip=0.05)
+
+
+def tank800(d):
+    return tank("tank800", d, 1.50, 1.55)
+
+
+BUILDERS = {f.__name__: f for f in (tank300, tank370, tank330, tank610, tank275, ptb1150, rpl522, tank1100, tank1600, tank800)}

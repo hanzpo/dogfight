@@ -378,6 +378,108 @@
       },
       "bytes": 30284
     },
+    "pl8": {
+      "name": "PL-8",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 2.95,
+        "diameterM": 0.16,
+        "spanM": 0.8
+      },
+      "bboxMin": [
+        -0.2949,
+        -0.2949,
+        -1.45
+      ],
+      "bboxMax": [
+        0.2949,
+        0.2949,
+        1.5
+      ],
+      "lugTopY": 0.1,
+      "lugsZ": [
+        0.45,
+        -0.45
+      ],
+      "lugSpacingM": 0.9,
+      "triangles": 1190,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 38896
+    },
+    "pl11": {
+      "name": "PL-11",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 3.7,
+        "diameterM": 0.203,
+        "spanM": 1.0
+      },
+      "bboxMin": [
+        -0.3557,
+        -0.3557,
+        -1.819
+      ],
+      "bboxMax": [
+        0.3557,
+        0.3557,
+        1.881
+      ],
+      "lugTopY": 0.1215,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 908,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 28196
+    },
+    "pl12": {
+      "name": "PL-12",
+      "kind": "missile",
+      "catalogue": {
+        "lengthM": 3.85,
+        "diameterM": 0.203,
+        "spanM": 0.67
+      },
+      "bboxMin": [
+        -0.239,
+        -0.239,
+        -1.95
+      ],
+      "bboxMax": [
+        0.239,
+        0.239,
+        1.9
+      ],
+      "lugTopY": 0.1215,
+      "lugsZ": [
+        0.65,
+        -0.65
+      ],
+      "lugSpacingM": 1.3,
+      "triangles": 1030,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 31052
+    },
     "mk82": {
       "name": "Mk 82",
       "kind": "bomb",
@@ -581,6 +683,40 @@
         "inward_faces": 0
       },
       "bytes": 21612
+    },
+    "b250_3": {
+      "name": "250-3",
+      "kind": "bomb",
+      "catalogue": {
+        "lengthM": 2.2,
+        "diameterM": 0.28,
+        "spanM": 0.4
+      },
+      "bboxMin": [
+        -0.1444,
+        -0.1444,
+        -1.245
+      ],
+      "bboxMax": [
+        0.1444,
+        0.16,
+        0.955
+      ],
+      "lugTopY": 0.16,
+      "lugsZ": [
+        0.125,
+        -0.125
+      ],
+      "lugSpacingM": 0.25,
+      "triangles": 822,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 22032
     },
     "lau68": {
       "name": "LAU-68",
@@ -955,6 +1091,74 @@
         "inward_faces": 0
       },
       "bytes": 17808
+    },
+    "tank1600": {
+      "name": "1,600 L tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 5.8,
+        "diameterM": 0.8,
+        "spanM": 0.8
+      },
+      "bboxMin": [
+        -0.4,
+        -0.4,
+        -3.074
+      ],
+      "bboxMax": [
+        0.4,
+        0.42,
+        2.726
+      ],
+      "lugTopY": 0.42,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17804
+    },
+    "tank800": {
+      "name": "800 L tank",
+      "kind": "tank",
+      "catalogue": {
+        "lengthM": 4.3,
+        "diameterM": 0.65,
+        "spanM": 0.65
+      },
+      "bboxMin": [
+        -0.325,
+        -0.325,
+        -2.279
+      ],
+      "bboxMax": [
+        0.325,
+        0.345,
+        2.021
+      ],
+      "lugTopY": 0.345,
+      "lugsZ": [
+        0.381,
+        -0.381
+      ],
+      "lugSpacingM": 0.762,
+      "triangles": 836,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 17804
     }
   }
 }

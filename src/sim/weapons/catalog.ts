@@ -1,7 +1,7 @@
 import type { MissileId } from "../airframes";
 
 export type Guidance = "ir" | "sarh" | "arh";
-export type Origin = "us" | "ru" | "fr" | "eu";
+export type Origin = "us" | "ru" | "fr" | "eu" | "cn";
 
 interface Body {
   name: string;
@@ -88,6 +88,9 @@ export const STORES = {
   r27er: missile({ name: "R-27ER", origin: "ru", massKg: 350, lengthM: 4.78, diameterM: 0.26, spanM: 0.8 }, "r27er", "sarh"),
   super530d: missile({ name: "Super 530D", origin: "fr", massKg: 270, lengthM: 3.8, diameterM: 0.263, spanM: 0.62 }, "super530d", "sarh"),
   aim120c: missile({ name: "AIM-120C", origin: "us", massKg: 161, lengthM: 3.66, diameterM: 0.178, spanM: 0.45 }, "aim120c", "arh"),
+  pl8: missile({ name: "PL-8", origin: "cn", massKg: 115, lengthM: 2.95, diameterM: 0.16, spanM: 0.8 }, "magic2", "ir"),
+  pl11: missile({ name: "PL-11", origin: "cn", massKg: 220, lengthM: 3.7, diameterM: 0.203, spanM: 1.0 }, "aim7m", "sarh"),
+  pl12: missile({ name: "PL-12", origin: "cn", massKg: 180, lengthM: 3.85, diameterM: 0.203, spanM: 0.67 }, "aim120c", "arh"),
 
   mk82: {
     kind: "bomb", name: "Mk 82", origin: "us", massKg: 241, lengthM: 2.21, diameterM: 0.273, spanM: 0.38,
@@ -113,6 +116,10 @@ export const STORES = {
     kind: "bomb", name: "SAMP T25", origin: "fr", massKg: 250, lengthM: 2.37, diameterM: 0.288, spanM: 0.4,
     dragCoefficient: 0.25, explosiveKg: 85, lethalRadiusM: 30, armingS: 2.5,
   },
+  b250_3: {
+    kind: "bomb", name: "250-3", origin: "cn", massKg: 250, lengthM: 2.2, diameterM: 0.28, spanM: 0.4,
+    dragCoefficient: 0.24, explosiveKg: 87, lethalRadiusM: 30, armingS: 2.5,
+  },
 
   lau68: {
     kind: "rockets", name: "LAU-68", origin: "us", massKg: 109, lengthM: 2.41, diameterM: 0.25, spanM: 0.25,
@@ -135,6 +142,8 @@ export const STORES = {
   ptb1150: { kind: "tank", name: "PTB-1150", origin: "ru", massKg: 1_070, lengthM: 5.43, diameterM: 0.72, spanM: 0.72, fuelKg: 920 },
   rpl522: { kind: "tank", name: "RPL-522", origin: "fr", massKg: 1_230, lengthM: 5.75, diameterM: 0.73, spanM: 0.9, fuelKg: 1_040 },
   tank1100: { kind: "tank", name: "1,100 L tank", origin: "eu", massKg: 980, lengthM: 4.6, diameterM: 0.65, spanM: 0.65, fuelKg: 880 },
+  tank1600: { kind: "tank", name: "1,600 L tank", origin: "cn", massKg: 1_450, lengthM: 5.8, diameterM: 0.8, spanM: 0.8, fuelKg: 1_280 },
+  tank800: { kind: "tank", name: "800 L tank", origin: "cn", massKg: 730, lengthM: 4.3, diameterM: 0.65, spanM: 0.65, fuelKg: 640 },
 } as const satisfies Record<string, Store>;
 
 export type StoreId = keyof typeof STORES;

@@ -19,6 +19,7 @@ AIRCRAFT = {
     "m2000c": ("aircraft/m2000c.glb", 0),
     "f5e": ("aircraft/f5e.glb", 0),
     "jas39c": ("aircraft/jas39c.glb", 0),
+    "j10a": ("aircraft/j10a.glb", 0),
 }
 
 

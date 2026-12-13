@@ -1,4 +1,6 @@
-import { AIRFRAMES, AIRFRAME_IDS, isCombatAirframeId, missileSpec, type AirframeId } from "../sim/airframes";
+import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
+import { STORES } from "../sim/weapons/catalog";
+import { duelLoad } from "../sim/weapons/loadouts";
 import { atmosphere } from "../sim/atmosphere";
 import { bestSustainedTurn, combatMass, cornerSpeed, specificExcessPower } from "../sim/performance";
 
@@ -42,8 +44,8 @@ let cards: Map<AirframeId, AircraftCard> | undefined;
 export function aircraftCard(id: AirframeId): AircraftCard {
   if (!cards) {
     const all = measure();
-    const scale = (pick: (entry: (typeof all)[number]) => number, invert = false, roster = all) => {
-      const values = roster.map(pick);
+    const scale = (pick: (entry: (typeof all)[number]) => number, invert = false) => {
+      const values = all.map(pick);
       const low = Math.min(...values);
       const high = Math.max(...values);
       return (entry: (typeof all)[number]) => {
@@ -55,7 +57,7 @@ export function aircraftCard(id: AirframeId): AircraftCard {
     const sustained = scale((entry) => entry.sustained);
     const instant = scale((entry) => entry.instant);
     const energy = scale((entry) => entry.energy);
-    const firepower = scale((entry) => entry.firepower, false, all.filter(entry => isCombatAirframeId(entry.id)));
+    const firepower = scale((entry) => entry.firepower);
     const stealth = scale((entry) => entry.heat, true);
     cards = new Map(
       all.map((entry) => [
@@ -65,9 +67,7 @@ export function aircraftCard(id: AirframeId): AircraftCard {
           name: entry.frame.name,
           short: SHORT[entry.id] ?? entry.frame.name,
           role: entry.frame.role,
-          configuration: isCombatAirframeId(entry.id)
-            ? `${entry.frame.gun.name}, ${entry.frame.gun.ammunition} rounds · ${missileSpec(entry.frame.missile).name}`
-            : "Free flight only",
+          configuration: `${entry.frame.gun.name}, ${entry.frame.gun.ammunition} rounds · ${STORES[Object.values(duelLoad(entry.id, "fox2"))[0]!.store].name}`,
           stats: [
             {
               label: "Turn",
@@ -79,7 +79,7 @@ export function aircraftCard(id: AirframeId): AircraftCard {
               value: energy(entry),
               detail: `${Math.round(entry.energy)} m/s of climb to spare at Mach 0.9`,
             },
-            ...(isCombatAirframeId(entry.id) ? [{
+            {
               label: "Guns",
               value: firepower(entry),
               detail: entry.frame.gun.name,
@@ -88,7 +88,7 @@ export function aircraftCard(id: AirframeId): AircraftCard {
               label: "Stealth",
               value: stealth(entry),
               detail: entry.heat < 1 ? "Cooler than an F-16: harder to lock" : entry.heat > 1 ? "Hotter than an F-16: easier to lock" : "The reference",
-            }] : []),
+            },
           ],
         },
       ]),

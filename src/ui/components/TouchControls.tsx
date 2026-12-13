@@ -18,8 +18,7 @@ function Pad({label, className, move, release, children}: {
   return <button {...finger} type="button" className={className} aria-label={label}>{children}</button>;
 }
 
-export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, gearDown, flightOnly }: {
-  flightOnly?: boolean;
+export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, gearDown }: {
   gearDown?: boolean;
   selected?: string;
   canCycle?: boolean;
@@ -119,7 +118,7 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
         <div className="touch-buttons">
           {extra && hold("flare", "Flares")}
           {extra && hold("missile", "Missile")}
-          {!flightOnly && hold("fire", "Fire")}
+          {hold("fire", "Fire")}
           {sortie && canCycle &&
             <TouchButton className="touch-next" label={"Next weapon, selected " + (selected ?? "GUN")}
               action={() => input.queueStore("next")}>

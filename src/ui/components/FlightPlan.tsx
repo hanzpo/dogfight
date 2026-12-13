@@ -1,6 +1,6 @@
 import { GearSix } from "@phosphor-icons/react";
-import { loadoutSummary, loadoutTitle } from "../loadoutSummary";
-import { aircraftForMode, BASES, ENEMY_AIRCRAFT, OPPONENTS, STARTS, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
+import { loadoutSummary } from "../loadoutSummary";
+import { BASES, ENEMY_AIRCRAFT, OPPONENTS, STARTS, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
 
 const ACTIVITIES = [
   {value:"free", label:"Free flight"},
@@ -52,7 +52,7 @@ interface Props {
 
 export function FlightPlan({setup, update, waiting, open, go}:Props) {
   const current = activity(setup.mode);
-  const select = (mode:Mode) => update({...setup, mode, aircraft: aircraftForMode(mode, setup.aircraft)});
+  const select = (mode:Mode) => update({...setup,mode});
   const quick = setup.mode === "quick";
   return <section className="flight-plan" data-activity={current} aria-label="Flight setup">
     <div className="plan-head">
@@ -114,7 +114,7 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
         </button>}
         <button type="button" className="plan-link plan-loadout" aria-haspopup="dialog"
           onClick={()=>open("loadout")}>
-          {loadoutTitle(setup)}
+          Loadout
           <span>{loadoutSummary(setup)}</span>
         </button>
         <button className="primary home-fly" id="fly" aria-keyshortcuts="Enter"

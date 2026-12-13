@@ -157,6 +157,7 @@ export type MissileTrack = { kind: "aircraft"; id: string } | { kind: "flare"; i
 export interface MissileState {
   id: number;
   kind: MissileId;
+  store?: StoreId;
   ownerId: string;
   position: Vector3;
   previousPosition: Vector3;

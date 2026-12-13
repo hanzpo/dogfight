@@ -1,6 +1,6 @@
 import { airPrimary, hudNotice, leaking, missionStation } from "../flightCues";
 import { airStore } from "../../sim/loadout";
-import { failedOf } from "../../sim/weapons/inventory";
+import { failedOf, missileStore } from "../../sim/weapons/inventory";
 import { thumbZones } from "../input/touch";
 import { alphaLabel, configuration, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
 import type { PilotInput } from "../input/pilot-input";
@@ -11,7 +11,7 @@ import { Vector3 } from "three";
 import { atmosphere, calibratedAirspeedFromMach } from "../../sim/atmosphere";
 import { bodyAxes } from "../../sim/flight-model";
 import { rwrContacts, type RwrContact } from "../../sim/rwr";
-import { airframe, isCombatAirframeId, missileSpec } from "../../sim/airframes";
+import { airframe, missileSpec } from "../../sim/airframes";
 import { guidanceOf, selectedMissile } from "../../sim/missile";
 import { totalFuelKg } from "../../sim/external-stores";
 import { weaponCueMarkup } from "../weaponCues";
@@ -129,8 +129,7 @@ export function FlightDisplay({
 
       const mission = state.sortie;
       const stores = mission?.stores;
-      const combat = isCombatAirframeId(frameSpec.id);
-      const armed = combat && (mission ? mission.opponents.length > 0 || mission.stores.air.length > 0 : own.stores.missileStations > 0);
+      const armed = mission ? mission.opponents.length > 0 || mission.stores.air.length > 0 : own.stores.missileStations > 0;
       const showStations = !!stores && (stores.groups.length > 0 || stores.air.length > 0);
       const safe = stores ? !!stores.safe : airPrimary(own, pilot) === "safe";
       const selected = stores?.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
@@ -148,8 +147,8 @@ export function FlightDisplay({
       set("brake", config.brake);
       const alert = mission ? fieldAlert(mission, own) : "";
       set("fieldAlert", alert);
-      const gun = combat ? "GUN " + own.ammo : "";
-      set("ammo", safe && combat ? "SAFE" : gun);
+      const gun = "GUN " + own.ammo;
+      set("ammo", safe ? "SAFE" : gun);
       const missile = own.stores.missileStations > 0 ? missileLine(own) : "";
       const station = (index: number) => stores && airStore(stores) && index === selected ? missile : stores ? missionStation(stores, index) : "";
       if (stores && showStations) {
@@ -196,7 +195,7 @@ export function FlightDisplay({
         set("sumThrottle", throttle);
         set("sumFuel", fuelLabel);
         text.current["sumFuel"]?.setAttribute("class", fuelClass);
-        const selection = safe ? (combat ? "SAFE" : "") : stores && showStations
+        const selection = safe ? "SAFE" : stores && showStations
           ? selected > 0 ? station(selected) : gun
           : airPrimary(own, pilot) === "missile" ? missile : gun;
         set("sumWeapon", selection);
@@ -424,7 +423,7 @@ function missileLine(own: AircraftState): string {
   const failed = !stores.missiles && !!stores.selected && failedOf(stores.inventory ?? [], stores.selected) > 0;
   const tone = failed ? "FAIL" : !stores.missiles ? "EMPTY" : radar ? "RDR OUT" : stores.launchCooldownS > 0 ? "WAIT"
     : SEEKER_LABEL[own.seeker.tone];
-  return missileSpec(selectedMissile(own)).name.toUpperCase() + " " + stores.missiles + (tone ? " " + tone : "");
+  return (missileStore(stores.selected)?.name ?? missileSpec(selectedMissile(own)).name).toUpperCase() + " " + stores.missiles + (tone ? " " + tone : "");
 }
 
 function clock(bearingDeg: number): number {
