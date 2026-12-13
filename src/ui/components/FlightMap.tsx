@@ -21,7 +21,7 @@ import type { SortieState } from "../../sim/sortie";
 import { AIRPORT_VIEW, frameAll, frameChart } from "../flightChart";
 import { mapEdit, startDraft } from "../mapDraft";
 import { loadPracticeLayout } from "../practiceLayout";
-import { FlightChart, type RoutePoint } from "./FlightChart";
+import { FlightChart, type OtherMark, type RoutePoint } from "./FlightChart";
 import { loadRecords } from "../scenarioRecords";
 import type { PilotInput } from "../input/pilot-input";
 
@@ -41,6 +41,8 @@ interface Props {
   state?: SortieState;
   scenarios?: ()=>void;
   abandon?: ()=>void;
+  /** Other pilots in a shared flight. */
+  others?: readonly OtherMark[];
 }
 
 /** What is left to do in a scenario, as points on the chart. */
@@ -64,10 +66,10 @@ function scenarioRoute(state: SortieState, active: ActiveScenario): RoutePoint[]
   });
 }
 
-export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state,scenarios,abandon}:Props) {
+export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state,scenarios,abandon,others}:Props) {
   // Use the launch state itself so the aircraft marker and its heading match
   // the selected start. A planning map never writes to the active simulation.
-  const [planned] = useState(()=>brief && (brief.mode === "free" ?
+  const [planned] = useState(()=>brief && (brief.mode === "free" || brief.mode === "together" ?
     createFreeFlight(brief.aircraft,[],brief.mission,brief.start,brief.base) :
     createSortie(brief.aircraft,brief.mission,brief.start,brief.base)));
   const mission = flight ?? planned?.sortie;
@@ -121,7 +123,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     if (v.cleared !== undefined && draft.points.some(p=>samePlacement(p,v))) spent.add(v.id);
   }
 
-  const chart = {view,changeView:setView,plane,carrierTime,spent,track,sides,bases};
+  const chart = {view,changeView:setView,plane,carrierTime,spent,track,sides,bases,others};
   const select = (id?:number, locate=false) => {
     dispatch({type:"select",id});
     const point=draft.points.find(p=>p.id===id);
@@ -235,7 +237,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     }
   }}>
     <div className="map-sheet">
-      <FlightChart {...chart} points={draft.points} offers={mission?.freeFlight ? offers : undefined}
+      <FlightChart {...chart} points={draft.points} offers={mission?.freeFlight && !others ? offers : undefined}
         gamepad={!!pad} selected={draft.selected} select={select}
         add={add}
         move={(id,point)=>{ select(id); dispatch({type:"move",id,point}); }}

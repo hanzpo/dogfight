@@ -21,7 +21,9 @@ import { useLiveMatch } from "../hooks/useLiveMatch";
 import { VIEWS, useFlightView } from "../hooks/useFlightView";
 import { useFlightDialog, type Panel } from "../hooks/useFlightDialog";
 import { EMPTY_SERIES, clockTime, emptyPractice, includeResult } from "../flightSession";
-import { introSeen, markIntroSeen, runwayMode, saveSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../setup";
+import { freeMode, introSeen, markIntroSeen, runwayMode, saveSetup, setupFromSearch, setupToSearch, toMatchSetup, type Setup } from "../setup";
+import { RESPAWN_MS, type SharedFlight } from "../../net/shared/session";
+import { Respawning, SharedOverlay } from "../components/shared/SharedOverlay";
 import type { StartPosition } from "../../sim/flight-start";
 import { trackPoints } from "../../sim/flight-track";
 import { placedMarkers, type SortieState } from "../../sim/sortie";
@@ -51,14 +53,22 @@ export function GamePage() {
   return <FlightSession key={location.key} search={location.search} />;
 }
 
-function FlightSession({ search }: {search: string}) {
+/** A flight shared with others in a room: the room's side of it, and the way back to the lobby. */
+export interface SharedSession {
+  flight: SharedFlight;
+  leave: () => void;
+  change: (setup: Setup) => void;
+}
+
+export function FlightSession({ search, shared }: {search: string; shared?: SharedSession}) {
   const navigate = useNavigate();
   const setup = useMemo(() => setupFromSearch(search), [search]);
-  const match = useLiveMatch(toMatchSetup(setup));
+  const match = useLiveMatch(toMatchSetup(setup), shared?.flight);
   const {inputRef, setPaused, paused, state, scheme} = match;
   const input = inputRef.current;
   const sortie = runwayMode(setup.mode);
-  const free = setup.mode === "free";
+  const free = freeMode(setup.mode);
+  const solo = setup.mode === "free";
   const quick = setup.mode === "airquake";
   const viewer = useRef<DogfightViewer>(undefined);
   const [series, setSeries] = useState(EMPTY_SERIES);
@@ -122,10 +132,11 @@ function FlightSession({ search }: {search: string}) {
     resume();
   };
   const cancelMap = () => panel === "pause-map" ? setPanel("pause") : resume();
-  const leave = () => navigate("/");
+  const leave = () => shared ? shared.leave() : navigate("/");
   const back = () => setPanel("pause");
   const switchSetup = (next:typeof setup) => {
     saveSetup(next);
+    if (shared) return shared.change(next);
     navigate("/fly" + setupToSearch(next), { replace:true });
   };
   const restart = (start:StartPosition) => {
@@ -176,12 +187,12 @@ function FlightSession({ search }: {search: string}) {
   }, [result]);
   const activeScenario = state?.sortie?.scenario?.id;
   useEffect(() => {
-    if (!free || !state) return;
+    if (!solo || !state) return;
     const url = new URL(window.location.href);
     if (activeScenario) url.searchParams.set("scenario", activeScenario);
     else url.searchParams.delete("scenario");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [free, activeScenario, state]);
+  }, [solo, activeScenario, state]);
   const startScenario = (id:string) => {
     held.current = undefined;
     match.startScenario(id, false);
@@ -198,7 +209,14 @@ function FlightSession({ search }: {search: string}) {
   };
   const openScenarios = () => setPanel("scenarios");
 
-  const outcome = end.results && state ? outcomeOf(state, PLAYER) : undefined;
+  const outcome = end.results && state && !shared ? outcomeOf(state, PLAYER) : undefined;
+  const respawn = useRef(refly);
+  respawn.current = refly;
+  useEffect(() => {
+    if (!shared || !finished) return;
+    const timer = setTimeout(() => respawn.current(), RESPAWN_MS);
+    return () => clearTimeout(timer);
+  }, [shared, finished]);
   const jets = state?.aircraft.map(aircraft => airframe(aircraft.airframe).name) ?? [];
   const matchup = jets.join(" vs ");
   const dialog = watching ? undefined : panel ?? (outcome ? "results" : undefined);
@@ -222,15 +240,17 @@ function FlightSession({ search }: {search: string}) {
         instance.setView(view);
         instance.setMouseSteering(pointerFlying);
       }}/>
-    {end.watching && <EndFlight scheme={scheme} onEnd={end.reveal} next={quick ? refly : undefined}/>}
+    {shared && finished && <Respawning base={setup.base}/>}
+    {end.watching && !shared && <EndFlight scheme={scheme} onEnd={end.reveal} next={quick ? refly : undefined}/>}
+    {shared && !dialog && <SharedOverlay flight={shared.flight} viewer={viewer} roster={flying && instruments}/>}
     {flying && <>
       {instruments && <>
         <AirframeStatus jet={state?.aircraft[0]}/>
         <FlightDisplay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER} detailsOpen={false} />
         {scheme !== "touch" && sortie && <CarrierControls state={state} input={input}/>}
         {sortie && state && mission && <SortiePanel state={state} viewer={viewer}/>}
-        {free && state && mission && <ScenarioPanel state={state as SortieState}/>}
-        {(!sortie || opponents) &&
+        {solo && state && mission && <ScenarioPanel state={state as SortieState}/>}
+        {(!sortie || opponents || shared?.flight.combat) &&
           <TacticalOverlay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER}/>}
         {pointerFlying && <StickIndicator input={input}/>}
       </>}
@@ -241,7 +261,7 @@ function FlightSession({ search }: {search: string}) {
         view={view} setView={setView} />}
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
         empty={emptyPractice(mission) && !mission?.scenario}/>
-      {free && mission && state && <>
+      {solo && mission && state && <>
         <ScenarioOffer sortie={mission} scheme={scheme} input={input} accept={acceptOffer}/>
         <ScenarioResultNotice sortie={mission} time={state.time} records={records}/>
       </>}
@@ -257,7 +277,8 @@ function FlightSession({ search }: {search: string}) {
           resume();
         }}
         state={free ? state as SortieState : undefined}
-        scenarios={free ? openScenarios : undefined} abandon={abandonScenario}
+        scenarios={solo ? openScenarios : undefined} abandon={abandonScenario}
+        others={shared && state ? shared.flight.marks(state.aircraft[0]) : undefined}
       />}
     </Dialog>}
 
@@ -288,7 +309,7 @@ function FlightSession({ search }: {search: string}) {
 
     {dialog === "pause" && <Dialog open onClose={resume} title="Paused" className="flight-pause">
       <FlightMenu match={match} setup={setup} display={display} audio={audio} aircraft={matchup} series={series}
-        scenarios={free ? openScenarios : undefined} abandon={activeScenario ? abandonScenario : undefined}
+        scenarios={solo ? openScenarios : undefined} abandon={activeScenario ? abandonScenario : undefined} shared={!!shared}
         resume={resume} openMap={menuMap} controls={()=>setPanel("controls")} loadout={()=>setPanel("loadout")}
         replay={watch} review={()=>setPanel("review")} restart={restart} save={save} restore={restore} leave={leave}/>
     </Dialog>}

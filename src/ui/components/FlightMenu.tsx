@@ -61,7 +61,7 @@ export function DisplayControls({display,hudKey}: {display:DisplayOptions; hudKe
 }
 
 export function FlightMenu({match, setup, display, audio, aircraft, series, resume, openMap, controls, loadout,
-  replay, review, restart, save, restore, leave, scenarios, abandon}: {
+  replay, review, restart, save, restore, leave, scenarios, abandon, shared}: {
   match: LiveMatch;
   setup: Setup;
   display: DisplayOptions;
@@ -80,6 +80,7 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
   leave: ()=>void;
   scenarios?: ()=>void;
   abandon?: ()=>void;
+  shared?: boolean;
 }) {
   const [start, setStart] = useState(setup.start);
   const s = match.state?.sortie;
@@ -112,7 +113,7 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
       <button onClick={loadout}>Loadout</button>
       {scenarios && <button onClick={scenarios}>Scenarios</button>}
       {abandon && <button onClick={abandon}>Abandon scenario</button>}
-      {s?.freeFlight && <>
+      {s?.freeFlight && !shared && <>
         <button onClick={save} disabled={saved === match.state?.time}>
           {saved === undefined ? "Save checkpoint" : saved === match.state?.time ? "Saved" : "Replace save"}
         </button>
@@ -132,7 +133,7 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
         {startChoices(s.homeBase).map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
       </select>}
       <button onClick={()=>restart(start)}>Restart</button>
-      <button onClick={leave}>Hangar</button>
+      <button onClick={leave}>{shared ? "Lobby" : "Hangar"}</button>
     </div>
   </>;
 }
