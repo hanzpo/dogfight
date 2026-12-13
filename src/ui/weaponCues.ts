@@ -116,13 +116,11 @@ export function weaponCueMarkup({ state, own, project, width, height }: WeaponCu
     if (!at.behind) {
       const p = px(at, width, height);
       parts.push(`<rect class="lock-box" x="${fixed(p.x - 9)}" y="${fixed(p.y - 9)}" width="18" height="18"/>`);
-      const range = radarTarget.position.distanceTo(own.position) / 1_000;
-      parts.push(`<text class="lock-range" x="${fixed(p.x + 13)}" y="${fixed(p.y + 4)}">${range.toFixed(1)}</text>`);
     }
   }
 
   const stores = state.sortie?.stores;
-  if (stores?.safe) return { markup: parts.join(""), readout: "SAFE" };
+  if (stores?.safe) return { markup: parts.join(""), readout: "" };
   if (stores && currentStore(stores) === "gun") {
     const impact = gunImpact(own);
     const at = impact && project(impact);

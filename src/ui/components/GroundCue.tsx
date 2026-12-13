@@ -50,7 +50,7 @@ export function GroundCue({sortie, jet, viewer}: {
         const sign = projected.behind ? -1 : 1;
         const angle = Math.atan2((projected.y - .5) * height * sign, (projected.x - .5) * width * sign);
         if (!Number.isFinite(angle)) { arrow.style.display = guide.style.display = "none"; return; }
-        const radius = Math.min(width, height) * .33;
+        const radius = Math.min(width, height) * .25;
         const anchor = {x:width/2 + Math.cos(angle)*radius, y:height/2 + Math.sin(angle)*radius};
         arrow.setAttribute("transform", markTransform(anchor) + " rotate(" + angle * 180 / Math.PI + ")");
         guide.setAttribute("transform", markTransform({
