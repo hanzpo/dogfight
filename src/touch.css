@@ -113,12 +113,15 @@
     right: max(12px, env(safe-area-inset-right));
   }
 }
-@media (max-width: 394px) {
+/* Stack on the right instead of covering the two-column flight readout. */
+@media (max-width: 384px) {
   .touch-flight button.touch-deck {
     top: calc(50px + max(10px, env(safe-area-inset-top)));
     right: max(12px, env(safe-area-inset-right));
   }
-  .touch-flight[data-naval] button.touch-jettison { right: calc(max(12px, env(safe-area-inset-right)) + 108px); }
+  .touch-flight:has(.touch-jettison) button.touch-deck {
+    top: calc(100px + max(10px, env(safe-area-inset-top)));
+  }
 }
 .touch-steering, .touch-actions {
   position: absolute;

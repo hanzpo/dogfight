@@ -1,8 +1,9 @@
 import type { ThumbZones } from "./input/touch";
-import { BAR_REACH, CARRIER_NAME, LAUNCH_TRACKS, SHUTTLE_START } from "../sim/carrier-layout";
+import { CARRIER_NAME, LAUNCH_TRACKS, SHUTTLE_START } from "../sim/carrier-layout";
 import { CarrierDeck, shipTrack } from "../sim/carrier-motion";
 import { deckApproach } from "../sim/carrier-start";
-import { GEAR_LAYOUT } from "../sim/gear-geometry";
+import { launchToe, PICKUP } from "../sim/carrier-gear";
+import { deckSpeed } from "../sim/flight-log";
 import { nearestBase } from "../sim/airfield";
 import { designators, toLocal, WORLD } from "../sim/world";
 import { clamp, degrees } from "../math";
@@ -52,6 +53,14 @@ export function instrumentColumns(width:number, halfWidth:number, wideTouch:bool
   return wideTouch ? {stores:Math.max(128,stores), engine:Math.min(width-110,engine)} : {stores,engine};
 }
 
+/** Keep the airspeed indication live even at rest on a moving ship.
+ * Give the pilot a separate taxi speed in the same units. */
+export function deckReadout(s: Sortie | undefined, jet: AircraftState, speedScale: number) {
+  const op = s?.carrier;
+  if (!op?.onDeck) return "";
+  return "DECK " + Math.round(deckSpeed(jet,new CarrierDeck(op.time))*speedScale);
+}
+
 /** Use deck coordinates for both the approaching aircraft and the
  * launch attachment. The pointer does not fly or steer the aircraft. */
 export function deckNotice(s: Sortie, jet: AircraftState) {
@@ -71,19 +80,20 @@ export function deckNotice(s: Sortie, jet: AircraftState) {
   const track = shipTrack(op.time);
   if (Math.hypot(jet.position.x-track.x,jet.position.z-track.z) > 2800) return "";
   const deck = new CarrierDeck(op.time,track);
-  const local = deck.local(jet.position);
   if (op.onDeck && !op.hookDown) {
-    const i = LAUNCH_TRACKS.findIndex(x=>Math.abs(x-local.x)<2);
-    const dz = SHUTTLE_START-local.z-GEAR_LAYOUT.fa18c.nose-BAR_REACH;
-    if (i >= 0 && dz > -2 && op.reset?.track !== i) {
+    const toe = launchToe(deck,jet.position,jet.orientation);
+    const i = LAUNCH_TRACKS.findIndex(x=>Math.abs(x-toe.x)<2*PICKUP.across);
+    const dz = SHUTTLE_START-toe.z;
+    if (i >= 0 && dz > -PICKUP.along && op.reset?.track !== i) {
       const id = "CAT "+(i+1);
       if (op.track === i) return id;
-      if (dz < 12 && jet.velocity.distanceTo(deck.velocity) >= 3) return id+"  SLOW";
-      return id+"  "+Math.max(0,Math.round(dz))+" M";
+      if (dz < 12 && jet.velocity.distanceTo(deck.velocityAt(jet.position)) >= PICKUP.speedMps) return id+"  SLOW";
+      if (dz < PICKUP.along) return id+"  ALIGN";
+      return id+"  "+Math.round(dz)+" M";
     }
   }
   if (s.phase === "flight" && jet.velocity.y < -.4) {
-    const {remaining,right} = deckApproach(local);
+    const {remaining,right} = deckApproach(deck.local(jet.position));
     if (remaining > 30 && remaining < 2200 && Math.abs(right)<Math.max(24,.16*remaining) &&
         jet.velocity.clone().applyQuaternion(deck.inverse).z > 25) {
       if (!s.gearDown) return "CHECK GEAR";

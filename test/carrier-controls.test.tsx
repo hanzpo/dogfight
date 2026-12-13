@@ -9,7 +9,7 @@ import { CarrierControls } from "../src/ui/components/CarrierControls";
 import { LandingLog } from "../src/ui/components/FlightMenu";
 import { plotCarrier, hitsCarrier } from "../src/ui/components/CarrierSymbol";
 import { frameChart } from "../src/ui/flightChart";
-import { navCaption } from "../src/ui/flightInstruments";
+import { deckNotice, deckReadout, navCaption } from "../src/ui/flightInstruments";
 import { DEFAULT_SETTINGS, PilotInput } from "../src/ui/input/pilot-input";
 import { forAircraft, readSetup, setupFromSearch, setupToSearch, startChoices, withBase } from "../src/ui/setup";
 
@@ -40,6 +40,26 @@ it("tracks the chosen carrier through a turn, then hands steering back to the fl
   }
   chooseDestination(s,undefined);
   expect(destination(s,jet.position)).toEqual(shore);
+});
+
+it("separates airspeed from taxi speed and cues the actual bar pickup", () => {
+  const state = createFreeFlight("fa18c",[],undefined,"runway",CARRIER_ID);
+  const s = state.sortie, jet = state.aircraft[0]!, op = s.carrier!;
+  const knots = 3600/1852;
+  expect(jet.velocity.length()*knots).toBeGreaterThan(24);
+  expect(deckReadout(s,jet,knots)).toBe("DECK 0");
+  op.shuttle = undefined;
+  jet.velocity.z += 4;
+  expect(deckReadout(s,jet,knots)).toBe("DECK 8");
+  expect(deckNotice(s,jet)).toMatch(/CAT 1 +SLOW/);
+  jet.velocity.z -= 4;
+  jet.position.x += 1.8;
+  expect(deckNotice(s,jet)).toMatch(/CAT 1 +ALIGN/);
+  jet.position.x -= 1.8;
+  stepSortie(state,{...jet.controls},{gear:false,brake:true});
+  expect(deckNotice(s,jet)).toBe("CAT 1");
+  op.onDeck = false;
+  expect(deckReadout(s,jet,knots)).toBe("");
 });
 
 it("sends each pilot action once and forgets pending inputs when a menu opens", () => {

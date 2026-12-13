@@ -1,14 +1,13 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { clamp, smooth } from "../math";
-import { CABLE_HEIGHT, REWIND_TIME, SHUTTLE_RETURN, type CarrierState } from "../sim/carrier-gear";
+import { CABLE_HEIGHT, REWIND_TIME, SHUTTLE_RETURN, launchToe, type CarrierState } from "../sim/carrier-gear";
 import {
-  BAR_REACH, DECK_OUTLINE, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START, WIRE_Z,
+  DECK_OUTLINE, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START, WIRE_Z,
   hookTip, landingX, wireEnds,
 } from "../sim/carrier-layout";
 import { deckApproach } from "../sim/carrier-start";
 import type { CarrierDeck } from "../sim/carrier-motion";
-import { GEAR_LAYOUT } from "../sim/gear-geometry";
 
 const vertical = new T.Vector3(0,1,0);
 const lensX = 40.3, lensZ = -92, lensY = 1.5;
@@ -147,8 +146,7 @@ export class DeckEquipment extends T.Group {
       if (ops.shuttle?.track === i) {
         stroke = ops.shuttle.travel;
         if (jet && ops.shuttle.release !== undefined) {
-          const point = new T.Vector3(0,-GEAR_LAYOUT.fa18c.height,GEAR_LAYOUT.fa18c.nose+BAR_REACH);
-          stroke = clamp(deck.local(point.applyQuaternion(jet.quaternion).add(jet.position)).z-SHUTTLE_START,0,span);
+          stroke = clamp(launchToe(deck,jet.position,jet.quaternion).z-SHUTTLE_START,0,span);
         }
       } else if (ops.reset?.track === i) {
         stroke = span*(1-smooth((ops.time-ops.reset.time-.7)/(SHUTTLE_RETURN-.7)));
