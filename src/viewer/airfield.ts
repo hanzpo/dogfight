@@ -2,6 +2,7 @@ import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Sortie, RoadVehicle } from "../sim/sortie";
 import { PracticeField } from "./practice";
+import { hornetNose } from "./hornet-gear";
 import { fieldLights } from "./field-lights";
 import { buildings } from "./apron";
 import { outstations, scenery, spin } from "./scenery";
@@ -106,11 +107,12 @@ export class LandingGear extends T.Group {
     super();
     this.name = "landing-gear";
     this.legs = wheelStations(id).map(station => {
-      const wheel = tyre(station.radius);
-      const leg = strut(station.radius);
+      const nose = id === "fa18c" && station.steerable ? hornetNose(station.radius) : undefined;
+      const wheel = nose?.wheel ?? tyre(station.radius);
+      const leg = nose?.leg ?? strut(station.radius);
       leg.position.set(-station.mountRight, station.mountUp, station.forward);
       this.add(leg, wheel);
-      return {station, wheel, leg, folded: undefined as T.Vector3 | undefined};
+      return {station, wheel, leg, poseNose:nose?.pose, folded: undefined as T.Vector3 | undefined};
     });
   }
 
@@ -135,7 +137,7 @@ export class LandingGear extends T.Group {
     return true;
   }
 
-  update(gear: Undercarriage, wreck?: T.Object3D, noseLost = false) {
+  update(gear: Undercarriage & { carrier?: { bar: number } }, wreck?: T.Object3D, noseLost = false) {
     const extension = gearExtension(gear);
     this.visible = extension > 0;
     this.legs.forEach((part, i) => {
@@ -156,6 +158,7 @@ export class LandingGear extends T.Group {
       }
       leg.scale.y = this.direction.length();
       leg.quaternion.setFromUnitVectors(LEG_AXIS, this.direction.normalize());
+      part.poseNose?.(extension,gear.steering,gear.carrier?.bar ?? 0);
     });
   }
 }

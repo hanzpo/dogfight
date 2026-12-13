@@ -62,7 +62,7 @@
   background: rgb(250 250 248 / 92%);
   color: #14171a;
 }
-.touch-view, .touch-gear, .touch-jettison, #app:has(.touch-flight) :is(.hud-menu,.quick-tools) {
+.touch-view, .touch-gear, .touch-deck, .touch-jettison, #app:has(.touch-flight) :is(.hud-menu,.quick-tools) {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
 }
@@ -81,6 +81,44 @@
     top: calc(54px + max(10px, env(safe-area-inset-top)));
   }
   #app:has(.touch-flight) .quick-map { width: 98px; }
+}
+.deck-keys {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+}
+.deck-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  background: rgb(14 18 22 / 61%);
+  border-radius: 8px;
+  font: 500 14px/1.2 Archivo, sans-serif;
+  color: white;
+}
+.deck-hint kbd { font: 500 13px/1 var(--mono); color: #cbe9fa; }
+.touch-flight button.touch-deck { right: calc(max(12px, env(safe-area-inset-right)) + 68px); padding-inline: 12px; }
+/* Keep the neighbouring button fixed while the shuttle takes up slack
+   or the throttle passes through the range between detach and launch. */
+.touch-flight[data-naval] button.touch-jettison { right: calc(max(12px, env(safe-area-inset-right)) + 176px); }
+@media (max-width: 500px) {
+  .touch-flight[data-naval] button.touch-jettison {
+    top: calc(50px + max(10px, env(safe-area-inset-top)));
+    right: max(12px, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 394px) {
+  .touch-flight button.touch-deck {
+    top: calc(50px + max(10px, env(safe-area-inset-top)));
+    right: max(12px, env(safe-area-inset-right));
+  }
+  .touch-flight[data-naval] button.touch-jettison { right: calc(max(12px, env(safe-area-inset-right)) + 108px); }
 }
 .touch-steering, .touch-actions {
   position: absolute;
@@ -160,6 +198,18 @@
   .touch-actions { gap: 6px; --action-edge: 12px; }
   .touch-buttons button { width: 76px; font-size: 13px; }
   .touch-flight button.touch-power { width: 44px; }
+}
+
+/* Keep the full action stack clear of the deck controls and the camera
+   on short screens, including layouts with the stick on the right. */
+@media (orientation: landscape) and (max-height: 450px) {
+  .touch-buttons:has(> :nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(2, clamp(72px, 10vw, 88px));
+    gap: 5px;
+  }
+  .touch-buttons:has(> :nth-child(5)) button { width: auto; font-size: 13px; }
+  .touch-buttons button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* On phones there may be no gap between the two thumbs after a win.

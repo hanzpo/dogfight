@@ -6,8 +6,9 @@ import type { LiveMatch } from "../hooks/useLiveMatch";
 import { VIEWS } from "../hooks/useFlightView";
 import { clockTime, progress, type Series } from "../flightSession";
 import { keyLabel } from "../input/bindings";
-import { MODES, STARTS, type Setup } from "../setup";
+import { MODES, startChoices, type Setup } from "../setup";
 import { Volume } from "./Volume";
+import { CARRIER_NAME, CARRIER_ID } from "../../sim/carrier-layout";
 import { baseById } from "../../sim/world";
 
 export function SeriesLine({score}: {score:Series}) {
@@ -21,15 +22,19 @@ export function LandingLog({log}:{log:FlightLog}) {
   const touchdown = log.last;
   if (!touchdown) return null;
   const offset = Math.round(touchdown.rightOfCentreM);
+  const deck = touchdown.base === CARRIER_ID;
+  const strip = deck ? (touchdown.wire ? "Wire " + touchdown.wire : "Deck") :
+    touchdown.runway ? "RWY " + touchdown.runway : "Off strip";
   return <section className="landing-log" aria-label="Last touchdown">
     <div><span>Landing {log.landings}</span>
-      <strong>{touchdown.runway ? "RWY " + touchdown.runway : "Off strip"}</strong></div>
+      <strong>{strip}</strong></div>
     {touchdown.base && <div><span>{log.recovered ? "Landed at" : "Base"}</span>
-      <strong>{baseById(touchdown.base).name}</strong></div>}
+      <strong>{deck ? CARRIER_NAME : baseById(touchdown.base).name}</strong></div>}
     <div><span>Sink rate</span><strong>{touchdown.sinkMps.toFixed(1)} m/s</strong></div>
-    {touchdown.runway ? <>
+    {deck && <div><span>Deck-relative speed</span><strong>{Math.round(touchdown.speedMps * 3.6)} km/h</strong></div>}
+    {touchdown.runway || deck ? <>
       <div><span>Centreline</span><strong>{Math.abs(offset)} m{offset === 0 ? "" : offset > 0 ? " R" : " L"}</strong></div>
-      <div><span>Past threshold</span><strong>{Math.round(touchdown.fromThresholdM)} m</strong></div>
+      <div><span>{deck ? "Past stern" : "Past threshold"}</span><strong>{Math.round(touchdown.fromThresholdM)} m</strong></div>
     </> : <div><span>Ground speed</span><strong>{Math.round(touchdown.speedMps * 3.6)} km/h</strong></div>}
   </section>;
 }
@@ -124,7 +129,7 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
     <div className="menu-exit">
       {s && <select aria-label="Restart from" value={start}
         onChange={e=>setStart(e.target.value as StartPosition)}>
-        {STARTS.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
+        {startChoices(s.homeBase).map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
       </select>}
       <button onClick={()=>restart(start)}>Restart</button>
       <button onClick={leave}>Hangar</button>

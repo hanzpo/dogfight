@@ -30,6 +30,7 @@ export interface CarrierState {
   shuttle?: Shuttle;
   cable?: {wire:number; payout:number};
   previousTip?: Tip;
+  rewind?: {wire:number; tip:Tip; time:number};
   /** End of the most recent stroke, for the shuttle's return. */
   reset?: {track:number; time:number};
   bolterAt?: number;
@@ -65,6 +66,8 @@ export function islandStrike(jet: AircraftState, position: Vector3, orientation:
 const cos = Math.cos(LANDING_ANGLE), sin = Math.sin(LANDING_ANGLE);
 const TIP_RADIUS = .035;
 export const CABLE_HEIGHT = .11;
+export const REWIND_TIME = 3.6;
+export const SHUTTLE_RETURN = 6;
 const MAX_PAYOUT = 190;
 
 /** Sweep in deck space. A capture is a forward crossing, between the
@@ -140,6 +143,7 @@ function arrest(jet: AircraftState, ops: CarrierState, deck: CarrierDeck, tip: T
     direction.add(leg.normalize());
   }
   if (payout > MAX_PAYOUT) {
+    ops.rewind = {wire:cable.wire, time:ops.time, tip};
     ops.cable = undefined;
     ops.bolterAt = ops.time;
     return;
@@ -223,11 +227,15 @@ export function deckEnvironment(
   ops.onDeck = !!deck && gear.weightOnWheels;
   if (jet.airframe !== "fa18c") return env;
   ops.track = undefined;
-  if (ops.reset && ops.time - ops.reset.time > 6) ops.reset = undefined;
+  if (ops.reset && ops.time - ops.reset.time > SHUTTLE_RETURN) ops.reset = undefined;
+  if (ops.rewind && ops.time - ops.rewind.time > REWIND_TIME) ops.rewind = undefined;
   if (commands.hook && !ops.shuttle && (!ops.cable || (deck && jet.controls.throttle < .15 &&
       jet.velocity.distanceTo(deck.velocityAt(jet.position)) < 1))) ops.hookDown = !ops.hookDown;
   if (jet.damage.subsystems.tail <= 0) ops.hookDown = false;
-  if (!ops.hookDown) ops.cable = undefined;
+  if (!ops.hookDown && ops.cable) {
+    if (ops.previousTip) ops.rewind = {wire:ops.cable.wire, time, tip:ops.previousTip};
+    ops.cable = undefined;
+  }
   ops.hookAngle = moveToward(ops.hookAngle,ops.hookDown ? HOOK.down : HOOK.up,(HOOK.down-HOOK.up)*DT/1.25);
   ops.bar = moveToward(ops.bar,ops.shuttle ? 1 : 0,DT/.65);
   if (!deck || gear.contactFailure) {
@@ -239,7 +247,7 @@ export function deckEnvironment(
   const tip = contactTip(jet,ops,deck,axes);
   if (ops.hookDown && ops.previousTip && !ops.cable) {
     const wire = sweptWire(ops.previousTip,tip);
-    if (wire !== undefined) {
+    if (wire !== undefined && wire !== ops.rewind?.wire) {
       ops.cable = {wire,payout:0};
       ops.bolterAt = undefined;
     }

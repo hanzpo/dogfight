@@ -11,6 +11,9 @@ import { mountSpeedbrake } from "./speedbrake";
 import { AirframeSections } from "./fracture";
 import { AirframeDamage } from "./airframe-damage";
 import { condition, lossKind } from "../sim/damage";
+import { Carrier } from "./carrier";
+import { mountCarrierGear, type CarrierGearPose } from "./carrier-gear";
+import { HOOK } from "../sim/carrier-layout";
 import { Airfield } from "./airfield";
 import { apronShadow } from "./apron-shadow";
 import { runwayMaps } from "./runway-paint";
@@ -65,6 +68,7 @@ export function snapshotFromMatch(
   sinceEventIndex = state.events.length,
   events: readonly SimEvent[] = state.events,
 ): ViewerSnapshot {
+  const carrier = state.sortie?.carrier;
   const byId = new Map(state.aircraft.map((aircraft) => [aircraft.id, aircraft]));
   const impacts: Array<[number, number, number, number?]> = [];
   const fresh = events.slice(sinceEventIndex);
@@ -86,6 +90,11 @@ export function snapshotFromMatch(
     time: state.time,
     sortie: state.sortie && {
       ...state.sortie,
+      carrier: carrier && {
+        ...carrier,
+        shuttle:carrier.shuttle && {...carrier.shuttle},
+        cable:carrier.cable && {...carrier.cable},
+      },
       freeFlight: state.sortie.freeFlight && {...state.sortie.freeFlight},
       compression: state.sortie.compression.slice(),
       rimSpeed: state.sortie.rimSpeed.slice(),
@@ -435,6 +444,10 @@ export class DogfightViewer {
   private pixelRatioQuery?: MediaQueryList;
 
   private field?: Airfield;
+  private ship?: Carrier;
+  private readonly navalGear = new WeakMap<THREE.Object3D,CarrierGearPose>();
+  private readonly floor = (x:number,z:number) =>
+    this.ship?.heightAt(x,z) ?? (this.field ? groundAt(x,z) : terrainHeight(x,z));
 
   constructor(private readonly host: HTMLElement, sortie = false) {
     this.renderer = new THREE.WebGLRenderer({
@@ -451,6 +464,8 @@ export class DogfightViewer {
     this.ground = landscape(this.clouds.weather, paint);
     if (sortie) {
       this.field = new Airfield();
+      this.ship = new Carrier(this.ground.terrain, () => { this.lastStill = undefined; }, this.dragEvents.signal);
+      this.field.add(this.ship);
       this.ground.structures.value = apronShadow(this.field.structures.geometry);
       this.scene.add(this.field);
     }
@@ -466,7 +481,7 @@ export class DogfightViewer {
     this.controls.maxPolarAngle = Math.PI - 0.08;
     this.controls.rotateSpeed = 0.65;
     this.controls.enableZoom = false;
-    this.director = new CameraDirector(this.camera, this.controls, sortie ? groundAt : terrainHeight);
+    this.director = new CameraDirector(this.camera, this.controls, this.floor);
 
     this.scene.fog = new THREE.FogExp2(0x9fbdd0, 0.0000195);
     this.scene.add(new THREE.HemisphereLight(0xdfefff, 0x6b5a3a, 1.6));
@@ -719,6 +734,10 @@ export class DogfightViewer {
       mesh.userData["paint"] = paint?.key;
       mesh.name = aircraft.id;
       this.cameraTargets.set(mesh, mountCameraTarget(mesh));
+      if (this.ship && aircraft.id === "blue-1") {
+        const gear = mountCarrierGear(mesh,frame.id);
+        if (gear) this.navalGear.set(mesh,gear);
+      }
       const brake = mountSpeedbrake(mesh,frame.id);
       if (brake) this.speedbrakes.set(mesh, brake);
       const surfaces = mountFlightSurfaces(mesh, frame);
@@ -796,7 +815,7 @@ export class DogfightViewer {
       }
       if (!damage && (aircraft.condition || watching)) {
         damage = new AirframeDamage(mesh,this.effectGroup,aircraft,snapshot.time,
-          this.field ? groundAt : terrainHeight,this.prepared.get(aircraft.id));
+          this.floor,this.prepared.get(aircraft.id));
         this.prepared.delete(aircraft.id);
         this.damage.set(aircraft.id,damage);
       } else if (!damage && canPrepare) {
@@ -835,6 +854,10 @@ export class DogfightViewer {
     if (snapshot.sortie && this.field) {
       const jet = this.aircraftMeshes.get("blue-1");
       const damage = this.damage.get("blue-1");
+      const ops = snapshot.sortie.carrier;
+      this.ship?.update(this.renderer,ops,snapshot.time,jet);
+      this.ground.wake?.update(this.ship?.visible ? snapshot.time : undefined);
+      if (jet) this.navalGear.get(jet)?.(ops?.hookAngle ?? HOOK.up,damage?.separated.has("aft"));
       this.field.update(snapshot.sortie, jet, snapshot.time, damage?.impactTime !== undefined, damage?.separated.has("nose"));
       for (const unit of snapshot.sortie.vehicles) {
         if (unit.kind === "Ring" || unit.cleared === undefined || unit.cleared <= this.lastSortieTime || unit.cleared > snapshot.time) continue;
@@ -884,7 +907,7 @@ export class DogfightViewer {
     if (!follow) return;
     const mesh = this.aircraftMeshes.get(follow.id);
     if (this.aftermathClock && mesh) {
-      this.director.inspectWreck(follow,mesh.position,this.field ? groundAt : terrainHeight);
+      this.director.inspectWreck(follow,mesh.position,this.floor);
       return;
     }
     if (this.stage) {
@@ -914,7 +937,7 @@ export class DogfightViewer {
     if (this.director.update(follow, centre, bandit) && mesh) mesh.visible = false;
     if (this.field) {
       const eye = this.camera.position;
-      eye.y = Math.max(eye.y, groundAt(eye.x,eye.z) + 1);
+      eye.y = Math.max(eye.y, this.floor(eye.x,eye.z) + 1);
     }
   }
 
@@ -1349,6 +1372,7 @@ export class DogfightViewer {
       }
     };
     this.field?.traverse(collect);
+    this.ship?.dispose();
     for (const model of this.models.values()) model.traverse(collect);
     for (const mesh of this.aircraftMeshes.values()) mesh.traverse(collect);
     this.paints.dispose(materials, textures);

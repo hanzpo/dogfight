@@ -172,6 +172,8 @@ export class PilotInput {
       this.mapPressed = !!buttons?.[14]?.pressed;
       this.cyclePressed = !!buttons?.[15]?.pressed;
       this.gearPressed = !!buttons?.[3]?.pressed;
+      this.hookPressed = !!buttons?.[10]?.pressed;
+      this.catapultPressed = !!buttons?.[8]?.pressed;
       this.acceptHeld = !!buttons?.[0]?.pressed;
       this.backHeld = !!buttons?.[1]?.pressed;
       this.brakeHeld = !!buttons?.[2]?.pressed;
@@ -243,6 +245,8 @@ export class PilotInput {
     if (code === key.flapDown) this.flapStep = 1;
     if (code === key.flapUp) this.flapStep = -1;
     if (code === key.gear) this.queueGear();
+    if (code === key.hook) this.queueHook();
+    if (code === key.catapult) this.queueCatapult();
     if (code === key.aim) this.aimQueued = true;
     if (code === key.radar) this.radarModeQueued = true;
     if (code === key.centre) this.centreStick();
@@ -393,9 +397,15 @@ export class PilotInput {
 
   private gearPressed = false;
   private gearQueued = false;
+  private hookPressed = false;
+  private hookQueued = false;
+  private catapultPressed = false;
+  private catapultQueued = false;
   private aimQueued = false;
 
   queueGear() { this.gearQueued = !this.gearQueued; }
+  queueHook() { this.hookQueued = !this.hookQueued; }
+  queueCatapult() { this.catapultQueued = true; }
 
   queueJettison() { this.pendingJettison = true; }
 
@@ -477,15 +487,22 @@ export class PilotInput {
   groundControls() {
     const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
     const pressed = !!pad?.buttons[3]?.pressed;
+    const down = !!pad?.buttons[10]?.pressed;
+    const launch = !!pad?.buttons[8]?.pressed;
     const gear = this.gearQueued || (pressed && !this.gearPressed);
+    const hook = this.hookQueued || (down && !this.hookPressed);
+    const catapult = this.catapultQueued || (launch && !this.catapultPressed);
+    this.hookPressed = down;
+    this.catapultPressed = launch;
     this.gearPressed = pressed;
-    this.gearQueued = false;
+    this.gearQueued = this.hookQueued = this.catapultQueued = false;
     const selection = this.takeSelection(pad);
     const brake = this.brakePressed(pad);
     const aimMode = this.aimQueued;
     this.aimQueued = false;
     const radarMode = this.takeRadarMode(pad);
-    return { gear, brake, ...(selection === undefined ? {} : { selection }), ...(aimMode ? { aimMode } : {}), ...(radarMode ? { radarMode } : {}) };
+    return { gear, brake, ...(hook ? {hook} : {}), ...(catapult ? {catapult} : {}),
+      ...(selection === undefined ? {} : { selection }), ...(aimMode ? { aimMode } : {}), ...(radarMode ? { radarMode } : {}) };
   }
 
   // Camera-only input after a loss. Sampling here cannot move the
@@ -512,7 +529,7 @@ export class PilotInput {
   releaseControls(): void {
     this.keys.clear();
     this.flapStep = undefined;
-    this.gearQueued = false;
+    this.gearQueued = this.hookQueued = this.catapultQueued = false;
     this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingChaff = this.pendingJettison = false;
     this.primaryHeld = this.waitForRelease = false;
     this.selection = undefined;

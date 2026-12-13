@@ -1,3 +1,4 @@
+import type { Vector3 } from "three";
 import { radians } from "../math";
 import { airframe } from "./airframes";
 import { carrierState } from "./carrier-gear";
@@ -12,12 +13,20 @@ export const FINAL_GLIDE = Math.tan(radians(3.5));
 export const DECK_FINAL = 1_350;
 export const AIM_Z = WIRE_Z[2];
 
+/** Signed cross-track and glide errors in the current deck plane. */
+export function deckApproach(local: Pick<Vector3,"x"|"y"|"z">) {
+  const x = local.x - landingX(AIM_Z), z = local.z - AIM_Z;
+  const sin = Math.sin(LANDING_ANGLE), cos = Math.cos(LANDING_ANGLE);
+  const remaining = -x*sin - z*cos, right = z*sin - x*cos;
+  const high = local.y - GEAR_LAYOUT.fa18c.height - remaining*FINAL_GLIDE;
+  return {remaining, right, high};
+}
+
 /** Initial conditions in the moving frame. Once spawned, all starts use
  * the ordinary aircraft integrator, with the same pilot and gear inputs. */
 export function startOnCarrier(state: SortieState, start: StartPosition) {
   const s = state.sortie, jet = state.aircraft[0]!;
-  const ops = carrierState();
-  s.carrier = ops;
+  const ops = s.carrier ??= carrierState();
   s.homeBase = CARRIER_ID;
   const deck = new CarrierDeck(0);
   const gear = GEAR_LAYOUT[jet.airframe];
@@ -45,6 +54,7 @@ export function startOnCarrier(state: SortieState, start: StartPosition) {
   s.compression.fill(0);
   s.flapCommand = undefined;
   if (start === "airborne") {
+    if (s.freeFlight && !s.vehicles.length) s.freeFlight.home = true;
     s.gearDown = false;
     s.gearTicks = 0;
     jet.position.copy(deck.world(-1_100,600,1_200));

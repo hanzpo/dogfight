@@ -209,13 +209,14 @@ interface Box extends Pixel { width:number; height:number }
 
 // Text labels follow the pins. At overview scales omit any number that
 // would hide another pin, the aircraft, the airfield label or a control.
-export function chartLabels(size: MapSize, markers: ChartMarker[], own: Pixel | undefined, base: Pixel, k:number) {
+export function chartLabels(size: MapSize, markers: ChartMarker[], own: Pixel | undefined, base: Pixel, k:number, reserved?: Box) {
   const occupied: Box[] = [
     {x:0,y:0,width:43,height:53},
     {x:size.width-96,y:size.height-190,width:96,height:190},
     {x:0,y:size.height-41,width:Math.max(65,scaleBar(k,size.width)*k+21),height:41},
     {x:size.width/2-12,y:size.height/2-12,width:24,height:24},
   ];
+  if (reserved) occupied.push(reserved);
   if (own) occupied.push({x:own.x-16,y:own.y-16,width:32,height:32});
   for (const p of markers) {
     const r=p.selected ? 18 : 11;
