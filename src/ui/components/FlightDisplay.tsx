@@ -62,6 +62,7 @@ export function FlightDisplay({
   const rwrContactsGroup = useRef<SVGGElement>(null);
   const missileWarning = useRef<SVGGElement>(null);
   const weaponCues = useRef<SVGGElement>(null);
+  const summaryPlate = useRef<SVGRectElement>(null);
   const groups = useRef<Record<string, SVGGElement | null>>({});
   const rendered = useRef<Record<string, string>>({});
   const details = useRef(detailsOpen);
@@ -95,9 +96,12 @@ export function FlightDisplay({
       const cas = calibratedAirspeedFromMach(own.mach, air.pressurePa);
       const heading = compass(axes.nose);
 
+      let summaryChanged = false;
       const set = (key: string, value: string) => {
         const node = text.current[key];
-        if (node && node.textContent !== value) node.textContent = value;
+        if (!node || node.textContent === value) return;
+        node.textContent = value;
+        if (key.startsWith("sum")) summaryChanged = true;
       };
 
       const indicated = cas * (style.metric ? 3.6 : KNOTS);
@@ -201,6 +205,15 @@ export function FlightDisplay({
         set("sumWeapon", selection);
         set("sumConfig", (gearAndFlaps + " " + config.brake).trim());
         text.current["sumConfig"]?.setAttribute("y", selection ? "60" : "45");
+        const plate = summaryPlate.current;
+        const lines = groups.current["summaryLines"];
+        if (plate && lines && (summaryChanged || !plate.getAttribute("width"))) {
+          const b = lines.getBBox();
+          plate.setAttribute("x", (b.x - 9).toFixed(1));
+          plate.setAttribute("y", (b.y - 7).toFixed(1));
+          plate.setAttribute("width", (b.width + 18).toFixed(1));
+          plate.setAttribute("height", (b.height + 14).toFixed(1));
+        }
       }
 
       if (showControls) {
@@ -383,14 +396,17 @@ export function FlightDisplay({
       </g>
 
       <g ref={group("summary")} className="hud-summary">
-        <text ref={label("sumSpeed")} className="hud-sub" />
-        <text ref={label("sumAlt")} className="hud-sub" x={SUMMARY_COLUMN} />
-        <text ref={label("sumHeading")} className="hud-sub" y="15" />
-        <text ref={label("sumG")} className="hud-sub" x={SUMMARY_COLUMN} y="15" />
-        <text ref={label("sumThrottle")} className="hud-sub" y="30" />
-        <text ref={label("sumFuel")} className="hud-sub" x={SUMMARY_COLUMN} y="30" />
-        <text ref={label("sumWeapon")} className="hud-sub" y="45" />
-        <text ref={label("sumConfig")} className="hud-sub" y="60" />
+        <rect ref={summaryPlate} className="summary-plate" rx="8" />
+        <g ref={group("summaryLines")}>
+          <text ref={label("sumSpeed")} className="hud-sub" />
+          <text ref={label("sumAlt")} className="hud-sub" x={SUMMARY_COLUMN} />
+          <text ref={label("sumHeading")} className="hud-sub" y="15" />
+          <text ref={label("sumG")} className="hud-sub" x={SUMMARY_COLUMN} y="15" />
+          <text ref={label("sumThrottle")} className="hud-sub" y="30" />
+          <text ref={label("sumFuel")} className="hud-sub" x={SUMMARY_COLUMN} y="30" />
+          <text ref={label("sumWeapon")} className="hud-sub" y="45" />
+          <text ref={label("sumConfig")} className="hud-sub" y="60" />
+        </g>
       </g>
 
       <g ref={group("warning")} className="warning-group">
