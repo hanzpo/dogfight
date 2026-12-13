@@ -1,4 +1,3 @@
-import { airStores } from "../../sim/loadout";
 import type { Loadout } from "../../sim/types";
 import { useEffect, useRef, type RefObject } from "react";
 import { Euler, Quaternion } from "three";
@@ -7,7 +6,7 @@ import type { ViewerSnapshot } from "../../viewer";
 import { hangarHeading, hangarPosition } from "../../viewer/hangar";
 import { ViewerCanvas } from "./ViewerCanvas";
 import { viewerStations } from "../../viewer/stores";
-import { loadInventory } from "../../sim/weapons/inventory";
+import { isMissile, loadInventory } from "../../sim/weapons/inventory";
 import { duelLoad, type StationLoads } from "../../sim/weapons/loadouts";
 
 // Fly the selected model through the same weather as a match, without running
@@ -25,9 +24,10 @@ export function HangarScene({ jet, livery, weapons, load: ground, stage, paused 
   useEffect(() => {
     // Hold a still frame behind dialogs, retaining the last pose on resume.
     if (paused && snapshot.current) return;
-    const rails = Array<boolean>(airStores(weapons)).fill(true);
     const load = ground ?? duelLoad(jet, weapons);
-    const stations = viewerStations(loadInventory(jet, load));
+    const inventory = loadInventory(jet, load);
+    const stations = viewerStations(inventory);
+    const rails = Array<boolean>(inventory.reduce((sum, entry) => sum + (isMissile(entry.store) ? entry.count : 0), 0)).fill(true);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const angles = new Euler(0, 0, 0, "YXZ");
     const pose = new Quaternion();

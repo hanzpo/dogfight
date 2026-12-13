@@ -1,16 +1,16 @@
-import { airStores } from "../../sim/loadout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Quaternion, Vector3 } from "three";
 import { atmosphere } from "../../sim/atmosphere";
 import { AIRBRAKE_TICKS, MISSILE } from "../../sim/config";
 import { airframe } from "../../sim/airframes";
-import { missileStore } from "../../sim/weapons/inventory";
+import { isMissile, missileStore } from "../../sim/weapons/inventory";
 import { readCondition } from "../../sim/damage";
 import { createFlcsState } from "../../sim/flcs";
 import { heightAboveGround } from "../../sim/terrain";
-import { SEEKER_TONES, type ReplayAircraftFrame, type ReplayFile, type ReplayFrame } from "../../sim/replay";
+import { replayInventory, SEEKER_TONES, type ReplayAircraftFrame, type ReplayFile, type ReplayFrame } from "../../sim/replay";
 import type { AircraftState, FlareState, MatchState, MissileState } from "../../sim/types";
 import { burstsFrom, railsLoaded, type ViewerSnapshot } from "../../viewer";
+import { viewerStations } from "../../viewer/stores";
 import { clamp, lerp, radians } from "../../math";
 
 const UI_REFRESH_MS = 100;
@@ -87,6 +87,7 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
     aircraft: current.aircraft.map((aircraft, index) => {
       const later = next.aircraft[index] ?? aircraft;
       const frame = airframe(replay.scenario.airframes?.[aircraft.id]);
+      const inventory = replayInventory(replay.scenario, aircraft);
       return {
         id: aircraft.id,
         team: aircraft.id.startsWith("red") ? ("red" as const) : ("blue" as const),
@@ -103,7 +104,8 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
         loss: aircraft.loss,
         velocity: aircraft.v,
         afterburner: (aircraft.s?.[4] ?? 0) === 1,
-        rails: railsLoaded(aircraft.m ? Math.min(airStores(replay.scenario.weapons ?? "fox2"), frame.rails.length) : 0, aircraft.m?.[0] ?? 0),
+        rails: railsLoaded(missileCount(inventory), aircraft.m?.[0] ?? 0),
+        stations: viewerStations(inventory),
       };
     }),
     tracers: (current.projectiles ?? []).map((segment) => ({
@@ -200,6 +202,7 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
       const air = atmosphere(position.y);
 
       const spec = airframe(frameOf(frame.id));
+      const inventory = replayInventory(replay.scenario, frame);
       const aircraft: AircraftState = {
         id: frame.id,
         team: frame.id.startsWith("red") ? "red" : "blue",
@@ -233,7 +236,8 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
         gunSpin: 0,
         roundsThisBurst: 0,
         stores: {
-          missileStations: frame.m ? Math.min(airStores(replay.scenario.weapons ?? "fox2"), spec.rails.length) : 0,
+          missileStations: missileCount(inventory),
+          inventory,
           missiles,
           flares,
           chaff: frame.c ?? 0,
@@ -252,6 +256,10 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
       return aircraft;
     }),
   };
+}
+
+function missileCount(inventory: ReturnType<typeof replayInventory>) {
+  return inventory.reduce((sum, entry) => sum + (isMissile(entry.store) ? entry.count : 0), 0);
 }
 
 function travelAt(from: number | undefined, to: number | undefined, blend: number, limit: number) {

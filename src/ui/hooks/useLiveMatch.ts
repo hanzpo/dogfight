@@ -1,5 +1,5 @@
 import { missileTypes } from "../../sim/weapons/inventory";
-import { encodeLoad, type MissionLoadout } from "../../sim/loadout";
+import { carriesMissiles, encodeLoad, type MissionLoadout } from "../../sim/loadout";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { SCRIPTED_INFO, type AgentAdapter, type AgentInfo } from "../../agents/agent";
 import { BasicPursuitAgent, EnergyFighterAgent } from "../../agents/baselines";
@@ -272,7 +272,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
 
     if (casual) {
       setRecording({ status:"unranked" });
-    } else if (scenario.weapons && scenario.weapons !== "guns") {
+    } else if (carriesMissiles(scenario.weapons)) {
       // The ladder is a guns-only ladder; a missile fight is not the same contest.
       if (blue === HUMAN) setRecording({ status: "unranked", message: "Missiles · unranked" });
     } else if (blue === HUMAN && red !== HUMAN) {

@@ -1,3 +1,4 @@
+import { carriesMissiles } from "../../sim/loadout";
 import { TouchButton } from "../components/TouchButton";
 import { AirframeStatus, EndFlight, useFlightEnd } from "../components/FlightEnd";
 import { TouchControls } from "../components/TouchControls";
@@ -217,7 +218,7 @@ export function LivePage() {
       />
       <TacticalOverlay pilot={human && !match.followRed ? match.inputRef.current : undefined} stateRef={match.liveStateRef} viewerRef={viewer} followId={followId} />
       {match.scheme === "touch" && match.bluePilot === "human" && !match.paused && !match.state?.finished && !detailsOpen && !keysOpen && (
-        <TouchControls viewer={viewer} input={match.inputRef.current} extra={match.weapons !== "guns"} view={view} setView={setView} />
+        <TouchControls viewer={viewer} input={match.inputRef.current} extra={carriesMissiles(match.weapons)} view={view} setView={setView} />
       )}
       {pointerFlying && <StickIndicator input={match.inputRef.current} />}
       <DetailsPanel

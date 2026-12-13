@@ -1,4 +1,4 @@
-import { jettisonable, selectionLabel } from "../../sim/loadout";
+import { carriesMissiles, jettisonable, selectionLabel } from "../../sim/loadout";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AirframeStatus, EndFlight, useFlightEnd } from "../components/FlightEnd";
@@ -235,7 +235,7 @@ function FlightSession({ search }: {search: string}) {
       {scheme === "touch" && <TouchControls viewer={viewer} sortie={sortie}
         selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
         canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} canJettison={!!mission && jettisonable(mission.stores)}
-        input={input} extra={sortie ? opponents : match.weapons !== "guns"}
+        input={input} extra={sortie ? opponents : carriesMissiles(match.weapons)}
         view={view} setView={setView} />}
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
         empty={emptyPractice(mission) && !mission?.scenario}/>

@@ -219,6 +219,6 @@ export function pollTrigger(stores: MissionStores, held: boolean): TriggerComman
   return { kind: "store", store: kind, fresh };
 }
 
-export function airStores(loadout?: Loadout) {
-  return loadout === "fox2" ? 2 : loadout === "single" ? 1 : loadout === "full" ? 4 : 0;
+export function carriesMissiles(loadout?: Loadout) {
+  return !!loadout && loadout !== "guns";
 }

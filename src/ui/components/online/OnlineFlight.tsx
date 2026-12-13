@@ -1,3 +1,4 @@
+import { carriesMissiles } from "../../../sim/loadout";
 import { AirframeStatus, EndFlight, useFlightEnd } from "../FlightEnd";
 import { Volume } from "../Volume";
 import { TouchControls } from "../TouchControls";
@@ -93,7 +94,7 @@ export function OnlineFlight({
             {pointerFlying && <StickIndicator input={match.inputRef.current} />}
           </>}
           {match.scheme === "touch" && !menuOpen && (
-            <TouchControls viewer={viewer} input={match.inputRef.current} extra={!!match.lobby && match.lobby.weapons !== "guns"} view={view} setView={setView} />
+            <TouchControls viewer={viewer} input={match.inputRef.current} extra={carriesMissiles(match.lobby?.weapons)} view={view} setView={setView} />
           )}
 
           {!menuOpen && <FlightTools open={openMenu} input={match.inputRef.current}/>}

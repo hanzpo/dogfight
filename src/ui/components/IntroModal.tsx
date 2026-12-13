@@ -1,6 +1,6 @@
 import { airframe, type AirframeId } from "../../sim/airframes";
 import type { Loadout } from "../../sim/types";
-import { airStores } from "../../sim/loadout";
+import { carriesMissiles } from "../../sim/loadout";
 import { keyLabel, type FlightAction } from "../input/bindings";
 import type { ControlScheme, PilotInputSettings } from "../input/pilot-input";
 import { Dialog, KeyList } from "./Dialog";
@@ -43,16 +43,16 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
   if (sortie) {
     essential(freeFlight ? "Flight map · place targets" : "Mission map", touch ? "Map" : pad ? "D-pad ←" : key("map"));
     essential("Landing gear", touch ? "Gear" : pad ? "Y" : key("gear"));
-  } else if (airStores(weapons)) {
+  } else if (carriesMissiles(weapons)) {
     add(touch ? "Missile" : "Next weapon", touch ? "Missile" : pad ? "D-pad →" : key("cycle"));
   }
-  if (sortie || airStores(weapons)) {
+  if (sortie || carriesMissiles(weapons)) {
     add("Flares", touch ? "Flares" : pad ? "B" : key("flare"));
     add("Chaff", touch ? "Chaff" : pad ? "LB" : key("chaff"));
   }
   if (touch ? sortie : sortie || weapons === "full") add("Jettison tanks, then bombs", touch ? "Jettison" : pad ? "D-pad ↓" : key("jettison"));
   add(sortie ? "Hold air / wheel brake" : "Hold airbrake", touch ? "Brake" : pad ? "X" : key("brake"));
-  if (sortie || (airStores(weapons) && !touch)) {
+  if (sortie || (carriesMissiles(weapons) && !touch)) {
     essential("Next weapon", touch ? "↻" : pad ? "D-pad →" : key("cycle"));
     if (!touch && !pad) {
       if (sortie) essential("Gun / left / right", key("gun"), key("first"), key("second"));

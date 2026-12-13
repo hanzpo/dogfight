@@ -8,6 +8,8 @@ import { TRACER_TRAIL_SECONDS } from "./tracer";
 import { airframe, burnsTracer } from "./airframes";
 import { condition, lossKind, type Condition, type LossKind } from "./damage";
 import { degrees } from "../math";
+import { isMissile, loadInventory, type StationStore } from "./weapons/inventory";
+import { duelLoad } from "./weapons/loadouts";
 
 export const REPLAY_FORMAT = "dogfight-replay";
 export const REPLAY_VERSION = 4;
@@ -36,6 +38,32 @@ export interface ReplayAircraftFrame {
   /** Missiles left, flares left, seeker tone as an index into `SEEKER_TONES`. */
   m?: [number, number, number];
   c?: number;
+  /** What is left on each loaded station, in inventory order; -1 once jettisoned. Older files omit it. */
+  r?: number[];
+}
+
+/**
+ * The stores an aircraft carried at a frame. The scenario says what it took
+ * off with, as it does for the simulation, and the frame says what is left.
+ */
+export function replayInventory(scenario: ScenarioConfig, frame: ReplayAircraftFrame): StationStore[] {
+  const id = scenario.airframes?.[frame.id] ?? "f16c";
+  const inventory = loadInventory(id, duelLoad(id, scenario.weapons ?? (frame.m ? "fox2" : "guns")));
+  if (frame.r?.length === inventory.length) {
+    inventory.forEach((entry, index) => {
+      entry.jettisoned = frame.r![index]! < 0;
+      entry.remaining = Math.max(0, frame.r![index]!);
+    });
+    return inventory;
+  }
+  let spent = inventory.reduce((sum, entry) => sum + (isMissile(entry.store) ? entry.count : 0), 0) - (frame.m?.[0] ?? 0);
+  for (const entry of inventory) {
+    if (!isMissile(entry.store)) continue;
+    const used = Math.min(entry.remaining, Math.max(0, spent));
+    entry.remaining -= used;
+    spent -= used;
+  }
+  return inventory;
 }
 
 export interface ReplayFrame {
@@ -149,6 +177,9 @@ export class ReplayRecorder {
             }
           : {}),
         ...(aircraft.stores.chaff ? { c: aircraft.stores.chaff } : {}),
+        ...(aircraft.stores.inventory?.length
+          ? { r: aircraft.stores.inventory.map((entry) => (entry.jettisoned ? -1 : entry.remaining)) }
+          : {}),
       })),
     };
     if (state.missiles.length) {
