@@ -8,7 +8,9 @@ import { STORES } from "../src/sim/weapons/catalog";
 import { tankFuelKg, type StationStore } from "../src/sim/weapons/inventory";
 import { clientMessage } from "../src/net/protocol";
 import { PilotInput } from "../src/ui/input/pilot-input";
-import { viewerStations } from "../src/viewer/stores";
+import { Group, type Object3D } from "three";
+import { airframe } from "../src/sim/airframes";
+import { mountStations, viewerStations, type StoreModels } from "../src/viewer/stores";
 import type { ControlInput } from "../src/sim/types";
 
 const cruise: ControlInput = { pitch: 0, roll: 0, yaw: 0, throttle: 1, fire: false };
@@ -84,6 +86,30 @@ describe("jettison", () => {
     stepSortie(state, { ...cruise, jettison: true }, switches);
     expect(kinds(inventory)).toHaveLength(4);
     expect(state.events.filter((event) => event.type === "jettison")).toHaveLength(2);
+  });
+
+  it("lets jettisoned stores fall away on the model, and only those", () => {
+    const state = airborne("strike");
+    const inventory = state.sortie.stores.inventory;
+    const models = { part: () => new Group(), version: 0 } as unknown as StoreModels;
+    const update = mountStations(new Group(), airframe("f16c"), models);
+    const dropped: Object3D[] = [];
+    const onDrop = (store: Object3D) => dropped.push(store);
+    update(viewerStations(inventory), undefined, onDrop);
+
+    const bomb = inventory.find((entry) => STORES[entry.store].kind === "bomb")!;
+    bomb.remaining -= 1;
+    update(viewerStations(inventory), undefined, onDrop);
+    expect(dropped).toHaveLength(0);
+
+    stepSortie(state, { ...cruise, jettison: true }, switches);
+    const tanks = inventory.filter((entry) => STORES[entry.store].kind === "tank");
+    expect(viewerStations(inventory)!.filter((station) => station.dropped).map((station) => station.station))
+      .toEqual(tanks.map((entry) => entry.station));
+    update(viewerStations(inventory), undefined, onDrop);
+    expect(dropped).toHaveLength(tanks.reduce((sum, entry) => sum + entry.count, 0));
+    update(viewerStations(inventory), undefined, onDrop);
+    expect(dropped).toHaveLength(tanks.reduce((sum, entry) => sum + entry.count, 0));
   });
 
   it("takes rocket pods off the model and stops them firing", () => {

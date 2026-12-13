@@ -297,6 +297,10 @@ const MAX_PUFFS_PER_FRAME = 240;
 const FLARE_SMOKE_EVERY_S = 0.07;
 /** Past this many live sprites a new puff is skipped rather than added. */
 const MAX_EFFECTS = 2_400;
+const DROP_SECONDS = 2.5;
+const DROP_EJECT_MPS = 2;
+const DROP_DRAG = 4e-4;
+const DROP_PITCH_RAD_S = 0.35;
 const DUST = 0x9a8668;
 const BLAST_SMOKE = 0x3a3530;
 const FIRE = 0xff9a3c;
@@ -326,6 +330,7 @@ export class DogfightViewer {
   private readonly cameraTargets = new WeakMap<THREE.Object3D, ReturnType<typeof mountCameraTarget>>();
   private readonly wingDetails = new WeakMap<THREE.Object3D, ReturnType<typeof mountWingDetails>>();
   private readonly stationMounts = new WeakMap<THREE.Object3D, ReturnType<typeof mountStations>>();
+  private readonly droppedStores: Array<{ mesh: THREE.Object3D; velocity: THREE.Vector3; time: number; born: number }> = [];
   private readonly storeModels = new StoreModels((model) => {
     model.traverse((object) => {
       if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
@@ -811,7 +816,8 @@ export class DogfightViewer {
           life:1+4*severity,grow:2+2*severity,size:1+8*severity,peak:.14+.54*severity,
         });
       }
-      const stations = this.stationMounts.get(mesh)?.(watching ? undefined : aircraft.stations, damage?.separated);
+      const stations = this.stationMounts.get(mesh)?.(watching ? undefined : aircraft.stations, damage?.separated,
+        (store) => this.dropStore(store, aircraft.velocity, snapshot.time));
       this.wingDetails.get(mesh)?.(watching || stations ? undefined : aircraft.rails, damage?.separated);
       const continued = damage?.disabled;
       if (!this.stage) this.updatePlume(continued ? {
@@ -840,6 +846,7 @@ export class DogfightViewer {
     this.spawnEffects(snapshot);
     this.drawMissiles(snapshot);
     this.drawItems(snapshot);
+    this.fallDroppedStores(snapshot.time);
     this.drawFlares(snapshot);
     this.drawBursts(snapshot);
     this.ageEffects(snapshot.time);
@@ -1037,6 +1044,33 @@ export class DogfightViewer {
   }
 
   /** Bombs on their way down, nose along the fall. */
+  private dropStore(store: THREE.Object3D, velocity: readonly number[] | undefined, time: number): void {
+    store.updateWorldMatrix(true, false);
+    const copy = store.clone(true);
+    copy.visible = true;
+    store.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale);
+    this.scene.add(copy);
+    const down = new THREE.Vector3(0, -DROP_EJECT_MPS, 0).applyQuaternion(copy.quaternion);
+    this.droppedStores.push({ mesh: copy, velocity: new THREE.Vector3().fromArray(velocity ?? [0, 0, 0]).add(down), time, born: time });
+  }
+
+  private fallDroppedStores(time: number): void {
+    for (const drop of [...this.droppedStores]) {
+      const dt = time - drop.time;
+      if (dt < 0 || time - drop.born > DROP_SECONDS) {
+        this.scene.remove(drop.mesh);
+        this.droppedStores.splice(this.droppedStores.indexOf(drop), 1);
+        continue;
+      }
+      drop.time = time;
+      const speed = drop.velocity.length();
+      drop.velocity.addScaledVector(drop.velocity, -DROP_DRAG * speed * dt);
+      drop.velocity.y -= 9.81 * dt;
+      drop.mesh.position.addScaledVector(drop.velocity, dt);
+      drop.mesh.rotateX(DROP_PITCH_RAD_S * dt);
+    }
+  }
+
   private drawItems(snapshot: ViewerSnapshot): void {
     const items = snapshot.sortie?.items ?? [];
     const forward = new THREE.Vector3(0, 0, 1);
