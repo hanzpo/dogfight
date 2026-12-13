@@ -103,6 +103,7 @@
   color: white;
 }
 .deck-hint kbd { font: 500 13px/1 var(--mono); color: #cbe9fa; }
+.drive-keys kbd { font-family: Archivo, sans-serif; }
 .touch-flight button.touch-deck { right: calc(max(12px, env(safe-area-inset-right)) + 68px); padding-inline: 12px; }
 /* Keep the neighbouring button fixed while the shuttle takes up slack
    or the throttle passes through the range between detach and launch. */
