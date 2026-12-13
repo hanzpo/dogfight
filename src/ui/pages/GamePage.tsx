@@ -255,7 +255,7 @@ function FlightSession({ search }: {search: string}) {
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
         empty={emptyPractice(mission) && !mission?.scenario}/>
       {free && mission && state && <>
-        <ScenarioOffer sortie={mission} desktop={scheme === "desktop"} accept={acceptOffer}/>
+        <ScenarioOffer sortie={mission} scheme={scheme} input={input} accept={acceptOffer}/>
         <ScenarioResultNotice sortie={mission} time={state.time} records={records}/>
       </>}
     </>}

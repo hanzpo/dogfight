@@ -189,6 +189,10 @@
   font: 500 12px/1 var(--mono); color: white;
 }
 .scenario-offer b { font: 600 13px/1 system-ui, sans-serif; background: var(--accent); color: var(--accent-ink); padding: 8px 10px; }
+.scenario-offer kbd.pad-button {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: 50%;
+  font: 600 13px/1 system-ui, sans-serif;
+}
 .scenario-result {
   position: fixed; z-index: 5; top: 16%; left: 50%; transform: translateX(-50%);
   display: flex; gap: 12px; align-items: flex-start; width: max-content; max-width: min(380px, calc(100vw - 24px));
