@@ -119,19 +119,56 @@ function deckLights() {
   return new T.Points(geometry,material);
 }
 
+/** Keep the round close-up silhouette. In the distance the wire can be
+ * narrower than one sample, so rasterise a wider support and integrate
+ * the actual cable width across the pixel. No extra render pass. */
+function wires() {
+  const radius = .035;
+  const height = {value:1};
+  const viewport = new T.Vector4();
+  const material = new T.MeshStandardMaterial({
+    color:0x222425,roughness:.53,metalness:.28,transparent:true,depthWrite:false,
+  });
+  material.onBeforeCompile = shader => {
+    shader.uniforms["screenHeight"] = height;
+    const varying = "varying vec2 wireWidth;\n";
+    shader.vertexShader = varying + "uniform float screenHeight;\n" + shader.vertexShader.replace("#include <project_vertex>",`
+      #include <project_vertex>
+      mat4 segment = modelViewMatrix * instanceMatrix;
+      vec3 centre = (segment * vec4(0.,position.y,0.,1.)).xyz;
+      vec3 edge = cross(segment[1].xyz,centre);
+      edge *= inversesqrt(max(1.e-9,dot(edge,edge)));
+      float px = projectionMatrix[1][1]*.5*screenHeight;
+      float pad = .78*max(0.,-centre.z)/px;
+      float side = dot(mvPosition.xyz-centre,edge)/${radius};
+      gl_Position += projectionMatrix*vec4(edge*side*pad,0.);
+      wireWidth = vec2(side*(${radius}+pad),${radius})*px;
+    `);
+    shader.fragmentShader = varying + shader.fragmentShader.replace("#include <opaque_fragment>",`
+      vec2 limits = abs(wireWidth)*gl_FragCoord.w;
+      float d = limits.x, r = limits.y;
+      diffuseColor.a *= clamp(.5+r-d,0.,1.) - clamp(.5-r-d,0.,1.);
+      #include <opaque_fragment>
+    `);
+  };
+  material.customProgramCacheKey = () => "kestrel-wire";
+  const lines = new T.InstancedMesh(new T.CylinderGeometry(radius,radius,1,8),material,2*WIRE_Z.length);
+  lines.onBeforeRender = renderer => {height.value = renderer.getCurrentViewport(viewport).w;};
+  lines.boundingSphere = new T.Sphere(new T.Vector3(0,0,-58),155);
+  return lines;
+}
+
 export class DeckEquipment extends T.Group {
   private readonly frame = hardware();
   private atRest = false;
   private readonly lights = deckLights();
-  private readonly lines = new T.InstancedMesh(new T.CylinderGeometry(.035,.035,1,8),
-    new T.MeshStandardMaterial({color:0x222425,roughness:.53,metalness:.28}),2*WIRE_Z.length);
+  private readonly lines = wires();
   private readonly pin = new T.Object3D();
   private readonly delta = new T.Vector3();
 
   constructor() {
     super();
     this.add(this.frame.staticParts,...this.frame.shuttles,this.lines,this.lights);
-    this.lines.boundingSphere = new T.Sphere(new T.Vector3(0,0,-58),155);
   }
 
   update(ops:CarrierState, deck:CarrierDeck, jet?:T.Object3D) {
