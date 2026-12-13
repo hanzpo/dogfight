@@ -12,7 +12,7 @@ import { createFreeFlight, createSortie, stepSortie } from "../src/sim/sortie";
 import { SERVICE_SECONDS } from "../src/sim/service";
 import { terrainElevation, TERRAIN_GRID_STEP_M } from "../src/sim/terrain";
 import { approachSpeed, trimFlight } from "../src/sim/trim";
-import { AIRBASES, BASE, designators, toLocal, toWorld, WORLD, type Airbase } from "../src/sim/world";
+import { AIRBASES, BASE, designators, LANDMARKS, toLocal, toWorld, WORLD, type Airbase } from "../src/sim/world";
 
 const idle = {pitch:0, roll:0, yaw:0, throttle:0, fire:false};
 const open = (base: Airbase) => (u: number, v: number) => {
@@ -224,5 +224,21 @@ describe("apron service", () => {
     const time = s.service!.time;
     for (let i = 0; i < 10 * SORTIE_HZ; i++) stepSortie(state, idle, {gear:false, brake:true});
     expect(s.service!.time).toBe(time);
+  });
+});
+
+describe("landmarks", () => {
+  it("float on open water or stand on dry land", () => {
+    for (const mark of LANDMARKS) {
+      const ground = fieldElevation(mark.x, mark.z);
+      if (mark.kind === "ship" || mark.kind === "platform") expect(ground, mark.kind).toBeLessThan(-15);
+      else if (mark.kind === "lighthouse" || mark.kind === "mast" || mark.kind === "town") expect(ground, mark.kind).toBeGreaterThan(3);
+    }
+  });
+
+  it("bridges clear the ground below the deck", () => {
+    for (const mark of LANDMARKS.filter(m => m.kind === "bridge")) {
+      expect(fieldElevation(mark.x, mark.z)).toBeLessThan(mark.deck! - 30);
+    }
   });
 });

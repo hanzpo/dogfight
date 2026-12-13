@@ -775,7 +775,7 @@ export class DogfightViewer {
     if (snapshot.sortie && this.field) {
       const jet = this.aircraftMeshes.get("blue-1");
       const damage = this.damage.get("blue-1");
-      this.field.update(snapshot.sortie, jet, damage?.impactTime !== undefined, damage?.separated.has("nose"));
+      this.field.update(snapshot.sortie, jet, snapshot.time, damage?.impactTime !== undefined, damage?.separated.has("nose"));
       for (const unit of snapshot.sortie.vehicles) {
         if (unit.kind === "Ring" || unit.cleared === undefined || unit.cleared <= this.lastSortieTime || unit.cleared > snapshot.time) continue;
         const point = new THREE.Vector3(unit.x,unit.y+4,unit.z);

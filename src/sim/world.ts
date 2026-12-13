@@ -140,14 +140,16 @@ export interface Landmark {
   heading?: number;
   /** Span or extent in metres. */
   size?: number;
+  /** Deck height for bridges. */
+  deck?: number;
 }
 
 export const LANDMARKS: readonly Landmark[] = [
   { kind: "town", name: "Ellis", x: 21300, z: 18900, size: 1500 },
-  { kind: "bridge", name: "Ashwater bridge", x: 10600, z: -9330, heading: 0, size: 700 },
-  { kind: "bridge", name: "Redwall bridge", x: 10050, z: 31500, heading: 60, size: 900 },
-  { kind: "lighthouse", name: "Gull Point light", x: 26300, z: -18400 },
-  { kind: "lighthouse", x: -8900, z: -16400 },
+  { kind: "bridge", name: "Ashwater bridge", x: 9920, z: -9342, heading: 35, deck: 70 },
+  { kind: "bridge", name: "Redwall bridge", x: 13600, z: 29600, heading: 134, deck: 640 },
+  { kind: "lighthouse", name: "Gull Point light", x: 26200, z: -18150 },
+  { kind: "lighthouse", x: -8650, z: -16150 },
   { kind: "mast", x: -7000, z: -30300 },
   { kind: "mast", x: 19600, z: 1300 },
   { kind: "mast", x: -2200, z: 21000 },

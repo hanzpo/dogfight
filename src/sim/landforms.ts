@@ -194,9 +194,23 @@ export const RESERVOIR_POINTS: Point[] = [
   [DAM.x + 120, -9420], [15000, -9150], [16200, -9800], [17300, -10350], [18600, -9800], [19900, -10450], [20900, -11300],
 ];
 
-const river = carve("ashwater", "river", [
+/** The reservoir surface, with the dam column as its western shore. */
+export const LAKE = { x0: DAM.x, x1: 22000, z0: -12300, z1: -7900 } as const;
+
+export function lakeLevel(x: number, z: number) {
+  return x >= LAKE.x0 && x <= LAKE.x1 && z >= LAKE.z0 && z <= LAKE.z1 ? DAM.level : 0;
+}
+
+const RIVER_POINTS: Point[] = [
   [5200, -11400], [7400, -10700], [8800, -10300], [10200, -9200], [11600, -9500], [12700, -9900], [DAM.x - 40, -9450],
-], 2200, (d, s, length) => {
+];
+
+const CANYON_POINTS: Point[] = [
+  [5200, 31400], [7400, 32300], [9300, 31200], [10800, 31900], [12600, 31100], [13600, 29600],
+  [15000, 28700], [16600, 27600], [17600, 26200], [18300, 24600], [18900, 23600],
+];
+
+const river = carve("ashwater", "river", RIVER_POINTS, 2200, (d, s, length) => {
   const rise = 14 * s / length;
   d -= (noise(s / 900 + 4.4, 7.1) - .5) * 260;
   if (d < 170) return -9;
@@ -220,10 +234,7 @@ const dam: Feature = {
   },
 };
 
-const canyon = carve("redwall", "canyon", [
-  [5200, 31400], [7400, 32300], [9300, 31200], [10800, 31900], [12600, 31100], [13600, 29600],
-  [15000, 28700], [16600, 27600], [17600, 26200], [18300, 24600], [18900, 23600],
-], 2400, (d, s, length) => {
+const canyon = carve("redwall", "canyon", CANYON_POINTS, 2400, (d, s, length) => {
   const t = s / length;
   const floor = 360 * Math.pow(1 - t, 1.25) - 12;
   const gate = Math.exp(-(((s - .52 * length) / 420) ** 2));

@@ -1,5 +1,6 @@
 import * as T from "three";
 import { BASE, SERVICE_LANE, TOUCHDOWN, TOWER_PAD } from "../sim/airfield";
+import { digitAtlas, otherBases } from "./base-paint";
 
 // Mirror the long painted strip at midfield. Its mask and the two runway
 // designators total 1 MiB. The taxiway lettering adds 34 KiB before mipmaps.
@@ -147,6 +148,7 @@ export function runwayMaps() {
     markings: { value: runwayPaint() },
     designators: { value: runwayNumbers() },
     holdLetters: { value: holdingNumbers() },
+    digits: { value: digitAtlas() },
     resolvePaint: { value: false },
   };
 }
@@ -186,6 +188,7 @@ export const pavement = `
     vec2 footprint = max(abs(pixelX)+abs(pixelY),vec2(.002));
     float aggregate = .013*grit.r + .015*detail.g;
     float seal = paintRoad(p, pixelX, pixelY, aggregate, trees.x, colour);
+    ${otherBases}
     if (local.x > -60. && local.x < 275. && r.y < 1500.) {
       vec2 taxiPoint = vec2(local.x, r.y);
       float taxi = lineInk(local.x-162., 26., footprint.x) * insideEdge(r.y-1480.,footprint.y);

@@ -203,8 +203,11 @@ describe("visual runway references",()=>{
     const lights=fieldLights();
     const positions=lights.geometry.getAttribute("position");
     const ids=lights.geometry.getAttribute("lamp");
-    expect(positions.count).toBe(132);
+    const main=Array.from({length:positions.count},(_,i)=>positions.getY(i)).filter(y=>y===BASE.height+.75);
+    expect(main).toHaveLength(132);
+    expect(positions.count).toBeGreaterThan(132);
     expect(ids.count).toBe(positions.count);
+    expect(lights.geometry.getAttribute("axis").count).toBe(positions.count);
     expect(lights.material.depthWrite).toBe(false);
     expect(lights.material.depthTest).toBe(true);
     const indicators=APPROACH_LIGHTS;
