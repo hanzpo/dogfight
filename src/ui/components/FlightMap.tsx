@@ -3,7 +3,7 @@ import { AirplaneTilt, ArrowUUpLeft, Balloon, Check, CircleDashed, Flag, Target,
 import { bodyAxes } from "../../sim/flight-model";
 import type { Setup } from "../setup";
 import type { TrackPoint } from "../../sim/flight-track";
-import { createFreeFlight, createSortie, mapChanged, placedObjects, type Sortie } from "../../sim/sortie";
+import { chooseDestination, createFreeFlight, createSortie, mapChanged, placedObjects, type Sortie } from "../../sim/sortie";
 import { COMBAT_AIRFRAME_IDS, airframe, type AirframeId } from "../../sim/airframes";
 import { DEFAULT_OPPONENT } from "../../sim/opponents";
 import type { AircraftState } from "../../sim/types";
@@ -99,6 +99,17 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     parked && parked !== MAIN_BASE ? frameChart(parked,2*parked.halfLength+900) :
     plane && flight?.phase === "flight" ? frameChart(plane,12000) :
       frameAll(plane ? [...draft.points,plane] : draft.points));
+  const [openBase,setOpenBase] = useState<string>();
+  const [chosen,setChosen] = useState(flight?.destination);
+  const bases = flight && jet ? {
+    open:openBase, chosen, pick:setOpenBase,
+    choose:(id:string|undefined)=>{ chooseDestination(flight,id); setChosen(flight.destination); },
+  } : undefined;
+  const steering = bases?.chosen && <div className="map-destination">
+    <span>Destination</span><strong>{baseById(bases.chosen).name}</strong>
+    <button type="button" className="quiet" aria-label="Clear destination" title="Clear destination"
+      onClick={()=>bases.choose(undefined)}><X/></button>
+  </div>;
   const selected = draft.points.find(p=>p.id===draft.selected);
   const tool = selected?.kind ?? brush;
   const spent = new Set<number>();
@@ -173,7 +184,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     const {done,total} = objectiveProgress(state,scenario,active);
     return <div className="map-workspace mission-chart">
       <div className="map-sheet">
-        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides}/>
+        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides} bases={bases}/>
       </div>
       <div className="map-sidebar">
         <h3>{scenario.name}</h3>
@@ -183,6 +194,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
           style={{gridTemplateColumns:`repeat(${scenario.objectives.length},1fr)`}}>
           {scenario.objectives.map((_,i)=><i data-done={i < active.stage} key={i} />)}
         </div>}
+        {steering}
       </div>
       <div className="map-actions">
         {abandon && <button type="button" className="quiet" onClick={abandon}><X/>Abandon</button>}
@@ -194,7 +206,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     const complete = route.filter(v => v.cleared !== undefined).length;
     return <div className="map-workspace mission-chart">
       <div className="map-sheet">
-        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides}/>
+        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides} bases={bases}/>
       </div>
       <div className="map-sidebar">
         <h3>Coastal run</h3>
@@ -204,6 +216,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
         <div className="mission-count">{complete} / {route.length} cleared</div>
         <div className="mission-legs" aria-hidden>{route.map((v,i)=>
           <i data-done={v.cleared !== undefined} key={i} />)}</div>
+        {steering}
       </div>
       <div className="map-actions">
         <button type="button" className="primary" onClick={accept}>{jet ? "Resume flight" : "Back to hangar"}</button>
@@ -218,7 +231,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
   }}>
     <div className="map-sheet">
       <FlightChart view={view} changeView={setView} plane={plane} points={draft.points} spent={spent} track={track} sides={sides}
-        offers={mission?.freeFlight ? offers : undefined}
+        offers={mission?.freeFlight ? offers : undefined} bases={bases}
         gamepad={!!pad} selected={draft.selected} select={select}
         add={add}
         move={(id,point)=>{ select(id); dispatch({type:"move",id,point}); }}
@@ -282,6 +295,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
         <label><input type="checkbox" checked={home} onChange={e=>setHome(e.target.checked)}/>Guide to runway</label>
         <label><input type="checkbox" checked={reset} onChange={e=>setReset(e.target.checked)}/>Reset targets &amp; refill</label>
       </div>}
+      {steering}
       {scenarios && <button type="button" className="map-scenarios" onClick={scenarios}><Flag aria-hidden/>Scenarios</button>}
     </div>
     <div className="map-actions">

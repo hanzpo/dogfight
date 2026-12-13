@@ -1,5 +1,5 @@
 import type { ViewMode } from "../viewer";
-import type { Sortie } from "../sim/sortie";
+import { steeringToChoice, type Sortie } from "../sim/sortie";
 
 export interface ScreenMark {
   x: number;
@@ -50,5 +50,12 @@ export function leadLayout(target: ScreenMark, point: ScreenMark, half: number) 
 export function missionCue(s: Sortie) {
   const cue = s.scenario?.cue;
   if (cue) return cue.runway ? "runway" : "waypoint";
-  return s.focus < 0 ? "runway" : "waypoint";
+  return s.focus < 0 || steeringToChoice(s) ? "runway" : "waypoint";
+}
+
+/** Whether the flight shows a steering cue at all: free flight roams without one
+ * until there is a marker, a return, a scenario point or a chosen base. */
+export function navigating(s: Sortie) {
+  return s.phase === "flight" &&
+    (!s.freeFlight || s.focus >= 0 || s.freeFlight.home || !!s.scenario?.cue || steeringToChoice(s));
 }

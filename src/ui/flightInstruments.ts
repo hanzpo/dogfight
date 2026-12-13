@@ -4,7 +4,7 @@ import { designators, toLocal, WORLD } from "../sim/world";
 import { clamp, degrees } from "../math";
 import { FLIGHT_RADIUS } from "../sim/practice";
 import { GEAR_TICKS } from "../sim/runway";
-import { destination, MISSION_RADIUS, type Sortie } from "../sim/sortie";
+import { destination, MISSION_RADIUS, steeringBase, steeringToChoice, type Sortie } from "../sim/sortie";
 import type { AircraftState } from "../sim/types";
 
 export function tenths(value: number) {
@@ -70,12 +70,13 @@ export function navCaption(s: Sortie, jet: AircraftState) {
   const range = distance < 995 ? Math.round(distance / 10) * 10 + " M" : (distance / 1000).toFixed(1) + " KM";
   const cue = s.scenario?.cue;
   if (cue && !cue.runway) return cue.label.toUpperCase() + "  " + range;
+  const base = steeringBase(s, jet.position);
   const objective = s.vehicles[s.focus];
-  if (!objective) {
-    const base = nearestBase(target.x, target.z);
+  if (base) {
     const end = designators(base)[toLocal(base, target.x, target.z).v < 0 ? 0 : 1];
-    return (base.kind === "main" ? "RWY " : base.name.toUpperCase() + " ") + end + "  " + range;
+    return (base.kind === "main" && !steeringToChoice(s) ? "RWY " : base.name.toUpperCase() + " ") + end + "  " + range;
   }
+  if (!objective) return range;
   if (s.scenario) {
     const ring = s.vehicles.slice(0, s.focus).filter(v => v.kind === "Ring").length + 1;
     return (objective.kind === "Ring" ? "RING " + ring : "TGT") + "  " + range;
@@ -87,9 +88,8 @@ export function navCaption(s: Sortie, jet: AircraftState) {
 /** Fade the runway symbol as the actual markings fill the approach. Measure
  * from the entire strip so the symbol doesn't flip behind the pilot at the
  * threshold, or reappear as the nearest end changes during a low pass. */
-export function runwayCueOpacity(jet: AircraftState) {
+export function runwayCueOpacity(jet: AircraftState, base = nearestBase(jet.position.x, jet.position.z)) {
   const {x,y,z} = jet.position;
-  const base = nearestBase(x, z);
   const {u, v} = toLocal(base, x, z);
   const along = Math.max(0,Math.abs(v) - base.halfLength);
   const range = Math.hypot(along, 3*u, 4*(y - base.height));

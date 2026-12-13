@@ -36,6 +36,22 @@
 .chart-surface .chart-places text {
   font: italic 500 11px system-ui, sans-serif; fill: #eef3ec; fill-opacity: .82; stroke: #101314a6; stroke-width: 2.5;
 }
+.base-card {
+  position: absolute; z-index: 1; width: 210px; padding: 10px; display: grid; gap: 8px;
+  border-radius: var(--radius); background: var(--glass);
+}
+.base-card-title { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.base-card-title strong { font-size: 15px; }
+.base-card-title span { flex: 1; color: var(--text-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.base-card-title button { min-height: 32px; width: 32px; padding: 0; border: 0; background: transparent; font-size: 16px; }
+.base-card > button { min-height: 40px; font-size: 14px; }
+.map-destination {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px;
+  padding-top: 4px; border-top: 1px solid var(--line-strong); font-size: 14px;
+}
+.map-destination span { color: var(--text-muted); }
+.map-destination strong { flex: 1; font-weight: 600; }
+.map-destination button { min-height: 40px; width: 40px; padding: 0; border: 0; background: transparent; font-size: 17px; }
 .chart-tools {
   position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column;
   border-radius: var(--radius); background: var(--glass); overflow: hidden;
