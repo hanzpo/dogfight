@@ -370,6 +370,25 @@ the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it
 at full travel.
 
+### Exhaust nozzles
+
+All nine engines have variable nozzles. The model shows each nozzle at its
+maximum opening. A `Nozzle` shape key on the object that carries the
+petals closes them to the minimum exit area: every vertex behind the hinge
+ring and inside the petal radius moves toward the engine axis in proportion
+to its distance behind the ring, so the exit radius falls to 78% of the open
+value. The export keeps only the moved positions, as a sparse glTF morph
+target without normals. The hinge ring sits where the petals leave the fixed
+fairing, at 0.42 m ahead of the exit on the Mirage and up to 0.8 m on the
+Flankers, Fulcrum and J-10A. The audit also checks the closed shape.
+
+The viewer sets the shape from the spooled engine power: open to 85% at
+idle, at minimum area at military power, and fully open at maximum
+afterburner, as on the F100, F404, RD-33 and AL-31F schedules. The exhaust
+plume shrinks with the exit. A replay has only the throttle, so the replay
+runs the engine's own spool over the preceding frames to get the power.
+The 78% and the idle opening are estimates for all nine engines.
+
 ### Rudders
 
 Every jet has a moving rudder on each fin. Keep the origin on the hinge

@@ -223,7 +223,8 @@ for collection in bpy.context.scene.collection.children:
         baked.extend(bake_shade(collection.all_objects))
         bpy.ops.export_scene.gltf(filepath=str(dest), export_format='GLB', use_selection=True,
                                   export_vertex_color='ACTIVE', export_image_format="AUTO",
-                                  export_animations=False, export_yup=True)
+                                  export_animations=False, export_yup=True,
+                                  export_morph_normal=False, export_try_sparse_sk=True)
         pack_attributes(dest)
         print("Exported", jet, dest.stat().st_size)
     finally:

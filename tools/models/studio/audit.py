@@ -415,6 +415,26 @@ def check_shading(obj):
                 raise ValueError(f"{obj.name} face {tri.polygon_index} has a grazing or reversed normal at loop {i}")
 
 
+def check_nozzle(obj):
+    """Close the petals with the "Nozzle" shape and audit that pose like the rest."""
+    keys = obj.data.shape_keys
+    if not keys or "Nozzle" not in keys.key_blocks:
+        return
+    closed = obj.copy()
+    closed.data = obj.data.copy()
+    closed.shape_key_clear()
+    for vertex, key in zip(closed.data.vertices, keys.key_blocks["Nozzle"].data):
+        vertex.co = key.co
+    try:
+        audit(closed, [])
+    except ValueError as error:
+        raise ValueError(f"{obj.name} with the nozzle closed: {error}") from None
+    finally:
+        mesh = closed.data
+        bpy.data.objects.remove(closed)
+        bpy.data.meshes.remove(mesh)
+
+
 def audit(obj, parts):
     check_shading(obj)
     mesh = bmesh.new()
@@ -489,6 +509,8 @@ for group in scene.collection.children:
         bpy.context.view_layer.update()
         parts = []
         count = sum(audit(obj, parts) for obj in group.all_objects if obj.type == "MESH")
+        for obj in [o for o in group.all_objects if o.type == "MESH"]:
+            check_nozzle(obj)
         check_canopy(group)
         check_pitch_surfaces(group, parts)
         check_wing_panels(group, parts)

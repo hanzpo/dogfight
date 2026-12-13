@@ -867,6 +867,7 @@ export class SharedFlight {
     view.team = this.combat ? "red" : "blue";
     view.alive = current.alive;
     view.afterburner = current.ab;
+    view.enginePower = current.pw;
     view.integrity = current.i;
     view.fuelKg = current.fuel;
     view.condition = current.c as Condition | undefined;
