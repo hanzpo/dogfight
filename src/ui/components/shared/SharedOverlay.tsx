@@ -123,7 +123,7 @@ export function SharedOverlay({ flight, viewer, roster }: {
 }
 
 /** After a loss: where the next jet starts, and when. */
-export function Respawning({ base }: { base: string }) {
+export function Respawning({ base, reason }: { base: string; reason?: string }) {
   const [left, setLeft] = useState(RESPAWN_MS);
   useEffect(() => {
     const started = performance.now();
@@ -131,5 +131,8 @@ export function Respawning({ base }: { base: string }) {
     return () => clearInterval(timer);
   }, []);
   const name = base === CARRIER_ID ? CARRIER_NAME : baseById(base).name;
-  return <div className="shared-respawn" role="status">Back at {name} in {Math.max(1, Math.ceil(left / 1000))} s</div>;
+  return <div className="shared-respawn" role="status">
+    {reason && <strong>{reason}</strong>}
+    <span>Back at {name} in {Math.max(1, Math.ceil(left / 1000))} s</span>
+  </div>;
 }

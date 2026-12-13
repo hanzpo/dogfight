@@ -240,7 +240,7 @@ export function FlightSession({ search, shared }: {search: string; shared?: Shar
         instance.setView(view);
         instance.setMouseSteering(pointerFlying);
       }}/>
-    {shared && finished && <Respawning base={setup.base}/>}
+    {shared && finished && <Respawning base={setup.base} reason={state?.finishReason}/>}
     {end.watching && !shared && <EndFlight scheme={scheme} onEnd={end.reveal} next={quick ? refly : undefined}/>}
     {shared && !dialog && <SharedOverlay flight={shared.flight} viewer={viewer} roster={flying && instruments}/>}
     {flying && <>
