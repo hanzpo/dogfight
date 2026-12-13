@@ -1,6 +1,8 @@
 import { airframe, type AirframeId } from "../../sim/airframes";
 import type { Loadout } from "../../sim/types";
 import { carriesMissiles } from "../../sim/loadout";
+import { STORES } from "../../sim/weapons/catalog";
+import { duelLoad } from "../../sim/weapons/loadouts";
 import { keyLabel, type FlightAction } from "../input/bindings";
 import type { ControlScheme, PilotInputSettings } from "../input/pilot-input";
 import { Dialog, KeyList } from "./Dialog";
@@ -55,7 +57,8 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     add("Chaff", touch ? "Chaff" : pad ? "LB" : key("chaff"));
     add("Radar mode", touch ? "Radar" : pad ? "RS" : key("radar"));
   }
-  if (touch ? sortie : sortie || weapons === "full") add("Jettison tanks, then bombs", touch ? "Jettison" : pad ? "D-pad ↓" : key("jettison"));
+  const droppable = Object.values(duelLoad(aircraft ?? "f16c", weapons)).some(entry => STORES[entry.store].kind !== "missile");
+  if (touch ? sortie : sortie || droppable) add("Jettison tanks, then bombs", touch ? "Jettison" : pad ? "D-pad ↓" : key("jettison"));
   add(sortie ? "Hold air / wheel brake" : "Hold airbrake", touch ? "Brake" : pad ? "X" : key("brake"));
   if (sortie || (carriesMissiles(weapons) && !touch)) {
     essential("Next weapon", touch ? "↻" : pad ? "D-pad →" : key("cycle"));
