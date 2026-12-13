@@ -255,6 +255,10 @@ describe.each(pitchChannels)("$id $prefix pitch surfaces", ({ id, prefix }) => {
         match(panel + "_L", sections.parts.get(reversed ? "left" : "right")!);
         match(panel + "_R", sections.parts.get(reversed ? "right" : "left")!);
       }
+      if (skin.getObjectByName("LeadingEdgeRoot_L")) {
+        match("LeadingEdgeRoot_L", sections.parts.get("body")!);
+        match("LeadingEdgeRoot_R", sections.parts.get("body")!);
+      }
     }
     const frozen = (elevon ? [names[1]] : names).map(name => fragment.getObjectByName(name)!);
     const shedFin = id === "j10a" && elevon;
@@ -420,22 +424,34 @@ const LEADING_EDGE_HINGES = {
   f5e: [1.455, .001595, -.675588],
 } as const;
 
+// The inboard segments inside the wing break have their own hinges, on each
+// side from the ends in the Blender file, given for the starboard sense.
+const LEADING_EDGE_ROOT_HINGES: Partial<Record<keyof typeof LEADING_EDGE_HINGES, Record<"L" | "R", readonly number[]>>> = {
+  su27s: { L: [1.4024382, -.0553478, -1.2108258], R: [1.4024382, -.055348, -1.2108258] },
+  jas39c: { L: [.507, .0142475, -.5070001], R: [.507, .0135016, -.5070001] },
+  f5e: { L: [.4, .0044778, -.168391], R: [.4, .0059439, -.1453234] },
+};
+
 async function leadingEdgeRig(id: keyof typeof LEADING_EDGE_HINGES) {
   const frame = airframe(id);
   const model = await aircraftModel(id);
   const update = mountFlightSurfaces(model, frame)!;
   model.updateMatrixWorld(true);
-  const [x, y, z] = LEADING_EDGE_HINGES[id];
-  const panels = ["LeadingEdge_L", "LeadingEdge_R"].map(name => {
+  const roots = LEADING_EDGE_ROOT_HINGES[id];
+  const names = ["LeadingEdge_L", "LeadingEdge_R", ...roots ? ["LeadingEdgeRoot_L", "LeadingEdgeRoot_R"] : []];
+  expect(model.getObjectByName("LeadingEdgeRoot_L") !== undefined).toBe(roots !== undefined);
+  const panels = names.map(name => {
     const part = model.getObjectByName(name) as Mesh;
     const pivot = part.getWorldPosition(new Vector3());
     const side = Math.sign(pivot.x);
-    const axis = new Vector3(x, y * side, z * side).normalize();
+    const [x, y, z] = name.startsWith("LeadingEdgeRoot") ? roots![name.endsWith("L") ? "L" : "R"] : LEADING_EDGE_HINGES[id];
+    const axis = new Vector3(x, y! * side, z! * side).normalize();
     const vertices = verticesOf(part);
     const nose = vertices.reduce((a, b) => a.rest.z > b.rest.z ? a : b);
     return { part, pivot, side, axis, vertices, nose };
   });
   expect(panels[0]!.side * panels[1]!.side).toBe(-1);
+  if (roots) expect(panels[2]!.side * panels[3]!.side).toBe(-1);
   const expectPose = (angle: number) => {
     model.updateMatrixWorld(true);
     for (const { part, pivot, axis, vertices, nose } of panels) {

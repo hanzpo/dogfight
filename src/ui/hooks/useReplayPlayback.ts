@@ -6,6 +6,7 @@ import { airframe } from "../../sim/airframes";
 import { isMissile, missileStore, missileTypes } from "../../sim/weapons/inventory";
 import { readCondition } from "../../sim/damage";
 import { createFlcsState } from "../../sim/flcs";
+import { commandedPower, stepEngine, type EngineState } from "../../sim/engine";
 import { heightAboveGround } from "../../sim/terrain";
 import { replayInventory, SEEKER_TONES, type ReplayAircraftFrame, type ReplayFile, type ReplayFrame } from "../../sim/replay";
 import type { AircraftState, FlareState, MatchState, MissileState } from "../../sim/types";
@@ -68,7 +69,7 @@ export function useReplayPlayback(replay: ReplayFile | undefined, startAt = 0) {
 
 export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSnapshot | undefined {
   if (!replay?.frames.length) return undefined;
-  const { current, next, blend } = bracket(replay, time);
+  const { current, next, blend, index: currentIndex } = bracket(replay, time);
 
   const window = 0.2;
   const positions = new Map(current.aircraft.map((aircraft) => [aircraft.id, aircraft.p]));
@@ -104,6 +105,7 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
         loss: aircraft.loss,
         velocity: aircraft.v,
         afterburner: (aircraft.s?.[4] ?? 0) === 1,
+        enginePower: enginePowerAt(replay, currentIndex, aircraft.id, time),
         rails: railsLoaded(missileCount(inventory), aircraft.m?.[0] ?? 0),
         stations: viewerStations(inventory),
       };
@@ -132,7 +134,42 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
   };
 }
 
-function bracket(replay: ReplayFile, time: number): { current: ReplayFrame; next: ReplayFrame; blend: number } {
+// Five of the slowest spool time constants.
+const SPOOL_HISTORY_S = 7;
+
+const SPOOL_STEP_S = 1 / 60;
+
+/**
+ * Frames keep the throttle, not the spooled power. Run the engine's own
+ * spool over the frames before `time`, with the throttle interpolated
+ * between frames, from a settled engine a few time constants earlier.
+ */
+function enginePowerAt(replay: ReplayFile, index: number, id: string, time: number): number {
+  const frames = replay.frames;
+  const spec = airframe(replay.scenario.airframes?.[id]).engine;
+  let first = index;
+  while (first > 0 && frames[index]!.t - frames[first - 1]!.t < SPOOL_HISTORY_S) first -= 1;
+  const own = (k: number) => frames[k]!.aircraft.find((aircraft) => aircraft.id === id);
+  const engine: EngineState = { power: commandedPower(own(first)?.s[3] ?? 0, spec), fuelKg: 0, thrustN: 0, fuelFlowKgS: 0, afterburner: false };
+  for (let k = first; k <= index; k += 1) {
+    const aircraft = own(k);
+    const later = own(Math.min(k + 1, frames.length - 1)) ?? aircraft;
+    const span = (frames[k + 1]?.t ?? frames[k]!.t) - frames[k]!.t;
+    const until = (k < index ? frames[k + 1]!.t : time) - frames[k]!.t;
+    if (!aircraft || !later || !(until > 0)) continue;
+    engine.fuelKg = aircraft.s[2];
+    const health = aircraft.d ? aircraft.d[3] : 1;
+    const steps = Math.ceil(until / SPOOL_STEP_S);
+    for (let step = 0; step < steps; step += 1) {
+      const middle = (step + .5) * until / steps;
+      const throttle = span > 0 ? lerp(aircraft.s[3], later.s[3], Math.min(1, middle / span)) : aircraft.s[3];
+      stepEngine(engine, throttle, 0, 0, until / steps, spec, health);
+    }
+  }
+  return engine.power;
+}
+
+function bracket(replay: ReplayFile, time: number): { current: ReplayFrame; next: ReplayFrame; blend: number; index: number } {
   const frames = replay.frames;
   let low = 0;
   let high = frames.length - 1;
@@ -145,7 +182,7 @@ function bracket(replay: ReplayFile, time: number): { current: ReplayFrame; next
   const current = frames[index]!;
   const next = frames[Math.min(index + 1, frames.length - 1)]!;
   const span = next.t - current.t;
-  return { current, next, blend: span > 1e-6 ? Math.min(1, Math.max(0, (time - current.t) / span)) : 0 };
+  return { current, next, blend: span > 1e-6 ? Math.min(1, Math.max(0, (time - current.t) / span)) : 0, index };
 }
 
 export function rebuildState(replay: ReplayFile, time: number): MatchState {

@@ -8,6 +8,8 @@ import { FIT, hangarControls } from "./hangar-controls";
 import { batchRigid } from "./static-batch";
 import { mountFlightSurfaces, type SurfacePose } from "./flight-surfaces";
 import { mountSpeedbrake } from "./speedbrake";
+import { mountGearDoors } from "./gear-doors";
+import { exitRadius, mountNozzles } from "./nozzle";
 import { AirframeSections } from "./fracture";
 import { AirframeDamage } from "./airframe-damage";
 import { condition, lossKind } from "../sim/damage";
@@ -114,6 +116,7 @@ export function snapshotFromMatch(
       livery: aircraft.livery,
       alive: aircraft.alive,
       afterburner: aircraft.engine.afterburner,
+      enginePower: aircraft.engine.power,
       ...(aircraft.alive && aircraft.roundsThisBurst > 0
         ? { muzzle: muzzleFor(airframe(aircraft.airframe), aircraft.ammo + 1) } : {}),
       integrity: aircraft.damage.integrity,
@@ -356,6 +359,7 @@ export class DogfightViewer {
   private readonly itemMeshes = new Map<number, THREE.Object3D>();
   private readonly surfaces = new WeakMap<THREE.Object3D, SurfacePose>();
   private readonly speedbrakes = new WeakMap<THREE.Object3D, (ticks: number) => void>();
+  private readonly nozzles = new WeakMap<THREE.Object3D, (power: number) => void>();
   private readonly aircraftMeshes = new Map<string, THREE.Object3D>();
   private readonly tracerGeometry = new THREE.BufferGeometry();
   private readonly tracerPositions = new Float32Array(MAX_TRACERS * 6);
@@ -743,6 +747,9 @@ export class DogfightViewer {
       }
       const brake = mountSpeedbrake(mesh,frame.id);
       if (brake) this.speedbrakes.set(mesh, brake);
+      mountGearDoors(mesh);
+      const nozzles = mountNozzles(mesh);
+      if (nozzles) this.nozzles.set(mesh, nozzles);
       const surfaces = mountFlightSurfaces(mesh, frame);
       if (surfaces) this.surfaces.set(mesh, surfaces);
       this.wingDetails.set(mesh, mountWingDetails(mesh, frame, this.aim9Template));
@@ -807,6 +814,7 @@ export class DogfightViewer {
       // Keep the previous model and its exhaust paired while the next model loads.
       if (mesh.userData["airframe"] !== airframe(aircraft.airframe).id) continue;
       this.speedbrakes.get(mesh)?.(aircraft.airbrakeTicks ?? 0);
+      if (aircraft.enginePower !== undefined) this.nozzles.get(mesh)?.(aircraft.enginePower);
       this.surfaces.get(mesh)?.(aircraft.surfaces);
       mesh.position.fromArray(aircraft.position);
       mesh.quaternion.fromArray(aircraft.orientation);
@@ -856,6 +864,7 @@ export class DogfightViewer {
       const continued = damage?.disabled;
       if (!this.stage) this.updatePlume(continued ? {
         ...aircraft, alive:true, afterburner:continued.engine.afterburner,fuelKg:continued.engine.fuelKg,
+        enginePower:continued.engine.power,
         condition:condition(continued.damage),
       } : aircraft, snapshot.time);
       this.updateMuzzleFlash(aircraft, mesh, snapshot.time);
@@ -976,6 +985,7 @@ export class DogfightViewer {
       if (!working) return;
       const jet = this.aircraftMeshes.get(aircraft.id)!;
       plume.quaternion.copy(jet.quaternion);
+      plume.scale.setScalar(frame.nozzleRadiusM * exitRadius(aircraft.enginePower ?? 2));
       plume.position
         .copy(jet.position)
         .add(modelPoint(fromModel(frame, frame.nozzles[index]!)).applyQuaternion(plume.quaternion));

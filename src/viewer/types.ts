@@ -12,6 +12,8 @@ export interface ViewerAircraft {
   orientation: [number, number, number, number];
   alive: boolean;
   afterburner?: boolean;
+  /** Spooled engine power: idle 0, military 1, maximum 2. Sets the nozzle opening. */
+  enginePower?: number;
   integrity?: number;
   fuelKg?: number;
   condition?: Condition;

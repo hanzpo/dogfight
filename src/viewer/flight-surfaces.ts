@@ -41,20 +41,20 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
   const facing = frame.modelYawDeg === 180 ? -1 : 1;
   const left = facing * node.position.x > 0;
   const side = left ? -1 : 1;
-  const panel = /^(Elevon|Aileron|Flaperon|Flap|LeadingEdge)_[LR]$/.exec(node.name)?.[1];
+  const panel = /^(Elevon|Aileron|Flaperon|Flap|LeadingEdge|LeadingEdgeRoot)_[LR]$/.exec(node.name)?.[1];
   if (panel && node.userData.hingeAxis) {
     // Positive angles raise the trailing edge. The flap actuator is a
     // measured fraction of full travel, including any pressure relief.
     const travel = frame.aero.highLift?.travelRad ?? 0;
     return {
-      section: left ? "left" : "right",
+      section: panel === "LeadingEdgeRoot" ? "body" : left ? "left" : "right",
       axis: new Vector3().fromArray(node.userData.hingeAxis).normalize(),
       angle: controls => {
         const fraction = controls.flapFraction ?? 0;
         const flap = travel * fraction;
         const roll = side * controls.roll;
         if (panel === "Flap") return -flap;
-        if (panel === "LeadingEdge") return controls.leadingEdgeRad ?? 0;
+        if (panel === "LeadingEdge" || panel === "LeadingEdgeRoot") return controls.leadingEdgeRad ?? 0;
         if (panel === "Elevon") return pitchAngle(controls.pitch, roll * aileronMaxRad);
         if (panel === "Flaperon") {
           if (frame.id === "su27s") {

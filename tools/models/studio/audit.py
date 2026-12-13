@@ -82,10 +82,13 @@ def check_wing_panels(group, parts):
     layout = {
         "m2000c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("m2000c"))],
         "j10a": [("Elevon", 2, -25, 25)],
-        "jas39c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("jas39c"))],
+        "jas39c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("jas39c")),
+                   ("LeadingEdgeRoot", 1, *leading_edge_travel("jas39c"))],
         "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, *leading_edge_travel("f16c"))],
-        "su27s": [("Flaperon", 1, -34, 22), ("LeadingEdge", 1, *leading_edge_travel("su27s"))],
-        "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25), ("LeadingEdge", 1, *leading_edge_travel("f5e"))],
+        "su27s": [("Flaperon", 1, -34, 22), ("LeadingEdge", 1, *leading_edge_travel("su27s")),
+                   ("LeadingEdgeRoot", 1, *leading_edge_travel("su27s"))],
+        "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25), ("LeadingEdge", 1, *leading_edge_travel("f5e")),
+                   ("LeadingEdgeRoot", 1, *leading_edge_travel("f5e"))],
         "f15c": [("Flap", 1, -30, 0), ("Aileron", 1, -20, 20)],
         "mig29a": [("Flap", 1, -25, 0), ("Aileron", 1, -20, 20), ("LeadingEdge", 1, *leading_edge_travel("mig29a"))],
         "fa18c": [("Flap", 3, -45, 0), ("Aileron", 1, -42, 25), ("LeadingEdge", 1, 0, 34)],
@@ -119,7 +122,7 @@ def check_wing_panels(group, parts):
             # Leading-edge hinges follow the sweep of the wing, up to 60° on a delta.
             if axis.x * facing < (.5 if name.startswith("LeadingEdge") else .8):
                 raise ValueError(f"Invalid hinge on {obj.name}")
-            chord = Vector((-axis.y, axis.x, 0)).normalized() * (-1 if name == "LeadingEdge" else 1)
+            chord = Vector((-axis.y, axis.x, 0)).normalized() * (-1 if name.startswith("LeadingEdge") else 1)
             skins = panels[:1] if linked else panels
             blades = [p.clipped(lambda v: (v-origin).dot(chord) - .035) for p in skins]
             sweep = []
@@ -321,6 +324,42 @@ def check_speedbrake(group, parts):
         check_assembly(group, fixed + pose, f" at brake tick {tick}")
 
 
+def check_gear_doors(group, parts):
+    """Swing every gear door through its travel, as viewer/gear-doors.ts does."""
+    assembly = next((o for o in group.all_objects if o.name.startswith("GearDoorAssembly")), None)
+    if not assembly:
+        raise ValueError(f"Missing {group.name} gear door assembly")
+    fixed = [p for p in parts if p.obj.parent != assembly]
+    skin = max(fixed, key=lambda p: len(p.triangles))
+    doors = []
+    for door in assembly.children:
+        if any(abs(door.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
+            raise ValueError(f"Apply rotation and scale to {door.name} before export")
+        hinge = door.matrix_world.translation
+        axis = Vector(door["hingeAxis"]).normalized()
+        pieces = [p for p in parts if p.obj == door]
+        leaf = max(pieces, key=lambda p: len(p.triangles))
+        # Ignore the strip along the hinge line that stays in the rim.
+        leaf = leaf.clipped(lambda p: (p - hinge - axis * axis.dot(p - hinge)).length - .045)
+        doors.append((door, hinge, axis, radians(door["travel"]), pieces, leaf))
+    if not doors:
+        raise ValueError(f"{assembly.name} has no doors")
+    for step in range(13):
+        pose, leaves = [], []
+        for door, hinge, axis, travel, pieces, leaf in doors:
+            turn = Matrix.Rotation(travel * step / 12, 3, axis)
+            pose.extend(p.moved(hinge, turn, hinge) for p in pieces)
+            moved = leaf.moved(hinge, turn, hinge)
+            if skin.tree.overlap(moved.tree):
+                raise ValueError(f"{door.name} intersects the skin at {step / 12:.0%} travel")
+            if any(moved.tree.overlap(other.tree) for other in leaves):
+                raise ValueError(f"{door.name} hits another door at {step / 12:.0%} travel")
+            if step and sum(v.z for v in moved.vertices) >= sum(v.z for v in leaf.vertices):
+                raise ValueError(f"{door.name} swings up into the airframe")
+            leaves.append(moved)
+        check_assembly(group, fixed + pose, f" with the gear doors {step / 12:.0%} open")
+
+
 def check_assembly(group, parts, position=""):
     """Every independent shell must touch the airframe, directly or through a neighbour."""
     if not parts:
@@ -415,6 +454,26 @@ def check_shading(obj):
                 raise ValueError(f"{obj.name} face {tri.polygon_index} has a grazing or reversed normal at loop {i}")
 
 
+def check_nozzle(obj):
+    """Close the petals with the "Nozzle" shape and audit that pose like the rest."""
+    keys = obj.data.shape_keys
+    if not keys or "Nozzle" not in keys.key_blocks:
+        return
+    closed = obj.copy()
+    closed.data = obj.data.copy()
+    closed.shape_key_clear()
+    for vertex, key in zip(closed.data.vertices, keys.key_blocks["Nozzle"].data):
+        vertex.co = key.co
+    try:
+        audit(closed, [])
+    except ValueError as error:
+        raise ValueError(f"{obj.name} with the nozzle closed: {error}") from None
+    finally:
+        mesh = closed.data
+        bpy.data.objects.remove(closed)
+        bpy.data.meshes.remove(mesh)
+
+
 def audit(obj, parts):
     check_shading(obj)
     mesh = bmesh.new()
@@ -489,11 +548,14 @@ for group in scene.collection.children:
         bpy.context.view_layer.update()
         parts = []
         count = sum(audit(obj, parts) for obj in group.all_objects if obj.type == "MESH")
+        for obj in [o for o in group.all_objects if o.type == "MESH"]:
+            check_nozzle(obj)
         check_canopy(group)
         check_pitch_surfaces(group, parts)
         check_wing_panels(group, parts)
         check_yaw_surfaces(group, parts)
         check_speedbrake(group, parts)
+        check_gear_doors(group, parts)
     finally:
         group.hide_viewport = hidden
         bpy.context.view_layer.update()

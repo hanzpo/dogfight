@@ -132,7 +132,7 @@ def pack_attributes(path):
     model = json.loads(source[20:20+size])
     # Blender needs unique object names across the entire studio. The
     # viewer mounts each aircraft separately using the same node names.
-    hinged = ("Elevon_", "Aileron_", "Flap_", "Flaperon_", "Rudder_", "LeadingEdge_")
+    hinged = ("Elevon_", "Aileron_", "Flap_", "Flaperon_", "Rudder_", "LeadingEdge_", "LeadingEdgeRoot_")
     for node in model["nodes"]:
         name = node.get("name", "")
         if name.startswith(hinged) and "hingeAxis" in bpy.data.objects[name]:
@@ -142,13 +142,15 @@ def pack_attributes(path):
             node.setdefault("extras", {})["hingeAxis"] = [x, z, -y]
         if name.startswith(("Stabilator_", "Canard_", *hinged)):
             node["name"] = name.split(".")[0]
-        if not name.startswith("Speedbrake"):
+        if not name.startswith(("Speedbrake", "GearDoor")):
             continue
         node["name"] = name.removesuffix("_" + path.stem)
         obj = bpy.data.objects.get(name)
         if obj and "hingeAxis" in obj:
             x, y, z = obj["hingeAxis"]
             node.setdefault("extras", {})["hingeAxis"] = [x, z, -y]
+        if obj and "travel" in obj:
+            node.setdefault("extras", {})["travel"] = obj["travel"]
     binary = memoryview(source)[28+size:]
     views = model["bufferViews"]
     # Blender exports one tightly packed view per attribute. Do not touch
@@ -223,7 +225,8 @@ for collection in bpy.context.scene.collection.children:
         baked.extend(bake_shade(collection.all_objects))
         bpy.ops.export_scene.gltf(filepath=str(dest), export_format='GLB', use_selection=True,
                                   export_vertex_color='ACTIVE', export_image_format="AUTO",
-                                  export_animations=False, export_yup=True)
+                                  export_animations=False, export_yup=True,
+                                  export_morph_normal=False, export_try_sparse_sk=True)
         pack_attributes(dest)
         print("Exported", jet, dest.stat().st_size)
     finally:
