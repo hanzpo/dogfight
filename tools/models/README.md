@@ -25,13 +25,30 @@ before export. Separate mesh parts such as the helmet and visor can overlap.
 In the neutral pose, the audit also checks that each shell connects to the
 largest shell through a chain of intersecting surfaces. The check uses world
 space so it includes separate control surfaces with their own pivots. For the
-F-15C, Su-27S, MiG-29A and J-10A the audit repeats that check at all 103 brake positions.
+nine jets the audit repeats that check at all 103 brake positions.
+It reads the travel of each panel from [`airbrake.ts`](../../src/sim/airbrake.ts),
+the same values the viewer uses.
 The main panel, sleeve and ram must clear the fuselage, the sleeve and ram
 must stay connected and neither may cut through the panel. The smaller
 attachment fittings may intersect. The MiG has two panels, each with
 two parallel struts. Each rod must slide through exactly one sleeve. The
 two panels must clear one another. Check the remaining clearances in the
 viewer, especially around the canopy and exhausts.
+
+A panel without a `hingeAxis` turns about X. `SpeedbrakeLower` opens by the
+negative lower travel and `SpeedbrakeL` and `SpeedbrakeR` each carry their
+own axis. Every open brake shows a closed well and a panel with an inner
+face. The F-16C petals hang on hinge knuckles beside the nozzle and have no
+ram, after the four-element clamshell in T.O. 1F-16A-1, p. 1-8. The Hornet
+panel follows the painted outline between the fins (NATOPS A1-F18AC-NFM-000,
+2.8.4.8). Its inner face follows the skin because the spine falls away under
+the aft point. The F-5E pair sits under the centre fuselage ahead of the main
+gear doors (T.O. 1F-5E-1, fig. 1-2 and p. 1-66). The Mirage 2000C has one
+panel above and one below each wing root. The Gripen plates open outboard
+from a hinge at their front edge, between the narrow hinge fairing and the
+wing fillet (IPMS Stockholm, JAS 39 Gripen in detail, part 1). The real
+plate also continues above the fairing; the model keeps it below so that the
+fairing stays whole.
 
 ```sh
 BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
@@ -216,8 +233,8 @@ to check the cant of the inlets and the [display photos](https://www.europeanair
 to check the dorsal panel outline. Compare the raised brake with the
 [rear view](https://vpk.name/images/i881563.html) and
 [underside details](https://pikabu.ru/story/o_vizualnyikh_razlichiyakh_istrebiteley_semeystva_su27_5133292).
-These show other airframes. The panel travel of 53° is a visual estimate,
-as are small stencils and heat discolouration.
+These show other airframes. The panel opens 54°, as in the simulation.
+Small stencils and heat discolouration are visual estimates.
 
 The MiG-29A follows Blue 10 at Farnborough in 1988. Check the
 [profile](https://b-domke.de/AviationImages/Fulcrum/0624.html),
@@ -230,8 +247,8 @@ with the [view from above](https://commons.wikimedia.org/wiki/File:Polish_MiG-29
 Use the [rear view](https://www.flugzeug-bild.de/bild/militaerflugzeuge~mig~mig-29/70319/triebwerk-und-seitenleitwerk-der-polnischen-mig-29.html)
 and [raised and lowered brake panels](https://www.mycity-military.com/slika.php?slika=139754_52461480_MIG-29+AIR+BRAKE.jpg)
 for the split opening around the fixed centre housing. The last three
-photographs show other aircraft. The angles, fine stencils and weathering
-are estimates. The recesses and metal bands share the paint atlas.
+photographs show other aircraft. The doors open 56° and 60°, as in the
+simulation. Fine stencils and weathering are estimates. The recesses and metal bands share the paint atlas.
 
 The Mirage 2000C follows [2-EY, no. 42 at Orange](https://www.planespotters.net/photo/1769517/2-ey-armee-de-lair-french-air-force-dassault-mirage-2000c).
 Compare the [front quarter at Albacete](https://commons.wikimedia.org/wiki/File:FRA_Mirage_2000,_Albacete_AFB,_Spain,_NATO_Trident_Juncture_15_(22721915166).jpg)
@@ -291,6 +308,13 @@ inboard flap alone. Older tracks fall back to the inboard angle.
 The Hornet's leading-edge flaps hinge ahead of the front spar and follow
 the simulated `leadingEdgeRad`, 0° to 34° down. The audit sweeps that
 range with the panel ahead of its hinge.
+
+The F-16C's leading-edge flaps run full span from the strake to the
+launcher rail. Their hinge follows the panel line of the
+[F-16A planform](https://www.aahs-online.org/resources/e-library/fm/USAF-F16A_B-Flight-Manual.pdf#page=37)
+at mid-thickness. They follow the same `leadingEdgeRad`, from the 2° up
+ground hold to 25° down. A round nose on the panel turns inside a matching
+cove in the wing, so no gap opens through that range.
 
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
