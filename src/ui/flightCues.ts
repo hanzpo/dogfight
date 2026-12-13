@@ -30,6 +30,7 @@ export function leaking(own: AircraftState, fuelKg: number) {
 }
 
 export function airPrimary(own: AircraftState, pilot?: PilotInput) {
+  if (pilot?.airPrimary === "safe") return "safe";
   return own.stores.missiles > 0 && pilot?.airPrimary === "missile" ? "missile" : "gun";
 }
 
@@ -39,9 +40,10 @@ export function missionStores(state: MatchState, own: AircraftState) {
 }
 
 /** What the trigger fires now: the mission selector in a sortie, the duel's primary otherwise. */
-export function selectedWeapon(state: MatchState, own: AircraftState, pilot?: PilotInput): "gun" | "missile" | "ground" {
+export function selectedWeapon(state: MatchState, own: AircraftState, pilot?: PilotInput): "gun" | "missile" | "ground" | "safe" {
   const stores = missionStores(state, own);
   if (!stores) return airPrimary(own, pilot);
+  if (stores.safe) return "safe";
   if (currentStore(stores) === "gun") return "gun";
   return airStore(stores) ? "missile" : "ground";
 }

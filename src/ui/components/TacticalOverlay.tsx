@@ -136,7 +136,7 @@ export function TacticalOverlay({
        */
       const drawSeeker = () => {
         const seeker = own.seeker;
-        if (!sight || blank || weapon === "ground" || own.stores.missiles <= 0 || seeker.tone === "off" || canHit ||
+        if (!sight || blank || weapon === "ground" || weapon === "safe" || own.stores.missiles <= 0 || seeker.tone === "off" || canHit ||
             (gunActive && seeker.tone !== "lock")) {
           hide(seekerCircle.current);
           hide(lockDiamond.current);

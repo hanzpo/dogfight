@@ -135,7 +135,7 @@ export class PilotInput {
   private acceptHeld = false;
   private backHeld = false;
   private brakeHeld = false;
-  airPrimary: "gun" | "missile" = "gun";
+  airPrimary: "gun" | "missile" | "safe" = "gun";
 
   constructor(settings: PilotInputSettings = loadSettings()) {
     this.settings = settings;
@@ -241,6 +241,7 @@ export class PilotInput {
     if (code === key.flare) this.pendingFlare = true;
     if (code === key.jettison) this.pendingJettison = true;
     if (code === key.cycle) this.queueStore("next");
+    if (code === key.safe) this.queueStore("safe");
     if (code === key.gun) this.queueStore(0);
     if (code === key.first) this.queueStore(1);
     if (code === key.second) this.queueStore(2);
@@ -582,18 +583,24 @@ export class PilotInput {
     if (missiles !== undefined) {
       const previous = this.airPrimary;
       const select = this.takeSelection(pad);
-      if (!missiles || select === 0) this.airPrimary = "gun";
-      else if (typeof select === "number") {
+      if (select === "safe") this.airPrimary = "safe";
+      else if (select === 0) this.airPrimary = "gun";
+      else if (!missiles) {
+        if (select === "next") this.airPrimary = this.airPrimary === "safe" ? "gun" : "safe";
+        else if (this.airPrimary === "missile") this.airPrimary = "gun";
+      } else if (typeof select === "number") {
         this.airPrimary = "missile";
         this.missileType = Math.min(select, missileTypes) - 1;
       } else if (select === "next") {
-        if (this.airPrimary === "gun") {
+        if (this.airPrimary === "safe") {
+          this.airPrimary = "gun";
+        } else if (this.airPrimary === "gun") {
           this.airPrimary = "missile";
           this.missileType = 0;
         } else if (this.missileType + 1 < missileTypes) {
           this.missileType++;
         } else {
-          this.airPrimary = "gun";
+          this.airPrimary = "safe";
           this.missileType = 0;
         }
       }
@@ -604,6 +611,8 @@ export class PilotInput {
       if (this.airPrimary === "missile") {
         missile ||= fire;
         fire = false;
+      } else if (this.airPrimary === "safe") {
+        fire = missile = false;
       }
     }
     this.throttle = clamp(this.throttle + throttleRate * dt * 0.4, 0, 1);

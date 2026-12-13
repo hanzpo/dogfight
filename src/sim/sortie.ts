@@ -361,6 +361,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
     jet.stores.selected = air;
     syncMissiles(jet.stores);
   }
+  if (s.stores.safe && (input.fire || input.missile)) input = { ...input, fire:false, missile:false };
   const pickle = input.missile === true || (!!air && input.fire && !s.stores.waitForRelease);
   let commanded = s.brake && !input.airbrake ? { ...input, airbrake:true } : input;
   if (pickle && !input.missile) commanded = { ...commanded, missile:true };

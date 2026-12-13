@@ -64,7 +64,7 @@ export function decodeLoad(id: AirframeId, text: string): StationLoads {
 export type AimMode = "ccip" | "ccrp";
 /** 0 is the gun; 1 and up pick the ground weapons in load order, then the air-to-air missiles. */
 export type StoreIndex = number;
-export type StoreChoice = StoreIndex | "next";
+export type StoreChoice = StoreIndex | "next" | "safe";
 
 export interface MissionStores {
   inventory: StationStore[];
@@ -73,6 +73,8 @@ export interface MissionStores {
   /** Missile types the selector offers, in load order: only while there are enemy aircraft to shoot at. */
   air: StoreId[];
   selected: StoreIndex;
+  /** The trigger is dead and the HUD shows no weapon cues. */
+  safe?: boolean;
   mode: AimMode;
   /** CCRP target, on the ground. */
   designation?: [number, number, number];
@@ -127,7 +129,7 @@ function storeIndex(stores: MissionStores, id: StoreId | "gun"): StoreIndex | un
 /** The selected air-to-air missile, when the selector is on one. */
 export function airStore(stores: MissionStores): StoreId | undefined {
   const id = currentStore(stores);
-  return id !== "gun" && isMissile(id) ? id : undefined;
+  return !stores.safe && id !== "gun" && isMissile(id) ? id : undefined;
 }
 
 export function copyStores(stores: MissionStores): MissionStores {
@@ -150,23 +152,35 @@ export function remaining(stores: MissionStores, index: StoreIndex): number {
 }
 
 export function selectionLabel(stores: MissionStores) {
+  if (stores.safe) return "SAFE";
   const item = currentStore(stores);
   return item === "gun" ? "GUN" : STORES[item].name.toUpperCase();
 }
 
 export function selectStore(stores: MissionStores, choice: StoreChoice) {
   const previous = stores.selected;
+  const wasSafe = !!stores.safe;
   const count = stores.groups.length + stores.air.length + 1;
   const loaded = (index: number) => index === 0 || (index < count && remaining(stores, index) > 0);
-  if (choice === "next") {
-    do {
-      stores.selected = (stores.selected + 1) % count;
-    } while (!loaded(stores.selected));
+  if (choice === "safe") {
+    stores.safe = true;
+  } else if (choice === "next") {
+    if (wasSafe) {
+      stores.safe = false;
+      stores.selected = 0;
+    } else {
+      do {
+        stores.selected = (stores.selected + 1) % count;
+      } while (!loaded(stores.selected));
+      stores.safe = stores.selected === 0;
+    }
   } else if (loaded(choice)) {
     stores.selected = choice;
+    stores.safe = false;
   } else {
     return false;
   }
+  if (stores.safe !== wasSafe && stores.triggerHeld) stores.waitForRelease = true;
   if (stores.selected !== previous) {
     stores.designation = undefined;
     if (stores.triggerHeld) stores.waitForRelease = true;
@@ -192,7 +206,7 @@ export function pollTrigger(stores: MissionStores, held: boolean): TriggerComman
   const fresh = held && !stores.triggerHeld;
   stores.triggerHeld = held;
   if (!held) stores.waitForRelease = false;
-  if (!held || stores.waitForRelease) return undefined;
+  if (!held || stores.waitForRelease || stores.safe) return undefined;
   const kind = currentStore(stores);
   if (kind === "gun") return { kind };
   if (!remaining(stores, stores.selected)) return undefined;

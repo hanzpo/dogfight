@@ -132,12 +132,13 @@ export function FlightDisplay({
       const combat = isCombatAirframeId(frameSpec.id);
       const armed = combat && (mission ? mission.opponents.length > 0 || mission.stores.air.length > 0 : own.stores.missileStations > 0);
       const showStations = !!stores && (stores.groups.length > 0 || stores.air.length > 0);
+      const safe = stores ? !!stores.safe : airPrimary(own, pilot) === "safe";
       const selected = stores?.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
       const missionAir = !!stores && stores.air.length > 0;
       const caret = missionAir ? Math.min(selected, 1) : selected;
-      text.current["ammo"]?.setAttribute("data-selection", String(selected));
+      text.current["ammo"]?.setAttribute("data-selection", safe ? "safe" : String(selected));
       groups.current["active"]?.setAttribute("transform", "translate(0 " + caret * 15 + ")");
-      groups.current["active"]?.setAttribute("display", (showStations || armed) ? "inline" : "none");
+      groups.current["active"]?.setAttribute("display", !safe && (showStations || armed) ? "inline" : "none");
       groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
       const config = configuration(mission,own.airbrakeTicks);
@@ -148,7 +149,7 @@ export function FlightDisplay({
       const alert = mission ? fieldAlert(mission, own) : "";
       set("fieldAlert", alert);
       const gun = combat ? "GUN " + own.ammo : "";
-      set("ammo", gun);
+      set("ammo", safe && combat ? "SAFE" : gun);
       const missile = own.stores.missileStations > 0 ? missileLine(own) : "";
       const station = (index: number) => stores && airStore(stores) && index === selected ? missile : stores ? missionStation(stores, index) : "";
       if (stores && showStations) {
@@ -195,7 +196,7 @@ export function FlightDisplay({
         set("sumThrottle", throttle);
         set("sumFuel", fuelLabel);
         text.current["sumFuel"]?.setAttribute("class", fuelClass);
-        const selection = stores && showStations
+        const selection = safe ? (combat ? "SAFE" : "") : stores && showStations
           ? selected > 0 ? station(selected) : gun
           : airPrimary(own, pilot) === "missile" ? missile : gun;
         set("sumWeapon", selection);

@@ -55,6 +55,7 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     if (!touch && !pad) {
       if (sortie) essential("Gun / left / right", key("gun"), key("first"), key("second"));
       else add("Gun / missile", key("gun"), key("first"));
+      add("Weapons safe", key("safe"));
     }
   }
   if (combat) essential(touch && !sortie ? "Gun" : "Fire selected weapon", ...(touch ? ["Fire"] : pad ? ["RB"] : ["LMB", key("primary")]));

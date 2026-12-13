@@ -6,7 +6,7 @@ export const DEFAULT_KEYS = {
   noseDown: "ArrowUp", noseUp: "ArrowDown", left: "ArrowLeft", right: "ArrowRight",
   centre: "KeyZ", look: "KeyL", gear: "KeyG", brake: "KeyB",
   primary: "Space", flare: "KeyC", cycle: "KeyT",
-  gun: "Digit1", first: "Digit2", second: "Digit3", map: "KeyN", hud: "KeyH",
+  safe: "Digit0", gun: "Digit1", first: "Digit2", second: "Digit3", map: "KeyN", hud: "KeyH",
   aim: "KeyY", jettison: "KeyJ",
 };
 
@@ -20,7 +20,7 @@ export const ACTION_LABEL: Record<FlightAction, string> = {
   flapDown: "Extend flaps", flapUp: "Retract flaps",
   centre: "Centre stick", look: "Hold to look", gear: "Landing gear", brake: "Wheel / air brake",
   primary: "Fire selected weapon", flare: "Flares", cycle: "Next weapon",
-  gun: "Gun", first: "Store 1", second: "Store 2", map: "Flight map", hud: "Show / hide HUD",
+  safe: "Weapons safe", gun: "Gun", first: "Store 1", second: "Store 2", map: "Flight map", hud: "Show / hide HUD",
   aim: "Bombing mode", jettison: "Jettison stores",
 };
 

@@ -122,6 +122,7 @@ export function weaponCueMarkup({ state, own, project, width, height }: WeaponCu
   }
 
   const stores = state.sortie?.stores;
+  if (stores?.safe) return { markup: parts.join(""), readout: "SAFE" };
   if (stores && currentStore(stores) === "gun") {
     const impact = gunImpact(own);
     const at = impact && project(impact);

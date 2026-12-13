@@ -93,10 +93,13 @@ describe("preflight inventory", () => {
         const expected = [0, ...stores.groups.map((_, i) => i + 1).filter(i => i !== empty), ...air];
         stores.selected = 0;
         const seen = new Set<number>();
-        for (let step=0; step<expected.length; step++) {
+        let safe = 0;
+        for (let step=0; step<=expected.length; step++) {
           selectStore(stores,"next");
-          seen.add(stores.selected);
+          if (stores.safe) safe++;
+          else seen.add(stores.selected);
         }
+        expect(safe).toBe(1);
         expect([...seen].sort((a,b)=>a-b)).toEqual(expected);
         expect(stores.selected).toBe(0);
         if (empty) expect(selectStore(stores,empty)).toBe(false);
