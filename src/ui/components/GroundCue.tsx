@@ -1,9 +1,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { Vector3 } from "three";
-import { destination, type Sortie } from "../../sim/sortie";
+import { destination, steeringBase, type Sortie } from "../../sim/sortie";
 import type { AircraftState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
-import { markTransform, missionCue, visibleMark } from "../cueLayout";
+import { markTransform, missionCue, navigating, visibleMark } from "../cueLayout";
 import { applyHudStyle } from "../hudStyles";
 import { navCaption, runwayCueOpacity } from "../flightInstruments";
 
@@ -31,12 +31,11 @@ export function GroundCue({sortie, jet, viewer}: {
       frame = requestAnimationFrame(draw);
       const scene = viewer.current;
       const width = layer.clientWidth, height = layer.clientHeight;
-      const active = !!scene && sortie.phase === "flight" && width > 0 && height > 0 &&
-        (!sortie.freeFlight || sortie.focus >= 0 || sortie.freeFlight.home || !!sortie.scenario?.cue);
+      const active = !!scene && navigating(sortie) && width > 0 && height > 0;
       layer.style.visibility = active ? "visible" : "hidden";
       if (!active) return;
-      const cue = sortie.scenario?.cue;
-      const opacity = cue ? cue.runway ? runwayCueOpacity(jet) : 1 : sortie.focus < 0 ? runwayCueOpacity(jet) : 1;
+      const base = steeringBase(sortie, jet.position);
+      const opacity = base ? runwayCueOpacity(jet, base) : 1;
       layer.style.opacity = String(opacity);
       if (opacity === 0) return;
       const target = destination(sortie, jet.position);

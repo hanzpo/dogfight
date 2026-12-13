@@ -44,10 +44,11 @@ describe("scenario panels", () => {
   it("offers the base's scenario and reports how one ended", () => {
     const state = createFreeFlight("f16c", [], { preset: "clean" }, "runway", "gull");
     state.sortie.offer = { id: "gull-scramble" };
-    const offer = (touch: boolean) => render(<ScenarioOffer sortie={state.sortie} touch={touch} accept={() => {}}/>);
-    expect(offer(false)).toContain("<kbd>Enter</kbd>");
-    expect(offer(false)).not.toContain("<button");
-    expect(offer(true)).toContain("<button");
+    const offer = (scheme: "desktop" | "gamepad" | "touch") => render(<ScenarioOffer sortie={state.sortie} scheme={scheme} accept={() => {}}/>);
+    expect(offer("desktop")).toContain("<kbd>Enter</kbd>");
+    expect(offer("desktop")).not.toContain("<button");
+    expect(offer("gamepad")).toMatch(/<kbd[^>]*>A<\/kbd>/);
+    expect(offer("touch")).toContain("<button");
     state.sortie.scenarioResult = { ...result("gull-scramble", false), reason: "Out of time." };
     const html = render(<ScenarioResultNotice sortie={state.sortie} time={1} records={{}}/>);
     expect(html).toContain("Gull Point scramble failed");

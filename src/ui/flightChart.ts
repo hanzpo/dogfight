@@ -1,7 +1,8 @@
 import { clamp } from "../math";
 import { BASE, fieldElevation, HANGAR, TOWER } from "../sim/airfield";
 import { roadNetwork } from "../sim/roads";
-import { AIRBASES, designators, MAIN_BASE, toWorld, WORLD } from "../sim/world";
+import { FEATURES } from "../sim/landforms";
+import { AIRBASES, designators, LANDMARKS, MAIN_BASE, toWorld, WORLD } from "../sim/world";
 import { FLIGHT_RADIUS, type MapPoint } from "../sim/practice";
 import { TERRAIN_EXTENT_M, TERRAIN_GRID_STEP_M } from "../sim/terrain";
 
@@ -187,6 +188,17 @@ export function drawRelief(rgba: Uint8ClampedArray, width:number, height:number,
   }
 }
 
+/** Named landforms and landmarks. Broad ones show on the overview, the rest from about 50 km across. */
+export const PLACES: readonly (MapPoint & { name:string; scale:number })[] = [
+  ...FEATURES.flatMap(f => f.name && f.label ? [{
+    name:f.name, x:f.label[0], z:f.label[1],
+    scale:["volcano","fjord","plateau","canyon","reservoir"].includes(f.kind) ? .0045 : .011,
+  }] : []),
+  ...LANDMARKS.flatMap(m => m.name && ["town","bridge","windfarm"].includes(m.kind) ? [{
+    name:m.name, x:m.x, z:m.z, scale:m.kind === "town" ? .0045 : .011,
+  }] : []),
+];
+
 export interface ChartMarker extends Pixel {
   id:number;
   index:number;
@@ -211,13 +223,14 @@ export function chartLabels(size: MapSize, markers: ChartMarker[], own: Pixel | 
   }
   const overlaps = (a:Box,b:Box) => a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y;
   const airport: (Box & {text:string; key:string})[] = [];
-  const name = (text:string, positions: Pixel[], key=text) => {
-    const width = text.length*7+6, height = 16;
+  const places: (Box & {text:string; key:string})[] = [];
+  const name = (text:string, positions: Pixel[], key=text, into=airport, glyph=7) => {
+    const width = text.length*glyph+6, height = 16;
     for(const pos of positions) {
       const box = {x:pos.x-width/2,y:pos.y-height/2,width,height,text,key};
       if (box.x<2 || box.y<2 || box.x+width>size.width-2 || box.y+height>size.height-2 ||
           occupied.some(b=>overlaps(b,box))) continue;
-      airport.push(box);
+      into.push(box);
       occupied.push(box);
       break;
     }
@@ -273,5 +286,10 @@ export function chartLabels(size: MapSize, markers: ChartMarker[], own: Pixel | 
       break;
     }
   }
-  return {airport, numbers:labels};
+  for (const place of PLACES) {
+    if (k < place.scale) continue;
+    const c = project(place.x-BASE.x,place.z-BASE.z), side = place.name.length*3+12;
+    name(place.name,[c,{x:c.x,y:c.y-20},{x:c.x,y:c.y+20},{x:c.x+side,y:c.y},{x:c.x-side,y:c.y}],place.name,places,6);
+  }
+  return {airport, numbers:labels, places};
 }

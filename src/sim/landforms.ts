@@ -187,7 +187,7 @@ function stacks(id: string, name: string, points: readonly [x:number, z:number, 
 // The dam stands on one column of mesh vertices. Its downstream face is
 // the row of triangles to the west, which the wall mesh follows exactly.
 export const DAM = {
-  x: gridLine(13950), z0: gridLine(-10600), z1: gridLine(-8300), crest: 336, level: 324,
+  x: gridLine(13950), z0: gridLine(-10600), z1: gridLine(-8300), crest: 336, level: 324, surface: 333,
 } as const;
 
 export const RESERVOIR_POINTS: Point[] = [
@@ -198,7 +198,7 @@ export const RESERVOIR_POINTS: Point[] = [
 export const LAKE = { x0: DAM.x, x1: 22000, z0: -12300, z1: -7900 } as const;
 
 export function lakeLevel(x: number, z: number) {
-  return x >= LAKE.x0 && x <= LAKE.x1 && z >= LAKE.z0 && z <= LAKE.z1 ? DAM.level : 0;
+  return x >= LAKE.x0 && x <= LAKE.x1 && z >= LAKE.z0 && z <= LAKE.z1 ? DAM.surface : 0;
 }
 
 const RIVER_POINTS: Point[] = [

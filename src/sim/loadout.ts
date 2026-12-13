@@ -151,6 +151,12 @@ export function remaining(stores: MissionStores, index: StoreIndex): number {
   return id ? remainingOf(stores.inventory, id) : 0;
 }
 
+/** Whether jettison would drop anything: tanks, bombs, rockets or pods. Missiles stay on. */
+export function jettisonable(stores: MissionStores) {
+  return stores.inventory.some(entry => !entry.jettisoned && !entry.failed && STORES[entry.store].kind !== "missile" &&
+    (STORES[entry.store].kind === "rockets" || entry.remaining > 0));
+}
+
 export function selectionLabel(stores: MissionStores) {
   if (stores.safe) return "SAFE";
   const item = currentStore(stores);

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { AirplaneTilt, CornersOut, Minus, Plus } from "@phosphor-icons/react";
+import { AirplaneTilt, CornersOut, Minus, Plus, X } from "@phosphor-icons/react";
 import { BASE } from "../../sim/airfield";
 import { MISSION_RADIUS } from "../../sim/sortie";
 import { FLIGHT_RADIUS, PLACEMENT_RADIUS, ringYaw, type MapPoint, type Placement } from "../../sim/practice";
@@ -8,7 +8,7 @@ import {
   type ChartView, type MapSize, type Pixel,
 } from "../flightChart";
 
-import { WORLD, type BaseSides } from "../../sim/world";
+import { AIRBASES, baseById, WORLD, type BaseSides } from "../../sim/world";
 import { AirportDiagram, BaseMarks } from "./AirportDiagram";
 
 export type PlaneMark = MapPoint & { heading:number; onGround?:boolean };
@@ -32,6 +32,13 @@ interface Props {
   select?: (id:number) => void;
   remove?: () => void;
   sides?: BaseSides;
+  /** In flight: a tapped base and the base the pilot steers to. */
+  bases?: {
+    open?: string;
+    chosen?: string;
+    pick: (id: string | undefined) => void;
+    choose: (id: string | undefined) => void;
+  };
 }
 
 function Relief({size,view}: {size:MapSize; view:ChartView}) {
@@ -51,8 +58,8 @@ function grid(start:number, end:number, interval:number) {
   return Array.from({length:Math.max(0,Math.floor((end-first)/interval)+1)},(_,i)=>first+i*interval);
 }
 
-export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle,sides,offers}:
-  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"|"sides"|"offers"> & {size:MapSize; reticle?:boolean}) {
+export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle,sides,offers,chosen}:
+  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"|"sides"|"offers"> & {size:MapSize; reticle?:boolean; chosen?:string}) {
   const {width:w,height:h} = size;
   const k = scale(view,size);
   const origin = onChart(view,size,{x:0,z:0});
@@ -68,11 +75,12 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
   const path = track?.length && track.length > 1 ?
     track.map(p=>{const {x,y}=project(p); return x.toFixed(1)+","+y.toFixed(1);}).join(" ") : "";
   const marks = points.map((p,index)=>({...project(p), id:p.id,index,selected:p.id===selected}));
-  const {airport,numbers} = chartLabels(size,marks,own ?? mark,base,k);
+  const {airport,numbers,places} = chartLabels(size,marks,own ?? mark,base,k);
   const centred = own && Math.hypot(own.x-w/2,own.y-h/2)<22;
   const iconSize = plane?.onGround && k>=.04 ? Math.min(1,Math.max(.66,k*.72)) : 1;
   const pinSize = Math.min(1,Math.max(.55,k*50));
   const radius=(route ? MISSION_RADIUS : FLIGHT_RADIUS)*k;
+  const goal = chosen ? project(baseById(chosen)) : undefined;
   return <svg viewBox={"0 0 "+w+" "+h} aria-hidden>
     <g fill="none" stroke="#e6f5fc24">
       {lines(w,base.x).map(x=><path key={"e"+x} d={"M"+x+" 0V"+h} />)}
@@ -86,10 +94,18 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
     <path fill="#081b2a" fillRule="evenodd"
       d={"M0 0H"+w+"V"+h+"H0Z M"+(centre.x-radius)+" "+centre.y+"a"+radius+" "+radius+" 0 1 0 "+2*radius+" 0a"+radius+" "+radius+" 0 1 0 "+(-2*radius)+" 0"} />
     {!route && !cursor && <circle cx={centre.x} cy={centre.y} r={PLACEMENT_RADIUS*k} stroke="#ffce84" strokeDasharray="6 4" fill="none" />}
+    {goal && <g fill="none" data-chart="destination">
+      {own && <path d={"M"+own.x+" "+own.y+"L"+goal.x+" "+goal.y} stroke="#ffffffb8" strokeWidth="1.5" strokeDasharray="5 5"/>}
+      <circle cx={goal.x} cy={goal.y} r="15" stroke="#081519" strokeWidth="4.5"/>
+      <circle cx={goal.x} cy={goal.y} r="15" stroke="#fff" strokeWidth="2"/>
+    </g>}
     {path && <g fill="none" strokeLinejoin="round" strokeLinecap="round">
       <polyline points={path} stroke="#06202cc2" strokeWidth="4.5"/>
       <polyline points={path} stroke="#a0eaff" strokeWidth="1.7"/>
     </g>}
+    <g className="chart-places" textAnchor="middle" data-chart="places">
+      {places.map(({text,key,x,y,width})=><text key={key} x={x+width/2} y={y+12}>{text}</text>)}
+    </g>
     <g fill="#c3f7df" textAnchor="middle">
       {airport.map(({text,key,x,y,width})=><text key={key} x={x+width/2} y={y+12}>{text}</text>)}
     </g>
@@ -151,7 +167,44 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
   </svg>;
 }
 
-type Gesture = {pointer:number; start:Pixel; view:ChartView; point?:Placement; moved:boolean};
+type Gesture = {pointer:number; start:Pixel; view:ChartView; point?:Placement; base?:string; moved:boolean};
+
+/** The base under a tap: near its middle, or on its runway. */
+export function baseAt(view:ChartView, size:MapSize, pixel:Pixel, reach:number) {
+  const k = scale(view,size);
+  let best: string | undefined, nearest = reach;
+  for (const b of AIRBASES) {
+    const c = onChart(view,size,b);
+    const half = b.halfLength*k, dx = b.sin, dy = b.cos;
+    const along = Math.max(-half, Math.min(half, (pixel.x-c.x)*dx + (pixel.y-c.y)*dy));
+    const d = Math.min(Math.hypot(pixel.x-c.x,pixel.y-c.y), Math.hypot(pixel.x-c.x-along*dx, pixel.y-c.y-along*dy) + 6);
+    if (d < nearest) { nearest = d; best = b.id; }
+  }
+  return best;
+}
+
+function BaseCard({view,size,plane,bases}: {view:ChartView; size:MapSize; plane?:MapPoint; bases:NonNullable<Props["bases"]>}) {
+  const base = bases.open ? baseById(bases.open) : undefined;
+  if (!base || !size.width) return null;
+  const at = onChart(view,size,base);
+  if (at.x < 0 || at.y < 0 || at.x > size.width || at.y > size.height) return null;
+  const chosen = bases.chosen === base.id;
+  const far = plane && Math.hypot(plane.x-base.x,plane.z-base.z);
+  const left = Math.max(8, Math.min(size.width-218, at.x-105));
+  const below = at.y < 120;
+  return <div className="base-card" role="group" aria-label={base.name}
+    style={{left, top: below ? at.y+22 : undefined, bottom: below ? undefined : size.height-at.y+22}}>
+    <div className="base-card-title">
+      <strong>{base.name}</strong>
+      {far !== undefined && <span>{far < 9500 ? (far/1000).toFixed(1) : Math.round(far/1000)} km</span>}
+      <button type="button" className="quiet" aria-label="Close" onClick={()=>bases.pick(undefined)}><X/></button>
+    </div>
+    <button type="button" className={chosen ? undefined : "primary"} onClick={()=>{
+      bases.choose(chosen ? undefined : base.id);
+      bases.pick(undefined);
+    }}>{chosen ? "Clear destination" : "Set as destination"}</button>
+  </div>;
+}
 type Pinch = {view:ChartView; ids:number[]; start:Pixel[]; fingers:Pixel[]};
 
 export function FlightChart(props:Props) {
@@ -213,7 +266,8 @@ export function FlightChart(props:Props) {
       const d=Math.hypot(start.x-pos.x,start.y-pos.y);
       if (d<=distance) { distance=d; point=marker; }
     }
-    gesture.current={pointer:event.pointerId,start,view,point,moved:false};
+    const base = !point && props.bases ? baseAt(view,size,start,event.pointerType==="touch" ? 24 : 16) : undefined;
+    gesture.current={pointer:event.pointerId,start,view,point,base,moved:false};
   };
   const drag = (event:PointerEvent<HTMLDivElement>,complete=false) => {
     if (pinch.current) {
@@ -239,8 +293,12 @@ export function FlightChart(props:Props) {
     } else if (g.moved) {
       changeView(frameChart({x:g.view.x-dx/k,z:g.view.z-dy/k},g.view.span));
     } else if (complete) {
-      if (g.point) props.select?.(g.point.id);
-      else props.add?.(worldPoint(g.view,size,now));
+      if (g.base) props.bases?.pick(g.base === props.bases.open ? undefined : g.base);
+      else {
+        props.bases?.pick(undefined);
+        if (g.point) props.select?.(g.point.id);
+        else props.add?.(worldPoint(g.view,size,now));
+      }
     }
     if (complete) cancel(event);
   };
@@ -280,8 +338,9 @@ export function FlightChart(props:Props) {
       {size.width>0 && size.height>0 && <ChartInk size={size} view={view} reticle={keyboard || props.gamepad}
         points={preview ? points.map(p=>p.id===preview.id ? preview:p) : points}
         selected={preview?.id ?? selected} plane={plane} route={props.route} track={props.track}
-        cursor={props.cursor} spent={props.spent} sides={props.sides} offers={props.offers} />}
+        cursor={props.cursor} spent={props.spent} sides={props.sides} offers={props.offers} chosen={props.bases?.chosen} />}
     </div>
+    {props.bases && <BaseCard view={view} size={size} plane={plane} bases={props.bases}/>}
     <div className="chart-tools">
       <button type="button" aria-label="Zoom in" title="Zoom in" onClick={()=>changeView(zoomChart(view,size,.55,mid))}><Plus/></button>
       <button type="button" aria-label="Zoom out" title="Zoom out" onClick={()=>changeView(zoomChart(view,size,1.8,mid))}><Minus/></button>

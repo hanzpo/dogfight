@@ -1,5 +1,7 @@
+import { useEffect, useEffectEvent } from "react";
 import { Check, Flag, X } from "@phosphor-icons/react";
 import type { Sortie } from "../../sim/sortie";
+import type { ControlScheme, PilotInput } from "../input/pilot-input";
 import type { AircraftState } from "../../sim/types";
 import { SCENARIOS, scenarioById, type Scenario } from "../../sim/scenarios";
 import { objectiveProgress, offerPoint } from "../../sim/scenarios/runner";
@@ -41,18 +43,32 @@ export function ScenarioPanel({state}: {state: SortieState}) {
 }
 
 /** A scenario on offer where the pilot is: a key or a tap starts it. */
-export function ScenarioOffer({sortie, touch, accept}: {
+export function ScenarioOffer({sortie, scheme, input, accept}: {
   sortie: Sortie;
-  touch: boolean;
+  scheme: ControlScheme;
+  input?: PilotInput;
   accept: (id: string, here: boolean) => void;
 }) {
   const scenario = !sortie.scenario ? scenarioById(sortie.offer?.id) : undefined;
-  if (!scenario) return null;
   const ring = sortie.offer?.until !== undefined;
-  return <FlightPrompt className="scenario-offer" touch={touch} enter action={() => accept(scenario.id, ring)}>
+  const start = useEffectEvent(() => scenario && accept(scenario.id, ring));
+  const pad = scheme === "gamepad" && !!scenario && !!input;
+  useEffect(() => {
+    if (!pad) return;
+    let frame = requestAnimationFrame(function poll() {
+      if (input.offerButton(!document.querySelector("dialog[open]"))) start();
+      frame = requestAnimationFrame(poll);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      input.offerButton(false);
+    };
+  }, [pad, input]);
+  if (!scenario) return null;
+  return <FlightPrompt className="scenario-offer" touch={scheme === "touch"} enter action={() => accept(scenario.id, ring)}>
     <Flag weight="fill" aria-hidden/>
     <span><strong>{scenario.name}</strong><small>{scenario.kind}</small></span>
-    {touch ? <b>Start</b> : <kbd>Enter</kbd>}
+    {scheme === "desktop" ? <kbd>Enter</kbd> : scheme === "gamepad" ? <kbd className="pad-button" aria-label="A button">A</kbd> : <b>Start</b>}
   </FlightPrompt>;
 }
 

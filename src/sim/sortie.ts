@@ -18,9 +18,10 @@ import {
   type MissionLoadout, type MissionStores, type StoreChoice,
 } from "./loadout";
 import { groundAt, nearestBase, onRunway, roadX, runwayAt, touchdownPoint } from "./airfield";
-import { baseById, toWorld, WORLD, type BaseSides, type Side } from "./world";
+import { AIRBASES, baseById, toWorld, WORLD, type Airbase, type BaseSides, type Side } from "./world";
 import { stepScenario, type ActiveScenario, type ScenarioOffer, type ScenarioResult } from "./scenarios/runner";
 import { serviceOnApron } from "./service";
+import { structureStrike } from "./obstacles";
 import { GEAR_LAYOUT } from "./gear-geometry";
 import {
   crossedRing, FLIGHT_RADIUS, isTarget, placeObjects, readLayout, samePlacement,
@@ -84,6 +85,8 @@ export interface Sortie extends Undercarriage {
   scenarioResult?: ScenarioResult;
   /** A scenario on offer where the pilot is. */
   offer?: ScenarioOffer;
+  /** The base the pilot chose to steer to, until landing there. */
+  destination?: string;
   parked?: number;
   service?: { base: string; time: number };
 }
@@ -282,8 +285,33 @@ export function placeOpponents(state: SortieState, points: readonly Placement[],
   state.aircraft = aircraft;
 }
 
+function chosen(s: Sortie) {
+  return s.destination && !(s.scenario && !s.scenario.result) ? baseById(s.destination) : undefined;
+}
+
+/** The base whose runway the steering leads to, or undefined while it leads to a
+ * marker or a scenario point. A chosen base outranks the pilot's own markers but
+ * not a running scenario; with neither, the nearest base. */
+export function steeringBase(s: Sortie, at: {x: number; z: number}): Airbase | undefined {
+  const cue = s.scenario?.cue;
+  if (cue) return cue.runway ? nearestBase(cue.x, cue.z) : undefined;
+  return chosen(s) ?? (s.focus < 0 || !s.vehicles[s.focus] ? nearestBase(at.x, at.z) : undefined);
+}
+
+/** Whether the steering leads to the runway the pilot chose. */
+export function steeringToChoice(s: Sortie) {
+  return !s.scenario?.cue && !!chosen(s);
+}
+
 export function destination(s: Sortie, at: {x: number; z: number}) {
-  return s.scenario?.cue ?? s.vehicles[s.focus] ?? touchdownPoint(nearestBase(at.x, at.z), at);
+  if (s.scenario?.cue) return s.scenario.cue;
+  const base = steeringBase(s, at);
+  return base ? touchdownPoint(base, at) : s.vehicles[s.focus]!;
+}
+
+/** Choose a base to steer to, or none to go back to the nearest. */
+export function chooseDestination(s: Sortie, id: string | undefined) {
+  s.destination = id && AIRBASES.some(base => base.id === id) ? id : undefined;
 }
 
 function shotDown(jet: AircraftState) {
@@ -292,11 +320,13 @@ function shotDown(jet: AircraftState) {
   return weapon.kind === "gun" ? "Shot down by guns." : `Shot down by ${/^(A|E|I|O|R-)/.test(weapon.name) ? "an" : "a"} ${weapon.name}.`;
 }
 
-function fail(state: SortieState, cause: keyof typeof FAILURES) {
+const STRUCK = "Flew into a structure.";
+
+function fail(state: SortieState, cause: keyof typeof FAILURES | "structure") {
   state.finished = true;
   const jet = state.aircraft[0]!;
   state.finishReason = state.sortie.freeFlight && cause === "boundary" ? "Left the free flight area."
-    : (cause === "damage" && shotDown(jet)) || FAILURES[cause];
+    : cause === "structure" ? STRUCK : (cause === "damage" && shotDown(jet)) || FAILURES[cause];
   if (cause === "boundary") jet.forfeitReason = "left the arena";
   else if (cause !== "damage") groundLoss(state,jet);
 }
@@ -397,12 +427,14 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   const { x, z } = jet.position;
   if (Math.hypot(WORLD.x - x, WORLD.z - z) > (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS)) return fail(state, "boundary");
   if (s.contactFailure) return fail(state, s.contactFailure);
+  if (structureStrike(jet, startPosition, startOrientation)) return fail(state, "structure");
   // Arrival completes the return leg. A touch-and-go can now lead back
   // to the course without a marker pointing at the strip behind the pilot.
   if (s.freeFlight?.home && s.phase === "flight" && s.weightOnWheels && onRunway(x,z)) {
     s.freeFlight.home = false;
   }
   s.phase = contactPhase(s.phase, s.weightOnWheels);
+  if (s.destination && s.weightOnWheels && runwayAt(x, z)?.id === s.destination) s.destination = undefined;
   logContact(state, sink);
   serviceOnApron(state, DT);
   updateCourse(state, jet, startPosition);

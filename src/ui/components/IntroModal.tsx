@@ -47,7 +47,7 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     add(touch ? "Missile" : "Next weapon", touch ? "Missile" : pad ? "D-pad →" : key("cycle"));
     add("Flares", touch ? "Flares" : pad ? "B" : key("flare"));
   }
-  if (!touch && (sortie || weapons === "full")) add("Jettison tanks, then bombs", pad ? "D-pad ↓" : key("jettison"));
+  if (touch ? sortie : sortie || weapons === "full") add("Jettison tanks, then bombs", touch ? "Jettison" : pad ? "D-pad ↓" : key("jettison"));
   add(sortie ? "Hold air / wheel brake" : "Hold airbrake", touch ? "Brake" : pad ? "X" : key("brake"));
   if (sortie || (airStores(weapons) && !touch)) {
     essential("Next weapon", touch ? "↻" : pad ? "D-pad →" : key("cycle"));

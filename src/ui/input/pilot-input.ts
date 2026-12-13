@@ -133,6 +133,8 @@ export class PilotInput {
   private cameraPressed = false;
   private mapPressed = false;
   private acceptHeld = false;
+  private offering = false;
+  private offerPressed = false;
   private backHeld = false;
   private brakeHeld = false;
   airPrimary: "gun" | "missile" | "safe" = "gun";
@@ -386,6 +388,19 @@ export class PilotInput {
 
   queueGear() { this.gearQueued = !this.gearQueued; }
 
+  queueJettison() { this.pendingJettison = true; }
+
+  /** While a scenario is on offer, A starts it instead of firing. True once per press. */
+  offerButton(showing: boolean): boolean {
+    const offering = showing && this.scheme === "gamepad";
+    const pressed = offering && !!this.gamepad()?.buttons[0]?.pressed;
+    const start = this.offering && pressed && !this.offerPressed;
+    this.offering = offering;
+    this.offerPressed = pressed;
+    if (start) this.acceptHeld = true;
+    return start;
+  }
+
   queueStore(store: StoreChoice) { this.selection = store; }
 
   cameraButton(): boolean {
@@ -572,7 +587,7 @@ export class PilotInput {
       throttleRate += trigger(7) - trigger(6);
       if (!pad.buttons[0]?.pressed) this.acceptHeld = false;
       if (!pad.buttons[1]?.pressed) this.backHeld = false;
-      fire ||= !!pad.buttons[5]?.pressed || (!this.acceptHeld && !!pad.buttons[0]?.pressed);
+      fire ||= !!pad.buttons[5]?.pressed || (!this.acceptHeld && !this.offering && !!pad.buttons[0]?.pressed);
       flare ||= !this.backHeld && !!pad.buttons[1]?.pressed;
       if (!pad.buttons[13]?.pressed) this.jettisonPadHeld = false;
       jettison ||= !this.jettisonPadHeld && !!pad.buttons[13]?.pressed;
