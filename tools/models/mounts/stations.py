@@ -10,6 +10,7 @@ from common import ROOT, cast
 # ("wing", span, gap from the leading edge back to the pylon's top front edge)
 # ("wingz", span, nose) a wing pylon placed by its foot
 # ("body", span, nose)
+# ("corner", span, nose, store) a launcher canted 45° outboard on the lower corner of the fuselage, clear of that store's fins
 # ("tip",) the launcher replaces the model's tip rail
 # ("ear", station, side) a launcher on the side of another station's pylon: +1 outboard, -1 inboard
 SPECS = {
@@ -24,15 +25,15 @@ SPECS = {
         ("l1", "r9"): ("tip",),
         ("l2", "r8"): ("wing", 3.5, 0.1),
         ("l3", "r7"): ("wing", 2.35, 0.1),
-        ("l4", "r6"): ("body", 0.85, -1.6),
+        ("l4", "r6"): ("corner", 0.85, -1.6, "aim7m"),
         ("c5",): ("body", 0.0, -1.6),
     },
     "f15c": {
         ("l2", "r8"): ("wingz", 3.1, -2.2),
         ("l2a", "r8b"): ("ear", ("l2", "r8"), -1),
         ("l2b", "r8a"): ("ear", ("l2", "r8"), 1),
-        ("l3", "r7"): ("body", 1.2, 1.07),
-        ("l4", "r6"): ("body", 1.2, -2.81),
+        ("l3", "r7"): ("corner", 1.2, 1.07, "aim7m"),
+        ("l4", "r6"): ("corner", 1.2, -2.81, "aim7m"),
         ("c5",): ("body", 0.0, -0.9),
     },
     "mig29a": {
@@ -107,8 +108,10 @@ def station_parts():
             pylon = re.search(r'pylon: "([\w-]+)"', entry)
             launchers = re.search(r"launchers: \{([^}]*)\}", entry)
             accepts = re.search(r"accepts: \{([^}]*)\}", entry)
+            cant = re.search(r"cantDeg: ([\d.]+)", entry)
             info = {
                 "pylon": pylon.group(1) if pylon else None,
+                "cant": float(cant.group(1)) if cant else 0.0,
                 "launchers": dict(re.findall(r'(\w+): "([\w-]+)"', launchers.group(1))) if launchers else {},
                 "accepts": {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", accepts.group(1))} if accepts else {},
                 "kind": re.search(r'kind: "(\w+)"', entry).group(1),
@@ -162,6 +165,44 @@ def body_point(tree, x, z, reach=0.0):
         if hit is not None and hit.y < point[1]:
             point[1] = hit.y
     return point
+
+
+def store_size(store):
+    """Diameter and span of a store, from catalog.ts."""
+    text = (ROOT / "src/sim/weapons/catalog.ts").read_text()
+    line = re.search(rf"^  {store}: .*$", text, re.M).group(0)
+    return float(re.search(r"diameterM: ([\d.]+)", line).group(1)), float(re.search(r"spanM: ([\d.]+)", line).group(1))
+
+
+def corner_point(tree, x, z, standoff, half_span, reach):
+    """The launcher top on the lower corner of the fuselage, for a launcher canted 45° outboard.
+
+    Starts where the skin reaches furthest down and out, and moves out along
+    the cant until a store `standoff` below it, with fins `half_span` long
+    straight up and straight inboard, clears the skin `reach` fore and aft.
+    Returns the point and how far it moved out.
+    """
+    side = 1 if x > 0 else -1
+    s = 0.5 ** 0.5
+    d, n = (side * s, -s), (side * s, s)
+    base = foot(tree, x, z)[1]
+    best = None
+    for k in range(-25, 26):
+        start = (x + d[0] * 3 + n[0] * k * 0.02, base + d[1] * 3 + n[1] * k * 0.02, z)
+        hit = cast(tree, start, (-d[0], -d[1], 0), 6)
+        if hit is not None and (best is None or hit.x * d[0] + hit.y * d[1] > best[0] * d[0] + best[1] * d[1]):
+            best = (hit.x, hit.y)
+    steps = int(reach / 0.1)
+    for step in range(31):
+        out = step * 0.01
+        cx, cy = best[0] + d[0] * (standoff + out), best[1] + d[1] * (standoff + out)
+        if all(
+            cast(tree, (cx, cy, z + i * 0.1), direction, half_span) is None
+            for i in range(-steps, steps + 1)
+            for direction in ((0, 1, 0), (-side, 0, 0))
+        ):
+            return [best[0] + d[0] * out, best[1] + d[1] * out, z], out
+    raise SystemExit(f"no clear corner at span {x}, nose {z}")
 
 
 def tip_rail(tree, side=1):

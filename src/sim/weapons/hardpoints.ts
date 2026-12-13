@@ -43,6 +43,8 @@ export interface Hardpoint {
   host?: string;
   /** A rail on the end of the wing carries its missile outboard, level with the wing, and not below. */
   outboard?: boolean;
+  /** A launcher on a lower fuselage corner, turned outward by this much so the missile's fins clear the skin. */
+  cantDeg?: number;
 }
 
 type Layout = readonly Hardpoint[];
@@ -77,7 +79,7 @@ const FA18: Layout = [
     kind: "wing", pylon: "fa18-wing", launchers: { aim7m: "lau116", aim120c: "lau127", aim9m: "lau127" },
     accepts: { aim7m: 1, aim120c: 1, aim9m: 1, tank330: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
   }),
-  ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", launchers: { aim7m: "lau116", aim120c: "lau116" }, accepts: { aim7m: 1, aim120c: 1 } }),
+  ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", cantDeg: 45, launchers: { aim7m: "lau116", aim120c: "lau116" }, accepts: { aim7m: 1, aim120c: 1 } }),
   { id: "c5", label: "5", kind: "centreline", pylon: "fa18-centre", accepts: { tank330: 1, mk82: 1, mk84: 1 } },
 ];
 
@@ -91,8 +93,8 @@ const F15: Layout = [
     { id: "r8a", label: "8A", kind: "wing", host: "r8", launchers: { aim9m: "lau114", aim120c: "lau114" }, accepts: { aim9m: 1, aim120c: 1 } },
   ),
   ...both(["l2", "r8"], ["2", "8"], { kind: "wing", pylon: "f15-wing", accepts: { tank610: 1 } }),
-  ...both(["l3", "r7"], ["3", "7"], { kind: "fuselage", launchers: { aim7m: "lau106", aim120c: "lau106" }, accepts: { aim7m: 1, aim120c: 1 } }),
-  ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", launchers: { aim7m: "lau106", aim120c: "lau106" }, accepts: { aim7m: 1, aim120c: 1 } }),
+  ...both(["l3", "r7"], ["3", "7"], { kind: "fuselage", cantDeg: 45, launchers: { aim7m: "lau106", aim120c: "lau106" }, accepts: { aim7m: 1, aim120c: 1 } }),
+  ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", cantDeg: 45, launchers: { aim7m: "lau106", aim120c: "lau106" }, accepts: { aim7m: 1, aim120c: 1 } }),
   { id: "c5", label: "5", kind: "centreline", pylon: "f15-centre", accepts: { tank610: 1 } },
 ];
 
