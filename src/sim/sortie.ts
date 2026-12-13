@@ -25,6 +25,7 @@ import { AIRBASES, baseById, toWorld, WORLD, type Airbase, type BaseSides, type 
 import { stepScenario, type ActiveScenario, type ScenarioOffer, type ScenarioResult } from "./scenarios/runner";
 import { serviceOnApron } from "./service";
 import { structureStrike } from "./obstacles";
+import { ambientStrike, createAmbient, stepAmbient, type AmbientState } from "./ambient";
 import { GEAR_LAYOUT } from "./gear-geometry";
 import {
   crossedRing, FLIGHT_RADIUS, isTarget, placeObjects, readLayout, samePlacement,
@@ -93,6 +94,8 @@ export interface Sortie extends Undercarriage {
   destination?: string;
   parked?: number;
   service?: { base: string; time: number };
+  /** Traffic that waits for the pilot. */
+  ambient: AmbientState;
 }
 
 export interface SortieSwitches {
@@ -194,7 +197,7 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
       log: {landings:0, airborne:false}, shotSequence:0, randomState:0xd06f16,
       missileRandomState: mixSeed(0xd06f16 ^ 0x5a17_f0c5), opponents: [], alarm: false,
       focus: 0, items: [], stores, loadout,
-      particles: [], hitAt: -10, homeBase: base.id,
+      particles: [], hitAt: -10, homeBase: base.id, ambient: createAmbient(),
     },
   };
 }
@@ -330,11 +333,11 @@ function shotDown(jet: AircraftState) {
 
 const STRUCK = "Flew into a structure.";
 
-function fail(state: SortieState, cause: keyof typeof FAILURES | "structure") {
+function fail(state: SortieState, cause: keyof typeof FAILURES | "structure", reason?: string) {
   state.finished = true;
   const jet = state.aircraft[0]!;
-  state.finishReason = state.sortie.freeFlight && cause === "boundary" ? "Left the free flight area."
-    : cause === "structure" ? STRUCK : (cause === "damage" && shotDown(jet)) || FAILURES[cause];
+  state.finishReason = reason ?? (state.sortie.freeFlight && cause === "boundary" ? "Left the free flight area."
+    : cause === "structure" ? STRUCK : (cause === "damage" && shotDown(jet)) || FAILURES[cause]);
   if (cause === "boundary") jet.forfeitReason = "left the arena";
   else if (cause !== "damage") groundLoss(state,jet);
 }
@@ -439,6 +442,8 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   if (s.contactFailure) return fail(state, s.contactFailure);
   if (structureStrike(jet, startPosition, startOrientation) ||
       (s.carrier && islandStrike(jet, startPosition, startOrientation, state.time))) return fail(state, "structure");
+  const traffic = ambientStrike(state, s.ambient, startPosition, startOrientation);
+  if (traffic) return fail(state, "structure", traffic);
   // Arrival completes the return leg. A touch-and-go can now lead back
   // to the course without a marker pointing at the strip behind the pilot.
   if (s.freeFlight?.home && s.phase === "flight" && s.weightOnWheels && (s.carrier?.onDeck || onRunway(x,z))) {
@@ -448,6 +453,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   if (s.destination && s.weightOnWheels && (s.carrier?.onDeck ? CARRIER_ID : runwayAt(x, z)?.id) === s.destination) s.destination = undefined;
   logContact(state, sink);
   serviceOnApron(state, DT);
+  stepAmbient(state, s.ambient);
   updateCourse(state, jet, startPosition);
   if (!jet.alive || resolveLoss(state,jet)) return fail(state,"damage");
   if (s.freeFlight) stepScenario(state, startPosition);
