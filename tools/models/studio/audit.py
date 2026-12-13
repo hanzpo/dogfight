@@ -1,5 +1,5 @@
 """Check the editable aircraft meshes in Blender. Use --views to also render drawing overlays."""
-from math import fsum, radians
+from math import fsum, radians, tan
 from pathlib import Path
 import sys
 
@@ -42,18 +42,34 @@ class Shell:
         return Shell(self.obj, self.index, points, faces)
 
 
+# Tailplane stops in degrees, trailing edge up, from src/sim/airframes.ts.
+PITCH_TRAVEL = {
+    "f16c": (-25, 25), "mig29a": (-15, 35), "fa18c": (-10.5, 24), "f15c": (-15, 26),
+    "su27s": (-25, 25), "f5e": (-5.5, 17),
+}
+
+
+def pitch_steps(group):
+    """Half-degree steps of Blender X rotation. The Hornet faces -Y."""
+    low, high = PITCH_TRAVEL.get(group.name, (-25, 25))
+    if group.name == "fa18c":
+        low, high = -high, -low
+    return range(round(2 * low), round(2 * high) + 1)
+
+
 def check_wing_panels(group, parts):
     """Sweep each panel and its neighbours about their exported hinge axes."""
     # Name, shell count per wing, signed mechanical stops in degrees.
     layout = {
         "m2000c": [("Elevon", 2, -25, 25)],
         "j10a": [("Elevon", 2, -25, 25)],
+        "jas39c": [("Elevon", 2, -25, 25)],
         "f16c": [("Flaperon", 1, -20, 23)],
         "su27s": [("Flaperon", 1, -34, 22)],
         "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25)],
         "f15c": [("Flap", 1, -30, 0), ("Aileron", 1, -20, 20)],
         "mig29a": [("Flap", 1, -25, 0), ("Aileron", 1, -20, 20)],
-        "fa18c": [("Flap", 3, -45, 0), ("Aileron", 1, -42, 25)],
+        "fa18c": [("Flap", 3, -45, 0), ("Aileron", 1, -42, 25), ("LeadingEdge", 1, 0, 34)],
     }.get(group.name)
     if not layout:
         return
@@ -65,13 +81,17 @@ def check_wing_panels(group, parts):
         neighbours = []
         for name, count, low, high in layout:
             panels = [p for p in parts if p.obj.name.split(".")[0] == f"{name}_{side}"]
+            # The slotted Hornet flap has a pair of links pivoting with it.
+            panels.sort(key=lambda p: max(v.x for v in p.vertices) - min(v.x for v in p.vertices), reverse=True)
+            linked = count == 3
+            pods = [] if linked else panels[count:]
+            panels = panels if linked else panels[:count]
             if len({p.obj for p in panels}) != 1 or len(panels) != count:
                 raise ValueError(f"{group.name} needs {count} shell(s) on {name}_{side}")
             if name == "Elevon" and panels[0].tree.overlap(panels[1].tree):
                 raise ValueError(f"Separate the two panels on {name}_{side}")
-            # The slotted Hornet flap has a pair of links pivoting with it.
-            panels.sort(key=lambda p: max(v.x for v in p.vertices) - min(v.x for v in p.vertices), reverse=True)
-            linked = count == 3
+            if any(not any(pod.tree.overlap(p.tree) for p in panels) for pod in pods):
+                raise ValueError(f"{name}_{side} has a loose fitting")
             obj = panels[0].obj
             if any(abs(obj.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
                 raise ValueError(f"Apply rotation and scale to {obj.name} before export")
@@ -79,7 +99,7 @@ def check_wing_panels(group, parts):
             axis = Vector(obj["hingeAxis"]).normalized()
             if axis.x * facing < .9:
                 raise ValueError(f"Invalid hinge on {obj.name}")
-            chord = Vector((-axis.y, axis.x, 0)).normalized()
+            chord = Vector((-axis.y, axis.x, 0)).normalized() * (-1 if name == "LeadingEdge" else 1)
             skins = panels[:1] if linked else panels
             blades = [p.clipped(lambda v: (v-origin).dot(chord) - .035) for p in skins]
             sweep = []
@@ -87,6 +107,7 @@ def check_wing_panels(group, parts):
                 angle = step / 2
                 rot = Matrix.Rotation(radians(angle), 3, axis)
                 pose = [p.moved(origin, rot, origin) for p in panels]
+                hung = [p.moved(origin, rot, origin) for p in pods]
                 if any(v.x * origin.x <= 0 for p in pose for v in p.vertices):
                     raise ValueError(f"{obj.name} crosses the centreline at {angle} degrees")
                 if linked:
@@ -103,9 +124,12 @@ def check_wing_panels(group, parts):
                         panel = edge if linked and part.obj is body.obj else skin
                         if panel.tree.overlap(part.tree):
                             raise ValueError(f"{obj.name} touches {part.obj.name} at {angle} degrees")
+                for pod in hung:
+                    if any(pod.tree.overlap(part.tree) for part in [body] + fixed):
+                        raise ValueError(f"{obj.name} fitting touches a fixed part at {angle} degrees")
                 if any(p.tree.overlap(q.tree) for p in pose for q in neighbours):
                     raise ValueError(f"{obj.name} collides with a neighbouring panel at {angle} degrees")
-                sweep.extend(pose)
+                sweep.extend(pose + hung)
             # Independent tail travel retains its X span. Bound its most
             # forward point over all possible pitch angles at that span.
             vertices = [v for p in sweep for v in p.vertices]
@@ -130,59 +154,66 @@ def check_wing_panels(group, parts):
 
 def check_yaw_surfaces(group, parts):
     """Check the rudders against the fin, fuselage and moving tailplanes."""
-    if group.name not in ("fa18c", "j10a"):
-        return
+    single = group.name not in ("fa18c", "f15c", "mig29a", "su27s")
     panels = [p for p in parts if p.obj.name.startswith("Rudder_")]
-    single = group.name == "j10a"
     expected = {"Rudder_L"} if single else {"Rudder_L", "Rudder_R"}
-    if {p.obj.name.split(".")[0] for p in panels} != expected or len(panels) != len(expected):
+    objects = {p.obj for p in panels}
+    if {o.name.split(".")[0] for o in objects} != expected or len(objects) != len(expected):
         raise ValueError(f"{group.name} needs {len(expected)} rudder(s)")
-    body = max(parts, key=lambda p: len(p.triangles))
+    def span(part):
+        return max((v - part.vertices[0]).length_squared for v in part.vertices)
+    skins = {o: max((p for p in panels if p.obj == o), key=span) for o in objects}
+    for p in panels:
+        if p is not skins[p.obj] and not p.tree.overlap(skins[p.obj].tree):
+            raise ValueError(f"{p.obj.name} has a loose fitting (face {p.index})")
     moving = [p for p in parts if p.obj.name.startswith("Stabilator_")]
-    # Blender +Y is forward on the Hornet and aft on the J-10A. The chord runs
-    # aft in the plane normal to each canted rotation axis.
-    for panel in panels:
-        obj = panel.obj
+    # Blender +Y is forward on the Hornet and aft on the others. The chord
+    # runs aft in the plane normal to each canted rotation axis.
+    aft = Vector((0, -1 if group.name == "fa18c" else 1, 0))
+    for obj, panel in skins.items():
+        fittings = [p for p in panels if p.obj == obj and p is not panel]
         if any(abs(obj.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
             raise ValueError(f"Apply rotation and scale to {obj.name} before export")
         origin = obj.matrix_world.translation
         axis = Vector(obj["hingeAxis"]).normalized()
-        mounted = abs(axis.x) < 1e-6 and abs(origin.x) < 1e-6 if single else axis.x * origin.x > 0
+        mounted = abs(axis.x) < 1e-6 and abs(origin.x) < 1e-6 if single else axis.x * origin.x >= 0
         if axis.z < .8 or not mounted:
             raise ValueError(f"Invalid rudder hinge on {obj.name}")
-        aft = Vector((0, 1 if single else -1, 0))
         chord = (aft - axis * aft.dot(axis)).normalized()
-        blade = panel.clipped(lambda p: (p-origin).dot(chord) - .03)
+        normal = axis.cross(chord)
+        depth = max((abs((p-origin).dot(normal)) for p in panel.vertices if 0 < (p-origin).dot(chord) < .1), default=0)
+        cove = max(.03, depth * tan(radians(30)) + .005)
+        blade = panel.clipped(lambda p: (p-origin).dot(chord) - cove)
         fixed = [p for p in parts if p not in panels+moving]
-        # The J-10A fin is a separate shell seated in the dorsal fairing.
-        # Its joint must stay on that same shell throughout rudder travel.
-        fin = body
+        # The fin can be a separate shell seated in a dorsal fairing. Its
+        # joint must stay on that same shell throughout rudder travel.
+        attached = [part for part in fixed if panel.tree.overlap(part.tree)]
+        if not attached:
+            raise ValueError(f"{obj.name} detached from the fin")
+        fin = max(attached, key=lambda part: len(part.triangles))
+        # Pitch is independent of yaw. Precompute every tailplane pose
+        # that can reach the rudder's side.
         poses = []
-        if single:
-            attached = [part for part in fixed if panel.tree.overlap(part.tree)]
-            if not attached:
-                raise ValueError(f"{obj.name} detached from the fin")
-            fin = max(attached, key=lambda part: len(part.triangles))
-        else:
-            # The Hornet's two inputs are independent. Precompute all pitch poses.
-            tail = next(p for p in moving if p.obj.matrix_world.translation.x * origin.x > 0)
+        for tail in moving:
             anchor = tail.obj.matrix_world.translation
-            poses = [tail.moved(anchor, Matrix.Rotation(radians(i/2), 3, "X"), anchor)
-                     for i in range(-50, 51)]
+            if not single and anchor.x * origin.x <= 0:
+                continue
+            poses += [(tail, tail.moved(anchor, Matrix.Rotation(radians(i/2), 3, "X"), anchor), i/2)
+                      for i in pitch_steps(group)]
         for step in range(-60, 61):
             angle = step / 2
             rotation = Matrix.Rotation(radians(angle), 3, axis)
             pose = panel.moved(origin, rotation, origin)
-            outer = blade.moved(origin, rotation, origin)
+            outer = [blade.moved(origin, rotation, origin)] + [p.moved(origin, rotation, origin) for p in fittings]
             if not single and any(v.x * origin.x <= 0 for v in pose.vertices):
                 raise ValueError(f"{obj.name} crosses the centreline at {angle} degrees")
             if not pose.tree.overlap(fin.tree):
                 raise ValueError(f"{obj.name} detached from the fin at {angle} degrees")
-            for i, other in enumerate(poses):
-                if pose.tree.overlap(other.tree):
-                    raise ValueError(f"{obj.name} touches {tail.obj.name} at {angle} and {(i-50)/2} degrees")
+            for tail, other, pitch in poses:
+                if any(piece.tree.overlap(other.tree) for piece in [pose] + outer[1:]):
+                    raise ValueError(f"{obj.name} touches {tail.obj.name} at {angle} and {pitch} degrees")
             for part in fixed:
-                if outer.tree.overlap(part.tree):
+                if any(piece.tree.overlap(part.tree) for piece in outer):
                     raise ValueError(f"{obj.name} crosses {part.obj.name} outside the joint at {angle} degrees")
 
 
@@ -301,7 +332,7 @@ def check_pitch_surfaces(group, parts):
         for other in moving:
             if other is not panel and max(side * p.x for p in other.vertices) >= root:
                 raise ValueError(f"{panel.obj.name} overlaps the span of {other.obj.name}")
-        for step in range(-50, 51):
+        for step in pitch_steps(group):
             angle = step / 2
             rotation = Matrix.Rotation(radians(angle), 3, "X")
             pose = panel.moved(origin, rotation, origin)
@@ -414,8 +445,9 @@ def audit(obj, parts):
 
 
 scene = bpy.context.scene
+jets = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else []
 for group in scene.collection.children:
-    if group.name.startswith("REF"):
+    if group.name.startswith("REF") or (jets and group.name not in jets):
         continue
     # A hidden collection can have stale (identity) world matrices on load.
     hidden = group.hide_viewport

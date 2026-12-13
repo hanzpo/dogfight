@@ -42,7 +42,7 @@ node tools/models/previews.mjs
 npm test
 ```
 
-Pass aircraft IDs after `--` for a partial Blender export. Use the same IDs
+Pass aircraft IDs after `--` for a partial Blender export or audit. Use the same IDs
 after the script name for partial paint and preview builds. A complete
 single-aircraft paint update looks like this.
 
@@ -263,8 +263,8 @@ landing silhouettes of the
 [F-15C](https://abpic.co.uk/pictures/view/1773673),
 [F/A-18C](https://blog.livedoor.jp/koyapop01/archives/56927160.html)
 and [MiG-29A](https://commons.wikimedia.org/wiki/File%3AMikoyan-Gurevich_MiG-29A_%289-12A%29%2C_Czechoslovakia_-_Air_Force_AN0704750.jpg).
-Blender checks each half-degree of travel from −25° to +25° against
-the fixed airframe. The [viewer tests](../../test/flight-surfaces.test.ts)
+Blender checks each half-degree of travel between the simulated stops in
+[`airframes.ts`](../../src/sim/airframes.ts) against the fixed airframe. The [viewer tests](../../test/flight-surfaces.test.ts)
 compare moving vertices before and after damage and check replay seeks.
 
 ### Trailing edges
@@ -287,6 +287,25 @@ are estimates. The [Su-27SK manual](https://ru.djvu.online/file/aZDrdK2pk5MFY)
 gives the differential limits at 18° flap. The [Hornet manual](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=127)
 gives 30° of aileron droop at HALF and 42° at FULL. The Hornet now records aileron droop separately so AUTO can deflect the
 inboard flap alone. Older tracks fall back to the inboard angle.
+
+The Hornet's leading-edge flaps hinge ahead of the front spar and follow
+the simulated `leadingEdgeRad`, 0° to 34° down. The audit sweeps that
+range with the panel ahead of its hinge.
+
+The Gripen's two elevons on each wing share one hinge and one object, as on
+the Mirage and J-10A. The actuator fairings below the wing split at the
+hinge. The fixed half has a slanted aft face so the moving half clears it
+at full travel.
+
+### Rudders
+
+Every jet has a moving rudder on each fin. Keep the origin on the hinge
+line and a local `hingeAxis` that points up the fin. As with the other
+panels, `Rudder_L` is on the Blender −X side. Small fittings such as the
+MiG's dischargers stay on the panel and must touch its skin. The audit
+sweeps ±30° in half-degree steps against the fin, fuselage and every
+pitch stop of the tailplane. The panel stays with its own fin through
+damage. Hinge lines are estimates from the fin outline.
 
 ### Studio guides
 
