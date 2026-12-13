@@ -363,5 +363,71 @@
    "license": "Public domain",
    "author": "US Air Force from USA"
   }
+ ],
+ "pl8": [
+  {
+   "file": "pl8-photo.jpg",
+   "title": "File:PL-8 missile carried by PLAAF J-10A.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:PL-8_missile_carried_by_PLAAF_J-10A.jpg",
+   "license": "Attribution",
+   "author": "\u4e2d\u83ef\u6c11\u570b\u570b\u9632\u90e8"
+  },
+  {
+   "file": "pl8-drawing.jpg",
+   "title": "File:Chinese PL-8 Missile.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Chinese_PL-8_Missile.png",
+   "license": "CC BY-SA 3.0",
+   "author": "Hashekemist (Original work by \u05e0\u05d7\u05de\u05d9\u05d4 \u05d2 that was released under CC-BY-SA-2.5)"
+  }
+ ],
+ "pl11": [
+  {
+   "file": "pl11-photo.jpg",
+   "title": "File:Misil Aspide.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Misil_Aspide.jpg",
+   "license": "CC BY 2.0",
+   "author": "Martin Garcia from Lima, Peru"
+  }
+ ],
+ "pl12": [
+  {
+   "file": "pl12-photo.jpg",
+   "title": "File:PL-12AE air-to-air missile.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:PL-12AE_air-to-air_missile.jpg",
+   "license": "CC0",
+   "author": "Z3144228"
+  },
+  {
+   "file": "pl12-photo2.jpg",
+   "title": "File:PL15 and PL-12 missile.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:PL15_and_PL-12_missile.jpg",
+   "license": "CC0",
+   "author": "Z3144228"
+  },
+  {
+   "file": "tank1600-photo.jpg",
+   "title": "File:J-10B with PL-10 and PL-12.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:J-10B_with_PL-10_and_PL-12.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Alert5"
+  }
+ ],
+ "tank1600": [
+  {
+   "file": "tank1600-photo.jpg",
+   "title": "File:J-10B with PL-10 and PL-12.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:J-10B_with_PL-10_and_PL-12.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Alert5"
+  }
+ ],
+ "tank800": [
+  {
+   "file": "tank1600-photo.jpg",
+   "title": "File:J-10B with PL-10 and PL-12.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:J-10B_with_PL-10_and_PL-12.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Alert5"
+  }
  ]
 }

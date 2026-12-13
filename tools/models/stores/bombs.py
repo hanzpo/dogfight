@@ -76,4 +76,14 @@ def sampt25(d):
     return store, palette(PALETTES["bomb_fr"])
 
 
-BUILDERS = {f.__name__: f for f in (mk82, mk82se, mk84, fab250, fab500, sampt25)}
+def b250_3(d):
+    R, L = d["diameterM"] / 2, d["lengthM"]
+    store = Store("b250_3", (0.83, 1.08), LUG_HEIGHT)
+    profile = bomb((0.02, 0.05), 0.82, R, 1.42, (1.86, 0.085), (L, 0.05)).band(0.14, 0.22, YELLOW)
+    store.body(profile, cap=METAL, cap_nose=METAL)
+    store.fins(X, [(0.085, 1.80, 0.38), (d["spanM"] / 2, 1.94, 0.24)], 0.035)
+    store.bomb_lugs()
+    return store, palette(PALETTES["bomb_ru"])
+
+
+BUILDERS = {f.__name__: f for f in (mk82, mk82se, mk84, fab250, fab500, sampt25, b250_3)}

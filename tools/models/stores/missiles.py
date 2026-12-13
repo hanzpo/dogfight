@@ -170,4 +170,43 @@ def aim120c(d):
     return store, palette(PALETTES["missile"])
 
 
-BUILDERS = {f.__name__: f for f in (aim9m, aim9p, irist, r60m, r73, magic2, aim7m, r27r, r27er, super530d, aim120c)}
+def pl8(d):
+    R, L = d["diameterM"] / 2, d["lengthM"]
+    store = Store("pl8", (1.05, 1.95), LUG_HEIGHT)
+    profile = Profile().add(dome(0.0, 0.06, 3, 80), GLASS)
+    profile.add([(0.055, 0.064), (0.12, 0.066)], METAL).add(cone(0.12, 0.40, 0.066, R))
+    tail(profile, L, R, 0.06)
+    profile.band(0.95, 1.00, YELLOW).band(1.40, 1.45, BROWN)
+    store.body(profile, cap=DARK)
+    store.fins(X, [(R, 0.48, 0.34), (0.28, 0.72, 0.10)], 0.035)
+    store.fins(X, [(R, 1.98, 0.66), (0.40, 2.42, 0.24)], 0.025)
+    rollerons(store, 0.37, 2.62, 0.04)
+    store.hangers()
+    return store, palette(PALETTES["missile_ru"])
+
+
+def pl11(d):
+    R, L = d["diameterM"] / 2, d["lengthM"]
+    store = Store("pl11", (1.50, 2.262), LUG_HEIGHT)
+    profile = tail(radar_nose(Profile(), 0.60, R, 0.2), L, R, 0.085)
+    profile.band(1.62, 1.70, BROWN).band(0.92, 0.98, YELLOW)
+    store.body(profile, cap=DARK)
+    store.fins(X, [(R, 1.10, 0.50), (0.50, 1.38, 0.20)], 0.03)
+    store.fins(X, [(R, 2.98, 0.70), (0.42, 3.28, 0.32)], 0.03)
+    store.hangers()
+    return store, palette(PALETTES["missile_ru"])
+
+
+def pl12(d):
+    R, L = d["diameterM"] / 2, d["lengthM"]
+    store = Store("pl12", (1.25, 2.55), LUG_HEIGHT)
+    profile = tail(radar_nose(Profile(), 0.62, R), L, R, 0.08)
+    profile.band(0.50, 0.53, ACCENT).band(0.55, 0.58, ACCENT).band(1.30, 1.35, YELLOW)
+    store.body(profile, cap=DARK)
+    store.fins(X, [(R, 1.80, 0.42), (0.28, 2.06, 0.12)], 0.03)
+    store.fins(X, [(R, 3.45, 0.37), (0.335, 3.60, 0.20)], 0.03)
+    store.hangers()
+    return store, palette(PALETTES["missile_ru"], radome="#ecebe6", accent="#2a3a8c")
+
+
+BUILDERS = {f.__name__: f for f in (aim9m, aim9p, irist, r60m, r73, magic2, aim7m, r27r, r27er, super530d, aim120c, pl8, pl11, pl12)}
