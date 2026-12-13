@@ -18,8 +18,9 @@ function Pad({label, className, move, release, children}: {
   return <button {...finger} type="button" className={className} aria-label={label}>{children}</button>;
 }
 
-export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, gearDown }: {
+export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, canJettison, gearDown }: {
   gearDown?: boolean;
+  canJettison?: boolean;
   selected?: string;
   canCycle?: boolean;
   sortie?: boolean;
@@ -105,6 +106,8 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
         <Camera size={23} />
       </button>
       {sortie && <TouchButton className="touch-gear" pressed={gearDown} action={() => input.queueGear()}>Gear</TouchButton>}
+      {sortie && canJettison &&
+        <TouchButton className="touch-jettison" action={() => input.queueJettison()}>Jettison</TouchButton>}
       <div className="touch-steering">
         <div className="touch-rudder">
           {hold("left", "Rudder left", <CaretLeft size={21} />)}
