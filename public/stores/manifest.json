@@ -820,6 +820,40 @@
       },
       "bytes": 45716
     },
+    "hf7": {
+      "name": "HF-7D",
+      "kind": "rockets",
+      "catalogue": {
+        "lengthM": 2.05,
+        "diameterM": 0.36,
+        "spanM": 0.36
+      },
+      "bboxMin": [
+        -0.18,
+        -0.18,
+        -1.025
+      ],
+      "bboxMax": [
+        0.18,
+        0.2,
+        1.025
+      ],
+      "lugTopY": 0.2,
+      "lugsZ": [
+        0.125,
+        -0.125
+      ],
+      "lugSpacingM": 0.25,
+      "triangles": 748,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 24412
+    },
     "tank300": {
       "name": "300 gal tank",
       "kind": "tank",

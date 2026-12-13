@@ -83,6 +83,7 @@ const LISTED: Record<AirframeId, readonly Preset[]> = {
     { id: "classic", name: "PL-11", role: "air", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("pl11")], ["l3", "r9", one("tank1600")]), c6: one("tank800") } },
     { id: "fox2", name: "PL-8 pair", role: "air", load: sym(["l1", "r11", one("pl8")]) },
     { id: "strike", name: "250-3 strike", role: "ground", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("b250_3")], ["l3", "r9", one("tank1600")], ["l4", "r8", one("b250_3")], ["l5", "r7", one("b250_3")]), c6: one("tank800") } },
+    { id: "cas", name: "Rockets", role: "ground", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("hf7")], ["l3", "r9", one("hf7")], ["l4", "r8", one("b250_3")]), c6: one("tank800") } },
     { id: "heavy", name: "250-3 heavy", role: "ground", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("b250_3")], ["l3", "r9", one("b250_3")], ["l4", "r8", one("b250_3")], ["l5", "r7", one("b250_3")]), c6: one("b250_3") } },
   ],
 };

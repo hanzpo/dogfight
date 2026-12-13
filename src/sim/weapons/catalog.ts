@@ -65,6 +65,17 @@ const HYDRA = {
   lethalRadiusM: 10,
 };
 
+const TYPE90 = {
+  name: "Type 90-1",
+  massKg: 14.6,
+  propellantKg: 4.4,
+  thrustN: 9_400,
+  burnS: 0.9,
+  diameterM: 0.09,
+  dragCoefficient: 0.42,
+  lethalRadiusM: 14,
+};
+
 const S8 = {
   name: "S-8",
   massKg: 11.3,
@@ -132,6 +143,10 @@ export const STORES = {
   b8m1: {
     kind: "rockets", name: "B-8M1", origin: "ru", massKg: 364, lengthM: 2.75, diameterM: 0.52, spanM: 0.52,
     rounds: 20, rippleS: 0.04, rocket: S8,
+  },
+  hf7: {
+    kind: "rockets", name: "HF-7D", origin: "cn", massKg: 168, lengthM: 2.05, diameterM: 0.36, spanM: 0.36,
+    rounds: 7, rippleS: 0.06, rocket: TYPE90,
   },
 
   tank300: { kind: "tank", name: "300 gal tank", origin: "us", massKg: 1_028, lengthM: 4.6, diameterM: 0.67, spanM: 0.95, fuelKg: 908 },

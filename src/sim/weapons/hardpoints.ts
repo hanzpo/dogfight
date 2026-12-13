@@ -158,9 +158,9 @@ const J10: Layout = [
   ...both(["l1", "r11"], ["1", "11"], { kind: "wing", pylon: "j10-outer", launchers: { pl8: "pl8-rail" }, accepts: { pl8: 1 } }),
   ...both(["l2", "r10"], ["2", "10"], {
     kind: "wing", pylon: "j10-wing", launchers: { pl8: "pl8-rail", pl11: "pl12-rail", pl12: "pl12-rail" },
-    accepts: { pl8: 1, pl11: 1, pl12: 1, b250_3: 1 },
+    accepts: { pl8: 1, pl11: 1, pl12: 1, b250_3: 1, hf7: 1 },
   }),
-  ...both(["l3", "r9"], ["3", "9"], { kind: "wing", pylon: "j10-wing", launchers: { pl12: "pl12-rail" }, accepts: { tank1600: 1, b250_3: 1, pl12: 1 } }),
+  ...both(["l3", "r9"], ["3", "9"], { kind: "wing", pylon: "j10-wing", launchers: { pl12: "pl12-rail" }, accepts: { tank1600: 1, b250_3: 1, pl12: 1, hf7: 1 } }),
   ...both(["l4", "r8"], ["4", "8"], { kind: "fuselage", accepts: { b250_3: 1 } }),
   ...both(["l5", "r7"], ["5", "7"], { kind: "fuselage", accepts: { b250_3: 1 } }),
   { id: "c6", label: "6", kind: "centreline", pylon: "j10-centre", accepts: { tank800: 1, b250_3: 1 } },

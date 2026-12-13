@@ -34,4 +34,16 @@ def b8m1(d):
     return store, palette(PALETTES["pod_ru"])
 
 
-BUILDERS = {f.__name__: f for f in (lau68, lau61, b8m1)}
+def hf7(d):
+    R, L = d["diameterM"] / 2, d["lengthM"]
+    store = Store("hf7", (0.90, 1.15), LUG_HEIGHT, count=24)
+    profile = Profile().add([(0.0, R - 0.014), (0.014, R)], METAL)
+    profile.add(cone(0.014, L - 0.42, R, R)).add(boattail(L - 0.42, L, R, R - 0.075, 3))
+    store.body(profile, cap=DARK, cap_nose=METAL)
+    store.tubes(0.0, [(0.0, 1, 0), (0.115, 6, 0)], 0.047, 0.34)
+    store.recess(L, R - 0.11, 0.08, forward=False)
+    store.bomb_lugs()
+    return store, palette(PALETTES["pod_ru"])
+
+
+BUILDERS = {f.__name__: f for f in (lau68, lau61, b8m1, hf7)}
