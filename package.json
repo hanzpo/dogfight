@@ -9,6 +9,7 @@
     "dev:server": "tsx watch --env-file-if-exists=.env server/node.ts",
     "dev:online": "mkdir -p dist && npx wrangler@4 dev --port 8788",
     "check:online": "tsx tools/online/smoke.ts",
+    "check:together": "tsx tools/online/shared-smoke.ts",
     "server": "tsx --env-file-if-exists=.env server/node.ts",
     "bench": "tsx --env-file-if-exists=.env server/cli.ts",
     "build": "tsc --noEmit && vite build",
