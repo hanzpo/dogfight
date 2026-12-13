@@ -2,6 +2,10 @@ import { Group, Mesh, Object3D, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { radians } from "../src/math";
 import { AIRFRAME_IDS, type AirframeId, airframe } from "../src/sim/airframes";
+import type { StartPosition } from "../src/sim/flight-start";
+import { FULCRUM_LEF } from "../src/sim/fulcrum";
+import { FLANKER_LE } from "../src/sim/flanker";
+import { LEADING_EDGE_FLAP } from "../src/sim/gripen";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { neutralMerge } from "../src/sim/scenario";
 import { SORTIE_HZ } from "../src/sim/runway";
@@ -408,6 +412,10 @@ it("shows actuator travel between key presses and across replay seeks, including
 const LEADING_EDGE_HINGES = {
   fa18c: [3.6, -.203, -1.444],
   f16c: [2.8422, -.03395, -2.02],
+  mig29a: [2.71, -.083079, -2.436849],
+  su27s: [3.19, -.238209, -2.754157],
+  m2000c: [1.38, -.129191, -1.977954],
+  jas39c: [1.798, .0136195, -1.798],
 } as const;
 
 async function leadingEdgeRig(id: keyof typeof LEADING_EDGE_HINGES) {
@@ -448,8 +456,11 @@ async function leadingEdgeRig(id: keyof typeof LEADING_EDGE_HINGES) {
   return { update, expectPose, done };
 }
 
-function recordLeadingEdge(id: AirframeId, update: (surfaces?: SurfacePosition) => void, expectPose: (angle: number) => void) {
-  const state = createFreeFlight(id);
+function recordLeadingEdge(
+  id: AirframeId, update: (surfaces?: SurfacePosition) => void, expectPose: (angle: number) => void,
+  start?: StartPosition,
+) {
+  const state = createFreeFlight(id, [], undefined, start);
   const recorder = new ReplayRecorder({ ...neutralMerge, airframes: { "blue-1": id } }, {});
   const poses: { time: number, angle: number }[] = [];
   const capture = () => {
@@ -515,6 +526,41 @@ it("moves the Viper leading edge from the 2° ground hold to the flight schedule
   expect(poses[0]!.angle).toBeCloseTo(radians(-2), 9);
   expect(poses.at(-1)!.angle).toBeGreaterThan(0);
   expect(poses.some(p => p.angle > radians(-1.9) && p.angle < poses.at(-1)!.angle - 1e-3)).toBe(true);
+  seekBack();
+  done();
+});
+
+// Pull up from cruise, then unload. The actuators set the pose, not the stick.
+function pullAndUnload(capture: () => void, state: ReturnType<typeof createFreeFlight>, settle: number) {
+  const fly = (pitch: number, seconds: number, record: boolean) => {
+    for (let i = 1; i <= seconds * SORTIE_HZ; i++) {
+      stepSortie(state, { pitch, roll: 0, yaw: 0, fire: false, throttle: .9 }, {gear:false, brake:false});
+      if (record && i % 5 === 0) capture();
+    }
+  };
+  fly(-.5, settle, false);
+  capture();
+  fly(1, 4, true);
+  fly(-.5, 4, true);
+}
+
+it.each([
+  ["mig29a", FULCRUM_LEF.downRad, 0],
+  ["su27s", FLANKER_LE.downRad, 0],
+  ["m2000c", airframe("m2000c").aero.leadingEdge!.travelRad, 0],
+  ["jas39c", LEADING_EDGE_FLAP.travelRad, 4],
+] as const)("droops the %s leading edge through its simulated travel, live and across replay seeks", async (id, travel, settle) => {
+  const { update, expectPose, done } = await leadingEdgeRig(id);
+  for (const fraction of [0, .2, .5, 1]) {
+    update({ pitch: .3, roll: -.6, yaw: .4, flapFraction: fraction, leadingEdgeRad: travel * fraction });
+    expectPose(travel * fraction);
+  }
+  const { state, capture, poses, seekBack } = recordLeadingEdge(id, update, expectPose, "airborne");
+  pullAndUnload(capture, state, settle);
+  const angles = poses.map(p => p.angle);
+  expect(Math.max(...angles)).toBeCloseTo(travel, 6);
+  for (const end of [angles[0]!, angles.at(-1)!]) expect(end).toBeLessThan(.1 * travel);
+  expect(angles.some(a => a > .1 * travel && a < .9 * travel)).toBe(true);
   seekBack();
   done();
 });

@@ -30,6 +30,16 @@ def transparent(obj, polygon):
     return mat and mat.name.startswith("Canopy")
 
 
+def tucked(obj, polygon):
+    if not obj.name.startswith("LeadingEdge") or "hingeAxis" not in obj:
+        return False
+    x, y, _ = obj["hingeAxis"]
+    chord = Vector((y, -x, 0))
+    if sum((v.co.dot(chord) for v in obj.data.vertices), 0) < 0:
+        chord.negate()
+    return polygon.center.dot(chord) < 0
+
+
 def visibility(tree, position, normal):
     """Soft, local occlusion only. Avoid horizon darkening on exposed, smooth surfaces."""
     origin = position + normal * .006
@@ -61,7 +71,7 @@ def paint_shade(obj, tree):
     samples = {}
     corners = {}
     for face in mesh.polygons:
-        if transparent(obj, face):
+        if transparent(obj, face) or tucked(obj, face):
             continue
         for i in face.loop_indices:
             point = points[mesh.loops[i].vertex_index]

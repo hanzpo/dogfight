@@ -316,6 +316,44 @@ at mid-thickness. They follow the same `leadingEdgeRad`, from the 2° up
 ground hold to 25° down. A round nose on the panel turns inside a matching
 cove in the wing, so no gap opens through that range.
 
+The MiG-29A's leading-edge flaps run from just outboard of the wing break
+to the fixed tip, along the panel line in the
+[Eduard plan view](https://www.eduard.com/out/media/1157.pdf#page=9). They
+are built like the F-16's, with a round nose in a cove. The audit reads the
+travel from `FULCRUM_LEF` in `src/sim/fulcrum.ts`, as it reads the F-16's
+from `src/sim/viper.ts`. The exporter skips the shade bake on the part of
+each panel behind its hinge. That part sits inside the cove at rest and
+would otherwise bake dark.
+
+The Su-27S's leading-edge flaps follow the panel line of the
+[Su-27 plan view](https://commons.wikimedia.org/wiki/File:Sukhoi_Su-27_3-view_line_drawing.svg)
+from the wing break to just short of the launcher rail. The real flap
+starts at the root. The model keeps the leading edge across the break
+fixed, so the stub keeps its contact probes after a wing comes off. An
+extra vertex on the wing skin at x = ±3.61 keeps the break seam at the
+retained probe. The travel comes from `FLANKER_LE` in `src/sim/flanker.ts`.
+
+The Mirage 2000C has an inboard and an outboard slat on each wing, with a
+gap between them as in the
+[view from above](https://commons.wikimedia.org/wiki/File:Mirage_2000C_in-flight.jpg).
+They hinge on the slat line already grooved in the wing, a third of the
+way up from the lower skin so the lower edge clears the wing at 30°. Both
+slats on a wing are one object with one hinge, like the elevons. The inboard
+slat starts outboard of the wing break, and two extra skin vertices keep the
+break seam at the retained probes. The travel comes from the Mirage
+`leadingEdge` entry in `src/sim/airframes.ts`.
+
+The Gripen's inboard and outboard leading-edge flaps share the rear line of
+the [Gripen plan view](https://commons.wikimedia.org/wiki/File:Saab_JAS_39_Gripen_3-view.svg)
+and split at the dog-tooth, so both flaps on a wing are one object with one
+hinge. The real inboard flap runs further in. The model starts it outboard
+of the wing break so the stub keeps its contact probes. The ends are
+streamwise, like the real flaps. On a swept hinge such an end moves
+sideways as the flap droops, so the gap at the inboard end widens toward
+the nose and toward the lower skin, and the gap at the tip widens toward
+the upper skin. The travel comes from `LEADING_EDGE_FLAP` in
+`src/sim/gripen.ts`.
+
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it
