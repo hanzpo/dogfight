@@ -262,7 +262,7 @@ describes the tradeoff between roll response and lateral stability.
 | --- | --- | --- |
 | F-16C | Electronic pitch and roll commands with a low-speed incidence schedule, and takeoff and landing gains with the gear handle down | [NASA simulation study](https://ntrs.nasa.gov/citations/19800005879), [flight manual, p. 1-127](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=142) |
 | F/A-18C | Electronic commands with a wider incidence range and stronger yaw feedback | [NASA flight-control research](https://ntrs.nasa.gov/citations/19970001360) |
-| F-15C | Pressure-dependent linkages and limited assistance | [NASA control system description, appendix](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14) |
+| F-15C | Hydromechanical pitch, roll and yaw through pitch and roll ratio changers and an aileron-rudder interconnect, with a three-axis CAS of limited authority and no g limiter | [NASA TM-72861 appendix and figs. 17–23](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14), [TN D-7941 fig. 11 and tables 2–3](https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25), [T.O. 1F-15C-1 §§3.11–3.14](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=20) |
 | MiG-29A | Hydromechanical pitch through the ARU, series dampers, an incidence kicker and no g limiter | [Flight controls, pp. 1-61 to 1-63](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84), [COC, p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90), [AFCS, p. 1-68](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
 | F-5E | Direct linkages with damping and a fixed initial trim datum | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81) |
 | Su-27S | SDU pitch command with an override stop at the incidence and load limits, and a stick-and-rate law with the gear down | [РЛЭ book 1, §4](https://ru.djvu.online/file/aZDrdK2pk5MFY), [book 2, §§7 and 9](https://studfile.net/preview/6713501/page:9/), [simulator description](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
@@ -424,11 +424,71 @@ SDU mode follow the gear handle.
 - Not modelled: the manoeuvre flaperon schedule, the roll gearing
   schedule and the lateral stick limit.
 
+The **F-15C** has a two-position flap switch with the gear-handle assist
+and no leading-edge devices. **FLP 0/30** means the blow-up switch holds
+the flaps up with DOWN selected.
+
+- Documented: the flaps go 30° down. The blow-up switch raises them at
+  about 250 knots and lowers them again at about 240 with the switch
+  still down. The speedbrake retracts above 25 units of AOA and does not
+  extend again until the AOA is below it
+  ([T.O. 1F-15C-1 §§3.9–3.10](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19)).
+- Documented: pitch, roll and yaw are hydromechanical. The pitch ratio
+  changer sets stabilator per stick from air data, highest at low speed,
+  for the same g per stick at any speed. The series trim retrims in the
+  air without stick movement, and on the ground runs slowly toward the
+  stop on the side of the stick
+  ([§3.11.1](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=20)).
+  The stick has 13.5 cm of aft and 7.5 cm of forward travel, and the CAS
+  asks about 0.5 in of stick per g, so a full pull asks for about 11.3 g
+  ([TM-72861 figs. 17–18](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=40)).
+  The pitch CAS blends load and washed-out pitch rate through a
+  proportional and integral path. It has ±10° of stabilator, the
+  integrator ±2.5°, and the authority tapers to zero at the 25° and 15°
+  boost servo stops. At the low-speed ratio the stick moves the
+  stabilator 1.54°/cm, 23° at the aft stop
+  ([TN D-7941 fig. 11, tables 2–3, fig. 14](https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25)).
+  There is no g or AOA limiter, only an over-g warning
+  ([§3.23.2](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=25)).
+- Documented: stabilator power. The F-15B elevator sweep trims about 1°
+  of incidence per degree of stabilator up to wing rock near 21°
+  ([ADA230462 fig. 5-3](https://apps.dtic.mil/sti/tr/pdf/ADA230462.pdf#page=48)),
+  and the scale model trims at 28° with the 23° full aft stabilator
+  ([TN D-7941 p. 39](https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=41)).
+  The pitch power is set to that slope, a quarter of the earlier value.
+  Full aft stick at low speed now settles near 26°.
+- Documented: the roll ratio falls with collective stabilator from 2.0°/cm
+  to 0.5°/cm aft and about 0.3°/cm forward, and is full with the gear down
+  or above 60°/s of yaw rate. The interconnect gives almost no rudder near
+  neutral, 0.55° of proverse rudder per degree of aileron with back stick
+  and 0.85° of adverse rudder with forward stick. It is off supersonic and
+  on the ground. The yaw CAS has ±5° of rudder
+  ([TM-72861 appendix and figs. 20 and 23](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14)).
+  With aggravated full aft and full lateral stick the scale model had no
+  control problems, and so has this model.
+- Estimated: the ratio cam. It is the ratio that gives the fig. 18
+  gradient at the fighting weight, held inside the 6:1 range of the
+  [F-15 trainer notes](https://www.f15sim.com/operation/f15_longitudinal_control.html).
+  Also estimated: the full-scale rate gain and washout, scaled from the
+  3/8-scale model by √0.375, the integrator gain, the load error against
+  the gravity component instead of 1 g, the series trim rate of 1°/s,
+  the stall inhibitor at 25° and 3° of stabilator per degree above it,
+  25 units of AOA as 15°, the 0.5 s integrator fade on the ground, where
+  the interconnect ramps end, and the Mach 0.95 to 1 fade of the
+  interconnect. Fig. 23 read alone gives up to 6° of rudder per cm of
+  lateral stick, ten times the stated gradient; the stated gradient is
+  used.
+- A full pull peaks at 11.0 g at 250 m/s and 1,500 m, 11.2 g at 330 m/s
+  and 1,500 m, 11.3 g at 400 m/s and 3,000 m and 11.9 g at 450 m/s and
+  8,000 m, against 8.8, 8.9, 9.0 and 9.0 g before. At 200 m/s and 8,000 m
+  the wing stops it at about 5.8 g. Before this change a hidden 9 g limit
+  held every pull near 9 g.
+
 | Aircraft | Basis of the model |
 | --- | --- |
 | F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift, and its [leading-edge schedule](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=40) and [table III increments](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=53). [Flaperon and ALT FLAPS logic, p. 1-120](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=135). The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
 | F/A-18C | [Flap settings](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=124), [actuator rate](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87) and [landing speeds, p. 58](https://www.docdroid.net/file/download/uQCJuVs/f-18abcd-hornet-pocket-checklist-pdf.pdf#page=77). The full and half curves are fitted to the 8.1° chart. |
-| F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27) and [flap travel](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). |
+| F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27), and [flap travel and blow-up switch](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). No leading-edge devices. |
 | F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
 | MiG-29A | [LEF and flap travel](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/010.webp), [LEF logic](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=82) and [its choice of 9°](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/032.webp). [Clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp) and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves. |
 | Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1), [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) and the [leading-edge schedule, book 2 §9](https://studfile.net/preview/6713501/page:9/). |
@@ -577,7 +637,7 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Throttle up / down | W / S |
 | Rudder left / right | A / D |
 | Extend / retract flaps, where fitted | F / R |
-| Pitch trim nose down / up: MiG-29A, F/A-18C on approach, F-16C and Su-27S with the gear down | Q / E |
+| Pitch trim nose down / up: MiG-29A, F-15C, F/A-18C on approach, F-16C and Su-27S with the gear down | Q / E |
 | Fine keyboard input | Hold Shift |
 | Change camera / zoom | V / wheel |
 | Cockpit / Chase | F1 / F2 |

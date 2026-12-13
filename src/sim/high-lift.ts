@@ -14,7 +14,7 @@ import { FLANKER_LE, flankerReference, flankerRetracted, flankerSchedule } from 
 type Air = ReturnType<typeof airData>;
 export type WingState = Pick<FlcsState,
   "flapFraction"|"flapSetting"|"flapMode"|"leadingEdgeRad"|"aileronDroopRad"|"approachBlend"|"approachTrimRad"
-  |"leadingEdgeLagRad"|"altFlaps"|"leadingEdgeOut"|"leadingEdgeInputs"|"leadingEdgeCm"|"sduLanding"
+  |"leadingEdgeLagRad"|"altFlaps"|"leadingEdgeOut"|"leadingEdgeInputs"|"leadingEdgeCm"|"sduLanding"|"flapsBlown"
 >;
 export interface WheelSignals {
   mainLegs: number;
@@ -78,7 +78,13 @@ export function wingAt(
     return hornetAero(aero,gear,alpha,program,state.leadingEdgeRad,trailing,state.aileronDroopRad);
   }
   if (flap.schedule === "viper") return viperWing(flight,air,alpha,gear,selector > 0,state,dt,ground);
-  const target = flapTarget(flap,selector,air.qbar);
+  let target = flapTarget(flap,selector,air.qbar);
+  if (flap.blowUpKnots) {
+    const knots = calibratedAirspeedFromMach(air.mach,air.pressurePa) * 3600/1852;
+    const [up,down] = flap.blowUpKnots;
+    state.flapsBlown = knots >= up || (knots > down && !!(dt !== undefined && state.flapsBlown));
+    target = state.flapsBlown ? 0 : Math.min(1,selector);
+  }
   state.flapFraction = dt === undefined ? target : moveToward(state.flapFraction ?? 0,target,dt/flap.strokeS);
   const wing = configuredAero(aero,gear,state.flapFraction);
   if (!flap.leadingEdge) return wing;

@@ -599,10 +599,19 @@ const F15C: Airframe = {
       contactHeightM:2.55, referenceCl:.65, sinkFps:[.7,6.5],
       lift:[.02,.2], drag:[.035,-.005], pitch:[-.035,-.06],
     },
-    cmAlpha:-.57, cmQ:-9.1, cmPitchCommand:1.08,
+    // Stabilator power fitted to the F-15B elevator sweep, about 1° of
+    // trimmed incidence per degree of stabilator up to the onset of wing
+    // rock near 21°. TN D-7941 trims the scale model at 28° with 23° of
+    // full aft mechanical stabilator.
+    // https://apps.dtic.mil/sti/tr/pdf/ADA230462.pdf#page=48
+    // https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=41
+    cmAlpha:-.57, cmQ:-9.1, cmPitchCommand:1.04*radians(26)*.57,
+    // T.O. 1F-15C-1 §3.9: two-position flaps with a blow-up switch at about
+    // 250 knots that lowers them again at about 240.
+    // https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19
     highLift:{
       travelRad:radians(30), strokeS:2, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(250),
-      clZero:.24, clAlpha:4.2, profileCd:.0024,
+      blowUpKnots:[250,240], clZero:.24, clAlpha:4.2, profileCd:.0024,
     },
     clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28),
     cd0: .0196, dragPolar: EAGLE_DRAG,
@@ -616,9 +625,27 @@ const F15C: Airframe = {
     elevatorRateRadS:radians(46), aileronRateRadS:radians(100), rudderRateRadS:radians(105),
   },
   flcs: flcs(9, 27, 205, {
-    pitchControl:linkage(10/26,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(.52,10500,.51),
+    // NASA TM-72861 appendix: ±10° of pitch CAS and ±5° of yaw CAS. The
+    // yaw damper acts through that servo. Roll gearing is an estimate.
+    pitchControl:linkage(10/26,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(5/30,10500,0),
     slowTrimAlphaRad:radians(12), approachRollFraction:.63, loadedRollReduction:.42, coordinationGain:.9,
     pitchRateGain:.31, pitchRateDamping:.08, rollRateGain:.17,
+    // TN D-7941 fig. 11(a) and table 2: the stick moves the stabilator at
+    // 1.54°/cm, and the CAS adds 1°/g of C* error through a proportional
+    // path and an integrator held to ±2.5°, with .133 s of pitch rate
+    // washed out at .54 rad/s on the 3/8-scale model, scaled by √.375 to
+    // full size. T.O. 1F-15C-1 §3.11.1: the series trim keeps the aircraft
+    // trimmed in the air with no stick movement, and on the ground runs
+    // slowly toward the stop on the side of the stick. The series trim
+    // rate, trim rate and the stall inhibitor threshold and gain are
+    // estimates.
+    // https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25
+    eagle:{
+      maxRatio:1.54*13.5/26, casAuthorityRad:radians(10), casGainRadPerG:radians(1),
+      casIntegralRadPerGs:radians(1), casIntegralRad:radians(2.5),
+      rateGain:.133/Math.sqrt(.375), washoutRadS:.54*Math.sqrt(.375), seriesTrimRadS:radians(1), trimPerS:.06,
+      inhibitAlphaRad:radians(25), inhibitGain:3,
+    },
   }),
   // The M61 is in the root of the right wing, above the intake.
   gun: { ...GUNS.m61, ammunition: 940, muzzleOffsetM: [1.75, 0.1, 0.9] as const },

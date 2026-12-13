@@ -34,7 +34,7 @@ export function trimLabel({approachTrimRad,flapMode}: Pick<AircraftState["flcs"]
  * on the Su-27 in TAKEOFF-LANDING mode, and in the Hornet and Viper laws. */
 export function pitchTrim(airframe: AirframeId, flcs: Pick<AircraftState["flcs"],"approachTrimRad"|"flapMode"|"sduLanding">) {
   const law = AIRFRAMES[airframe].flcs;
-  return !!trimLabel(flcs) || !!law.fulcrum || !!law.flanker && (flcs.sduLanding ?? 0) > 0;
+  return !!trimLabel(flcs) || !!law.fulcrum || !!law.eagle || !!law.flanker && (flcs.sduLanding ?? 0) > 0;
 }
 
 export function flapLabel(

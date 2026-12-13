@@ -116,7 +116,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   aircraft.sideslipRad = beta * signal;
   aircraft.mach = mach;
   aircraft.airbrakeTicks = advanceAirbrake(frame.id, aircraft.airbrakeTicks ?? 0,
-    !!controls.airbrake, dt, mach, aircraft.position.y, environment?.gearFraction, environment?.noseCompressed);
+    !!controls.airbrake, dt, mach, aircraft.position.y, environment?.gearFraction, environment?.noseCompressed,
+    aircraft.aoaRad);
 
   const p = aircraft.angularVelocity.x;
   const q = aircraft.angularVelocity.y;
@@ -182,6 +183,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),
       mach,
       altitudeM: aircraft.position.y,
+      gravityLoad: axes.up.y*Math.cos(aircraft.aoaRad) + axes.nose.y*Math.sin(aircraft.aoaRad),
     },
     dt,
     model === frame.aero ? frame : {...frame,aero:model},

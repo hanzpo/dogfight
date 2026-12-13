@@ -308,6 +308,9 @@ export type HighLiftSpec = {
   /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
   readonly cleanAtPa?: number;
   readonly hingeExponent?: number;
+  /** A two-position switch that raises the flaps at the first calibrated
+   * speed and lowers them again at the second. */
+  readonly blowUpKnots?: readonly [retract:number, lower:number];
 });
 
 /** Rolling moment per full aileron deflection. Static pressure selects
@@ -403,10 +406,26 @@ export interface FulcrumPitch {
   /** Extra gearing pressure per unit of ARU rod retraction. */
   readonly aruGearing: number;
 }
+/** F-15 pitch: ratio-changed linkage with series trim, and a CAS that
+ * commands load from stick position through limited series servos. */
+export interface EaglePitch {
+  readonly maxRatio: number;
+  readonly casIntegralRad: number;
+  readonly casAuthorityRad: number;
+  readonly casGainRadPerG: number;
+  readonly rateGain: number;
+  readonly washoutRadS: number;
+  readonly casIntegralRadPerGs: number;
+  readonly seriesTrimRadS: number;
+  readonly trimPerS: number;
+  readonly inhibitAlphaRad: number;
+  readonly inhibitGain: number;
+}
 export type FlcsSpec = Numbers<typeof FLCS> & {
   readonly takeoffLanding?: TakeoffLandingLaw;
   readonly flanker?: FlankerPitch;
   readonly fulcrum?: FulcrumPitch;
+  readonly eagle?: EaglePitch;
 };
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
