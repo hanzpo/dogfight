@@ -51,7 +51,7 @@ function tigerStickFor(load: number, flight: FlightSpec, input: PilotInputs) {
 function limitStick(flight: FlightSpec, input: PilotInputs) {
   const load = allowableLoad(flight, input);
   const stick = flight.flcs.pilotLimit === "eagle"
-    ? eagleStickFor(load + 1 - clamp(input.gravityLoad, 0, 1))
+    ? eagleStickFor(load + 1 - lerp(clamp(input.gravityLoad, 0, 1), 1, Math.min(Math.abs(input.rollStick), 1)))
     : tigerStickFor(load, flight, input);
   return clamp(stick, 0, 1);
 }

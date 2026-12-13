@@ -13,6 +13,7 @@ import { stepAircraft } from "../src/sim/flight-model";
 import { wingAt, type WingState } from "../src/sim/high-lift";
 import { pilotPitch, type PilotInputs } from "../src/sim/pilot";
 import { createNeutralMerge, neutralMerge } from "../src/sim/scenario";
+import { FULL_STICK_POINTS, fullAftStick } from "./helpers/full-stick";
 
 const eagle = airframe("f15c");
 const hands = { pitch: 0, roll: 0, yaw: 0, throttle: 1, fire: false };
@@ -175,4 +176,17 @@ it("pulls a full game stick to the overload warning limit across the envelope", 
   }
   expect(peaks.get("200/8000")).toBeLessThan(7);
   expect(pilotPitch(1, eagle, pilotInputs(200, 8000))).toBe(1);
+});
+
+// US patent 4,302,745, col. 5: full lateral stick lowers the warning limit
+// by 20% over 4.12 in of effective travel, 4 in of real travel.
+it("holds the rolling limit with full roll and full aft stick", () => {
+  const limit = (jet: {massKg: number; mach: number; controls: {roll: number}}) =>
+    eagleAllowable(jet.massKg, jet.mach, jet.controls.roll);
+  for (const [v,h] of FULL_STICK_POINTS.slice(0,4)) for (const roll of [1,-1]) {
+    const {excess, alpha} = fullAftStick("f15c", v, h, 5, 1, roll, limit);
+    expect(excess, v + "/" + h + "/" + roll).toBeLessThan(.3);
+    expect(excess, v + "/" + h + "/" + roll).toBeGreaterThan(-.3);
+    expect(alpha).toBeLessThan(eagle.aero.alphaDepartureRad);
+  }
 });
