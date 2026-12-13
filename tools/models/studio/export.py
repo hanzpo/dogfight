@@ -132,7 +132,7 @@ def pack_attributes(path):
     model = json.loads(source[20:20+size])
     # Blender needs unique object names across the entire studio. The
     # viewer mounts each aircraft separately using the same node names.
-    hinged = ("Elevon_", "Aileron_", "Flap_", "Flaperon_", "Rudder_", "LeadingEdge_")
+    hinged = ("Elevon_", "Aileron_", "Flap_", "Flaperon_", "Rudder_", "LeadingEdge_", "LeadingEdgeRoot_")
     for node in model["nodes"]:
         name = node.get("name", "")
         if name.startswith(hinged) and "hingeAxis" in bpy.data.objects[name]:

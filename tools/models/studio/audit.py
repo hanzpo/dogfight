@@ -82,10 +82,13 @@ def check_wing_panels(group, parts):
     layout = {
         "m2000c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("m2000c"))],
         "j10a": [("Elevon", 2, -25, 25)],
-        "jas39c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("jas39c"))],
+        "jas39c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("jas39c")),
+                   ("LeadingEdgeRoot", 1, *leading_edge_travel("jas39c"))],
         "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, *leading_edge_travel("f16c"))],
-        "su27s": [("Flaperon", 1, -34, 22), ("LeadingEdge", 1, *leading_edge_travel("su27s"))],
-        "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25), ("LeadingEdge", 1, *leading_edge_travel("f5e"))],
+        "su27s": [("Flaperon", 1, -34, 22), ("LeadingEdge", 1, *leading_edge_travel("su27s")),
+                   ("LeadingEdgeRoot", 1, *leading_edge_travel("su27s"))],
+        "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25), ("LeadingEdge", 1, *leading_edge_travel("f5e")),
+                   ("LeadingEdgeRoot", 1, *leading_edge_travel("f5e"))],
         "f15c": [("Flap", 1, -30, 0), ("Aileron", 1, -20, 20)],
         "mig29a": [("Flap", 1, -25, 0), ("Aileron", 1, -20, 20), ("LeadingEdge", 1, *leading_edge_travel("mig29a"))],
         "fa18c": [("Flap", 3, -45, 0), ("Aileron", 1, -42, 25), ("LeadingEdge", 1, 0, 34)],
@@ -119,7 +122,7 @@ def check_wing_panels(group, parts):
             # Leading-edge hinges follow the sweep of the wing, up to 60° on a delta.
             if axis.x * facing < (.5 if name.startswith("LeadingEdge") else .8):
                 raise ValueError(f"Invalid hinge on {obj.name}")
-            chord = Vector((-axis.y, axis.x, 0)).normalized() * (-1 if name == "LeadingEdge" else 1)
+            chord = Vector((-axis.y, axis.x, 0)).normalized() * (-1 if name.startswith("LeadingEdge") else 1)
             skins = panels[:1] if linked else panels
             blades = [p.clipped(lambda v: (v-origin).dot(chord) - .035) for p in skins]
             sweep = []
@@ -350,10 +353,6 @@ def check_gear_doors(group, parts):
             if skin.tree.overlap(moved.tree):
                 raise ValueError(f"{door.name} intersects the skin at {step / 12:.0%} travel")
             if any(moved.tree.overlap(other.tree) for other in leaves):
-                for other in leaves:
-                    for i, j in moved.tree.overlap(other.tree)[:3]:
-                        print("  hit", [tuple(round(c, 3) for c in moved.vertices[k]) for k in moved.triangles[i]],
-                              [tuple(round(c, 3) for c in other.vertices[k]) for k in other.triangles[j]])
                 raise ValueError(f"{door.name} hits another door at {step / 12:.0%} travel")
             if step and sum(v.z for v in moved.vertices) >= sum(v.z for v in leaf.vertices):
                 raise ValueError(f"{door.name} swings up into the airframe")

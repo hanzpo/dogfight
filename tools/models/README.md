@@ -327,11 +327,31 @@ would otherwise bake dark.
 
 The Su-27S's leading-edge flaps follow the panel line of the
 [Su-27 plan view](https://commons.wikimedia.org/wiki/File:Sukhoi_Su-27_3-view_line_drawing.svg)
-from the wing break to just short of the launcher rail. The real flap
-starts at the root. The model keeps the leading edge across the break
-fixed, so the stub keeps its contact probes after a wing comes off. An
-extra vertex on the wing skin at x = ±3.61 keeps the break seam at the
-retained probe. The travel comes from `FLANKER_LE` in `src/sim/flanker.ts`.
+from the wing break to just short of the launcher rail. The travel comes
+from `FLANKER_LE` in `src/sim/flanker.ts`.
+
+A root segment, `LeadingEdgeRoot_L` and `_R`, runs the flap in to the real
+inboard end on the Su-27S, the Gripen and the F-5E. It stays with the
+fuselage when a wing comes off and droops by the same `leadingEdgeRad`.
+Each root segment has its own hinge 2 cm above the lower skin. Its outer
+end is square to that hinge, so the end does not move sideways as it
+droops. The fracture test cuts the whole model with linear crossings on
+long skin edges. Some retained probes depend on one long edge, so the root
+segments keep those edges whole:
+
+- On the Su-27S the root segment ends on the extra leading-edge vertex at
+  x = ±3.61. The leading-edge edge from the junction at x = 3.03 to that
+  vertex stays whole inside the segment, and a short fixed band remains
+  ahead of the outboard flap.
+- On the Gripen the root segment ends at the dog-tooth, 2.085 m out for
+  `_L` and 2.055 m for `_R`, for the same reason. `_R` stops shorter
+  because that wing has no probe there, and the body must stay inside the
+  probe hull.
+- On the F-5E three long wing edges run along the front spar line from the
+  fuselage to the 2.47 m station. The root segment hinges 16 mm ahead of
+  them, and a guard cut 6 mm ahead of each edge keeps it whole. The
+  segment runs from 1.40 m to the wing break. The leading edge from the
+  break to the outboard flap stays fixed.
 
 The Mirage 2000C has an inboard and an outboard slat on each wing, with a
 gap between them as in the
@@ -346,8 +366,8 @@ break seam at the retained probes. The travel comes from the Mirage
 The Gripen's inboard and outboard leading-edge flaps share the rear line of
 the [Gripen plan view](https://commons.wikimedia.org/wiki/File:Saab_JAS_39_Gripen_3-view.svg)
 and split at the dog-tooth, so both flaps on a wing are one object with one
-hinge. The real inboard flap runs further in. The model starts it outboard
-of the wing break so the stub keeps its contact probes. The ends are
+hinge. The real inboard flap runs further in, to the root segment above.
+The ends are
 streamwise, like the real flaps. On a swept hinge such an end moves
 sideways as the flap droops, so the gap at the inboard end widens toward
 the nose and toward the lower skin, and the gap at the tip widens toward
@@ -358,9 +378,9 @@ The F-5E's leading-edge flaps hinge on the front spar line of the
 [F-5E 3-view](https://commons.wikimedia.org/wiki/File:Northrop_F-5E_Tiger_II_3-view.svg).
 That line gives about the flap area in the
 [NASA F-5E data](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21).
-The real flap starts at the leading-edge extension. Every wing face that
-crosses the break seam reaches out to the 2.47 m station, so the model
-starts the flap there and the stub keeps its contact probes. Both ends are
+The outboard flap starts at the 2.47 m station, where the long stub edges
+end. The root segment above covers the leading edge inboard of the break.
+Both ends are
 streamwise with a 6 mm gap, and the flap stops short of the launcher rail.
 A round nose on the panel turns inside a matching cove, as on the F-16.
 The travel comes from `TIGER_LE_MAX_RAD` in `src/sim/tiger.ts`.
