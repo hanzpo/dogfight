@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2048" height="2048" viewBox="0 0 2048 2048">
+  <title>Kestrel 42 • topsides, hatches, stencils and gallery trim</title>
+  <defs>
+    <linearGradient id="plate" x2="0" y2="1">
+      <stop stop-color="#788792"/><stop offset=".18" stop-color="#97a6b0"/>
+      <stop offset=".36" stop-color="#9da9b1"/><stop offset=".66" stop-color="#a7b1b8"/>
+      <stop offset=".78" stop-color="#a3afb7"/><stop offset=".84" stop-color="#78878f"/>
+      <stop offset="1" stop-color="#505862"/>
+    </linearGradient>
+    <linearGradient id="flashing" x2="0" y2="1">
+      <stop stop-color="#72818a"/><stop offset=".19" stop-color="#919fa8"/>
+      <stop offset=".84" stop-color="#98a6ae"/><stop offset="1" stop-color="#717e87"/>
+    </linearGradient>
+    <linearGradient id="oil" x2="0" y2="1">
+      <stop stop-color="#65391f" stop-opacity=".8"/><stop offset=".5" stop-color="#865137" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#8c5936" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shutter" x2="0" y2="1">
+      <stop stop-color="#303a43"/><stop offset=".5" stop-color="#48545d"/>
+      <stop offset=".95" stop-color="#656f77"/><stop offset="1" stop-color="#303b45"/>
+    </linearGradient>
+    <pattern id="weld" width="214" height="131" patternUnits="userSpaceOnUse">
+      <path d="M0 1H214M0 66H214M75 1V66M203 66V131" stroke="#283e4f" fill="none" stroke-width="1" opacity=".185"/>
+      <path d="M0 2H214M0 67H214M76 2V67M204 67V131" stroke="#e9f8ff" fill="none" stroke-width=".9" opacity=".24"/>
+      <path fill="#5c6d78" opacity=".12" d="M75 1h139v65H75zM0 66h203v64H0z"/>
+    </pattern>
+    <pattern id="plating" width="138" height="116" patternUnits="userSpaceOnUse">
+      <path d="M0 1H138M0 59H138M56 0V59M4 59V116" stroke="#34495d" fill="none" stroke-width="1.2" opacity=".14"/>
+      <path d="M0 2H138M0 60H138M57 2V60M5 60V116" stroke="#eef8ff" fill="none" stroke-width="1.2" opacity=".16"/>
+    </pattern>
+    <pattern id="slats" width="24" height="18" patternUnits="userSpaceOnUse">
+      <rect width="24" height="18" fill="#2b3944"/>
+      <path fill="#748796" d="M0 1H24V9H0Z"/>
+      <path fill="#b6c6d0" d="M0 7H24V9H0Z"/>
+    </pattern>
+    <pattern id="roller" width="132" height="18" patternUnits="userSpaceOnUse">
+      <rect width="132" height="18" fill="url(#shutter)"/>
+      <path stroke="#2e3943" stroke-width="3" d="M3 0V18"/>
+    </pattern>
+    <pattern id="screws" width="25" height="25" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="13" r="2.4" fill="#465766"/>
+      <circle cx="9" cy="11" r="2.1" fill="#c7d0d5"/>
+    </pattern>
+    <pattern id="warning" width="58" height="37" patternTransform="skewX(-28)" patternUnits="userSpaceOnUse">
+      <rect width="58" height="37" fill="#303638"/><rect width="28" height="37" fill="#d5a439"/>
+    </pattern>
+    <filter id="running" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency=".093 .0032" numOctaves="4" seed="411" result="run"/>
+      <feColorMatrix in="run" values="0 0 0 0 .21  0 0 0 0 .164  0 0 0 0 .118  1.6 0 0 0 -.77"/>
+    </filter>
+    <filter id="salt" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency=".13 .034" numOctaves="4" seed="16"/>
+      <feColorMatrix values=".5 .5 0 0 0  .5 .5 0 0 0  .5 .5 0 0 0  0 0 0 0 1"/>
+    </filter>
+    <filter id="grain" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" seed="813"/>
+      <feColorMatrix values="1 0 0 0 0   1 0 0 0 0  1 0 0 0 0  0 0 0 0 1"/>
+    </filter>
+    <path id="weep" fill="url(#oil)" d="M-3 0H5L2 48 0 99 -1 53Z M6 0h2L7 48Z M-5 0h-8l6 51Z"/>
+    <g id="four" fill-rule="evenodd">
+      <path d="M78 0H117V138H141V167H117V223H85V167H0V136ZM85 45 32 138H85Z"/>
+    </g>
+    <g id="two">
+      <path d="M0 65V24L23 0H111L135 24V94L110 119 37 151 31 158V194H136V223H0V147L20 126 97 91 104 83V37L96 29H39L31 37V65Z"/>
+    </g>
+    <g id="number"><use xlink:href="#four"/><use xlink:href="#two" x="154"/></g>
+    <g id="switch">
+      <path fill="#6a7983" d="M0 0H54V79H0Z"/>
+      <path fill="#9ba7ad" d="M2 2H52V77H2Z"/>
+      <path fill="#59636b" d="M9 11H44V23H9Z"/>
+      <path fill="#e6e7df" d="M11 13H33V16H11ZM11 18H25V20H11Z"/>
+      <circle cx="27" cy="44" r="13" fill="#744332"/><circle cx="27" cy="42" r="11" fill="#dd6345"/>
+      <circle cx="24" cy="39" r="3.1" fill="#e89e76"/>
+    </g>
+  </defs>
+  <rect width="2048" height="2048" fill="#919fa9"/>
+  <!-- Both broadside shells and sponson cheeks, with a tide mark above the boot stripe. -->
+  <rect width="2048" height="430" fill="url(#plate)"/>
+  <rect width="2048" height="430" fill="url(#weld)" opacity=".62"/>
+  <path d="M12 80H2020V91H12ZM58 163H169V179H58ZM601 193H703V290H601ZM1390 99H1450V152H1390Z" fill="#425967" opacity=".09"/>
+  <g opacity=".42">
+    <use xlink:href="#weep" x="130" y="97"/><use xlink:href="#weep" x="254" y="210"/>
+    <use xlink:href="#weep" x="308" y="105"/><use xlink:href="#weep" x="333" y="90"/>
+    <use xlink:href="#weep" x="465" y="148"/><use xlink:href="#weep" x="673" y="175"/>
+    <use xlink:href="#weep" x="791" y="103"/><use xlink:href="#weep" x="886" y="184"/>
+    <use xlink:href="#weep" x="932" y="295"/><use xlink:href="#weep" x="990" y="201"/>
+    <use xlink:href="#weep" x="1266" y="221"/><use xlink:href="#weep" x="1371" y="114"/>
+    <use xlink:href="#weep" x="1454" y="166"/><use xlink:href="#weep" x="1592" y="160"/>
+    <use xlink:href="#weep" x="1703" y="214"/><use xlink:href="#weep" x="1852" y="113"/>
+    <use xlink:href="#weep" x="1871" y="101"/><use xlink:href="#weep" x="1946" y="96"/>
+  </g>
+  <rect width="2048" height="414" filter="url(#running)" opacity=".25"/>
+  <rect width="2048" height="414" filter="url(#salt)" opacity=".195"/>
+  <path d="M0 349H2048" stroke="#644d3b" opacity=".36" stroke-width="3.5"/>
+  <!-- Weathered general steel sheet, deckhouse, catwalks. -->
+  <rect y="435" width="1040" height="579" fill="#a3b0ba"/>
+  <rect y="435" width="1040" height="579" fill="url(#plating)" opacity=".62"/>
+  <rect y="435" width="1040" height="579" filter="url(#running)" opacity=".137"/>
+  <path d="M146 910H161V941H146ZM643 841H672V928H643ZM562 792H576V864H562Z" fill="#657783" opacity=".11"/>
+  <rect y="435" width="1040" height="579" filter="url(#salt)" opacity=".16"/>
+  <!-- Watertight access hatch at actual game viewing distance. -->
+  <g transform="translate(1070,467)">
+    <rect width="236" height="497" fill="#667783" rx="41"/>
+    <rect x="5" y="5" width="226" height="484" fill="#afb9c0" rx="38" stroke="#bccbd3" stroke-width="6"/>
+    <rect x="21" y="25" width="198" height="446" rx="34" stroke="#3d4d5a" fill="#8b9ba5" stroke-width="7"/>
+    <rect x="30" y="32" width="180" height="431" rx="29" stroke="#bbc8cf" fill="#9cabb4" stroke-width="4"/>
+    <circle cx="118" cy="123" r="48" fill="#526574" stroke="#687884" stroke-width="6"/>
+    <circle cx="118" cy="123" r="37" fill="#203644" stroke="#d1d8d9" stroke-width="4"/>
+    <path fill="#435965" d="M86 117Q94 84 130 90L100 134Z"/>
+    <path fill="#495866" d="M48 195H186V226H48Z"/>
+    <path fill="#d6d9d9" d="M56 201H114V205H56ZM56 211H165V215H56Z"/>
+    <path fill="#485763" d="M12 69H44V83H12ZM12 287H44V302H12ZM12 409H44V427H12Z"/>
+    <circle cx="118" cy="296" r="43" fill="none" stroke="#5a6570" stroke-width="7"/>
+    <path d="M118 250V341M76 295H164M118 296L188 282" stroke="#435768" stroke-width="8"/>
+    <circle cx="118" cy="296" r="11" fill="#bcc8cb"/>
+    <path d="M39 435H197V454H39Z" fill="url(#warning)"/>
+  </g>
+  <g>
+    <path d="M1344 461H2022V655H1344Z" fill="#72818d" stroke="#3b4953" stroke-width="5"/>
+    <path d="M1356 474H2010V641H1356Z" fill="url(#slats)"/>
+    <path d="M1528 464V648M1843 464V648" stroke="#9aa8af" stroke-width="8"/>
+    <path d="M1344 702H2022V976H1344Z" fill="url(#roller)"/>
+    <path d="M1344 702H2022V730H1344Z" fill="url(#warning)"/>
+    <path d="M1344 954H2022V976H1344Z" fill="#33414b"/>
+  </g>
+  <!-- Marking on both islands. Numbers drawn once, never mirrored. -->
+  <rect x="6" y="1022" width="809" height="350" fill="url(#flashing)"/>
+  <path d="M6 1061H815V1333H6Z" fill="#5e7180"/>
+  <path d="M17 1067H815V1073H17ZM17 1320H815V1326H17Z" fill="#7d8c95"/>
+  <path fill="#506372" d="M166 1061H389L302 1333H80Z"/>
+  <path fill="#d5aa52" d="M148 1060H179L92 1333H61Z"/>
+  <path fill="#d7dbda" d="M195 1060H201L114 1333H108Z"/>
+  <path d="M230 1061V1332M458 1061V1332M678 1061V1332" stroke="#9fa8ac" stroke-width="2" opacity=".35"/>
+  <path fill="#253b48" d="M698 1293H779V1310H698Z"/><path fill="#d4dbdc" d="M704 1297H739V1300H704ZM704 1303H754V1305H704Z"/>
+  <g transform="translate(326 1083) skewX(-10) scale(1.1 1.02)">
+    <use xlink:href="#number" x="6" y="4" fill="#3f5463"/>
+    <use xlink:href="#number" fill="#e9e9df"/>
+  </g>
+  <rect x="6" y="1022" width="809" height="350" filter="url(#running)" opacity=".135"/>
+  <!-- Kestrel lettering, covered transom. -->
+  <rect x="816" y="1034" width="900" height="185" fill="#566a79"/>
+  <path fill="#c8d0d3" d="M835 1108H993V1115H835ZM1533 1108H1692V1115H1533Z"/>
+  <g fill="none" stroke="#e4e6df" stroke-width="10" stroke-linejoin="bevel" transform="translate(1014 1081) scale(1.1 .96)">
+    <path d="M0 0V71M45 0 1 39M17 26 47 71M114 4H72V66H114M73 34H110M182 12L173 4H148L139 12V25L147 34H174L182 43V58L174 66H148L139 58M206 4H252M229 4V70M277 70V4H309L318 12V29L309 38H277M293 38 319 69M390 4H346V66H390M346 34H383M413 0V66H453"/>
+  </g>
+  <rect x="839" y="1232" width="851" height="108" fill="url(#warning)"/>
+  <g transform="translate(1710,1004)">
+    <path d="M0 0H338V365H0Z" fill="#71818f"/>
+    <g transform="translate(38 70) scale(.89 .99)"><use xlink:href="#number" fill="#e4e5d9"/></g>
+    <path d="M0 22H338V34H0ZM0 328H338V337H0Z" fill="#cd9e40"/>
+  </g>
+  <!-- Shaded service locker, latch marks and reeded panel. -->
+  <rect x="21" y="1393" width="626" height="401" rx="8" fill="#87969f" stroke="#52616b" stroke-width="6"/>
+  <path fill="#5b6a76" d="M44 1420H292V1759H44ZM364 1420H612V1759H364Z"/>
+  <path fill="#a6b3ba" d="M50 1425H286V1754H50ZM370 1425H606V1754H370Z"/>
+  <path fill="url(#slats)" d="M65 1441H271V1525H65ZM385 1441H591V1525H385Z"/>
+  <use xlink:href="#switch" x="161" y="1571"/><use xlink:href="#switch" x="476" y="1571"/>
+  <path fill="url(#screws)" d="M37 1760H626V1791H37ZM37 1395H626V1419H37Z"/>
+  <!-- White descending feather on blue. -->
+  <path fill="#4a6574" d="M679 1404H1026V1702L849 1785 679 1702Z"/>
+  <path fill="#d9a647" d="M688 1414H1016V1695L849 1773 688 1695Z"/>
+  <path fill="#304a5c" d="M697 1424H1008V1689L849 1761 697 1689Z"/>
+  <path fill="#e5e5df" d="M726 1465 939 1544 978 1602 924 1589 882 1653 840 1720 829 1651 782 1627 847 1619 870 1573 790 1551 839 1541 770 1509 831 1515Z"/>
+  <path fill="#d7a13b" d="M909 1556 938 1566 919 1575Z"/>
+  <path fill="#304a5c" d="M975 1596 977 1626 941 1594Z"/>
+  <path d="M1103 1419H1927V1769H1103Z" fill="url(#roller)"/>
+  <path d="M1103 1424H1927V1440H1103Z" fill="#738894"/>
+  <rect width="2048" height="1880" filter="url(#grain)" opacity=".078"/>
+  <!-- Solid material patch. -->
+  <rect y="1902" x="1902" width="146" height="146" fill="#fff"/>
+</svg>

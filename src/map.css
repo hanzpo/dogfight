@@ -37,7 +37,7 @@
   font: italic 500 11px system-ui, sans-serif; fill: #eef3ec; fill-opacity: .82; stroke: #101314a6; stroke-width: 2.5;
 }
 .base-card {
-  position: absolute; z-index: 1; width: 210px; padding: 10px; display: grid; gap: 8px;
+  position: absolute; z-index: 1; width: min(210px, 100% - 16px); padding: 10px; display: grid; gap: 8px;
   border-radius: var(--radius); background: var(--glass);
 }
 .base-card-title { display: flex; align-items: center; gap: 8px; min-height: 28px; }

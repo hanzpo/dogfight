@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { Vector3 } from "three";
-import { destination, steeringBase, type Sortie } from "../../sim/sortie";
+import { clamp } from "../../math";
+import { destination, steeringBase, steeringToCarrier, type Sortie } from "../../sim/sortie";
 import type { AircraftState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
 import { markTransform, missionCue, navigating, visibleMark } from "../cueLayout";
@@ -35,10 +36,11 @@ export function GroundCue({sortie, jet, viewer}: {
       layer.style.visibility = active ? "visible" : "hidden";
       if (!active) return;
       const base = steeringBase(sortie, jet.position);
-      const opacity = base ? runwayCueOpacity(jet, base) : 1;
+      const target = destination(sortie, jet.position);
+      const opacity = base ? runwayCueOpacity(jet, base) :
+        steeringToCarrier(sortie) ? clamp((jet.position.distanceTo(target)-380)/570,0,1) : 1;
       layer.style.opacity = String(opacity);
       if (opacity === 0) return;
-      const target = destination(sortie, jet.position);
       const projected = scene.project(scratch.set(target.x, target.y + (sortie.freeFlight && !sortie.scenario ? 0 : 4), target.z));
       const centre = visibleMark(projected, width, height, 24);
       layer.dataset.symbol = missionCue(sortie);

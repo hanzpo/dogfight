@@ -43,6 +43,10 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
   if (sortie) {
     essential(freeFlight ? "Flight map · place targets" : "Mission map", touch ? "Map" : pad ? "D-pad ←" : key("map"));
     essential("Landing gear", touch ? "Gear" : pad ? "Y" : key("gear"));
+    if (aircraft === "fa18c") {
+      essential("Tailhook · release wire at idle", touch ? "Hook" : pad ? "L3" : key("hook"));
+      essential("Catapult · connect or launch", touch ? "Connect / Launch" : pad ? "View" : key("catapult"));
+    }
   } else if (airStores(weapons)) {
     add(touch ? "Missile" : "Next weapon", touch ? "Missile" : pad ? "D-pad →" : key("cycle"));
   }

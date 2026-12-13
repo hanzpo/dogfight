@@ -56,7 +56,9 @@ export function recordStep(track: FlightTrack, state: SortieState) {
   if (!state.sortie.weightOnWheels) track.airborneTicks++;
   // Preserve the exact wheel-contact tick, even after the route is thinned.
   const {last,landings} = state.sortie.log;
-  if (last?.time === state.time && track.landings.at(-1)?.number !== landings) {
+  const logged = track.landings.at(-1);
+  if (last?.wire && logged?.number === landings && !logged.contact.wire) logged.contact.wire = last.wire;
+  if (last?.time === state.time && logged?.number !== landings) {
     track.landings.push({number:landings,contact:{...last},point:sample(state)});
     if (track.landings.length > MAX_LANDINGS) track.landings.shift();
   }

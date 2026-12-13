@@ -8,6 +8,7 @@ import { apronLight } from "./apron-shadow";
 import { roadMaterial, roadTexture } from "./road-paint";
 import { taxiwayMarkings } from "./taxiway";
 import { airstripMaterial } from "./base-paint";
+import { carrierTrail, carrierWash } from "./carrier-wake";
 import { AircraftShadow, shadowLight } from "./aircraft-shadow";
 
 // A small, repeatable noise tile. Mipmaps filter out subpixel relief at altitude.
@@ -172,7 +173,8 @@ const land = (pavement: string) => `
   }
 `;
 
-const sea = `
+const sea = (ship:boolean) => `
+  ${ship ? carrierWash : ""}
   uniform highp sampler2D seabed;
   uniform float extent;
 
@@ -213,6 +215,7 @@ const sea = `
     water = mix(water, vec3(.014,.20,.228), shoal * .72);
     water += vec3(1.,.91,.74) * glint * 3.2;
     if (depth < 8. && shoal > 0.) water = mix(water, shoreline(p, depth, water), shoal);
+    ${ship ? "water = wash(p, water);" : ""}
     gl_FragColor = vec4(atmosphere(water * daylight()), 1.);
   }
 `;
@@ -240,13 +243,15 @@ export function landscape(weather: THREE.Data3DTexture, paint?: RunwayMaps) {
   const structures = { value:null as THREE.Texture | null };
   const network = paint ? roadTexture() : undefined;
   if (paint) Object.assign(terrain.uniforms, paint, { structures, network: { value:network } });
-  const water = material(sea);
+  const wake = paint ? carrierTrail() : undefined;
+  const water = material(sea(!!wake));
+  if (wake) Object.assign(water.uniforms, wake.uniforms);
   water.vertexShader = oceanVertex;
   water.defines = { OCEAN: 1 };
   water.uniforms["seabed"] = { value: seabed };
   water.uniforms["extent"] = { value: TERRAIN_EXTENT_M };
   return {
-    terrain, water, seconds, shadow, structures,
+    terrain, water, seconds, shadow, structures, wake,
     recordDepth(x: number, z: number, elevation: number) {
       const column = Math.round((x / TERRAIN_EXTENT_M + .5) * (side - 1));
       const row = Math.round((z / TERRAIN_EXTENT_M + .5) * (side - 1));

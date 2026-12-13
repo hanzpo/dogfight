@@ -4,6 +4,7 @@ import type { Loadout } from "../sim/types";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
 import { defaultScheme, type ControlScheme } from "./input/pilot-input";
 import type { MatchSetup } from "./hooks/useLiveMatch";
+import { CARRIER_ID, CARRIER_NAME } from "../sim/carrier-layout";
 import type { StartPosition } from "../sim/flight-start";
 import { AIRBASES, MAIN_BASE } from "../sim/world";
 import { scenarioById } from "../sim/scenarios";
@@ -35,7 +36,33 @@ export const STARTS: readonly Choice<StartPosition>[] = [
   { value: "final", label: "On final" },
 ];
 
-export const BASES: readonly Choice<string>[] = AIRBASES.map(base => ({ value: base.id, label: base.name }));
+const DECK_STARTS: readonly Choice<StartPosition>[] = [
+  {value:"ramp",label:"Deck"},
+  {value:"runway",label:"Catapult"},
+  {value:"airborne",label:"Downwind"},
+  {value:"final",label:"On final"},
+];
+
+export function startChoices(base:string) {
+  return base === CARRIER_ID ? DECK_STARTS : STARTS;
+}
+
+export const BASES: readonly Choice<string>[] = [
+  {value:MAIN_BASE.id,label:MAIN_BASE.name},
+  {value:CARRIER_ID,label:CARRIER_NAME+" · Carrier"},
+  ...AIRBASES.filter(base=>base!==MAIN_BASE).map(base=>({value:base.id,label:base.name})),
+];
+
+export function withBase(setup:Setup, base:string): Setup {
+  return {...setup, base, aircraft:base === CARRIER_ID ? "fa18c" : setup.aircraft};
+}
+
+/** Changing aircraft in the hangar is always possible, including after a
+ * carrier flight. A shore aircraft puts the start back on land. */
+export function forAircraft(setup:Setup): Setup {
+  return setup.base === CARRIER_ID && setup.aircraft !== "fa18c"
+    ? {...setup,base:MAIN_BASE.id} : setup;
+}
 
 export type Opponent = "basic-pursuit" | "basic";
 
@@ -122,13 +149,14 @@ export function readSetup(source: Record<string, unknown>): Setup {
   }
   const mode = pick(MODES, source["mode"], DEFAULT_SETUP.mode);
   const scenario = mode === "free" ? scenarioById(source["scenario"] as string | undefined) : undefined;
+  const base = pick(BASES, source["base"], MAIN_BASE.id);
   return {
     ...(Object.keys(liveries).length ? { liveries } : {}),
     ...(scenario ? { scenario: scenario.id } : {}),
     mode,
     start: pick(STARTS, source["start"], "runway"),
-    base: pick(BASES, source["base"], MAIN_BASE.id),
-    aircraft: pick(AIRCRAFT, source["jet"] ?? source["aircraft"], DEFAULT_SETUP.aircraft),
+    base,
+    aircraft: base === CARRIER_ID && runwayMode(mode) && !scenario ? "fa18c" : pick(AIRCRAFT, source["jet"] ?? source["aircraft"], DEFAULT_SETUP.aircraft),
     enemyAircraft: pick(ENEMY_AIRCRAFT, source["enemy"] ?? source["enemyAircraft"], DEFAULT_SETUP.enemyAircraft),
     opponent: pick(OPPONENTS, source["opponent"], DEFAULT_SETUP.opponent),
     weapons: pick(LOADOUTS, source["weapons"], DEFAULT_SETUP.weapons),
@@ -140,10 +168,12 @@ export function readSetup(source: Record<string, unknown>): Setup {
 export function setupFromSearch(search: string): Setup {
   const params = new URLSearchParams(search);
   const stored = loadSetup();
-  const jet = pick(AIRCRAFT, params.get("jet") ?? stored.aircraft, DEFAULT_SETUP.aircraft);
+  const mode = params.get("mode") ?? (params.has("scenario") || params.get("base") === CARRIER_ID ? "free" : "training");
+  const naval = (mode === "free" || mode === "sortie") && params.get("base") === CARRIER_ID && !params.has("scenario");
+  const jet = naval ? "fa18c" : pick(AIRCRAFT, params.get("jet") ?? stored.aircraft, DEFAULT_SETUP.aircraft);
   const load = params.get("load");
   return readSetup({
-    mode: params.get("mode") ?? (params.has("scenario") ? "free" : "training"),
+    mode,
     scenario: params.get("scenario"),
     start: params.get("start"),
     base: params.get("base"),

@@ -57,13 +57,13 @@
 .plan-loadout span { font-size: 12px; color: var(--text-muted); font-weight: 420; }
 .plan-actions .home-fly { min-width: clamp(148px, 14vw, 266px); }
 .plan-live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--good); }
-@media (max-width: 1100px) {
+@media (max-width: 1220px) {
   .plan-loadout span { display: none; }
   .plan-options { gap: 6px; }
   .plan-actions button { padding-inline: 15px; }
   .plan-actions .home-fly { min-width: 124px; }
 }
-@media (max-width: 880px), (max-aspect-ratio: 1/1) {
+@media (max-width: 1050px), (max-aspect-ratio: 1/1) {
   .plan-row { flex-direction: column; align-items: stretch; padding-top: 10px; gap: 12px; }
   .plan-actions button { flex: 1; min-width: 0; padding-inline: 4px; min-height: 48px; }
   .plan-actions .home-fly { flex: 1.4; min-width: 0; }

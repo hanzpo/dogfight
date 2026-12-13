@@ -17,6 +17,7 @@ import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { decodeLoad, encodeLoad, missionLoad } from "../../sim/loadout";
 import { NAME_MAX, isRoomCode } from "../../net/lobby";
 import {
+  forAircraft,
   loadSetup,
   saveSetup,
   setupToSearch,
@@ -65,7 +66,8 @@ function useSomeoneWaiting(active: boolean): boolean | undefined {
 export function HomePage() {
   const navigate = useNavigate();
   const account = useAccount();
-  const [setup, setSetup] = useState<Setup>(() => loadSetup());
+  const [setup, writeSetup] = useState<Setup>(() => forAircraft(loadSetup()));
+  const setSetup = (next:Setup) => writeSetup(forAircraft(next));
   const loadKey = encodeLoad(missionLoad(setup.aircraft, setup.mission));
   const groundLoad = useMemo(() => decodeLoad(setup.aircraft, loadKey), [setup.aircraft, loadKey]);
   const [callsign, setCallsign] = useState(() => loadCallsign());
@@ -79,7 +81,7 @@ export function HomePage() {
     if (account.user && /^Pilot \d+$/.test(callsign)) setCallsign(account.displayName.slice(0, NAME_MAX));
   }, [account.user, account.displayName, callsign]);
 
-  const update = <K extends keyof Setup>(key: K) => (value: Setup[K]) => setSetup((current) => ({ ...current, [key]: value }));
+  const update = <K extends keyof Setup>(key: K) => (value: Setup[K]) => writeSetup(current => forAircraft({...current, [key]:value}));
   const stage = useRef<HTMLDivElement>(null);
   const [inputSettings, setInputSettings] = useState(loadSettings);
   const menuInput = useMemo(()=>{

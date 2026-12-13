@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CarrierDeck, shipTrack } from "../../sim/carrier-motion";
 import { BASE, groundAt } from "../../sim/airfield";
 import { SORTIE_HZ } from "../../sim/runway";
 import { inspectTrack, trackPoints, type FlightTrack, type TrackPoint } from "../../sim/flight-track";
@@ -12,9 +13,15 @@ import { LandingLog } from "./FlightMenu";
 const empty = new Set<number>();
 
 /** Use the actual sample times. The last step can be shorter than the others. */
-export function altitudeProfile(points:readonly TrackPoint[]) {
+export function altitudeProfile(points:readonly TrackPoint[], ship = false) {
   const duration = points.at(-1)!.time || 1;
-  const terrain = points.map(point=>groundAt(point.x,point.z));
+  const terrain = points.map(({x,z,time}) => {
+    if (ship) {
+      const track = shipTrack(time);
+      if (Math.hypot(x-track.x,z-track.z)<180) return new CarrierDeck(time,track).heightAt(x,z) ?? 0;
+    }
+    return groundAt(x,z);
+  });
   const ceiling = Math.max(BASE.height+20, ...terrain, ...points.map(p=>p.altitude)) * 1.1;
   const x = (i:number)=>(1000*points[i]!.time/duration).toFixed(2);
   const y = (height:number)=>(100-100*height/ceiling).toFixed(2);
@@ -35,7 +42,8 @@ export function FlightReview({state,track,back,returnToFlight}:{
   const flight = state.sortie!;
   const jet = state.aircraft[0]!;
   const points = useMemo(()=>trackPoints(track,state),[track,state]);
-  const profile = useMemo(()=>altitudeProfile(points),[points]);
+  const hasShip = !!flight.carrier;
+  const profile = useMemo(()=>altitudeProfile(points,hasShip),[points,hasShip]);
   const [view,setView] = useState(()=>frameAll(points));
   const [time,setTime] = useState(state.time);
   const fraction = state.time ? time/state.time*1000 : 0;
@@ -65,6 +73,7 @@ export function FlightReview({state,track,back,returnToFlight}:{
   return <div className="map-workspace review-workspace">
     <div className="map-sheet">
       <FlightChart view={view} changeView={setView} points={[]} track={points} cursor={cursor}
+        carrierTime={flight.carrier && cursor.time}
         spent={empty} route={flight.freeFlight ? undefined : flight.vehicles}/>
       <div className="flight-profile">
         <div className="profile-label">

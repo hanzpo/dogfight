@@ -3,7 +3,8 @@ import { loadoutSummary } from "../loadoutSummary";
 import { SCENARIOS, scenarioById } from "../../sim/scenarios";
 import { AIRFRAMES } from "../../sim/airframes";
 import { preset } from "../../sim/weapons/loadouts";
-import { BASES, ENEMY_AIRCRAFT, OPPONENTS, STARTS, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
+import { CARRIER_ID } from "../../sim/carrier-layout";
+import { BASES, ENEMY_AIRCRAFT, OPPONENTS, startChoices, withBase, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
 
 const ACTIVITIES = [
   {value:"free", label:"Free flight"},
@@ -16,9 +17,10 @@ export function activity(mode:Mode) {
   return mode === "friend" ? "quick" : mode === "training" ? "airquake" : mode;
 }
 
-export function launchLabel({mode,start,scenario}: Pick<Setup,"mode"|"start"|"scenario">) {
+export function launchLabel({mode,start,scenario,base}: Pick<Setup,"mode"|"start"|"scenario"|"base">) {
   switch (mode) {
     case "free":
+      if (!scenario && base === CARRIER_ID && start === "runway") return "Start on catapult";
       return scenario ? "Fly scenario" : {ramp:"Taxi out", runway:"Take off", airborne:"Fly now", final:"Fly approach"}[start];
     case "sortie": return "Fly mission";
     case "training": return "Train";
@@ -88,9 +90,9 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
           {SCENARIOS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>}
         {(current === "free" && !scenario || current === "sortie") && <>
-          <FlightSelector name="start" legend="Starting position" choices={STARTS}
+          <FlightSelector name="start" legend="Starting position" choices={startChoices(setup.base)}
             value={setup.start} change={start => update({...setup,start})}/>
-          <select aria-label="Home base" value={setup.base} onChange={e => update({...setup, base:e.target.value})}>
+          <select aria-label="Home base" value={setup.base} onChange={e => update(withBase(setup,e.target.value))}>
             {BASES.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
           </select>
         </>}

@@ -1,8 +1,9 @@
 import { Quaternion, Vector3 } from "three";
 import { airStart, type StartPosition } from "./flight-start";
-import { deckEnvironment, islandStrike, type CarrierState } from "./carrier-gear";
-import { CARRIER_ID, CARRIER_NAME } from "./carrier-layout";
-import { startOnCarrier } from "./carrier-start";
+import { carrierState, deckEnvironment, islandStrike, type CarrierState } from "./carrier-gear";
+import { CARRIER_ID, CARRIER_NAME, landingX } from "./carrier-layout";
+import { CarrierDeck } from "./carrier-motion";
+import { AIM_Z, startOnCarrier } from "./carrier-start";
 import { logContact, type FlightLog } from "./flight-log";
 import { groundLoss, resolveLoss } from "./damage";
 import { pollJettison } from "./external-stores";
@@ -192,7 +193,7 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
   return {
     ...createWorld([jet]),
     sortie: {
-      ...gear, vehicles, phase: "departure", brake: false,
+      ...gear, vehicles, phase: "departure", brake: false, carrier: carrierState(),
       log: {landings:0, airborne:false}, shotSequence:0, randomState:0xd06f16,
       missileRandomState: mixSeed(0xd06f16 ^ 0x5a17_f0c5), opponents: [], alarm: false,
       focus: 0, items: [], stores, loadout,
@@ -298,7 +299,15 @@ export function placeOpponents(state: SortieState, points: readonly Placement[],
 }
 
 function chosen(s: Sortie) {
-  return s.destination && !(s.scenario && !s.scenario.result) ? baseById(s.destination) : undefined;
+  return s.scenario && !s.scenario.result ? undefined : s.destination;
+}
+
+/** A ship is a moving point, never a static airfield or a graded patch
+ * of terrain. An explicit map choice takes priority over the return leg. */
+export function steeringToCarrier(s: Sortie) {
+  if (!s.carrier || s.scenario?.cue || (s.scenario && !s.scenario.result)) return false;
+  if (s.destination) return s.destination === CARRIER_ID;
+  return s.homeBase === CARRIER_ID && (s.freeFlight ? s.freeFlight.home : s.focus < 0);
 }
 
 /** The base whose runway the steering leads to, or undefined while it leads to a
@@ -307,7 +316,10 @@ function chosen(s: Sortie) {
 export function steeringBase(s: Sortie, at: {x: number; z: number}): Airbase | undefined {
   const cue = s.scenario?.cue;
   if (cue) return cue.runway ? nearestBase(cue.x, cue.z) : undefined;
-  return chosen(s) ?? (s.focus < 0 || !s.vehicles[s.focus] ? nearestBase(at.x, at.z) : undefined);
+  if (steeringToCarrier(s)) return;
+  const id = chosen(s);
+  if (id) return baseById(id);
+  return s.focus < 0 || !s.vehicles[s.focus] ? nearestBase(at.x, at.z) : undefined;
 }
 
 /** Whether the steering leads to the runway the pilot chose. */
@@ -317,13 +329,16 @@ export function steeringToChoice(s: Sortie) {
 
 export function destination(s: Sortie, at: {x: number; z: number}) {
   if (s.scenario?.cue) return s.scenario.cue;
+  if (s.carrier && steeringToCarrier(s)) {
+    return new CarrierDeck(s.carrier.time).world(landingX(AIM_Z),0,AIM_Z);
+  }
   const base = steeringBase(s, at);
   return base ? touchdownPoint(base, at) : s.vehicles[s.focus]!;
 }
 
 /** Choose a base to steer to, or none to go back to the nearest. */
 export function chooseDestination(s: Sortie, id: string | undefined) {
-  s.destination = id && AIRBASES.some(base => base.id === id) ? id : undefined;
+  s.destination = id && (AIRBASES.some(base => base.id === id) || (s.carrier && id === CARRIER_ID)) ? id : undefined;
 }
 
 function shotDown(jet: AircraftState) {

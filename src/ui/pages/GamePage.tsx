@@ -5,6 +5,7 @@ import { AirframeStatus, EndFlight, useFlightEnd } from "../components/FlightEnd
 import { FlightTools } from "../components/FlightTools";
 import { FlightMenu, LandingLog, SeriesLine } from "../components/FlightMenu";
 import { SortiePanel } from "../components/SortiePanel";
+import { CarrierControls } from "../components/CarrierControls";
 import { TouchControls } from "../components/TouchControls";
 import { ControlOptions } from "../components/ControlOptions";
 import { StickIndicator } from "../components/StickIndicator";
@@ -226,13 +227,14 @@ function FlightSession({ search }: {search: string}) {
       {instruments && <>
         <AirframeStatus jet={state?.aircraft[0]}/>
         <FlightDisplay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER} detailsOpen={false} />
+        {scheme !== "touch" && sortie && <CarrierControls state={state} input={input}/>}
         {sortie && state && mission && <SortiePanel state={state} viewer={viewer}/>}
         {free && state && mission && <ScenarioPanel state={state as SortieState}/>}
         {(!sortie || opponents) &&
           <TacticalOverlay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER}/>}
         {pointerFlying && <StickIndicator input={input}/>}
       </>}
-      {scheme === "touch" && <TouchControls viewer={viewer} sortie={sortie}
+      {scheme === "touch" && <TouchControls state={state} viewer={viewer} sortie={sortie}
         selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
         canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} canJettison={!!mission && jettisonable(mission.stores)}
         input={input} extra={sortie ? opponents : match.weapons !== "guns"}

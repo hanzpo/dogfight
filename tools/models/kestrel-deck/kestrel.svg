@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="4096" viewBox="0 0 82 325" preserveAspectRatio="none">
+  <title>Kestrel 42 · flight deck</title>
+  <desc>One unit per metre. From the bow, u = 41 − ship x, v = 164 − ship z.</desc>
+  <defs>
+    <path id="rim" d="M63 325H25L21 318 20 296 2 286V243L5.5 238V213L1 209V159L2.5 154V121L25 92V38L26 0H56L60 34 61 84 75 104V143L72 145V165L75 167V266L71 270V292L66 313Z"/>
+    <clipPath id="deck"><use xlink:href="#rim"/></clipPath>
+
+    <!-- Slightly lapped longitudinal rolls, with independent, offset repair courses. -->
+    <pattern id="grip" patternUnits="userSpaceOnUse" width="12.2" height="46">
+      <path fill="#d2d0bb" opacity=".051" d="M.08 0H3V24H.08ZM3.12 33H6V46H3.12ZM9.2 0h2.97v12H9.2Z"/>
+      <path fill="#252b37" opacity=".085" d="M6.17 0h2.91v28H6.17ZM.07 24H3V46H.07Z"/>
+      <path fill="none" stroke="#302d2e" d="M.1 0V46M3.15 0V46M6.2 0V46M9.25 0V46" opacity=".19" stroke-width=".25"/>
+      <path fill="none" stroke="#1a1e24" d="M.1 0V46M3.15 0V46M6.2 0V46M9.25 0V46" opacity=".52" stroke-width=".055"/>
+      <path fill="none" stroke="#ceccc1" d="M.2 0V46M3.25 0V46M6.3 0V46M9.35 0V46" opacity=".28" stroke-width=".048"/>
+      <path fill="none" stroke="#312e29" d="M0 24H3.15M3.15 33H6.2M6.2 28H9.25M9.25 12H12.2" opacity=".4" stroke-width=".06"/>
+    </pattern>
+    <pattern id="plate" width="12.2" height="13.5" patternUnits="userSpaceOnUse">
+      <path stroke="#2b2d2e" opacity=".45" fill="none" stroke-width=".08" d="M0 .08H12.2M.08 0V13.5"/>
+      <path stroke="#d2d2c8" opacity=".24" fill="none" stroke-width=".08" d="M0 .17H12.2M.18 0V13.5"/>
+    </pattern>
+    <pattern id="sockets" width="3.05" height="3.05" patternUnits="userSpaceOnUse">
+      <g transform="translate(1.632 1.52)">
+        <circle r=".258" fill="#44403b" opacity=".6"/>
+        <circle r=".222" fill="#a6a49e"/>
+        <circle r=".166" fill="#111415"/>
+        <path d="M0 0V-.18M0 0 .172-.056M0 0 .105.145M0 0-.105.145M0 0-.172-.056" stroke="#9a9b94" stroke-width=".05"/>
+      </g>
+    </pattern>
+
+    <g id="coaming" fill="none">
+      <rect width="1" height="1" fill="#626569" stroke="#2c2c29" stroke-width=".014"/>
+      <path stroke="#b6a995" stroke-width=".006" d="M.006 .01H.994V.993H.006Z"/>
+      <path stroke="#8f4936" stroke-width=".029" d="M.024 .02H.976V.98H.024Z"/>
+      <path stroke="#cda34f" stroke-width=".021" stroke-dasharray=".026 .026" d="M.024 .02H.976V.98H.024V.02"/>
+      <path stroke="#24272a" stroke-width=".006" d="M.052 .036H.948V.964H.052Z"/>
+      <path stroke="#919190" opacity=".42" stroke-width=".008" d="M.056 .315H.945M.056 .672H.945M.35 .036V.958M.65 .038V.961"/>
+      <path stroke="#323234" stroke-width=".003" d="M.056 .319H.945M.056 .676H.945M.356 .036V.958M.656 .038V.961"/>
+      <path stroke="#dbd7c6" opacity=".79" stroke-width=".012" d="M.09 .084H.14M.86 .084H.91M.09 .916H.14M.86 .916H.91"/>
+      <path stroke="#292a2d" stroke-width=".02" d="M.05 .138V.21M.05 .797V.862M.95 .138V.21M.95 .797V.862"/>
+    </g>
+    <pattern id="shields" width="2" height="4" patternUnits="userSpaceOnUse">
+      <path d="M.06 0V4M1.94 0V4" fill="none" stroke="#424042" stroke-width=".06"/>
+      <path d="M.24 .12H1.81M.24 3.85H1.81" stroke="#afada4" stroke-width=".12" stroke-dasharray=".21 .15"/>
+      <path d="M.27 .18V3.77M1.77 .18V3.77" opacity=".36" stroke="#36363a" stroke-width=".04"/>
+    </pattern>
+    <g id="shield">
+      <rect x="-.31" y="-.26" width="12.62" height="4.52" fill="#4b423d" stroke="#c49731" stroke-width=".18"/>
+      <rect width="12" height="4" fill="#918980"/>
+      <rect width="12" height="4" fill="url(#shields)"/>
+      <path d="M.3 3.95H11.8" stroke="#312f2e" stroke-width=".19" stroke-dasharray=".4 .16"/>
+    </g>
+    <linearGradient id="track" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#31333a"/><stop offset=".08" stop-color="#5b5a57"/>
+      <stop offset=".14" stop-color="#adaba4"/><stop offset=".19" stop-color="#74777c"/>
+      <stop offset=".37" stop-color="#8f9499"/><stop offset=".44" stop-color="#7c7b77"/>
+      <stop offset=".49" stop-color="#343335"/><stop offset=".54" stop-color="#5b5d60"/>
+      <stop offset=".61" stop-color="#acafad"/><stop offset=".81" stop-color="#82868a"/>
+      <stop offset=".9" stop-color="#706f68"/><stop offset="1" stop-color="#27292e"/>
+    </linearGradient>
+    <pattern id="pins" width="1.66" height="3.26" patternUnits="userSpaceOnUse">
+      <path stroke="#262727" stroke-width=".131" stroke-dasharray=".076 .192" d="M.177 0V3.26M1.505 0V3.26"/>
+      <path stroke="#33363a" stroke-width=".072" d="M0 .07H1.66"/>
+      <path stroke="#c9cac1" stroke-width=".047" d="M0 .155H1.66"/>
+    </pattern>
+    <g id="rail">
+      <!-- Origin at outboard end. The moving parts live in the scene. -->
+      <rect x="-1.08" y="-1.78" width="2.16" height="104.41" fill="#4b4948" stroke="#333638" stroke-width=".12"/>
+      <rect x="-.83" width="1.66" height="100" fill="url(#track)"/>
+      <rect width="1.66" height="100" transform="translate(-.83 0)" fill="url(#pins)"/>
+      <path fill="none" stroke="#1e1d20" stroke-width=".1" d="M-1.214 0V100M1.214 0V100"/>
+      <path fill="none" stroke="#b3af9d" stroke-width=".076" d="M-.98 0V101M.98 0V101"/>
+      <g fill="#2e3135" stroke="#88847a" stroke-width=".087">
+        <path d="M-1.23 1.51V-1.93H1.23V1.51Z"/>
+        <path d="M-1.18 98.19H1.18V102.48H-1.18Z"/>
+      </g>
+      <path d="M-.91-.05H.91M-.91 .9H.91M-.91 99.6H.91M-.91 101.27H.91" stroke="#666360" stroke-width=".21"/>
+      <path d="M-.88-1.35H.88M-.88 102.07H.88" stroke="#aca485" stroke-width=".19" stroke-dasharray=".08 .153"/>
+    </g>
+
+    <!-- Edge panels, access ports and drain covers. -->
+    <g id="lid">
+      <rect x="-.65" y="-.7" width="1.3" height="1.4" rx=".2" fill="#4c4b4a" stroke="#b9794b" stroke-width=".18"/>
+      <rect x="-.6" y="-.65" width="1.2" height="1.3" rx=".17" fill="none" stroke="#dcd6c5" stroke-width=".095"/>
+      <path d="M.13-.24H.31V.24H.13ZM-.32-.35H-.2V.35H-.32Z" fill="#262829"/>
+    </g>
+    <g id="service">
+      <path d="M-1.55-2.58H1.55L1.92-2.21V2.21L1.55 2.58H-1.55L-1.92 2.21V-2.21Z" stroke="#9a6947" stroke-width=".27" fill="#515760"/>
+      <path d="M-1.55-2.58H1.55L1.92-2.21V2.21L1.55 2.58H-1.55L-1.92 2.21V-2.21Z" stroke="#e0d8bb" stroke-width=".122" fill="none"/>
+      <path d="M-1.78-1.75H1.78V1.75H-1.78ZM0-1.73V1.74" fill="none" stroke="#25282d" stroke-width=".063"/>
+      <path d="M-1.55-2.17H1.55M-1.55 2.17H1.55" stroke="#343335" stroke-width=".186" stroke-dasharray=".12 .15"/>
+    </g>
+    <g id="railLabel" fill="none" stroke="#dbdbd3" stroke-width=".153">
+      <path d="M-.34-3.72H.34V-16.6H-.34ZM-.34 3.68H.34V16.5H-.34Z"/>
+      <path d="M0-2V-2.79M0 2V2.79" stroke-width=".24"/>
+    </g>
+    <g id="stamp">
+      <path d="M-1.17 0H1.17" stroke="#46342c" stroke-width=".2"/>
+      <path d="M-1.06 0H1.11" stroke="#d8a536" stroke-width=".143" stroke-dasharray=".214 .24"/>
+    </g>
+    <g id="edge" stroke="#f6f3e6" fill="none">
+      <path d="M9.71 3V-243M12.77 3V-243" stroke-width=".458"/>
+      <path d="M11.24-7V-243" stroke-width="3.15" stroke-dasharray="2.25 21.75"/>
+    </g>
+    <!-- Chamfered, outlined bow code. No text fonts. -->
+    <path id="four" d="M3.85 0H5.33V6.76H6.18V8.1H5.33V10.9H3.99V8.1H.12V6.46ZM3.99 2.46L1.54 6.76H3.99Z"/>
+    <path id="two" d="M.11 1.11L1.23 0H4.94L6.05 1.11V4.18L1.47 8.28V9.55H6.05V10.9H.11V7.69L4.68 3.54V1.68L4.34 1.35H1.8L1.47 1.68V2.67H.11Z"/>
+  </defs>
+
+  <g id="surface">
+    <rect width="82" height="325" fill="#66696b"/>
+    <g clip-path="url(#deck)">
+      <!-- Re-laid fields deliberately don't coincide with the landing paint. -->
+      <path fill="#71757a" d="M25 0H60V37H43V43H25ZM18 115H3L.8 173H9V151H18Z"/>
+      <path fill="#606366" d="M15 223V173H25V181H37V223ZM20 266H38V299H50V325H20Z"/>
+      <path fill="#777570" d="M37.5 57H64V87H49V97H38ZM54 241H70V275H64V259H54Z"/>
+      <path fill="#535a62" d="M59 167H74V198H55V181H59ZM23 128H39V138H23ZM56 212H61V233H56Z"/>
+      <path fill="#53565b" d="M63 101H73V110H63ZM42 239H49V251H42ZM4 251H10V272H4ZM29 25H32V55H29Z"/>
+      <path fill="#505154" opacity=".72" d="M33 133H39V142H33ZM57 64H60V102H57ZM44 86H47V126H44ZM28 294H33V316H28Z"/>
+      <rect width="82" height="325" fill="url(#plate)"/>
+      <rect width="82" height="325" fill="url(#grip)"/>
+      <path fill="#333c49" opacity=".33" d="M60.3 198H76V243H59.2V240H57V220H60.3Z"/>
+      <path d="M61 239V202H74M57.5 219H61M61 228H57.5M61.1 237H57.5M62 242H73" fill="none" stroke="#a4906b" stroke-width=".13"/>
+      <g id="elevators">
+        <use xlink:href="#coaming" transform="translate(60 113) scale(15 23)"/>
+        <use xlink:href="#coaming" transform="translate(58 145) scale(14 20)"/>
+        <use xlink:href="#coaming" transform="translate(58.5 270) scale(12.5 22)"/>
+        <use xlink:href="#coaming" transform="translate(5.5 213) scale(10.8 25)"/>
+      </g>
+      <rect width="82" height="325" fill="url(#sockets)"/>
+      <g id="fittings">
+        <use xlink:href="#lid" x="41.3" y="48.7"/><use xlink:href="#lid" x="41.3" y="93"/>
+        <use xlink:href="#service" x="41.3" y="108.6"/><use xlink:href="#lid" x="41.3" y="124"/>
+        <use xlink:href="#lid" x="66.6" y="105"/><use xlink:href="#lid" x="66.6" y="140"/>
+        <use xlink:href="#service" x="10.6" y="127"/><use xlink:href="#lid" x="13.4" y="147"/>
+        <use xlink:href="#lid" x="8.1" y="165"/><use xlink:href="#lid" x="9.6" y="170.6"/>
+        <use xlink:href="#service" x="10.8" y="197"/><use xlink:href="#lid" x="11.7" y="207.3"/>
+        <use xlink:href="#lid" x="54.7" y="139.6"/><use xlink:href="#lid" x="43.5" y="159"/>
+        <use xlink:href="#service" x="47.4" y="170.4"/><use xlink:href="#lid" x="52" y="171.7"/>
+        <use xlink:href="#lid" x="68.8" y="189.9"/><use xlink:href="#lid" x="71.1" y="196"/>
+        <use xlink:href="#service" x="52.2" y="216"/><use xlink:href="#lid" x="58.8" y="226.9"/>
+        <use xlink:href="#lid" x="53.4" y="233.7"/><use xlink:href="#service" x="65" y="256"/>
+        <use xlink:href="#lid" x="14.3" y="254.6"/><use xlink:href="#lid" x="10.1" y="268"/>
+        <use xlink:href="#service" x="12.2" y="280.4"/><use xlink:href="#lid" x="22.47" y="301.3"/>
+        <use xlink:href="#lid" x="61.7" y="300.7"/><use xlink:href="#lid" x="62.6" y="310.1"/>
+      </g>
+
+      <g id="launch">
+        <use xlink:href="#rail" x="33" y="18"/>
+        <use xlink:href="#rail" x="50" y="18"/>
+        <use xlink:href="#shield" x="27" y="132.5"/>
+        <use xlink:href="#shield" x="44" y="132.5"/>
+      </g>
+      <g id="bow" fill="none" stroke-linejoin="bevel">
+        <g stroke="#ede9df" stroke-width=".186" transform="translate(35.08 3.14)">
+          <use xlink:href="#four"/><use xlink:href="#two" x="7.03"/>
+        </g>
+        <circle cx="41.5" cy="21.63" r=".58" stroke="#dcd9cd" stroke-width=".37"/>
+        <path stroke="#ebe4cf" stroke-width=".137" d="M29.6 5.9H28.1V.82H52.9V5.9H51.8"/>
+        <path stroke="#f5eee0" stroke-width=".151" stroke-dasharray="1.18 .87" d="M36.54 14.2V68L38.2 72V116M46.48 14.2V68L44.8 72V116" opacity=".67"/>
+        <path stroke="#b37c47" stroke-width=".22" d="M37 72H46M37 116H46"/>
+        <g transform="translate(54.45 82)">
+          <use xlink:href="#railLabel"/>
+          <path stroke="#f1eee3" stroke-width=".28" d="M-.46-.43L0-.89V.91M-.52.91H.52"/>
+          <path d="M-15.3-2.45H4.1M-15.3-3.08H4.1" stroke="#d8d6cf" stroke-width=".145"/>
+        </g>
+        <g transform="translate(28.6 55)">
+          <use xlink:href="#railLabel"/>
+          <path stroke="#f1eee3" stroke-width=".28" d="M-.46-.44V-.72L-.28-.9H.29L.45-.73V-.31L-.46.56V.9H.5"/>
+          <path d="M-2.7-2.45H15.7M-2.7-3.08H15.7" stroke="#d8d6cf" stroke-width=".145"/>
+        </g>
+        <path stroke="#c2b6a0" stroke-width=".124" stroke-dasharray="1.08 .96" d="M44.06 126V98M38.9 126V98M39 143V164M43.97 143V162"/>
+        <path stroke="#beb5a6" stroke-width=".145" d="M33 128V122M50 128V122"/>
+      </g>
+      <!-- Stand at ship x −9, z −30. A faint lead-in rather than a boxed pad. -->
+      <g id="stand" transform="translate(50 194)" fill="none" stroke-linejoin="bevel">
+        <path d="M-4.6-11H-5.92L-6.56-10.2V-8.4M6.56-8.4V-10.2L5.92-11H4.6M-6.56 8.75V10.17L-5.97 10.86H-4.6M4.6 10.86H5.97L6.56 10.17V8.75"
+              stroke="#d5c8aa" stroke-width=".19"/>
+        <path stroke="#d4a348" stroke-width=".17" d="M0-29V2.84M-1.85-5.54H1.85M-1.22-4.48H1.22"/>
+        <path stroke="#e2ddcc" stroke-width=".124" stroke-dasharray="1.15 1.67" d="M6.56-28V10M-6.56-27V8.31" opacity=".69"/>
+        <path stroke="#d4a348" stroke-width=".12" d="M0 4.1V7.9M-1.72 1.31H-2.58M1.72 1.31H2.58"/>
+        <use xlink:href="#stamp" x="-3" y="-11"/><use xlink:href="#stamp" x="3" y="-11"/>
+      </g>
+      <g id="landing" transform="translate(47 325) rotate(-8.5)">
+        <path d="M0 4V-245" fill="none" stroke="#383c3e" stroke-width="1.41" opacity=".54"/>
+        <path d="M0 4V-245" fill="none" stroke="#efeada" stroke-width="1.016"/>
+        <path d="M0 1V-245" fill="none" stroke="#e8ab22" stroke-width="1.022" stroke-dasharray="13.2 13.2"/>
+        <use xlink:href="#edge"/>
+        <use xlink:href="#edge" transform="scale(-1 1)"/>
+        <path d="M-14.83-85V-217M14.83-85V-217" stroke="#e4d6cd" stroke-width=".123" fill="none" stroke-dasharray="1.51 1.87" opacity=".77"/>
+      </g>
+      <g id="waterways" fill="none">
+        <use xlink:href="#rim" stroke="#322f2b" stroke-width=".85"/>
+        <use xlink:href="#rim" stroke="#a58f70" stroke-width=".56"/>
+        <use xlink:href="#rim" stroke="#71777d" stroke-width=".39"/>
+        <path d="M27.2 .35H55.47M32.26 324.65H62.2" stroke="#e1ded7" stroke-width=".75"/>
+        <path d="M25.4 324.35H62.72M27.2 .83H55.47" stroke="#bdb9ae" stroke-width=".19"/>
+        <path stroke="#dddad0" stroke-width=".136" stroke-dasharray=".74 .74" d="M26 318L22.3 311 21 296M2.88 282V244M1.86 206V159M3.4 151V123M73.98 196V170M73.98 243V265M62.4 321L65.3 312 69.1 295"/>
+      </g>
+    </g>
+  </g>
+</svg>

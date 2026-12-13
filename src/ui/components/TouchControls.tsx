@@ -1,5 +1,7 @@
 import { ArrowsClockwise, Camera, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { CarrierControls } from "./CarrierControls";
+import type { MatchState } from "../../sim/types";
 import { TouchButton, useFinger, useTouchCancellation, type Finger } from "./TouchButton";
 import type { PilotInput, TouchAction } from "../input/pilot-input";
 import { observeThumbZones, stickGrip, stickPosition, throttlePosition } from "../input/touch";
@@ -18,7 +20,8 @@ function Pad({label, className, move, release, children}: {
   return <button {...finger} type="button" className={className} aria-label={label}>{children}</button>;
 }
 
-export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, canJettison, gearDown }: {
+export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, canJettison, gearDown, state }: {
+  state?: MatchState;
   gearDown?: boolean;
   canJettison?: boolean;
   selected?: string;
@@ -98,7 +101,8 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
     </Pad>
   );
   return (
-    <div ref={surface} className="touch-flight" data-stick={side} role="group" aria-label="Touch flight controls"
+    <div ref={surface} className="touch-flight" data-stick={side}
+      data-naval={state?.sortie?.carrier && state.aircraft[0]?.airframe==="fa18c" ? "" : undefined} role="group" aria-label="Touch flight controls"
       onContextMenu={event => event.preventDefault()}>
       <div {...viewGesture} className="touch-look" aria-hidden/>
       <button {...viewGesture} type="button" className="touch-view" aria-label="Change camera or drag to look"
@@ -106,6 +110,7 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
         <Camera size={23} />
       </button>
       {sortie && <TouchButton className="touch-gear" pressed={gearDown} action={() => input.queueGear()}>Gear</TouchButton>}
+      {sortie && <CarrierControls state={state} input={input}/>}
       {sortie && canJettison &&
         <TouchButton className="touch-jettison" action={() => input.queueJettison()}>Jettison</TouchButton>}
       <div className="touch-steering">

@@ -1,10 +1,14 @@
 import type { ThumbZones } from "./input/touch";
+import { BAR_REACH, CARRIER_NAME, LAUNCH_TRACKS, SHUTTLE_START } from "../sim/carrier-layout";
+import { CarrierDeck, shipTrack } from "../sim/carrier-motion";
+import { deckApproach } from "../sim/carrier-start";
+import { GEAR_LAYOUT } from "../sim/gear-geometry";
 import { nearestBase } from "../sim/airfield";
 import { designators, toLocal, WORLD } from "../sim/world";
 import { clamp, degrees } from "../math";
 import { FLIGHT_RADIUS } from "../sim/practice";
 import { GEAR_TICKS } from "../sim/runway";
-import { destination, MISSION_RADIUS, steeringBase, steeringToChoice, type Sortie } from "../sim/sortie";
+import { destination, MISSION_RADIUS, steeringBase, steeringToCarrier, steeringToChoice, type Sortie } from "../sim/sortie";
 import type { AircraftState } from "../sim/types";
 
 export function tenths(value: number) {
@@ -36,7 +40,8 @@ export function configuration(s: Sortie | undefined, airbrakeTicks = 0) {
     ? s.gearDown ? "GEAR EXT" : "GEAR RET"
     : flight && s.gearTicks === GEAR_TICKS ? "GEAR" : "";
   const brake = flight ? airbrake : s.brake ? "BRK" : "";
-  return {gear, brake};
+  const hook = s.carrier?.hookDown && !s.carrier.cable ? "HOOK" : "";
+  return {gear, brake:[brake,hook].filter(Boolean).join(" ")};
 }
 
 /** Keep the upper corners for the two 44px buttons and the gear switch in
@@ -47,12 +52,55 @@ export function instrumentColumns(width:number, halfWidth:number, wideTouch:bool
   return wideTouch ? {stores:Math.max(128,stores), engine:Math.min(width-110,engine)} : {stores,engine};
 }
 
+/** Use deck coordinates for both the approaching aircraft and the
+ * launch attachment. The pointer does not fly or steer the aircraft. */
+export function deckNotice(s: Sortie, jet: AircraftState) {
+  const op = s.carrier;
+  if (!op || jet.airframe !== "fa18c") return "";
+  if (op.cable) {
+    const wire = "WIRE " + (op.cable.wire+1);
+    return jet.controls.throttle < .15 ? wire : wire + "  IDLE";
+  }
+  if (op.bolterAt !== undefined && op.time-op.bolterAt < 3) return "BOLTER";
+  if (op.shuttle) {
+    if (op.shuttle.release !== undefined) return "";
+    const id = "CAT " + (op.shuttle.track+1);
+    return op.bar < 1 ? id + "  LINK" : jet.controls.throttle < .8 ? id + "  THR 80%+" : id + "  READY";
+  }
+  if (jet.position.y > 220) return "";
+  const track = shipTrack(op.time);
+  if (Math.hypot(jet.position.x-track.x,jet.position.z-track.z) > 2800) return "";
+  const deck = new CarrierDeck(op.time,track);
+  const local = deck.local(jet.position);
+  if (op.onDeck && !op.hookDown) {
+    const i = LAUNCH_TRACKS.findIndex(x=>Math.abs(x-local.x)<2);
+    const dz = SHUTTLE_START-local.z-GEAR_LAYOUT.fa18c.nose-BAR_REACH;
+    if (i >= 0 && dz > -2 && op.reset?.track !== i) {
+      const id = "CAT "+(i+1);
+      if (op.track === i) return id;
+      if (dz < 12 && jet.velocity.distanceTo(deck.velocity) >= 3) return id+"  SLOW";
+      return id+"  "+Math.max(0,Math.round(dz))+" M";
+    }
+  }
+  if (s.phase === "flight" && jet.velocity.y < -.4) {
+    const {remaining,right} = deckApproach(local);
+    if (remaining > 30 && remaining < 2200 && Math.abs(right)<Math.max(24,.16*remaining) &&
+        jet.velocity.clone().applyQuaternion(deck.inverse).z > 25) {
+      if (!s.gearDown) return "CHECK GEAR";
+      if (!op.hookDown) return "CHECK HOOK";
+    }
+  }
+  return "";
+}
+
 export function fieldAlert(s: Sortie, jet: AircraftState) {
   const {x, y, z} = jet.position;
   const cx = x - WORLD.x, cz = z - WORLD.z;
   const margin = (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS) - Math.hypot(cx, cz);
   if (margin < 5000 && cx * jet.velocity.x + cz * jet.velocity.z > 0)
     return "LIMIT " + Math.max(0, margin / 1000).toFixed(1) + " KM";
+  const deck = deckNotice(s,jet);
+  if (deck) return deck;
   const base = nearestBase(x, z);
   const {u, v} = toLocal(base, x, z);
   const along = jet.velocity.x * base.sin + jet.velocity.z * base.cos;
@@ -68,6 +116,7 @@ export function navCaption(s: Sortie, jet: AircraftState) {
   const target = destination(s, jet.position);
   const distance = jet.position.distanceTo(target);
   const range = distance < 995 ? Math.round(distance / 10) * 10 + " M" : (distance / 1000).toFixed(1) + " KM";
+  if (steeringToCarrier(s)) return CARRIER_NAME.toUpperCase() + "  " + range;
   const cue = s.scenario?.cue;
   if (cue && !cue.runway) return cue.label.toUpperCase() + "  " + range;
   const base = steeringBase(s, jet.position);

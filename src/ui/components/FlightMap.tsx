@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { AirplaneTilt, ArrowUUpLeft, Balloon, Check, CircleDashed, Flag, Target, Trash, X } from "@phosphor-icons/react";
 import { bodyAxes } from "../../sim/flight-model";
+import { CARRIER_ID, CARRIER_NAME } from "../../sim/carrier-layout";
+import { shipTrack } from "../../sim/carrier-motion";
 import type { Setup } from "../setup";
 import type { TrackPoint } from "../../sim/flight-track";
 import { chooseDestination, createFreeFlight, createSortie, mapChanged, placedObjects, type Sortie } from "../../sim/sortie";
@@ -69,6 +71,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     createFreeFlight(brief.aircraft,[],brief.mission,brief.start,brief.base) :
     createSortie(brief.aircraft,brief.mission,brief.start,brief.base)));
   const mission = flight ?? planned?.sortie;
+  const carrierTime = mission?.carrier?.time;
   const active = mission?.scenario;
   const route = state && active ? scenarioRoute(state, active) : mission && !mission.freeFlight ? mission.vehicles : undefined;
   const [offers] = useState(()=>{
@@ -93,7 +96,8 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     return {x,z,onGround:!!mission?.weightOnWheels,heading:Math.atan2(nose.x,-nose.z)*180/Math.PI};
   });
   const parked = plane?.onGround && !draft.points.length ? apronAt(plane.x,plane.z) ?? runwayAt(plane.x,plane.z) : undefined;
-  const [view,setView] = useState(()=>route ? frameAll([...route, ...(plane ? [plane] : [])]) :
+  const [view,setView] = useState(()=>mission?.carrier?.onDeck ? frameChart(shipTrack(mission.carrier.time),480) :
+    route ? frameAll([...route, ...(plane ? [plane] : [])]) :
     plane?.onGround && !draft.points.length && plane.x>BASE.x+65 && plane.x<BASE.x+265 &&
       Math.abs(plane.z-BASE.z)<1500 ? AIRPORT_VIEW :
     parked && parked !== MAIN_BASE ? frameChart(parked,2*parked.halfLength+900) :
@@ -106,7 +110,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     choose:(id:string|undefined)=>{ chooseDestination(flight,id); setChosen(flight.destination); },
   } : undefined;
   const steering = bases?.chosen && <div className="map-destination">
-    <span>Destination</span><strong>{baseById(bases.chosen).name}</strong>
+    <span>Destination</span><strong>{bases.chosen === CARRIER_ID ? CARRIER_NAME : baseById(bases.chosen).name}</strong>
     <button type="button" className="quiet" aria-label="Clear destination" title="Clear destination"
       onClick={()=>bases.choose(undefined)}><X/></button>
   </div>;
@@ -117,6 +121,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     if (v.cleared !== undefined && draft.points.some(p=>samePlacement(p,v))) spent.add(v.id);
   }
 
+  const chart = {view,changeView:setView,plane,carrierTime,spent,track,sides,bases};
   const select = (id?:number, locate=false) => {
     dispatch({type:"select",id});
     const point=draft.points.find(p=>p.id===id);
@@ -184,7 +189,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     const {done,total} = objectiveProgress(state,scenario,active);
     return <div className="map-workspace mission-chart">
       <div className="map-sheet">
-        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides} bases={bases}/>
+        <FlightChart {...chart} points={[]} route={route}/>
       </div>
       <div className="map-sidebar">
         <h3>{scenario.name}</h3>
@@ -206,7 +211,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     const complete = route.filter(v => v.cleared !== undefined).length;
     return <div className="map-workspace mission-chart">
       <div className="map-sheet">
-        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides} bases={bases}/>
+        <FlightChart {...chart} points={[]} route={route}/>
       </div>
       <div className="map-sidebar">
         <h3>Coastal run</h3>
@@ -230,8 +235,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     }
   }}>
     <div className="map-sheet">
-      <FlightChart view={view} changeView={setView} plane={plane} points={draft.points} spent={spent} track={track} sides={sides}
-        offers={mission?.freeFlight ? offers : undefined} bases={bases}
+      <FlightChart {...chart} points={draft.points} offers={mission?.freeFlight ? offers : undefined}
         gamepad={!!pad} selected={draft.selected} select={select}
         add={add}
         move={(id,point)=>{ select(id); dispatch({type:"move",id,point}); }}
@@ -292,7 +296,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
           }} />
       </label>}
       {flight && <div className="map-switches">
-        <label><input type="checkbox" checked={home} onChange={e=>setHome(e.target.checked)}/>Guide to runway</label>
+        <label><input type="checkbox" checked={home} onChange={e=>setHome(e.target.checked)}/>{flight?.homeBase===CARRIER_ID ? "Guide to "+CARRIER_NAME : "Guide to runway"}</label>
         <label><input type="checkbox" checked={reset} onChange={e=>setReset(e.target.checked)}/>Reset targets &amp; refill</label>
       </div>}
       {steering}
