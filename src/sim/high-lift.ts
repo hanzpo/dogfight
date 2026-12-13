@@ -1,17 +1,29 @@
 import { clamp, lerp, moveToward, radians } from "../math";
 import { configuredAero } from "./aero";
 import type { airData } from "./air-data";
-import type { AeroSpec, FlightSpec, HighLiftSpec } from "./config";
+import { calibratedAirspeedFromMach } from "./atmosphere";
+import type { AeroSpec, FlightSpec } from "./config";
 import { actuate, type FlcsState } from "./flcs";
 import { hornetAero, hornetFlaps } from "./hornet";
+import {
+  flaperonFraction, LEADING_EDGE, leadingEdgeIncrement, leadingEdgeLead, leadingEdgeSchedule, takeoffLandingGains,
+} from "./viper";
 
 type Air = ReturnType<typeof airData>;
 export type WingState = Pick<FlcsState,
   "flapFraction"|"flapSetting"|"flapMode"|"leadingEdgeRad"|"aileronDroopRad"|"approachBlend"|"approachTrimRad"
+  |"leadingEdgeLagRad"|"altFlaps"
 >;
+export interface WheelSignals {
+  mainLegs: number;
+  mainWheelSpeedMps: number;
+  idle: boolean;
+}
 
 /** A passive actuator can be limited by either its speed schedule or the hinge load. */
-export function flapTarget(flap:Extract<HighLiftSpec,{schedule?:undefined}>, command:number, qbar:number) {
+export function flapTarget(
+  flap:{fullThroughPa:number; cleanAtPa?:number; hingeExponent?:number}, command:number, qbar:number,
+) {
   if (command <= 0) return 0;
   if (qbar <= flap.fullThroughPa) return Math.min(1,command);
   if (flap.cleanAtPa !== undefined) {
@@ -27,7 +39,7 @@ export function flapTarget(flap:Extract<HighLiftSpec,{schedule?:undefined}>, com
  * per physics tick. Without a time step, solve for settled positions. */
 export function wingAt(
   flight:FlightSpec, air:Air, alpha:number, gear:number, selector:number, wheels:boolean,
-  state:WingState = {}, dt?:number,
+  state:WingState = {}, dt?:number, ground?:WheelSignals,
 ): AeroSpec {
   const {aero,surfaces} = flight;
   const flap = aero.highLift;
@@ -63,7 +75,40 @@ export function wingAt(
       surfaces.aileronRateRadS,dt,surfaces.actuatorLag?.roll);
     return hornetAero(aero,gear,alpha,program,state.leadingEdgeRad,trailing,state.aileronDroopRad);
   }
+  if (flap.schedule === "viper") return viperWing(flight,air,alpha,gear,selector > 0,state,dt,ground);
   const target = flapTarget(flap,selector,air.qbar);
   state.flapFraction = dt === undefined ? target : moveToward(state.flapFraction ?? 0,target,dt/flap.strokeS);
   return configuredAero(aero,gear,state.flapFraction);
+}
+
+function viperWing(
+  flight:FlightSpec, air:Air, alpha:number, gear:number, handle:boolean, state:WingState, dt?:number,
+  ground?:WheelSignals,
+): AeroSpec {
+  const {aero,flcs} = flight;
+  const knots = calibratedAirspeedFromMach(air.mach,air.pressurePa) * 3600/1852;
+  const altFlaps = !!state.altFlaps;
+  const target = flaperonFraction(handle || altFlaps,knots);
+  state.flapFraction = dt === undefined ? target : moveToward(state.flapFraction ?? 0,target,dt/aero.highLift!.strokeS);
+  const gains = takeoffLandingGains(handle,altFlaps,knots) ? 1 : 0;
+  const blend = dt === undefined ? gains : lerp(state.approachBlend ?? (state.leadingEdgeRad === undefined ? gains : 0),gains,-Math.expm1(-dt/.5));
+  state.approachBlend = gains || blend >= 1e-6 ? blend : undefined;
+  const law = flcs.takeoffLanding;
+  if (law && gains) {
+    const [low,high] = law.trimRad;
+    state.approachTrimRad ??= dt === undefined && !ground ? clamp(alpha,low,high) : law.breakRad;
+    if (ground && ground.mainWheelSpeedMps >= LEADING_EDGE.spinUpMps) state.approachTrimRad = law.breakRad;
+  } else if (state.approachBlend === undefined) {
+    state.approachTrimRad = undefined;
+  }
+  const ratio = air.pressurePa > 0 ? air.qbar/air.pressurePa : 0;
+  const {lag,lead} = dt === undefined ? {lag:alpha,lead:alpha} : leadingEdgeLead(alpha,state.leadingEdgeLagRad ?? alpha,dt);
+  state.leadingEdgeLagRad = lag;
+  const hold = !!ground && (ground.mainLegs >= 2 || (ground.idle && ground.mainWheelSpeedMps > LEADING_EDGE.spinUpMps));
+  const command = hold ? LEADING_EDGE.upRad : leadingEdgeSchedule(lead,ratio);
+  state.leadingEdgeRad = dt === undefined ? command
+    : actuate(state.leadingEdgeRad ?? command,command,LEADING_EDGE.rateRadS,dt,LEADING_EDGE.lagS);
+  const wing = configuredAero(aero,gear,state.flapFraction);
+  const increment = leadingEdgeIncrement(alpha,state.leadingEdgeRad,leadingEdgeSchedule(alpha,ratio));
+  return {...wing, cmZero:wing.cmZero + increment.cm, leadingEdgeIncrement:{cl:increment.cl, cd:increment.cd}};
 }

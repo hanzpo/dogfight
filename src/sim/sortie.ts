@@ -196,7 +196,8 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
   const flap = frame.aero.highLift;
   const gear = createUndercarriage();
   if (flap) {
-    wingAt(frame,airData(jet.position.y,0),0,1,flap.intermediate ?? 1,true,jet.flcs);
+    wingAt(frame,airData(jet.position.y,0),0,1,flap.intermediate ?? 1,true,jet.flcs,undefined,
+      {mainLegs:2,mainWheelSpeedMps:0,idle:true});
   }
   return {
     ...createWorld([jet]),

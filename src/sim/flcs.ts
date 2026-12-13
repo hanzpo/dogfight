@@ -1,4 +1,5 @@
 import { approachIncidence, trimApproach } from "./hornet";
+import { takeoffLandingAlpha, takeoffLandingRate } from "./viper";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { alphaForNormalForce, liftCoefficient } from "./aero";
 import { F16_FLIGHT, FLCS, type AxisControl, type FlcsSpec, type FlightSpec, type SurfaceSpec } from "./config";
@@ -17,6 +18,8 @@ export interface FlcsState extends SurfaceCommands {
   flapFraction?: number;
   /** Symmetric deflections, positive down. */
   leadingEdgeRad?: number;
+  leadingEdgeLagRad?: number;
+  altFlaps?: boolean;
   aileronDroopRad?: number;
   /** The Hornet's active program can differ from the cockpit selector. */
   flapMode?: "AUTO" | "HALF" | "FULL";
@@ -93,10 +96,11 @@ type PitchReference = Pick<FlcsState,"slowTrimAlphaRad"|"approachBlend"|"approac
 export function pitchDemand(
   stick:number, liftPerWeight:number, flight:FlightSpec, reference?:PitchReference, thrustPerWeight = 0,
 ) {
-  const trim = reference?.approachTrimRad;
+  const law = flight.flcs.takeoffLanding;
+  const trim = reference?.approachTrimRad ?? law?.breakRad;
   const approach = reference?.approachBlend ?? 0;
   if (trim !== undefined && approach > 0) {
-    const alpha = approachIncidence(stick,trim);
+    const alpha = law ? takeoffLandingAlpha(stick,trim,law) : approachIncidence(stick,trim);
     const goalG = liftPerWeight * liftCoefficient(alpha,flight.aero) + thrustPerWeight*Math.sin(alpha);
     if (approach === 1) return {alpha, goalG, speedLimited:false, loadAuthority:0};
     const up = loadDemand(stick,liftPerWeight,flight,reference?.slowTrimAlphaRad,thrustPerWeight);
@@ -222,6 +226,10 @@ function longitudinal(
   const thrustPerWeight = input.thrustN / (input.massKg * GRAVITY_MPS2);
   const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state,thrustPerWeight);
   const approach = state.approachBlend ?? 0;
+  const law = flcs.takeoffLanding;
+  const landing = law && approach > 0 ? approach : 0;
+  const held = landing ? pitchDemand(input.pitchStick,liftPerWeight,flight,{...state,approachBlend:0},thrustPerWeight)
+    : demand;
   const min = -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
   const max = flcs.alphaLimitRad;
   const raw = demand.alpha + state.alphaIntegralRad * (1-approach);
@@ -240,10 +248,16 @@ function longitudinal(
   // With no lift in reserve, asking for more g as lift falls past
   // stall would introduce positive feedback. Incidence takes priority.
   const feedbackAngle = error / Math.max(8,liftSlope);
-  const blend = demand.loadAuthority * clamp(Math.abs(input.pitchStick)*3,0,1);
-  const gain = flcs.alphaTrackingGain * lerp(1,flcs.approachPitchGain,state.approachBlend ?? input.gearFraction ?? 0);
-  const qCommand = input.incidenceHoldRateRadS + gain * (target-input.alphaRad)
-    + blend * flcs.loadFeedbackGain * feedbackAngle;
+  const blend = held.loadAuthority * clamp(Math.abs(input.pitchStick)*3,0,1);
+  const gain = flcs.alphaTrackingGain
+    * (law ? 1 : lerp(1,flcs.approachPitchGain,state.approachBlend ?? input.gearFraction ?? 0));
+  const cruiseAlpha = landing ? clamp(held.alpha + state.alphaIntegralRad * (1-approach),min,max) : target;
+  const cruiseAngle = landing ? (held.goalG - input.loadFactor) / Math.max(8,liftSlope) : feedbackAngle;
+  const cruise = input.incidenceHoldRateRadS + gain * (cruiseAlpha-input.alphaRad)
+    + blend * flcs.loadFeedbackGain * cruiseAngle;
+  const qCommand = landing ? lerp(cruise,clamp(takeoffLandingRate(input.pitchStick,input.alphaRad,
+    state.approachTrimRad ?? law!.breakRad,law!),
+    (flcs.minLoadFactor-1)*GRAVITY_MPS2/speed,(flcs.maxLoadFactor-1)*GRAVITY_MPS2/speed),landing) : cruise;
   // A rolling aircraft can pitch with zero aerodynamic pitching moment.
   // Request the extra elevator needed to oppose that moment, scheduling
   // down the compensation where dynamic pressure gives little authority.
@@ -290,7 +304,9 @@ function lateral(
     / (flcs.alphaLimitRad - flcs.rollAlphaFadeStartRad), .35, 1);
   // Both push and pull can exhaust the yaw authority during a roll.
   const loadLimit = 1 - flcs.loadedRollReduction * Math.abs(input.pitchStick);
-  const gearLimit = lerp(1,flcs.approachRollFraction,state.approachBlend ?? input.gearFraction ?? 0);
+  const law = flcs.takeoffLanding;
+  const approach = state.approachBlend ?? (law ? 0 : input.gearFraction ?? 0);
+  const gearLimit = law ? 1 : lerp(1,flcs.approachRollFraction,approach);
   // Leave yaw authority to arrest growing sideslip in a loaded roll.
   // Only reduce the requested rate. External moments can still exceed it.
   const slip = clamp((Math.abs(input.betaRad)/aero.betaDepartureRad-.12)/.6,0,1);
@@ -300,7 +316,8 @@ function lateral(
   // low-pressure floor as the gain schedule so the stick works at rest.
   const pressure = clamp(input.dynamicPressurePa,flcs.minGainScheduleQ,flcs.referenceQ);
   const speedRatio = Math.sqrt(pressure/flcs.referenceQ);
-  const rollRate = input.rollStick * flcs.maxRollRateRadS * fade * loadLimit * gearLimit * speedRatio;
+  const scheduled = input.rollStick * flcs.maxRollRateRadS * fade * loadLimit * gearLimit * speedRatio;
+  const rollRate = law ? lerp(scheduled,input.rollStick*flcs.maxRollRateRadS*law.rollFraction,approach) : scheduled;
   const pCommand = rollRate * Math.cos(input.alphaRad) * yawMargin * (state.departed ? .3 : 1);
   const rollTrim = -(aero.clP*pCommand*halfSpan + aero.clBeta*input.betaRad + aero.clR*rHat) / aero.clRollCommand;
   let roll = driveAxis(flcs.rollControl,rollTrim + flcs.rollRateGain * schedule * (pCommand-input.p),
@@ -340,7 +357,10 @@ export function controlLaws(
   } else if (Math.abs(input.alphaRad) < .35 && Math.abs(input.betaRad) < .17 && Math.abs(input.r) < .5) {
     state.departed = false;
   }
-  if (state.flapMode) trimApproach(state,input.pitchTrim ?? 0,dt);
+  const law = flcs.takeoffLanding;
+  if (state.flapMode || (law && state.approachTrimRad !== undefined)) {
+    trimApproach(state,input.pitchTrim ?? 0,dt,law?.trimRad);
+  }
   const pitch = longitudinal(state,input,flight,speed,schedule,dt);
   const {roll,yaw} = lateral(state,input,flight,speed,schedule,dt);
   return {pitch,roll,yaw};

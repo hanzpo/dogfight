@@ -99,7 +99,9 @@ export function approachIncidence(stick:number, trimRad:number) {
 
 /** Trim changes the reference, never the aircraft's pitch or its velocity.
  * A short hat input is a tenth of a degree. Slew after the initial tap. */
-export function trimApproach(state:FlcsState, direction:number, dt:number) {
+export function trimApproach(
+  state:FlcsState, direction:number, dt:number, [low,high]:readonly [number,number] = [radians(4),radians(12)],
+) {
   if (state.approachTrimRad === undefined || state.flapMode === "AUTO" || !direction) {
     state.trimHoldS = 0;
     return;
@@ -107,6 +109,6 @@ export function trimApproach(state:FlcsState, direction:number, dt:number) {
   const held = Math.sign(state.trimHoldS ?? 0) === direction ? Math.abs(state.trimHoldS!) : 0;
   const slew = Math.max(0,held+dt-.22) - Math.max(0,held-.22);
   const increment = (held ? 0 : .1) + 1.6*slew;
-  state.approachTrimRad = clamp(state.approachTrimRad+radians(direction*increment),radians(4),radians(12));
+  state.approachTrimRad = clamp(state.approachTrimRad+radians(direction*increment),low,high);
   state.trimHoldS = direction*(held+dt);
 }
