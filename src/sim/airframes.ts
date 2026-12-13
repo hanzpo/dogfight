@@ -154,8 +154,11 @@ export const GUNS = {
   type233: {
     ...BK27,
     name: "Type 23-3",
+    damageScale: 1.3,
     ammunition: 200,
     ratePerSecond: 57,
+    muzzleVelocityMps: 715,
+    projectileMassKg: 0.175,
     projectileDiameterM: 0.023,
   },
 } satisfies Record<string, GunSpec>;
