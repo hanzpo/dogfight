@@ -89,7 +89,7 @@ export function trimFlight(
   const forceErrorN = Math.hypot(actual.normal-normal,actual.along-along);
   const bodyLoad = Math.cos(path+alphaRad);
   const aero = aeroAtFlow(wing,alphaRad,0,mach);
-  const surfaces = trimFlcs(alphaRad,qbar,massKg,{...flight,aero},actual.groundCm);
+  const surfaces = trimFlcs(alphaRad,qbar,massKg,{...flight,aero},output.thrustN,actual.groundCm);
   const pitchErrorNm = (momentCoefficients(alphaRad,0,0,0,0,surfaces.pitch,0,0,aero).pitch + actual.groundCm)
     * qbar * flight.geometry.wingAreaM2 * flight.geometry.meanChordM;
   return {

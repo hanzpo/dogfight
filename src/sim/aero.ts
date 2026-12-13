@@ -129,13 +129,20 @@ export function liftCoefficient(alphaRad: number, aero: AeroSpec = AERO): number
   return base + sign * liftRise(magnitude-start,peak-start,Math.abs(limit-base),knot?.slope ?? aero.clAlpha);
 }
 
-export function alphaForLiftCoefficient(cl: number, aero: AeroSpec = AERO): number {
+/** Invert the attached branch of qS CL + T sin(alpha). Both inputs may
+ * be divided by weight for a requested load, or by qS for a coefficient. */
+export function alphaForNormalForce(
+  force: number, qS: number, thrust: number, aero: AeroSpec,
+): number {
   const peak = aero.clMaxAlphaRad;
-  if (cl >= aero.clMax) return peak;
-  if (cl <= -aero.clMax) return -peak;
-  if (cl === aero.clZero) return 0;
-  return solveIncreasing(cl < aero.clZero ? -peak : 0, cl < aero.clZero ? 0 : peak,
-    alpha => liftCoefficient(alpha, aero) - cl, 28);
+  const atZero = qS * aero.clZero;
+  if (force === atZero) return 0;
+  return solveIncreasing(force < atZero ? -peak : 0, force < atZero ? 0 : peak,
+    alpha => qS*liftCoefficient(alpha,aero) + thrust*Math.sin(alpha) - force, 28);
+}
+
+export function alphaForLiftCoefficient(cl: number, aero: AeroSpec = AERO): number {
+  return alphaForNormalForce(cl,1,0,aero);
 }
 
 export function waveDrag(mach: number, aero: AeroSpec = AERO): number {

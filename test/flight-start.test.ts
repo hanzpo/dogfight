@@ -195,7 +195,8 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
         const {qbar} = airData(jet.position.y,speed);
         const lift = qbar * geometry.wingAreaM2 / (jet.massKg*GRAVITY_MPS2);
         const flight = {...airframe(id), aero:configuredAero(aero,1,jet.flcs.flapFraction)};
-        const demand = (x:number) => pitchDemand(x,lift,flight,jet.flcs.slowTrimAlphaRad).goalG;
+        const demand = (x:number) => pitchDemand(x,lift,flight,jet.flcs.slowTrimAlphaRad,
+          jet.engine.thrustN/(jet.massKg*GRAVITY_MPS2)).goalG;
         const dx = error >= 0 ? .01 : -.01;
         gradient = (demand(dx)-demand(0))/dx;
       } else if (axis.servoTravel === 0) {

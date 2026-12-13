@@ -150,6 +150,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       dynamicPressurePa: qbar,
       loadFactor: liftAxisLoad(aircraft.aoaRad,aircraft.acceleration,axes),
       massKg: aircraft.massKg,
+      thrustN,
       pitchCouplingNm: pitchCouplingMoment(p,r,tensor),
       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),
     },

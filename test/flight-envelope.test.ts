@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { atmosphere, calibratedAirspeedFromMach, GRAVITY_MPS2 } from "../src/sim/atmosphere";
-import { FLCS, MASS } from "../src/sim/config";
+import { F16_FLIGHT, FLCS, MASS } from "../src/sim/config";
 import { bodyAxes, stepAircraft } from "../src/sim/flight-model";
 import {
-  availableLoadFactor,
   bestSustainedTurn,
   cornerSpeed,
   maximumLevelSpeed,
@@ -12,8 +11,9 @@ import {
   sustainedLoadFactor,
 } from "../src/sim/performance";
 import { DT, currentBank, fly, makeTestAircraft, turnRateDegS } from "./helpers/envelope";
-import { degrees } from "../src/math";
-import { clamp } from "../src/math";
+import { pitchDemand } from "../src/sim/flcs";
+import { steadyFlight } from "../src/sim/trim";
+import { clamp, degrees, solveIncreasing } from "../src/math";
 
 const COMBAT_MASS = MASS.emptyKg + MASS.internalFuelKg * MASS.startFuelFraction;
 
@@ -118,12 +118,17 @@ describe("energy manoeuvrability", () => {
       const target = bestSustainedTurn(altitude, COMBAT_MASS);
       const aircraft = makeTestAircraft({ altitudeM: altitude, speedMps: target.speedMps });
       const bank = Math.acos(Math.min(1, 1 / target.loadFactor));
-      // The corner is incidence-limited at these speeds. Request the
-      // appropriate fraction of attainable load, including full travel.
-      const available = availableLoadFactor(altitude,target.speedMps,COMBAT_MASS);
+      // Invert the nonlinear stick schedule once at the predicted
+      // steady point. During the manoeuvre only the pilot controls move.
+      const { qbar, thrust } = steadyFlight(altitude,target.speedMps,F16_FLIGHT);
+      const weight = COMBAT_MASS * GRAVITY_MPS2;
+      const lift = qbar * F16_FLIGHT.geometry.wingAreaM2 / weight;
+      const power = thrust(2) / weight;
+      const pitch = solveIncreasing(0,1,
+        x => pitchDemand(x,lift,F16_FLIGHT,undefined,power).goalG - target.loadFactor);
       for (let i = 0; i < 2 / DT; i += 1) {
         aircraft.commandedControls = {
-          pitch: (target.loadFactor - 1) / (available - 1),
+          pitch,
           roll: clamp((bank - currentBank(aircraft)) * 1.2 - aircraft.angularVelocity.x * 0.3, -1, 1),
           yaw: 0,
           throttle: 1,

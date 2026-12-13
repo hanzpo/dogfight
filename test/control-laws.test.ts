@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 import { degrees, radians } from "../src/math";
 import { createAircraft } from "../src/sim/aircraft";
 import { AIRFRAME_IDS, airframe, type AirframeId } from "../src/sim/airframes";
+import { liftCoefficient } from "../src/sim/aero";
 import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { startInFlight, trimFlight } from "../src/sim/trim";
 import { FLIGHT_DT } from "../src/sim/config";
@@ -15,7 +16,7 @@ import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 const sensors: FlcsInputs = {
   pitchStick:0, rollStick:0, yawPedal:0,
   p:0, q:0, r:0, alphaRad:radians(6), betaRad:0,
-  loadFactor:1, massKg:11000, incidenceHoldRateRadS:0, pitchCouplingNm:0,
+  loadFactor:1, massKg:11000, thrustN:0, incidenceHoldRateRadS:0, pitchCouplingNm:0,
   trueAirspeedMps:175, dynamicPressurePa:15000,
 };
 
@@ -30,6 +31,25 @@ it.each(AIRFRAME_IDS)("%s load law retains signed control throughout the pressur
       assert(alpha <= frame.flcs.alphaLimitRad + 5e-9);
       assert(alpha >= -frame.flcs.alphaLimitRad * frame.flcs.negativeAlphaLimitFraction - 5e-9);
       previous = alpha;
+    }
+  }
+});
+
+it("inverts signed load including thrust and keeps incidence inside the stops", () => {
+  for (const id of AIRFRAME_IDS) {
+    const frame = airframe(id);
+    for (const lift of [0, .5, 2, 5, 12, 35]) {
+      for (const thrust of [.15, 1.1]) {
+        let previous = -Infinity;
+        for (const stick of [-1,-.7,-.25,0,.25,.7,1]) {
+          const { alpha, goalG } = pitchDemand(stick,lift,frame,undefined,thrust);
+          const actual = lift*liftCoefficient(alpha,frame.aero) + thrust*Math.sin(alpha);
+          assert(Math.abs(actual-goalG) < 5e-7, id+" missed the load command");
+          assert(alpha > previous && alpha <= frame.flcs.alphaLimitRad + 5e-9);
+          assert(alpha >= -frame.flcs.alphaLimitRad * frame.flcs.negativeAlphaLimitFraction - 5e-9);
+          previous = alpha;
+        }
+      }
     }
   }
 });

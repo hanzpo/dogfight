@@ -229,8 +229,15 @@ through the same [actuator travel and rate limits](src/sim/flcs.ts).
 Only forces, moments and contact impulses move the aircraft.
 
 The load loop compares specific force along the lift axis with the commanded
-load. The pilot sees the component normal to the aircraft floor. These differ
-at high incidence, even in steady flight.
+load. To estimate the required incidence it solves for wing lift plus the
+normal component of actual thrust. Idle, spooling and full-power engines
+produce different commands at the same airspeed. The pilot sees the component
+normal to the aircraft floor, which differs at high incidence.
+
+Trim feedback converts a load error into an angle using the local dynamic
+pressure and thrust. During fast reversals the rate loop takes priority so
+the integrator does not store a large correction while the nose catches up.
+The gains and blending schedules are simulator estimates.
 
 The pitch controller estimates how quickly the relative airflow rotates
 from measured acceleration and body rates, following the

@@ -1,7 +1,7 @@
 import { GRAVITY_MPS2 } from "./atmosphere";
-import { alphaForLiftCoefficient, liftCoefficient as liftCoefficientAt } from "./aero";
+import { alphaForNormalForce, liftCoefficient } from "./aero";
 import { F16_FLIGHT, FLCS, type AxisControl, type FlcsSpec, type FlightSpec, type SurfaceSpec } from "./config";
-import { clamp, lerp, moveToward } from "../math";
+import { clamp, lerp, moveToward, radians } from "../math";
 
 export interface SurfaceCommands {
   pitch: number;
@@ -66,6 +66,8 @@ export interface FlcsInputs {
   /** Measured load normal to relative airflow, along the lift axis. */
   loadFactor: number;
   massKg: number;
+  /** Actual axial force after spool, fuel and installation effects. */
+  thrustN: number;
   incidenceHoldRateRadS: number;
   pitchCouplingNm: number;
 }
@@ -80,18 +82,26 @@ export function gainSchedule(dynamicPressurePa: number, flcs: FlcsSpec = FLCS): 
  * The rational response is monotone, bounded and exactly linear for k=1. */
 export function pitchDemand(
   stick: number, liftPerWeight: number, flight: FlightSpec, slowTrimAlphaRad = flight.flcs.slowTrimAlphaRad,
+  thrustPerWeight = 0,
 ) {
   const { aero, flcs } = flight;
   const aft = stick >= 0;
   const alphaStop = aft ? flcs.alphaLimitRad : -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
-  const clStop = liftCoefficientAt(alphaStop,aero);
-  const clTrim = liftCoefficientAt(slowTrimAlphaRad,aero);
-  const speedLimited = liftPerWeight*clTrim <= 1;
-  const level = speedLimited ? clTrim : 1/liftPerWeight;
+  // Normal load includes the component of thrust perpendicular to
+  // the relative airflow. Use the same force law to find the limit and
+  // to invert the demand. At rest with no thrust, use the limiting CL
+  // schedule for surface commands while the attainable load stays zero.
+  const unloaded = liftPerWeight === 0 && thrustPerWeight === 0;
+  const scale = unloaded ? 1 : liftPerWeight;
+  const normal = (alpha:number) => scale*liftCoefficient(alpha,aero) + thrustPerWeight*Math.sin(alpha);
+  const stop = normal(alphaStop);
+  const trim = normal(slowTrimAlphaRad);
+  const speedLimited = unloaded || trim <= 1;
+  const level = speedLimited ? trim : 1;
   const gLimit = aft ? flcs.maxLoadFactor : flcs.minLoadFactor;
-  const limit = Math.abs(liftPerWeight*clStop) < Math.abs(gLimit) ? clStop : gLimit/liftPerWeight;
-  const range = Math.abs(limit-level) * liftPerWeight;
-  const reserve = clamp((liftPerWeight*clTrim - .8)/.45,0,1);
+  const limit = unloaded || Math.abs(stop) < Math.abs(gLimit) ? stop : gLimit;
+  const range = Math.abs(limit-level);
+  const reserve = unloaded ? 0 : clamp((trim - .8)/.45,0,1);
   const gradient = clamp(Math.abs(gLimit-1) / Math.max(range,1e-6),1,6);
   const k = lerp(1,gradient,reserve*reserve*(3-2*reserve));
   // Preserve the small-signal g gradient into the flare. Above the knee,
@@ -100,12 +110,12 @@ export function pitchDemand(
   const x = k * Math.abs(stick);
   const tail = (k - 1) / ((1-knee)*(k-knee));
   const fraction = x <= knee ? x : knee + (x-knee) / (1+tail*(x-knee));
-  const cl = lerp(level,limit,fraction);
-  const loadReserve = Math.abs(liftPerWeight*clStop/gLimit) - 1;
+  const goal = lerp(level,limit,fraction);
+  const alpha = speedLimited && stick === 0 ? slowTrimAlphaRad
+    : alphaForNormalForce(goal,scale,thrustPerWeight,aero);
   return {
-    goalG:cl*liftPerWeight, speedLimited,
-    alpha: speedLimited && stick === 0 ? slowTrimAlphaRad : alphaForLiftCoefficient(cl,aero),
-    loadAuthority:clamp(loadReserve,0,1),
+    goalG:unloaded ? 0 : goal, speedLimited, alpha,
+    loadAuthority:unloaded ? 0 : clamp(Math.abs(stop/gLimit)-1,0,1),
   };
 }
 
@@ -120,9 +130,11 @@ function equilibriumPitch(alpha: number, qHat: number, { aero }: FlightSpec) {
 }
 
 /** Initialize the same zero-rate solution that the neutral control law sees. */
-export function trimFlcs(alpha: number, qbar: number, massKg: number, flight: FlightSpec, groundCm = 0) {
+export function trimFlcs(
+  alpha: number, qbar: number, massKg: number, flight: FlightSpec, thrustN: number, groundCm = 0,
+) {
   const liftPerWeight = qbar * flight.geometry.wingAreaM2 / (massKg * GRAVITY_MPS2);
-  const reference = pitchDemand(0,liftPerWeight,flight);
+  const reference = pitchDemand(0,liftPerWeight,flight,undefined,thrustN / (massKg*GRAVITY_MPS2));
   const state = createFlcsState();
   if (flight.aero.highLift) state.flapFraction = flight.aero.flapFraction ?? 0;
   if (groundCm) state.pitchBias = -groundCm / flight.aero.cmPitchCommand;
@@ -176,7 +188,8 @@ function longitudinal(
     return drive(0);
   }
   const liftPerWeight = input.dynamicPressurePa * geometry.wingAreaM2 / (input.massKg * GRAVITY_MPS2);
-  const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state.slowTrimAlphaRad);
+  const thrustPerWeight = input.thrustN / (input.massKg * GRAVITY_MPS2);
+  const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state.slowTrimAlphaRad,thrustPerWeight);
   const min = -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
   const max = flcs.alphaLimitRad;
   const raw = demand.alpha + state.alphaIntegralRad;
@@ -188,8 +201,10 @@ function longitudinal(
   // Measured load feedback supplements the incidence loop. Convert its
   // error into an equivalent change of incidence using the local pressure.
   const error = demand.goalG - input.loadFactor;
-  const liftSlope = liftPerWeight * flight.aero.clAlpha;
-  const tracking = 1 / (1 + (error / 1.5)**2);
+  const liftSlope = liftPerWeight * flight.aero.clAlpha + thrustPerWeight * Math.cos(input.alphaRad);
+  // Leave rapid tracking to the rate loop. Bias correction should
+  // not accumulate while the aircraft is still pitching to a new demand.
+  const tracking = 1 / (1 + (error / 1.5)**2 + ((target-input.alphaRad)/radians(1))**2);
   // With no lift in reserve, asking for more g as lift falls past
   // stall would introduce positive feedback. Incidence takes priority.
   const feedbackAngle = error / Math.max(8,liftSlope);
@@ -224,7 +239,9 @@ function longitudinal(
   if (input.weightOnWheels || state.departed || demand.speedLimited) {
     state.alphaIntegralRad *= Math.exp(-dt/.5);
   } else if (!stop) {
-    state.alphaIntegralRad = clamp(state.alphaIntegralRad + flcs.alphaIntegralGain*tracking*error*dt*.01,
+    // Integrate an incidence error. A fixed radians-per-g conversion
+    // makes trim recovery slow in a flare and too fast at high pressure.
+    state.alphaIntegralRad = clamp(state.alphaIntegralRad + flcs.alphaIntegralGain*tracking*feedbackAngle*dt,
       -flcs.alphaIntegralLimitRad,flcs.alphaIntegralLimitRad);
   }
   return actual;
