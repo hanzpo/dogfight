@@ -20,6 +20,7 @@ import { hudView } from "../cueLayout";
 import type { AircraftState, MatchState } from "../../sim/types";
 import type { DogfightViewer } from "../../viewer";
 import { clamp, radians } from "../../math";
+import { vehicleSpeed, VEHICLES, type GroundVehicle } from "../../sim/ground-vehicle";
 
 const FEET = 3.28084;
 const KNOTS = 1.94384;
@@ -85,7 +86,8 @@ export function FlightDisplay({
 
       const frameSpec = airframe(own.airframe);
       const style = applyHudStyle(svg, frameSpec.id);
-      const cockpit = hudView(viewer.viewMode);
+      const drive = state.sortie?.drive;
+      const cockpit = !drive && hudView(viewer.viewMode);
       const view = cockpit ? "cockpit" : "outside";
       if (svg.dataset.view !== view) svg.dataset.view = view;
       const box = layout(groups.current, width, height, details.current, style, cockpit);
@@ -197,7 +199,11 @@ export function FlightDisplay({
         groups.current["warning"]?.setAttribute("transform", `translate(${box.summary.x.toFixed(1)} ${(box.summary.y + rise).toFixed(1)})`);
       }
 
-      if (!cockpit) {
+      groups.current["warning"]?.setAttribute("display", drive ? "none" : "inline");
+      if (drive) {
+        for (const [key, value] of Object.entries(driveSummary(drive))) set(key, value);
+        text.current["sumConfig"]?.setAttribute("y", "30");
+      } else if (!cockpit) {
         set("sumSpeed", airspeed + " " + speedUnit);
         set("sumAlt", deck ? deck + " " + speedUnit : altitude + " " + altUnit);
         set("sumHeading", "HDG " + String(Math.round(heading) % 360).padStart(3, "0"));
@@ -211,6 +217,8 @@ export function FlightDisplay({
         set("sumWeapon", selection);
         set("sumConfig", (gearAndFlaps + " " + config.brake).trim());
         text.current["sumConfig"]?.setAttribute("y", selection ? "60" : "45");
+      }
+      if (!cockpit) {
         const plate = summaryPlate.current;
         const lines = groups.current["summaryLines"];
         if (plate && lines && (summaryChanged || !plate.getAttribute("width"))) {
@@ -435,6 +443,19 @@ export function FlightDisplay({
 }
 
 const UP = new Vector3(0, 1, 0);
+
+/** While driving the plate carries the vehicle, in km/h, and nothing of the jet. */
+export function driveSummary(drive: GroundVehicle) {
+  const speed = vehicleSpeed(drive);
+  const heading = ((180 - drive.heading * 180 / Math.PI) % 360 + 360) % 360;
+  return {
+    sumSpeed: Math.round(Math.abs(speed) * 3.6) + " KM/H",
+    sumAlt: VEHICLES[drive.kind].name.toUpperCase(),
+    sumHeading: "HDG " + String(Math.round(heading) % 360).padStart(3, "0"),
+    sumG: "", sumThrottle: "", sumFuel: "", sumWeapon: "",
+    sumConfig: drive.handbrake ? "HANDBRAKE" : speed < -.3 ? "REVERSE" : "",
+  };
+}
 
 const SEEKER_LABEL = { off: "", search: "", growl: "TONE", lock: "LOCK" } as const;
 const SUMMARY_COLUMN = 92;

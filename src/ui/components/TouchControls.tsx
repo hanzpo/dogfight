@@ -21,8 +21,10 @@ function Pad({label, className, move, release, children}: {
   return <button {...finger} type="button" className={className} aria-label={label}>{children}</button>;
 }
 
-export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, canJettison, gearDown, state }: {
+export function TouchControls({ input, extra, view, setView, viewer, sortie, selected, canCycle, canJettison, gearDown, state, drive }: {
   state?: MatchState;
+  /** Shown while the jet is stopped on the ground or a vehicle is in use; the vehicle's name while driving. */
+  drive?: { vehicle?: string };
   gearDown?: boolean;
   canJettison?: boolean;
   selected?: string;
@@ -95,6 +97,8 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
     input.touchThrottle = result.value;
     if (throttle.current) throttle.current.style.height = `${input.touchThrottle * 100}%`;
   };
+  const driving = !!drive?.vehicle;
+  const jet = sortie && !driving;
   const hold = (action: TouchAction, label: string, icon?: ReactNode) => (
     <Pad label={label} className={`touch-${action}`} move={() => input.setTouchAction(action, true)}
       release={() => input.setTouchAction(action, false)}>
@@ -110,15 +114,15 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
         onClick={event => { if (event.detail === 0) cycle(); }}>
         <Camera size={23} />
       </button>
-      {sortie && <TouchButton className="touch-gear" pressed={gearDown} action={() => input.queueGear()}>Gear</TouchButton>}
-      {sortie && state?.aircraft[0]?.airframe === "fa18c" &&
+      {jet && <TouchButton className="touch-gear" pressed={gearDown} action={() => input.queueGear()}>Gear</TouchButton>}
+      {jet && state?.aircraft[0]?.airframe === "fa18c" &&
         <TouchButton className="touch-flaps" label="Cycle flaps" action={() => input.cycleFlaps()}>Flaps</TouchButton>}
-      {sortie && state?.aircraft[0] && pitchTrim(state.aircraft[0].airframe,state.aircraft[0].flcs) && <div className="touch-trim">
+      {jet && state?.aircraft[0] && pitchTrim(state.aircraft[0].airframe,state.aircraft[0].flcs) && <div className="touch-trim">
         {hold("trimUp", "Trim nose up", <CaretUp size={19} />)}
         {hold("trimDown", "Trim nose down", <CaretDown size={19} />)}
       </div>}
-      {sortie && <CarrierControls state={state} input={input}/>}
-      {sortie && canJettison &&
+      {jet && <CarrierControls state={state} input={input}/>}
+      {jet && canJettison &&
         <TouchButton className="touch-jettison" action={() => input.queueJettison()}>Jettison</TouchButton>}
       <div className="touch-steering">
         <div className="touch-rudder">
@@ -131,21 +135,29 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
       </div>
       <div className="touch-actions">
         <div className="touch-buttons">
+          {drive && <TouchButton className="touch-drive" action={() => input.queueDrive()}>
+            {driving ? "Back to jet" : "Drive"}
+          </TouchButton>}
+          {driving ? <TouchButton className="touch-next" label={"Change vehicle, now " + drive.vehicle}
+            action={() => input.queueStore("next")}>
+            <ArrowsClockwise size={16} aria-hidden/>{drive.vehicle}
+          </TouchButton> : <>
           {extra && hold("flare", "Flares")}
           {extra && hold("chaff", "Chaff")}
           {extra && <TouchButton className="touch-radar" action={() => input.queueRadarMode()}>Radar</TouchButton>}
           {extra && hold("missile", "Missile")}
           {hold("fire", "Fire")}
-          {sortie && canCycle &&
+          </>}
+          {jet && canCycle &&
             <TouchButton className="touch-next" label={"Next weapon, selected " + (selected ?? "GUN")}
               action={() => input.queueStore("next")}>
               <ArrowsClockwise size={16} aria-hidden/>{selected ?? "GUN"}
             </TouchButton>}
           {hold("brake", "Brake")}
         </div>
-        <Pad label="Throttle" className="touch-power" move={power} release={() => {}}>
+        {!driving && <Pad label="Throttle" className="touch-power" move={power} release={() => {}}>
           <span><span ref={throttle} style={{ height: `${input.touchThrottle * 100}%` }} /></span>
-        </Pad>
+        </Pad>}
       </div>
     </div>
   );

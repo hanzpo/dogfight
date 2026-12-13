@@ -12,12 +12,14 @@ export interface Briefing {
   aircraft?: AirframeId;
   sortie?: boolean;
   freeFlight?: boolean;
+  /** Solo free flight, where the pilot can leave a stopped jet and drive. */
+  drive?: boolean;
   scheme: ControlScheme;
   weapons: Loadout;
   settings: PilotInputSettings;
 }
 
-export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, settings }: Briefing) {
+export function flightBindings({ aircraft, sortie, freeFlight, drive, scheme, weapons, settings }: Briefing) {
   const touch = scheme === "touch";
   const flaps = aircraft === "fa18c" ? "Flaps · AUTO / HALF / FULL"
     : aircraft === "f16c" ? "ALT FLAPS · extend / normal"
@@ -86,6 +88,11 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     }
   }
   essential(touch && !sortie ? "Gun" : "Fire selected weapon", ...(touch ? ["Fire"] : pad ? ["RB"] : ["LMB", key("primary")]));
+  if (drive) {
+    add("Drive from a stopped jet, or back to it", touch ? "Drive" : pad ? "LB + D-pad →" : key("drive"));
+    if (!touch) add("Driving: gas / brake, steer", ...pad ? ["RT / LT", "Right stick"]
+      : [key("powerUp"), key("powerDown"), key("yawLeft"), key("yawRight")]);
+  }
   add("Change camera", touch ? "Camera" : pad ? "D-pad ↑" : "V");
   if (touch) {
     add("Look around", "Drag sky");

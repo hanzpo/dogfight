@@ -7,6 +7,7 @@ import { rwrContacts } from "../../sim/rwr";
 import { airframe } from "../../sim/airframes";
 import type { AircraftState, MatchState } from "../../sim/types";
 import type { Sortie } from "../../sim/sortie";
+import { vehicleSpeed, VEHICLES } from "../../sim/ground-vehicle";
 
 const STORAGE = "dogfight.volume";
 function savedLevel() {
@@ -159,6 +160,13 @@ export function useCockpitAudio(
         if (sample.passed === "Ring") mix.passThrough(now);
         else if (sample.passed) mix.impact(now, .32);
         lastField = sample;
+      }
+      const drive = sortie?.drive;
+      if (drive) {
+        const speed = Math.abs(vehicleSpeed(drive));
+        mix.drive(now, level.current, speed / VEHICLES[drive.kind].topSpeedMps, Math.abs(drive.pedal), speed);
+        hits = own.damage.hitsTaken;
+        return;
       }
       if (own.damage.hitsTaken > hits) mix.impact(now, .26);
       hits = own.damage.hitsTaken;
@@ -338,6 +346,19 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
       const air = Math.min(1, Math.round(speed/4)/65);
       fade(filter.frequency, 210 + 640*air, now);
       fade(wind.gain, .22*air, now, .09);
+    },
+    /** A vehicle engine in place of the jet: pitch follows road speed, level follows the pedal. */
+    drive(now: number, volume: number, pace: number, load: number, speed: number) {
+      cue(false, now);
+      fade(master.gain, volume, now);
+      for (const voice of [growl, warning]) fade(voice.gain, 0, now, .024);
+      const rev = Math.round(Math.min(1, pace) * 100) / 100;
+      fade(engine.gain, .012 + .014 * load, now, .15);
+      fade(spool.frequency, 34 + rev * 70, now, .2);
+      fade(whistle.frequency, 68 + rev * 140, now, .2);
+      const air = Math.min(1, Math.round(speed) / 50);
+      fade(filter.frequency, 200 + air * 500, now, .24);
+      fade(wind.gain, .05 * air, now, .18);
     },
     silence(now: number) {
       deck(now);

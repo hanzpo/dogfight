@@ -160,7 +160,7 @@ function wakeModel() {
   return geometry;
 }
 
-function carModel(kind: CarKind) {
+export function carModel(kind: CarKind) {
   const kit = new Kit();
   const { length: l, width: w, height: h } = CAR_SIZE[kind];
   const glass = 0x30363b, tyre = 0x1c1d1f;
@@ -271,7 +271,7 @@ function rotorModel() {
   return kit.finish();
 }
 
-function serviceModel(kind: ServiceKind) {
+export function serviceModel(kind: ServiceKind) {
   const kit = new Kit();
   for (const x of [-1, 1]) for (const z of [-1.6, 1.6]) kit.box(x, .4, z, .3, .8, .8, 0x1c1d1f);
   if (kind === "fuel") {

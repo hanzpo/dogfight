@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_SETTINGS, PilotInput } from "../src/ui/input/pilot-input";
 import { Vector3 } from "three";
 import { BASE, groundAt } from "../src/sim/airfield";
 import { CARRIER_ID } from "../src/sim/carrier-layout";
@@ -229,7 +230,7 @@ describe("getting in and out", () => {
     expect(state.sortie.drive).toBeUndefined();
   });
 
-  it("refuses on the carrier and in online flight's absence of the switch", () => {
+  it("refuses on the carrier", () => {
     const state = createFreeFlight("fa18c", [], undefined, "runway", CARRIER_ID);
     for (let i = 0; i < 3 * SORTIE_HZ; i++) stepSortie(state, idle, hold);
     expect(canDrive(state)).toBe(false);
@@ -282,5 +283,48 @@ describe("getting in and out", () => {
     const snapshot = snapshotFromMatch(state);
     expect(snapshot.sortie!.drive).toEqual(state.sortie.drive);
     expect(snapshot.sortie!.drive).not.toBe(state.sortie.drive);
+  });
+});
+
+describe("drive controls", () => {
+  it("gets in on the drive key and turns the throttle keys into pedals", () => {
+    const input = new PilotInput(DEFAULT_SETTINGS);
+    input.reset(.3);
+    input.setKey(DEFAULT_SETTINGS.bindings.drive, true);
+    input.sample(DT);
+    expect(input.groundControls().drive).toBe(true);
+    expect(input.groundControls().drive).toBeUndefined();
+    input.driving = true;
+    input.setKey(DEFAULT_SETTINGS.bindings.powerUp, true);
+    const controls = input.sample(DT);
+    expect(controls.throttle).toBe(.3);
+    expect(input.groundControls().pedal).toBe(1);
+  });
+
+  it("uses LB and D-pad right on a gamepad, without cycling or dropping chaff", () => {
+    const buttons = Array.from({ length: 16 }, () => ({ pressed: false, value: 0 }));
+    vi.stubGlobal("navigator", { getGamepads: () => [{ connected: true, index: 0, id: "pad", axes: [0, 0, 0, 0], buttons }] });
+    try {
+      const input = new PilotInput(DEFAULT_SETTINGS);
+      input.scheme = "gamepad";
+      buttons[4] = { pressed: true, value: 1 };
+      input.sample(DT);
+      buttons[15] = { pressed: true, value: 1 };
+      input.sample(DT);
+      const ground = input.groundControls();
+      expect(ground.drive).toBe(true);
+      expect(ground.selection).toBeUndefined();
+      buttons[4] = { pressed: false, value: 0 };
+      expect(input.sample(DT).chaff).toBe(false);
+      expect(input.groundControls()).not.toHaveProperty("selection");
+      buttons[15] = { pressed: false, value: 0 };
+      input.sample(DT);
+      input.groundControls();
+      buttons[15] = { pressed: true, value: 1 };
+      input.sample(DT);
+      expect(input.groundControls().selection).toBe("next");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

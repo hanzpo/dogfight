@@ -5,6 +5,7 @@ import { terrainHeight } from "../sim/terrain";
 import type { ViewerAircraft } from "./types";
 import { airframe, fromModel } from "../sim/airframes";
 import { GEAR_LAYOUT } from "../sim/gear-geometry";
+import { vehicleCentre, vehicleOrientation, VEHICLES, type GroundVehicle } from "../sim/ground-vehicle";
 
 export type ViewMode = "free" | "chase" | "track" | "arena" | "cockpit";
 
@@ -268,6 +269,37 @@ export class CameraDirector {
         this.controls.update();
         return false;
     }
+    this.lookAround(centre);
+    return false;
+  }
+
+  /** Follows a driven vehicle: behind it in every placed view, from the driver's seat in the cockpit. */
+  drive(vehicle: GroundVehicle): boolean {
+    const spec = VEHICLES[vehicle.kind];
+    const ground = vehicleCentre(vehicle);
+    const orientation = vehicleOrientation(vehicle);
+    if (this.view === "cockpit") {
+      const [left, up, ahead] = spec.eyeM;
+      this.camera.position.set(left, up, ahead).applyQuaternion(orientation).add(ground);
+      this.camera.quaternion.copy(orientation).multiply(NOSE_FORWARD);
+      this.placed = false;
+      this.lookAround(this.camera.position);
+      return true;
+    }
+    const centre = new THREE.Vector3(ground.x, ground.y + spec.heightM * .5, ground.z);
+    if (this.view === "free") {
+      this.placeFree({ id: "drive", team: "blue", position: centre.toArray(), orientation: orientation.toArray() as [number, number, number, number], alive: true }, centre);
+      this.controls.update();
+      return false;
+    }
+    const distance = (spec.lengthM * 1.15 + 6) * this.framing;
+    const behind = new THREE.Vector3(-Math.sin(vehicle.heading), 0, -Math.cos(vehicle.heading));
+    this.place(
+      centre,
+      behind.multiplyScalar(distance).addScaledVector(WORLD_UP, distance * .3 + spec.heightM * .4),
+      centre.clone().addScaledVector(WORLD_UP, spec.heightM * .3),
+      CHASE_EASE,
+    );
     this.lookAround(centre);
     return false;
   }

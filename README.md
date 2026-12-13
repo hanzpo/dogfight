@@ -763,6 +763,7 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Lower or raise the Hornet’s tailhook, release a stopped wire | K |
 | Primary action | Left click or Space |
 | Cycle / select directly | T / 1, 2, 3 |
+| Drive from a stopped jet in free flight, or back to it | O |
 | Flares | C |
 | Menu / mute | Esc or P / M |
 
@@ -820,6 +821,19 @@ with fresh targets.
 On a gamepad, D-pad left opens the in-flight map. Pan with the left stick,
 zoom with the triggers, cycle marker types with Y, place with A and undo
 with X. Press Start to apply or B to cancel.
+
+### Driving
+
+Stop the jet on its wheels at a land base and press **O** to get out and drive
+a car parked beside it. The jet stays where it is, on its brakes at idle. W / S
+or the up / down arrows are gas and brake, then reverse; A / D or the left /
+right arrows steer; B is the handbrake. When stopped, **T** changes the
+vehicle: car, van, truck, fuel truck or tug, each with its own speed, braking
+and turning circle. Stop within 20 m of the jet and press **O** again to fly.
+On a gamepad, hold LB and press D-pad right; on touch, tap **Drive**. Grass is
+slower and less grippy than pavement, a fast corner slides wide, and water
+stops you at the shore. Driving is solo only: not on the carrier, in shared
+flights or in replays.
 
 ### Kestrel
 

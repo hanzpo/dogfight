@@ -49,6 +49,7 @@ import { skyMaterial } from "./sky";
 import { TRACER_TRAIL_SECONDS } from "../sim/tracer";
 import { CameraDirector, mountCameraTarget } from "./cameras";
 import type { ViewMode } from "./cameras";
+import { DrivenVehicle } from "./drive";
 import type { ViewerAircraft, ViewerBurst, ViewerSnapshot } from "./types";
 import type { MatchState, SimEvent } from "../sim/types";
 
@@ -465,6 +466,7 @@ export class DogfightViewer {
   private pixelRatioQuery?: MediaQueryList;
 
   private field?: Airfield;
+  private driven?: DrivenVehicle;
   private ship?: Carrier;
   private readonly navalGear = new WeakMap<THREE.Object3D,CarrierGearPose>();
   private readonly floor = (x:number,z:number) =>
@@ -485,6 +487,7 @@ export class DogfightViewer {
     this.ground = landscape(this.clouds.weather, paint);
     if (sortie) {
       this.field = new Airfield();
+      this.field.add(this.driven = new DrivenVehicle());
       this.ship = new Carrier(this.ground.terrain, () => { this.lastStill = undefined; }, this.dragEvents.signal);
       this.field.add(this.ship);
       this.ground.structures.value = apronShadow(this.field.structures.geometry);
@@ -898,6 +901,7 @@ export class DogfightViewer {
       this.ground.wake?.update(this.ship?.visible ? snapshot.time : undefined);
       if (jet) this.navalGear.get(jet)?.(ops?.hookAngle ?? HOOK.up,damage?.separated.has("aft"));
       this.field.update(snapshot.sortie, jet, snapshot.time, damage?.impactTime !== undefined, damage?.separated.has("nose"));
+      this.driven?.update(snapshot.sortie.drive);
       for (const unit of snapshot.sortie.vehicles) {
         if (unit.kind === "Ring" || unit.cleared === undefined || unit.cleared <= this.lastSortieTime || unit.cleared > snapshot.time) continue;
         const point = new THREE.Vector3(unit.x,unit.y+4,unit.z);
@@ -975,7 +979,9 @@ export class DogfightViewer {
     const bandit = other ? new THREE.Vector3().fromArray(other.position)
       : snapshot.sortie ? new THREE.Vector3().copy(destination(snapshot.sortie, {x:follow.position[0], z:follow.position[2]})) : undefined;
 
-    if (this.director.update(follow, centre, bandit) && mesh) mesh.visible = false;
+    const drive = snapshot.sortie?.drive;
+    if (drive && follow.id === "blue-1") this.driven?.update(drive, this.director.drive(drive));
+    else if (this.director.update(follow, centre, bandit) && mesh) mesh.visible = false;
     if (this.field) {
       const eye = this.camera.position;
       eye.y = Math.max(eye.y, this.floor(eye.x,eye.z) + 1);

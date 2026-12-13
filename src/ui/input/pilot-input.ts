@@ -144,6 +144,11 @@ export class PilotInput {
   private offerPressed = false;
   private backHeld = false;
   private brakeHeld = false;
+  private driveQueued = false;
+  private drivePadHeld = false;
+  private pedal = 0;
+  /** While driving, the throttle keys and triggers work the pedals and leave the jet's throttle alone. */
+  driving = false;
   airPrimary: "gun" | "missile" | "safe" = "gun";
 
   constructor(settings: PilotInputSettings = loadSettings()) {
@@ -184,6 +189,7 @@ export class PilotInput {
       this.chaffPadHeld = !!buttons?.[4]?.pressed;
       this.chaffArmed = false;
       this.radarPadHeld = !!buttons?.[11]?.pressed;
+      this.drivePadHeld = !!buttons?.[4]?.pressed && !!buttons?.[15]?.pressed;
     }
   }
 
@@ -260,6 +266,7 @@ export class PilotInput {
     if (code === key.flare) this.pendingFlare = true;
     if (code === key.chaff) this.pendingChaff = true;
     if (code === key.jettison) this.pendingJettison = true;
+    if (code === key.drive) this.driveQueued = true;
     if (code === key.cycle) this.queueStore("next");
     if (code === key.safe) this.queueStore("safe");
     if (code === key.gun) this.queueStore(0);
@@ -418,6 +425,8 @@ export class PilotInput {
 
   queueJettison() { this.pendingJettison = true; }
 
+  queueDrive() { this.driveQueued = true; }
+
   queueRadarMode() { this.radarModeQueued = true; }
 
   /** While a scenario is on offer, A starts it instead of firing. True once per press. */
@@ -473,9 +482,10 @@ export class PilotInput {
   }
 
   private takeSelection(pad: Gamepad | undefined) {
-    const next = !!pad?.buttons[15]?.pressed;
+    const right = !!pad?.buttons[15]?.pressed;
+    const next = right && !pad?.buttons[4]?.pressed;
     const choice = this.selection ?? (next && !this.cyclePressed ? "next" : undefined);
-    this.cyclePressed = next;
+    this.cyclePressed = right;
     this.selection = undefined;
     return choice;
   }
@@ -511,7 +521,10 @@ export class PilotInput {
     const aimMode = this.aimQueued;
     this.aimQueued = false;
     const radarMode = this.takeRadarMode(pad);
-    return { gear, brake, ...(hook ? {hook} : {}), ...(catapult ? {catapult} : {}),
+    const drive = this.driveQueued;
+    this.driveQueued = false;
+    const pedal = this.driving ? this.pedal : 0;
+    return { gear, brake, ...(drive ? {drive} : {}), ...(pedal ? {pedal} : {}), ...(hook ? {hook} : {}), ...(catapult ? {catapult} : {}),
       ...(selection === undefined ? {} : { selection }), ...(aimMode ? { aimMode } : {}), ...(radarMode ? { radarMode } : {}) };
   }
 
@@ -545,6 +558,8 @@ export class PilotInput {
     this.primaryHeld = this.waitForRelease = this.chaffArmed = false;
     this.selection = undefined;
     this.radarModeQueued = false;
+    this.driveQueued = false;
+    this.pedal = 0;
     this.command.x = this.command.y = this.command.rudder = 0;
     this.releaseTouch();
     this.stopMouse();
@@ -659,6 +674,12 @@ export class PilotInput {
         padTrim = Number(hatDown) - Number(hatUp);
         this.chaffArmed = false;
       }
+      const drive = shift && !!pad.buttons[15]?.pressed;
+      if (drive) {
+        if (!this.drivePadHeld) this.driveQueued = true;
+        this.chaffArmed = false;
+      }
+      this.drivePadHeld = drive;
       chaff ||= !shift && this.chaffArmed;
       if (!shift) this.chaffArmed = false;
       this.chaffPadHeld = shift;
@@ -704,7 +725,8 @@ export class PilotInput {
         fire = missile = false;
       }
     }
-    this.throttle = clamp(this.throttle + throttleRate * dt * 0.4, 0, 1);
+    this.pedal = clamp(throttleRate, -1, 1);
+    if (!this.driving) this.throttle = clamp(this.throttle + throttleRate * dt * 0.4, 0, 1);
 
     const radarMode = missiles !== undefined ? this.takeRadarMode(pad) : false;
     const trim = this.keyAxis([key.trimUp, key.trimDown])

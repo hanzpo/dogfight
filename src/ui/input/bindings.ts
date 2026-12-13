@@ -7,7 +7,7 @@ export const DEFAULT_KEYS = {
   centre: "KeyZ", look: "KeyL", gear: "KeyG", brake: "KeyB",
   primary: "Space", flare: "KeyC", chaff: "KeyX", cycle: "KeyT",
   safe: "Digit0", gun: "Digit1", first: "Digit2", second: "Digit3", map: "KeyN", hud: "KeyH",
-  aim: "KeyY", radar: "KeyU", jettison: "KeyJ",
+  aim: "KeyY", radar: "KeyU", jettison: "KeyJ", drive: "KeyO",
 };
 
 export type FlightAction = keyof typeof DEFAULT_KEYS;
@@ -22,7 +22,7 @@ export const ACTION_LABEL: Record<FlightAction, string> = {
   centre: "Centre stick", look: "Hold to look", gear: "Landing gear", brake: "Wheel / air brake",
   primary: "Fire selected weapon", flare: "Flares", chaff: "Chaff", cycle: "Next weapon",
   safe: "Weapons safe", gun: "Gun", first: "Store 1", second: "Store 2", map: "Flight map", hud: "Show / hide HUD",
-  aim: "Bombing mode", radar: "Radar mode", jettison: "Jettison stores",
+  aim: "Bombing mode", radar: "Radar mode", jettison: "Jettison stores", drive: "Drive / back to jet",
 };
 
 export function keyLabel(code: string) {

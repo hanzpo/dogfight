@@ -27,7 +27,9 @@ import { RESPAWN_MS, type SharedFlight } from "../../net/shared/session";
 import { Respawning, SharedOverlay } from "../components/shared/SharedOverlay";
 import type { StartPosition } from "../../sim/flight-start";
 import { trackPoints } from "../../sim/flight-track";
-import { placedMarkers, type SortieState } from "../../sim/sortie";
+import { canDrive, placedMarkers, type SortieState } from "../../sim/sortie";
+import { VEHICLES } from "../../sim/ground-vehicle";
+import { DriveControls } from "../components/DriveControls";
 import type { DogfightViewer } from "../../viewer";
 import type { ReplayFile } from "../../sim/replay";
 import { airframe } from "../../sim/airframes";
@@ -231,9 +233,13 @@ export function FlightSession({ search, shared }: {search: string; shared?: Shar
       onExit={()=>setWatching(undefined)} exitLabel={finished ? "Back to debrief" : "Back to menu"}/>
   </div>;
 
-  const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
+  const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,drive:solo && !shared,scheme,settings:match.inputSettings,weapons:setup.weapons};
   const mission = state?.sortie;
   const opponents = !!mission && (mission.opponents.length > 0 || mission.stores.air.length > 0);
+  const drives = solo && !shared && !!state && !!mission;
+  const driving = drives && !!mission.drive;
+  const drive = drives && (driving || canDrive(state as SortieState))
+    ? { vehicle: mission.drive && VEHICLES[mission.drive.kind].name } : undefined;
   return <div className="game">
     <ViewerCanvas sortie={sortie} paused={!!dialog} aftermath={end.inspection} snapshotRef={match.snapshotRef} followId={PLAYER}
       onReady={instance => {
@@ -249,18 +255,19 @@ export function FlightSession({ search, shared }: {search: string; shared?: Shar
         <AirframeStatus jet={state?.aircraft[0]}/>
         <FlightDisplay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER} detailsOpen={false} />
         <PilotVision pilot={input} stateRef={match.liveStateRef} followId={PLAYER} />
-        {scheme !== "touch" && sortie && <CarrierControls state={state} input={input}/>}
+        {scheme !== "touch" && sortie && !driving && <CarrierControls state={state} input={input}/>}
+        {drives && <DriveControls state={state as SortieState} input={input}/>}
         {sortie && state && mission && <SortiePanel state={state} viewer={viewer}/>}
         {solo && state && mission && <ScenarioPanel state={state as SortieState}/>}
-        {(!sortie || opponents || shared?.flight.combat) &&
+        {(!sortie || opponents || shared?.flight.combat) && !driving &&
           <TacticalOverlay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER}/>}
-        {pointerFlying && <StickIndicator input={input}/>}
+        {pointerFlying && !driving && <StickIndicator input={input}/>}
       </>}
       {scheme === "touch" && <TouchControls state={state} viewer={viewer} sortie={sortie}
         selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
         canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} canJettison={!!mission && jettisonable(mission.stores)}
         input={input} extra={sortie ? opponents : carriesMissiles(match.weapons)}
-        view={view} setView={setView} />}
+        view={view} setView={setView} drive={drive} />}
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
         empty={emptyPractice(mission) && !mission?.scenario}/>
       {solo && mission && state && <>

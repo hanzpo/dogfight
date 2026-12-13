@@ -214,6 +214,7 @@ export function useLiveMatch(setup: MatchSetup = {}, shared?: SharedFlight): Liv
     track.current = structuredClone(checkpoint.current.track);
     solo.current = restored;
     input.current.reset(restored.aircraft[0]!.commandedControls.throttle);
+    input.current.driving = !!restored.sortie.drive;
     publishStart(restored);
   }, [input, publishStart]);
 
@@ -243,6 +244,7 @@ export function useLiveMatch(setup: MatchSetup = {}, shared?: SharedFlight): Liv
       if (livery) solo.current.aircraft[0]!.livery = livery;
       sharedRef.current?.spawn(solo.current, performance.now());
       input.current.reset(solo.current.aircraft[0]!.controls.throttle);
+      input.current.driving = false;
       track.current = startTrack(solo.current);
       publishStart(solo.current);
       return;
@@ -339,7 +341,15 @@ export function useLiveMatch(setup: MatchSetup = {}, shared?: SharedFlight): Liv
         const dt = 1 / SORTIE_HZ;
         while (accumulator.current + 1e-12 >= dt && !mission.finished) {
           sharedRef.current?.beforeTick(mission);
-          stepSortie(mission, input.current.sample(dt), input.current.groundControls());
+          const pilot = input.current;
+          const controls = pilot.sample(dt);
+          const ground = pilot.groundControls();
+          stepSortie(mission, controls, sharedRef.current ? { ...ground, drive: false } : ground);
+          if (pilot.driving !== !!mission.sortie.drive) {
+            pilot.driving = !!mission.sortie.drive;
+            pilot.centreStick();
+            if (pilot.driving) pilot.touchThrottle = 0;
+          }
           sharedRef.current?.afterTick(mission);
           if (track.current) recordStep(track.current,mission);
           accumulator.current -= dt;
