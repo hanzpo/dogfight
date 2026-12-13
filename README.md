@@ -444,6 +444,8 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Free flight map or mission chart | N |
 | Hold airbrake | B |
 | Landing gear in free flight and missions | G |
+| Connect, launch or disconnect on Kestrel | I |
+| Lower or raise the Hornet’s tailhook, release a stopped wire | K |
 | Primary action | Left click or Space |
 | Cycle / select directly | T / 1, 2, 3 |
 | Flares | C |
@@ -503,6 +505,38 @@ with fresh targets.
 On a gamepad, D-pad left opens the in-flight map. Pan with the left stick,
 zoom with the triggers, cycle marker types with Y, place with A and undo
 with X. Press Start to apply or B to cancel.
+
+### Kestrel
+
+In **Free flight** or **Coastal run**, choose **Kestrel · Carrier** as
+the home base. This selects the F/A-18C. You can also fly out from shore
+and select the moving ship on the chart.
+
+- [**Catapult**](https://dogfight.hanzpo.com/fly?mode=free&base=kestrel&jet=fa18c)
+  starts connected. Hold **W** for power. Press **I** when **READY**
+  appears and use the stick to fly off the bow. At idle, **I** disconnects.
+- **Deck** starts parked. With the hook up, taxi slowly along either
+  launch track. Press **I** when **Connect** appears.
+- **Downwind** starts alongside the ship with the gear up. Use **G**
+  for the gear and **K** for the hook.
+- [**On final**](https://dogfight.hanzpo.com/fly?mode=free&base=kestrel&jet=fa18c&start=final)
+  starts lined up with the angled landing area, flaps, gear and hook down.
+  A catch pulls the wire out behind you. Once stopped, hold **S** for
+  idle and press **K** to release. A miss leaves you free to fly around.
+
+On a gamepad use **View / Select** for the catapult and **L3** for the
+hook. On touch, a single button changes with the available action.
+
+Each wheel sees the moving, tilting surface at its own contact point.
+The catapult pulls through the nose gear over a finite stroke. A wire
+catches only when the hook crosses its span low enough. Tension in the
+two sides acts through the hook mounting as the cable pays out. The
+flight log measures touchdown relative to the ship and records the wire.
+
+Kestrel is fictional. Motion and force curves are game estimates. The
+[JSBSim ground interface](https://jsbsim-team.github.io/jsbsim/classJSBSim_1_1FGGroundCallback.html)
+informed the moving contacts. See the [Blender source](tools/models/kestrel/)
+and [deck artwork](tools/models/kestrel-deck/) for visual references.
 
 ### Checkpoints and flight log
 

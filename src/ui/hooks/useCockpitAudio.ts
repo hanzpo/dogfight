@@ -24,11 +24,18 @@ export function audiblePower(jet: Pick<AircraftState,"engine" | "damage">) {
   return Math.min(1,jet.engine.power) * health;
 }
 
+interface DeckSound {
+  part: "rail" | "wire";
+  travel: number;
+  speed: number;
+}
+
 interface AirfieldSample {
   source: Sortie;
   time: number;
   onGround: boolean;
   gear: number;
+  deck?: DeckSound;
 }
 
 // A new air start and a restored checkpoint are already in progress. Only
@@ -37,8 +44,19 @@ export function airfieldAudio(source: Sortie, time: number, last?: AirfieldSampl
   const onGround = source.phase !== "flight";
   const gear = gearExtension(source);
   const previous = last?.source === source && last.time <= time ? last : undefined;
+  // Copy travelled distance by value. The flight mutates hardware in
+  // place and an audio tick need not coincide with a simulation tick.
+  const {cable,shuttle} = source.carrier ?? {};
+  let deck: DeckSound | undefined;
+  if (cable) deck = {part:"wire",travel:cable.payout/2,speed:0};
+  else if (shuttle?.release !== undefined) deck = {part:"rail",travel:shuttle.travel,speed:0};
+  if (deck && previous?.deck?.part === deck.part) {
+    const dt = time-previous.time;
+    deck.speed = dt > 0 ? Math.max(0,(deck.travel-previous.deck.travel)/dt) : previous.deck.speed;
+  }
   return {
-    source, time, onGround, gear,
+    source, time, onGround, gear, deck,
+    hardware: previous && previous.deck?.part !== deck?.part ? deck?.part ?? "release" : undefined,
     touchdown: previous?.onGround === false && onGround,
     gearStopped: !!previous && previous.gear !== gear && (gear === 0 || gear === 1),
     passed: previous && source.vehicles.find(v => v.cleared !== undefined && v.cleared > previous.time)?.kind,
@@ -133,7 +151,9 @@ export function useCockpitAudio(
       if (sortie) {
         const sample = airfieldAudio(sortie,state.time,lastField);
         if (sample.fresh) hits = own.damage.hitsTaken;
-        if (sample.touchdown) mix.impact(now, .24);
+        mix.deck(now,sample.deck);
+        if (sample.hardware) mix.impact(now,sample.hardware === "release" ? .13 : .33);
+        else if (sample.touchdown) mix.impact(now, .24);
         if (sample.gearStopped) mix.impact(now, .10);
         if (sample.passed === "Ring") mix.passThrough(now);
         else if (sample.passed) mix.impact(now, .32);
@@ -238,6 +258,7 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
   noise.connect(body).connect(bump).connect(master);
   osc(68).connect(gain(.28)).connect(bump);
   let rush: { filter:BiquadFilterNode; level:GainNode } | undefined;
+  let slide: {filter:BiquadFilterNode; level:GainNode; resonance:OscillatorNode} | undefined;
   const last = new Map<AudioParam, number>();
   function fade(param: AudioParam, value: number, now: number, tau = .04) {
     if (last.get(param) === value) return;
@@ -252,7 +273,29 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
     lock.gain.setTargetAtTime(on ? .078 : 0, now, .014);
     if (on) lock.gain.setTargetAtTime(.035, now + .085, .095);
   }
+  // The rail winds up while the wire winds down. Drive both from actual
+  // travel so an idle hold, a miss or a stopped jet falls silent.
+  function deck(now:number, motion?:DeckSound) {
+    const speed = Math.min(95,Math.round(motion?.speed ?? 0));
+    if (!motion || !speed) {
+      if (slide) fade(slide.level.gain,0,now,.06);
+      return;
+    }
+    if (!slide) {
+      const filter = ctx.createBiquadFilter(), level = gain(), resonance = osc(80,"triangle");
+      filter.type = "bandpass";
+      filter.Q.value = 1.3;
+      noise.connect(filter).connect(level).connect(master);
+      resonance.connect(gain(.085)).connect(level);
+      slide = {filter,level,resonance};
+    }
+    const wire = motion.part === "wire";
+    fade(slide.filter.frequency,(wire ? 470 : 155) + speed*(wire ? 20 : 11),now);
+    fade(slide.resonance.frequency,(wire ? 136 : 46) + speed*(wire ? 4.4 : 1.8),now);
+    fade(slide.level.gain,Math.min(.235,Math.sqrt(speed)*.031),now,.024);
+  }
   return {
+    deck,
     gun(now: number, roundsPerSecond: number, calibreM: number) {
       const heavy = calibreM > .025;
       fade(cadence.frequency, Math.round(roundsPerSecond), now, .03);
@@ -284,6 +327,7 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
       bump.gain.setTargetAtTime(0, now + .025, amplitude * .45);
     },
     aftermath(now: number, volume: number, speed: number, power: number) {
+      deck(now);
       cue(false, now);
       fade(master.gain, volume, now);
       for (const voice of [growl, warning]) fade(voice.gain, 0, now, .024);
@@ -294,6 +338,7 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
       fade(wind.gain, .22*air, now, .09);
     },
     silence(now: number) {
+      deck(now);
       fade(master.gain, 0, now, .012);
       cue(false, now);
     },
