@@ -169,7 +169,6 @@ export function useCockpitAudio(
       const muffled = level.current * (1 - .75 * Math.max(0, (pilotStrain.grey - .5) / .5));
       mix.play(now, muffled, power, own.velocity.length(), own.engine.afterburner && (power ?? 0) > .25,
         seeking ? own.seeker.tone : "off", own.seeker.signal, warning);
-      mix.strain(now, pilotStrain.effort, pilotStrain.out ? 0 : pilotStrain.grey);
     };
     if (navigator.userActivation?.hasBeenActive) start();
     window.addEventListener("pointerdown", start);
@@ -260,14 +259,6 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
   body.frequency.value = 310;
   noise.connect(body).connect(bump).connect(master);
   osc(68).connect(gain(.28)).connect(bump);
-  const breath = gain();
-  const mouth = ctx.createBiquadFilter();
-  mouth.type = "bandpass";
-  mouth.frequency.value = 1150;
-  mouth.Q.value = .9;
-  noise.connect(mouth).connect(breath).connect(master);
-  let breathPhase = 0;
-  let breathTime: number | undefined;
   let rush: { filter:BiquadFilterNode; level:GainNode } | undefined;
   let slide: {filter:BiquadFilterNode; level:GainNode; resonance:OscillatorNode} | undefined;
   const last = new Map<AudioParam, number>();
@@ -348,19 +339,7 @@ export function createMix(ctx: BaseAudioContext, random = Math.random) {
       fade(filter.frequency, 210 + 640*air, now);
       fade(wind.gain, .22*air, now, .09);
     },
-    strain(now: number, effort: number, grey: number) {
-      const dt = breathTime === undefined ? 0 : Math.min(.2, Math.max(0, now - breathTime));
-      breathTime = now;
-      const labour = Math.max(effort, grey);
-      breathPhase = (breathPhase + dt * (.3 + .75 * labour)) % 1;
-      const inhale = breathPhase < .38;
-      const stroke = Math.sin(Math.PI * (inhale ? breathPhase / .38 : (breathPhase - .38) / .62));
-      const level = labour < .04 ? 0 : (.012 + .075 * labour) * Math.max(0, stroke) ** (inhale ? 1 : 2.2);
-      breath.gain.setTargetAtTime(level, now, .04);
-      mouth.frequency.setTargetAtTime(inhale ? 1500 : 950, now, .08);
-    },
     silence(now: number) {
-      breath.gain.setTargetAtTime(0, now, .03);
       deck(now);
       fade(master.gain, 0, now, .012);
       cue(false, now);
