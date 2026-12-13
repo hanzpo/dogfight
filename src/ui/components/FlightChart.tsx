@@ -8,7 +8,8 @@ import {
   type ChartView, type MapSize, type Pixel,
 } from "../flightChart";
 
-import { AirportDiagram } from "./AirportDiagram";
+import { WORLD, type BaseSides } from "../../sim/world";
+import { AirportDiagram, BaseMarks } from "./AirportDiagram";
 
 export type PlaneMark = MapPoint & { heading:number; onGround?:boolean };
 
@@ -27,6 +28,7 @@ interface Props {
   move?: (id:number,point:MapPoint) => void;
   select?: (id:number) => void;
   remove?: () => void;
+  sides?: BaseSides;
 }
 
 function Relief({size,view}: {size:MapSize; view:ChartView}) {
@@ -46,12 +48,13 @@ function grid(start:number, end:number, interval:number) {
   return Array.from({length:Math.max(0,Math.floor((end-first)/interval)+1)},(_,i)=>first+i*interval);
 }
 
-export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle}:
-  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"> & {size:MapSize; reticle?:boolean}) {
+export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle,sides}:
+  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"|"sides"> & {size:MapSize; reticle?:boolean}) {
   const {width:w,height:h} = size;
   const k = scale(view,size);
   const origin = onChart(view,size,{x:0,z:0});
   const base = onChart(view,size,BASE);
+  const centre = onChart(view,size,WORLD);
   const spacing = chartStep(k);
   const bar = scaleBar(k,w);
   const lines = (total:number,mid:number) => grid(-mid/k,(total-mid)/k,spacing).map(d=>mid+k*d);
@@ -76,15 +79,16 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
       {ROADS.map((route,i)=><path key={i} d={route.d} stroke="#efdeb88a" strokeLinejoin="round" strokeWidth={Math.max(route.width,1/k)} />)}
     </g>
     <AirportDiagram base={base} k={k}/>
+    <BaseMarks base={base} k={k} sides={sides}/>
     <path fill="#081b2a" fillRule="evenodd"
-      d={"M0 0H"+w+"V"+h+"H0Z M"+(base.x-radius)+" "+base.y+"a"+radius+" "+radius+" 0 1 0 "+2*radius+" 0a"+radius+" "+radius+" 0 1 0 "+(-2*radius)+" 0"} />
-    {!route && !cursor && <circle cx={base.x} cy={base.y} r={PLACEMENT_RADIUS*k} stroke="#ffce84" strokeDasharray="6 4" fill="none" />}
+      d={"M0 0H"+w+"V"+h+"H0Z M"+(centre.x-radius)+" "+centre.y+"a"+radius+" "+radius+" 0 1 0 "+2*radius+" 0a"+radius+" "+radius+" 0 1 0 "+(-2*radius)+" 0"} />
+    {!route && !cursor && <circle cx={centre.x} cy={centre.y} r={PLACEMENT_RADIUS*k} stroke="#ffce84" strokeDasharray="6 4" fill="none" />}
     {path && <g fill="none" strokeLinejoin="round" strokeLinecap="round">
       <polyline points={path} stroke="#06202cc2" strokeWidth="4.5"/>
       <polyline points={path} stroke="#a0eaff" strokeWidth="1.7"/>
     </g>}
     <g fill="#c3f7df" textAnchor="middle">
-      {airport.map(({text,x,y,width})=><text key={text} x={x+width/2} y={y+12}>{text}</text>)}
+      {airport.map(({text,key,x,y,width})=><text key={key} x={x+width/2} y={y+12}>{text}</text>)}
     </g>
     {route?.map((v,i) => {
       const {x,y}=project(v);
@@ -267,7 +271,7 @@ export function FlightChart(props:Props) {
       {size.width>0 && size.height>0 && <ChartInk size={size} view={view} reticle={keyboard || props.gamepad}
         points={preview ? points.map(p=>p.id===preview.id ? preview:p) : points}
         selected={preview?.id ?? selected} plane={plane} route={props.route} track={props.track}
-        cursor={props.cursor} spent={props.spent} />}
+        cursor={props.cursor} spent={props.spent} sides={props.sides} />}
     </div>
     <div className="chart-tools">
       <button type="button" aria-label="Zoom in" title="Zoom in" onClick={()=>changeView(zoomChart(view,size,.55,mid))}><Plus/></button>

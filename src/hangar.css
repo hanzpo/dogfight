@@ -277,6 +277,8 @@
 
 .sortie { position:absolute; inset:0; pointer-events:none; z-index:3; }
 .sortie-damage { position:absolute; inset:0; box-shadow:inset 0 0 95px #d1412077; }
+.service-notice { position:absolute; top:18%; left:50%; transform:translateX(-50%); margin:0; padding:6px 12px;
+  border-radius:6px; background:#0b1b22cc; color:white; font-size:13px; white-space:nowrap; }
 
 .end-options, .airframe-status {
   position: absolute;

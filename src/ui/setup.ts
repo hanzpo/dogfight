@@ -5,6 +5,7 @@ import { AIRFRAMES, AIRFRAME_IDS, isCombatAirframeId, type AirframeId } from "..
 import { defaultScheme, type ControlScheme } from "./input/pilot-input";
 import type { MatchSetup } from "./hooks/useLiveMatch";
 import type { StartPosition } from "../sim/flight-start";
+import { AIRBASES, MAIN_BASE } from "../sim/world";
 
 export interface Choice<T extends string> {
   value: T;
@@ -32,6 +33,8 @@ export const STARTS: readonly Choice<StartPosition>[] = [
   { value: "airborne", label: "Airborne" },
   { value: "final", label: "On final" },
 ];
+
+export const BASES: readonly Choice<string>[] = AIRBASES.map(base => ({ value: base.id, label: base.name }));
 
 export type Opponent = "basic-pursuit" | "basic";
 
@@ -81,6 +84,8 @@ const STORAGE_KEY = "dogfight.setup";
 export interface Setup {
   mode: Mode;
   start: StartPosition;
+  /** Home base for missions and free flight. */
+  base: string;
   aircraft: AirframeId;
   liveries?: Partial<Record<AirframeId, string>>;
   enemyAircraft: EnemyAircraft;
@@ -93,6 +98,7 @@ export interface Setup {
 export const DEFAULT_SETUP: Setup = {
   mode: "free",
   start: "runway",
+  base: MAIN_BASE.id,
   aircraft: "f16c",
   enemyAircraft: "same",
   opponent: "basic-pursuit",
@@ -121,6 +127,7 @@ export function readSetup(source: Record<string, unknown>): Setup {
     ...(Object.keys(liveries).length ? { liveries } : {}),
     mode,
     start: pick(STARTS, source["start"], "runway"),
+    base: pick(BASES, source["base"], MAIN_BASE.id),
     aircraft: aircraftForMode(mode, aircraft),
     enemyAircraft: pick(ENEMY_AIRCRAFT, source["enemy"] ?? source["enemyAircraft"], DEFAULT_SETUP.enemyAircraft),
     opponent: pick(OPPONENTS, source["opponent"], DEFAULT_SETUP.opponent),
@@ -138,6 +145,7 @@ export function setupFromSearch(search: string): Setup {
   return readSetup({
     mode: params.get("mode") ?? (isCombatAirframeId(jet) ? "training" : "free"),
     start: params.get("start"),
+    base: params.get("base"),
     jet,
     liveries: params.has("livery") ? { ...stored.liveries, [jet]: params.get("livery") } : stored.liveries,
     enemy: params.get("enemy") ?? stored.enemyAircraft,
@@ -153,7 +161,8 @@ export function setupFromSearch(search: string): Setup {
 export function setupToSearch(setup: Setup): string {
   return `?${new URLSearchParams({
     ...(setup.mode === "airquake" ? {mode:setup.mode} : {}),
-    ...(setup.mode === "free" && setup.start !== "runway" ? {start:setup.start} : {}),
+    ...(runwayMode(setup.mode) && setup.start !== "runway" ? {start:setup.start} : {}),
+    ...(runwayMode(setup.mode) && setup.base !== MAIN_BASE.id ? {base:setup.base} : {}),
     ...(runwayMode(setup.mode) ? {
       mode: setup.mode, preset: setup.mission.preset,
       ...(setup.mission.loads?.[setup.aircraft] ? { load: encodeLoad(setup.mission.loads[setup.aircraft]!) } : {}),
@@ -192,7 +201,8 @@ export function toMatchSetup(setup: Setup): MatchSetup {
     sortie: runwayMode(setup.mode),
     freeFlight: setup.mode === "free",
     airQuake: setup.mode === "airquake",
-    start: setup.mode === "free" ? setup.start : "runway",
+    start: runwayMode(setup.mode) ? setup.start : "runway",
+    base: runwayMode(setup.mode) ? setup.base : MAIN_BASE.id,
     opponent: setup.opponent,
     weapons: runwayMode(setup.mode) ? "guns" : setup.weapons,
     mission: setup.mission,

@@ -97,6 +97,7 @@ export interface MatchSetup {
   sortie?: boolean;
   freeFlight?: boolean;
   start?: StartPosition;
+  base?: string;
   airQuake?: boolean;
   mission?: MissionLoadout;
   opponent?: PilotChoice;
@@ -208,8 +209,8 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
       simulation.current = undefined;
       recorder.current = undefined;
       solo.current = setupRef.current.freeFlight
-        ? createFreeFlight(mine, loadPracticeLayout(), setupRef.current.mission, setupRef.current.start)
-        : createSortie(mine, setupRef.current.mission);
+        ? createFreeFlight(mine, loadPracticeLayout(), setupRef.current.mission, setupRef.current.start, setupRef.current.base)
+        : createSortie(mine, setupRef.current.mission, setupRef.current.start, setupRef.current.base);
       if (livery) solo.current.aircraft[0]!.livery = livery;
       input.current.reset(solo.current.aircraft[0]!.controls.throttle);
       track.current = startTrack(solo.current);
@@ -273,7 +274,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     checkpoint.current = undefined;
     setCheckpointTime(undefined);
     restart();
-  }, [restart, bluePilot, redPilot, weapons, setup.sortie, setup.freeFlight, setup.start, setup.airQuake, setup.aircraft, setup.livery, setup.enemyAircraft,
+  }, [restart, bluePilot, redPilot, weapons, setup.sortie, setup.freeFlight, setup.start, setup.base, setup.airQuake, setup.aircraft, setup.livery, setup.enemyAircraft,
     setup.mission?.preset, setup.mission?.fuel, customLoad]);
 
   useEffect(() => {

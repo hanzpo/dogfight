@@ -16,7 +16,7 @@ const wall:Tile = [16,708,514,1004];
 const cab:Tile = [592,323,816,465];
 const shaft:Tile = [578,521,768,1005];
 
-class Batch {
+export class Batch {
   x = 0;
   z = 0;
   private positions: number[] = [];
@@ -63,7 +63,7 @@ const frame = 0x596978;
 const paint = 0xf7f9ff;
 const inside = 0x454541;
 
-function hangar(p:Batch, number:number, open:boolean) {
+export function hangar(p:Batch, number:number, open:boolean) {
   const front = (x:number, a:number,b:number, bottom:number,top:number, tint:number, tile=white) =>
     p.face([x,bottom,a],[x,bottom,b],[x,top,b],[x,top,a],tint,tile);
   const height = (z:number) => 12 + .12*(38-Math.abs(z));
@@ -136,7 +136,7 @@ function hangar(p:Batch, number:number, open:boolean) {
   }
 }
 
-function tower(p:Batch) {
+export function tower(p:Batch) {
   // Control cab silhouette, tapered panes and two access walks after
   // the renovated Barkley tower in the FAA's 2025 PAH photos, B-20/21.
   const steel = 0x40474a;

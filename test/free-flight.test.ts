@@ -1,3 +1,4 @@
+import { WORLD } from "../src/sim/world";
 import { describe, expect, it } from "vitest";
 import { InstancedMesh, Matrix4, Vector3 } from "three";
 import { BASE, groundAt } from "../src/sim/airfield";
@@ -141,7 +142,7 @@ describe("free flight", () => {
     expect(mission.sortie).toEqual(snapshot);
     const state=createFreeFlight("mig29a",layout);
     const own=state.aircraft[0]!;
-    own.position.set(BASE.x+FLIGHT_RADIUS+200,5000,BASE.z);
+    own.position.set(WORLD.x+FLIGHT_RADIUS+200,5000,WORLD.z);
     stepSortie(state,idle,released);
     expect(state.finished).toBe(true);
     expect(editFreeFlight(state,[],true,true)).toBe(false);

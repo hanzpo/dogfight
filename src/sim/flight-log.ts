@@ -1,12 +1,15 @@
 import { copyItem } from "./flight-items";
-import { BASE, onRunway } from "./airfield";
+import { nearestBase, padEdge, runwayAt } from "./airfield";
+import { designators, toLocal } from "./world";
 import type { SortieState } from "./sortie";
 
 export interface Touchdown {
   time: number;
   sinkMps: number;
   speedMps: number;
-  runway?: "18" | "36";
+  /** The base nearest the touchdown. */
+  base?: string;
+  runway?: string;
   fromThresholdM: number;
   rightOfCentreM: number;
 }
@@ -15,6 +18,8 @@ export interface FlightLog {
   landings: number;
   airborne: boolean;
   last?: Touchdown;
+  /** Set once the aircraft stops at a base after its last landing. */
+  recovered?: string;
 }
 
 /** Observe the transition into contact. Use velocity from before the tyre
@@ -24,19 +29,32 @@ export function logContact(state: SortieState, sink: number) {
   const s = state.sortie;
   const jet = state.aircraft[0]!;
   if (!s.weightOnWheels) {
-    if (!s.log.airborne && jet.heightAboveGroundM > 8) s.log = { ...s.log, airborne:true };
+    if (!s.log.airborne && jet.heightAboveGroundM > 8) s.log = { ...s.log, airborne:true, recovered:undefined };
     return;
   }
-  if (!s.log.airborne) return;
   const {x,z} = jet.position;
-  const direction = jet.velocity.z >= 0 ? 1 : -1;
+  if (!s.log.airborne) {
+    const at = s.log.last?.base;
+    if (at && !s.log.recovered && s.phase === "rollout" && jet.velocity.lengthSq() < .01) {
+      const base = nearestBase(x, z);
+      const {u, v} = toLocal(base, x, z);
+      if (base.id === at && padEdge(base, u, v) === 0) s.log = { ...s.log, recovered:at };
+    }
+    return;
+  }
+  const strip = runwayAt(x, z);
+  const base = strip ?? nearestBase(x, z);
+  const {u, v} = toLocal(base, x, z);
+  const along = jet.velocity.x * base.sin + jet.velocity.z * base.cos;
+  const direction = along >= 0 ? 1 : -1;
   const last: Touchdown = {
     time: state.time,
     sinkMps: Math.max(0, sink),
     speedMps: Math.hypot(jet.velocity.x, jet.velocity.z),
-    runway: onRunway(x,z) ? direction === 1 ? "18" : "36" : undefined,
-    fromThresholdM: BASE.halfLength + (z - BASE.z) * direction,
-    rightOfCentreM: (BASE.x - x) * direction,
+    base: base.id,
+    runway: strip ? designators(base)[direction === 1 ? 0 : 1] : undefined,
+    fromThresholdM: base.halfLength + v * direction,
+    rightOfCentreM: -u * direction,
   };
   s.log = {landings:s.log.landings + 1, airborne:false, last};
 }

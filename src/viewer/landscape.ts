@@ -7,6 +7,7 @@ import { airLight } from "./sky";
 import { apronLight } from "./apron-shadow";
 import { roadMaterial, roadTexture } from "./road-paint";
 import { taxiwayMarkings } from "./taxiway";
+import { airstripMaterial } from "./base-paint";
 import { AircraftShadow, shadowLight } from "./aircraft-shadow";
 
 // A small, repeatable noise tile. Mipmaps filter out subpixel relief at altitude.
@@ -116,7 +117,7 @@ const common = `
 `;
 
 const land = (pavement: string) => `
-  ${pavement ? "uniform sampler2D markings, designators; uniform bool resolvePaint;" + shadowLight + taxiwayMarkings + roadMaterial + apronLight : ""}
+  ${pavement ? "uniform sampler2D markings, designators; uniform bool resolvePaint;" + shadowLight + taxiwayMarkings + roadMaterial + airstripMaterial + apronLight : ""}
   void main() {
     #include <logdepthbuf_fragment>
     // Do not let quantised depth make the submerged beach peek through.
@@ -256,6 +257,7 @@ export function landscape(weather: THREE.Data3DTexture, paint?: RunwayMaps) {
       paint?.markings.value.dispose();
       paint?.designators.value.dispose();
       paint?.holdLetters.value.dispose();
+      paint?.digits.value.dispose();
       network?.dispose();
       structures.value?.dispose();
       shadow.dispose();

@@ -1,3 +1,4 @@
+import { WORLD } from "../src/sim/world";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -231,7 +232,7 @@ describe("map editor",()=>{
   it("rejects oversize, hostile or out-of-map save data and never restores hit times",()=>{
     const corrupt=[null,{},NaN,false,"a",...[
       {kind:"Tank"},{kind:"__proto__"},{height:-1},{height:4001},{x:null},{z:Infinity},{id:0},
-      {id:1e23},{x:BASE.x+PLACEMENT_RADIUS+1},
+      {id:1e23},{x:WORLD.x+PLACEMENT_RADIUS+1},
     ].map(update=>({...balloon,...update}))];
     expect(readLayout(corrupt)).toEqual([]);
     expect(readLayout([{...balloon,cleared:4,untrusted:"ignored"},balloon])).toEqual([balloon]);
@@ -244,7 +245,7 @@ describe("map editor",()=>{
     const full=mapEdit(d,{type:"add",kind:"Balloon",point:BASE,height:400});
     expect(full.message).toContain("full");
     expect(full.points).toBe(d.points);
-    const outside=mapEdit(d,{type:"move",id:1,point:{x:BASE.x,z:BASE.z+PLACEMENT_RADIUS+5}});
+    const outside=mapEdit(d,{type:"move",id:1,point:{x:WORLD.x,z:WORLD.z+PLACEMENT_RADIUS+5}});
     expect(outside.message).toContain("boundary");
     expect(outside.points).toBe(d.points);
     const unbounded=mapEdit(d,{type:"move",id:1,point:{x:NaN,z:0}});

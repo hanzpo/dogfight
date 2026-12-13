@@ -10,7 +10,8 @@ import type { AircraftState } from "../../sim/types";
 import {
   MAX_HEIGHT, MAX_MARKERS, MIN_HEIGHT, PRACTICE_KINDS, samePlacement, type Placement, type PracticeKind,
 } from "../../sim/practice";
-import { BASE } from "../../sim/airfield";
+import { apronAt, BASE, runwayAt } from "../../sim/airfield";
+import { MAIN_BASE } from "../../sim/world";
 import { AIRPORT_VIEW, frameAll, frameChart } from "../flightChart";
 import { mapEdit, startDraft } from "../mapDraft";
 import { loadPracticeLayout } from "../practiceLayout";
@@ -35,7 +36,8 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
   // Use the launch state itself so the aircraft marker and its heading match
   // the selected start. A planning map never writes to the active simulation.
   const [planned] = useState(()=>brief && (brief.mode === "free" ?
-    createFreeFlight(brief.aircraft,[],brief.mission,brief.start) : createSortie(brief.aircraft,brief.mission)));
+    createFreeFlight(brief.aircraft,[],brief.mission,brief.start,brief.base) :
+    createSortie(brief.aircraft,brief.mission,brief.start,brief.base)));
   const mission = flight ?? planned?.sortie;
   const route = mission && !mission.freeFlight ? mission.vehicles : undefined;
   const [original] = useState(()=>placed ?? (flight ? placedObjects(flight) : []));
@@ -54,9 +56,11 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
     const nose=bodyAxes(aircraft.orientation).nose;
     return {x,z,onGround:!!mission?.weightOnWheels,heading:Math.atan2(nose.x,-nose.z)*180/Math.PI};
   });
+  const parked = plane?.onGround && !draft.points.length ? apronAt(plane.x,plane.z) ?? runwayAt(plane.x,plane.z) : undefined;
   const [view,setView] = useState(()=>route ? frameAll([...route, ...(plane ? [plane] : [])]) :
     plane?.onGround && !draft.points.length && plane.x>BASE.x+65 && plane.x<BASE.x+265 &&
       Math.abs(plane.z-BASE.z)<1500 ? AIRPORT_VIEW :
+    parked && parked !== MAIN_BASE ? frameChart(parked,2*parked.halfLength+900) :
     plane && flight?.phase === "flight" ? frameChart(plane,12000) :
       frameAll(plane ? [...draft.points,plane] : draft.points));
   const selected = draft.points.find(p=>p.id===draft.selected);
@@ -131,12 +135,12 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
     const complete = route.filter(v => v.cleared !== undefined).length;
     return <div className="map-workspace mission-chart">
       <div className="map-sheet">
-        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track}/>
+        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={mission?.sides}/>
       </div>
       <div className="map-sidebar">
         <h3>Coastal run</h3>
         <p className="map-instruction">{complete === route.length
-          ? "Return to the field. Land and stop on the runway."
+          ? "Land and stop at any base."
           : "Follow the coast road, clear the five marked objectives, then land and stop on the runway."}</p>
         <div className="mission-count">{complete} / {route.length} cleared</div>
         <div className="mission-legs" aria-hidden>{route.map((v,i)=>
@@ -154,7 +158,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
     }
   }}>
     <div className="map-sheet">
-      <FlightChart view={view} changeView={setView} plane={plane} points={draft.points} spent={spent} track={track}
+      <FlightChart view={view} changeView={setView} plane={plane} points={draft.points} spent={spent} track={track} sides={mission?.sides}
         gamepad={!!pad} selected={draft.selected} select={select}
         add={add}
         move={(id,point)=>{ select(id); dispatch({type:"move",id,point}); }}

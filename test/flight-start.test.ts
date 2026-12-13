@@ -27,7 +27,8 @@ describe("start position", () => {
     const fromUrl = setupFromSearch(setupToSearch(setup));
     expect(fromUrl).toEqual(setup);
     expect(toMatchSetup(fromUrl).start).toBe(value);
-    for (const mode of ["sortie","training","airquake","quick","friend"]) {
+    expect(toMatchSetup(readSetup({mode:"sortie",start:value})).start).toBe(value);
+    for (const mode of ["training","airquake","quick","friend"]) {
       expect(toMatchSetup(readSetup({mode,start:value})).start).toBe("runway");
     }
     expect(setupFromSearch("?mode=free&start=garbage").start).toBe("runway");

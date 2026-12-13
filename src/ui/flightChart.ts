@@ -1,6 +1,7 @@
 import { clamp } from "../math";
 import { BASE, fieldElevation, HANGAR, TOWER } from "../sim/airfield";
 import { roadNetwork } from "../sim/roads";
+import { AIRBASES, designators, MAIN_BASE, toWorld, WORLD } from "../sim/world";
 import { FLIGHT_RADIUS, type MapPoint } from "../sim/practice";
 import { TERRAIN_EXTENT_M, TERRAIN_GRID_STEP_M } from "../sim/terrain";
 
@@ -35,8 +36,8 @@ export function worldPoint(view: ChartView, size: MapSize, pixel: Pixel): MapPoi
 
 export function frameChart(centre: MapPoint, span:number): ChartView {
   return {
-    x:clamp(centre.x,BASE.x-FLIGHT_RADIUS,BASE.x+FLIGHT_RADIUS),
-    z:clamp(centre.z,BASE.z-FLIGHT_RADIUS,BASE.z+FLIGHT_RADIUS),
+    x:clamp(centre.x,WORLD.x-FLIGHT_RADIUS,WORLD.x+FLIGHT_RADIUS),
+    z:clamp(centre.z,WORLD.z-FLIGHT_RADIUS,WORLD.z+FLIGHT_RADIUS),
     span:clamp(span, MIN_SPAN, MAX_SPAN),
   };
 }
@@ -209,11 +210,11 @@ export function chartLabels(size: MapSize, markers: ChartMarker[], own: Pixel | 
     occupied.push({x:p.x-r,y:p.y-r,width:2*r,height:2*r});
   }
   const overlaps = (a:Box,b:Box) => a.x < b.x+b.width && a.x+a.width > b.x && a.y < b.y+b.height && a.y+a.height > b.y;
-  const airport: (Box & {text:string})[] = [];
-  const name = (text:string, positions: Pixel[]) => {
+  const airport: (Box & {text:string; key:string})[] = [];
+  const name = (text:string, positions: Pixel[], key=text) => {
     const width = text.length*7+6, height = 16;
     for(const pos of positions) {
-      const box = {x:pos.x-width/2,y:pos.y-height/2,width,height,text};
+      const box = {x:pos.x-width/2,y:pos.y-height/2,width,height,text,key};
       if (box.x<2 || box.y<2 || box.x+width>size.width-2 || box.y+height>size.height-2 ||
           occupied.some(b=>overlaps(b,box))) continue;
       airport.push(box);
@@ -222,9 +223,26 @@ export function chartLabels(size: MapSize, markers: ChartMarker[], own: Pixel | 
     }
   };
   const project=(x:number,z:number)=>({x:base.x+x*k,y:base.y+z*k});
+  const at=(b:typeof MAIN_BASE,u:number,v:number)=>{
+    const p=toWorld(b,u,v);
+    return project(p.x-BASE.x,p.z-BASE.z);
+  };
   if (k<.04) {
-    name("FIELD",[-1,1].map(s=>({x:base.x+s*35,y:base.y})));
+    for (const b of AIRBASES) {
+      const c=at(b,0,0), half=(b.name.length*7+6)/2+14;
+      name(b.name,[{x:c.x+half,y:c.y},{x:c.x-half,y:c.y},{x:c.x,y:c.y+22},{x:c.x,y:c.y-22}]);
+    }
   } else {
+    for (const b of AIRBASES) {
+      if (b===MAIN_BASE) continue;
+      const [landing,reciprocal]=designators(b);
+      for (const [text,v] of [[landing,-1],[reciprocal,1]] as const) {
+        const end=at(b,0,v*(b.halfLength+14/k));
+        name(text,[end],b.id+text);
+      }
+      const c=at(b,(b.apron.u1+90+14/k),(b.apron.v0+b.apron.v1)/2);
+      name(b.name,[c,at(b,-(b.halfWidth+80+40/k),0)]);
+    }
     for (const side of [-1,1]) {
       const end=project(-BASE.halfWidth,side*(BASE.halfLength-94));
       const off=project(0,side*BASE.halfLength);

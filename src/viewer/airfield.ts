@@ -4,6 +4,7 @@ import type { Sortie, RoadVehicle } from "../sim/sortie";
 import { PracticeField } from "./practice";
 import { fieldLights } from "./field-lights";
 import { buildings } from "./apron";
+import { outstations, scenery, spin } from "./scenery";
 import { groundAt, roadX } from "../sim/airfield";
 import { gearExtension } from "../sim/runway";
 import { wheelCentre, wheelStations } from "../sim/gear-geometry";
@@ -159,12 +160,14 @@ export class LandingGear extends T.Group {
 export class Airfield extends T.Group {
   private practice?: PracticeField;
   readonly structures = buildings();
+  private landmarks = scenery();
   private units: T.Mesh[] = [];
   constructor() {
     super();
-    this.add(this.structures, fieldLights());
+    this.add(this.structures, outstations(this.structures.material), this.landmarks, fieldLights());
   }
-  update(s: Sortie, jet: T.Object3D | undefined, impacted = false, noseLost = false) {
+  update(s: Sortie, jet: T.Object3D | undefined, time: number, impacted = false, noseLost = false) {
+    spin(this.landmarks, time);
     if (s.freeFlight && !this.practice) {
       this.practice = new PracticeField();
       this.add(this.practice);

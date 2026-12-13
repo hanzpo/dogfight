@@ -1,5 +1,6 @@
 import * as T from "three";
 import { BASE, TOUCHDOWN } from "../sim/airfield";
+import { AIRBASES, toWorld } from "../sim/world";
 import { FINAL_SLOPE } from "../sim/flight-start";
 
 // The coast-facing end is the only one with an unobstructed approach.
@@ -12,10 +13,12 @@ const vertexShader = `
   #include <common>
   #include <logdepthbuf_pars_vertex>
   attribute vec2 lamp;
+  attribute vec2 axis;
   varying vec4 ink;
 
   void main() {
-    vec3 delta = cameraPosition - position;
+    vec3 world = cameraPosition - position;
+    vec3 delta = vec3(dot(world.xz, vec2(axis.y, -axis.x)), world.y, dot(world.xz, axis));
     float range = max(1., length(delta));
     float along = abs(delta.z)/range;
     float fade = smoothstep(.45, .94, along) * (1. - smoothstep(5800., 9400., range));
@@ -61,9 +64,12 @@ const fragmentShader = `
 export function fieldLights() {
   const vertices: number[] = [];
   const types: number[] = [];
+  const axes: number[] = [];
+  let height: number = BASE.height, axis = [0, 1];
   const add = (x:number,z:number,kind:number,value:number) => {
-    vertices.push(x,BASE.height+.75,z);
+    vertices.push(x,height+.75,z);
     types.push(kind,value);
+    axes.push(axis[0]!, axis[1]!);
   };
   for (const side of [-1,1]) {
     for (let z=-1440;z<=1440;z+=60) add(BASE.x+side*40,BASE.z+z,0,side);
@@ -71,9 +77,25 @@ export function fieldLights() {
   }
   // Sit in front of the opaque lens housing, even at a grazing angle.
   for (const light of APPROACH_LIGHTS) add(light.x,light.z-.52,2,light.slope);
+  for (const base of AIRBASES) {
+    if (base.kind === "main") continue;
+    height = base.height;
+    axis = [base.sin, base.cos];
+    const at = (u: number, v: number, kind: number, value: number) => {
+      const p = toWorld(base, u, v);
+      add(p.x, p.z, kind, value);
+    };
+    const edge = base.halfWidth + 2, l = base.halfLength;
+    const count = Math.round(2 * l / 60);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i <= count; i++) at(side * edge, -l + 2 * l * i / count, 0, side);
+      for (let u = -base.halfWidth + 3; u <= base.halfWidth - 3; u += 5) at(u, side * (l + 1), 1, side);
+    }
+  }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
   geometry.setAttribute("lamp",new T.Float32BufferAttribute(types,2));
+  geometry.setAttribute("axis",new T.Float32BufferAttribute(axes,2));
   const material = new T.ShaderMaterial({
     vertexShader, fragmentShader, transparent:true, depthWrite:false,
   });

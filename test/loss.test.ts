@@ -1,3 +1,4 @@
+import { WORLD } from "../src/sim/world";
 import { expect, it } from "vitest";
 import { advanceClock, createWorld } from "../src/sim/aircraft";
 import { FLIGHT_HZ } from "../src/sim/config";
@@ -27,7 +28,7 @@ it("derives the same time from a restored tick as an uninterrupted flight", () =
 it("retains an intact flyable jet and awards no physical loss on a boundary forfeit", () => {
   const flight = createFreeFlight("f16c",[],undefined,"airborne");
   const jet = flight.aircraft[0]!;
-  jet.position.x += FLIGHT_RADIUS + 20;
+  jet.position.x = WORLD.x + FLIGHT_RADIUS + 20;
   const damage = structuredClone(jet.damage);
   stepSortie(flight,{...jet.controls},switches);
   expect(flight.finished).toBe(true);

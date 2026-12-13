@@ -17,7 +17,9 @@ import {
   airStore, armAir, DEFAULT_MISSION, equip, missionLoad, selectStore, toggleMode,
   type MissionLoadout, type MissionStores, type StoreChoice,
 } from "./loadout";
-import { BASE, groundAt, onRunway, RAMP, roadX, runwayPoint } from "./airfield";
+import { groundAt, nearestBase, onRunway, roadX, runwayAt, touchdownPoint } from "./airfield";
+import { baseById, toWorld, WORLD, type BaseSides } from "./world";
+import { serviceOnApron } from "./service";
 import { GEAR_LAYOUT } from "./gear-geometry";
 import {
   crossedRing, FLIGHT_RADIUS, isTarget, placeObjects, readLayout, samePlacement,
@@ -31,7 +33,7 @@ import { advanceClock, createAircraft, createWorld } from "./aircraft";
 import type { AircraftState, ControlInput, MatchState } from "./types";
 
 const DT = 1 / SORTIE_HZ;
-export const MISSION_RADIUS = 29_000;
+export const MISSION_RADIUS = WORLD.radius;
 
 export interface RoadVehicle {
   kind: "Tank" | "AAA" | "SAM";
@@ -64,6 +66,12 @@ export interface Sortie extends Undercarriage {
   lastClear?: { count: number; time: number; ring?: boolean };
   particles: CourseParticle[];
   hitAt: number;
+  /** The base the flight starts from. */
+  homeBase: string;
+  /** Scenario state. A base missing here is neutral. */
+  sides?: BaseSides;
+  parked?: number;
+  service?: { base: string; time: number };
 }
 
 export interface SortieSwitches {
@@ -82,14 +90,17 @@ export const MISSION_PATROL: readonly OpponentSpec[] = [
   { id: "red-2", airframe: "mig29a", weapons: "single", centre: [roadX(-3890), 4_400, -7_500], phase: Math.PI },
 ];
 
-export function createSortie(id: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION): SortieState {
+export function createSortie(
+  id: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION, start: StartPosition = "runway", home?: string,
+): SortieState {
   const column = ["AAA", "Tank", "Tank", "SAM", "Tank"] as const;
   const vehicles = column.map((kind, i) => {
     const z = -1450 - 610 * i;
     const x = roadX(z);
     return { kind, startZ: z, x, z, y: groundAt(x, z) };
   });
-  const state = runwayStart(id, loadout, vehicles);
+  const state = runwayStart(id, loadout, vehicles, home);
+  placeStart(state, start);
   for (const spec of MISSION_PATROL) addOpponent(state, spec);
   return state;
 }
@@ -109,27 +120,37 @@ function opponentSpec(point: Placement): OpponentSpec {
 
 export function createFreeFlight(
   id: AirframeId, layout: readonly Placement[] = [], loadout: MissionLoadout = DEFAULT_MISSION,
-  start: StartPosition = "runway",
+  start: StartPosition = "runway", home?: string,
 ): SortieState {
   const opponents = readLayout(layout).filter(point => !isTarget(point));
-  const state = runwayStart(id, loadout, placeObjects(layout));
+  const state = runwayStart(id, loadout, placeObjects(layout), home);
   for (const point of opponents) addOpponent(state, opponentSpec(point));
   state.sortie.freeFlight = {home:start === "final", hits:0, rings:0};
-  if (start === "ramp") {
-    const jet = state.aircraft[0]!;
-    jet.position.set(BASE.x + RAMP.x, jet.position.y, BASE.z + RAMP.z);
-    jet.orientation.identity();
-  } else if (start !== "runway") airStart(state, start);
+  placeStart(state, start);
   refreshObjectives(state.sortie, state.aircraft[0]!);
   return state;
 }
 
-function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[]): SortieState {
+function placeStart(state: SortieState, start: StartPosition) {
+  if (start === "ramp") {
+    const jet = state.aircraft[0]!;
+    const base = baseById(state.sortie.homeBase);
+    const stand = toWorld(base, base.ramp.u, base.ramp.v);
+    jet.position.set(stand.x, jet.position.y, stand.z);
+    jet.orientation.setFromAxisAngle(UP, base.yaw);
+  } else if (start !== "runway") airStart(state, start);
+}
+
+const UP = new Vector3(0, 1, 0);
+
+function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[], home?: string): SortieState {
+  const base = baseById(home);
+  const line = toWorld(base, 0, base.halfLength - 110);
   const jet = createAircraft({
-    id:"blue-1", team:"blue", headingDeg:180,
-    position:new Vector3(BASE.x, BASE.height + GEAR_LAYOUT[id].height, BASE.z + BASE.halfLength - 110),
+    id:"blue-1", team:"blue", headingDeg:(base.yaw + Math.PI) * 180 / Math.PI,
+    position:new Vector3(line.x, base.height + GEAR_LAYOUT[id].height, line.z),
   }, id, {
-    fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:BASE.height,
+    fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:base.height,
     load:missionLoad(id, loadout),
   });
   const stores = equip(id, loadout);
@@ -148,7 +169,7 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
       log: {landings:0, airborne:false}, shotSequence:0, randomState:0xd06f16,
       missileRandomState: mixSeed(0xd06f16 ^ 0x5a17_f0c5), opponents: [], alarm: false,
       focus: 0, items: [], stores, loadout,
-      particles: [], hitAt: -10,
+      particles: [], hitAt: -10, homeBase: base.id,
     },
   };
 }
@@ -247,8 +268,8 @@ function placeOpponents(state: SortieState, points: readonly Placement[], reset:
   state.aircraft = aircraft;
 }
 
-export function destination(s: Sortie, z: number) {
-  return s.vehicles[s.focus] ?? runwayPoint(z);
+export function destination(s: Sortie, at: {x: number; z: number}) {
+  return s.vehicles[s.focus] ?? touchdownPoint(nearestBase(at.x, at.z), at);
 }
 
 function shotDown(jet: AircraftState) {
@@ -359,7 +380,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
 
   if (resolveLoss(state,jet)) return fail(state,"damage");
   const { x, z } = jet.position;
-  if (Math.hypot(BASE.x - x, BASE.z - z) > (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS)) return fail(state, "boundary");
+  if (Math.hypot(WORLD.x - x, WORLD.z - z) > (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS)) return fail(state, "boundary");
   if (s.contactFailure) return fail(state, s.contactFailure);
   // Arrival completes the return leg. A touch-and-go can now lead back
   // to the course without a marker pointing at the strip behind the pilot.
@@ -368,11 +389,12 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   }
   s.phase = contactPhase(s.phase, s.weightOnWheels);
   logContact(state, sink);
+  serviceOnApron(state, DT);
   updateCourse(state, jet, startPosition);
   if (!jet.alive || resolveLoss(state,jet)) return fail(state,"damage");
   if (!s.freeFlight && !state.finished && recovered(s.phase, onRunway(x, z), jet.velocity.length(), s.focus < 0)) {
     state.finished = true;
     state.winnerId = jet.id;
-    state.finishReason = "Road cleared. Aircraft safely recovered.";
+    state.finishReason = "Road cleared. Landed at " + (runwayAt(x, z) ?? baseById(s.homeBase)).name + ".";
   }
 }

@@ -1,9 +1,9 @@
 import { BASE, groundAt } from "./airfield";
 import { isCombatAirframeId, type AirframeId } from "./airframes";
+import { WORLD } from "./world";
 
-// The whole flying area fits inside the high-detail terrain. Leave room for
-// the outermost ring and for turning back after passing a marker.
-export const FLIGHT_RADIUS = 33_000;
+// The whole flying area fits inside the high-detail terrain, centred on the map.
+export const FLIGHT_RADIUS = WORLD.radius;
 export const PLACEMENT_RADIUS = FLIGHT_RADIUS - 1_000;
 export const MAX_MARKERS = 32;
 export const RING_RADIUS = 100;
@@ -44,7 +44,7 @@ export interface FreeFlight {
 }
 
 export function inRange({x, z}: MapPoint) {
-  return Math.hypot(x - BASE.x, z - BASE.z) <= PLACEMENT_RADIUS;
+  return Math.hypot(x - WORLD.x, z - WORLD.z) <= PLACEMENT_RADIUS;
 }
 
 export function readLayout(raw: unknown): Placement[] {
