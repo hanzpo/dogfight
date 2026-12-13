@@ -277,13 +277,31 @@ Validation against measured flight traces remains open.
 
 ### High lift and ground effect
 
-Tap **F** to extend one step or **R** to retract. Until the first tap, the
-gear handle selects landing or clean configuration. The Hornet starts on
-the runway at HALF (30°) and uses FULL (45°) on final. Manual selection
-then persists independently of the gear. The two delta aircraft use their
-own automatic surfaces and have no flap selector. The small FLP readout is
-actual travel in degrees. During transit or speed limiting it shows actual
-and selected positions, e.g. **FLP 12/30**.
+Tap **F** or **R** to step the flap selector down or up. On a gamepad,
+flick the left stick down or up from centre. With a conventional selector,
+the gear handle assists until the first manual selection. **FLP 12/30**
+means 12° of actual travel with 30° selected.
+
+The **F/A-18C** has its own switch, independent of the gear. It starts at
+**HALF** for takeoff, **FULL** on final and **AUTO** in cruise. On touch,
+tap **Flaps** to cycle the three positions. At 250 knots calibrated and above,
+**FULL/AUTO** or **HALF/AUTO** shows that the switch stayed put while
+the flight computer reverted to AUTO. Slowing down restores that selection.
+
+- AUTO schedules both flap sets with angle of attack, Mach and impact
+  pressure. The inboard trailing edge comes back up at high incidence.
+  The [legacy Hornet manual, §2.8.4](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=127)
+  and [NASA TM-107601, fig. 9.2](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=97)
+  provide the schedule and relief limits.
+- HALF and FULL schedule the leading edge with incidence and the trailing
+  edge and aileron droop with calibrated speed. At approach speed these
+  reach 30°/30° and 45°/42°. The interpolation between ground and approach
+  incidence and the 165 and 200 knot relief knees are estimates.
+- The two flap drives and ailerons move independently. Flight and trim
+  use the same wing model. [NASA TM-102692, figs. 17–18](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=58)
+  supplies the normal force and pitch derivatives for departures from
+  the reference surface positions. The research aircraft is a proxy for
+  the C model.
 
 | Aircraft | Basis of the model |
 | --- | --- |
@@ -293,7 +311,7 @@ and selected positions, e.g. **FLP 12/30**.
 | F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
 | Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1) and [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) inform the lift and ground effect changes. |
 
-The game provides manual override even for gear-linked schedules. Actuator
+For the remaining aircraft, actuator
 times, retraction schedules and [profile drag increments](https://research.tudelft.nl/files/71038050/published_OpenAP_drag_polar.pdf#page=8)
 are estimates where measurements are unavailable. The indicated speed
 schedules use equivalent airspeed as a low-speed approximation.
@@ -519,7 +537,7 @@ and select the moving ship on the chart.
   launch track. **DECK** shows speed relative to the ship alongside
   airspeed. Press **I** when **Connect** appears.
 - **Downwind** starts alongside the ship with the gear up. Use **G**
-  for the gear and **K** for the hook.
+  for the gear, **F** for the flap switch and **K** for the hook.
 - [**On final**](https://dogfight.hanzpo.com/fly?mode=free&base=kestrel&jet=fa18c&start=final)
   starts lined up with the angled landing area, flaps, gear and hook down.
   A catch pulls the wire out behind you. Once stopped, hold **S** for
@@ -593,7 +611,7 @@ objective stops producing new particles. Existing ones finish their paths.
 | --- | --- | --- | --- |
 | Increase / decrease power | W / S | Slider | RT / LT |
 | Yaw left / right | A / D | ‹ / › | Left stick |
-| Extend / retract flaps | F / R | Gear assist | Gear assist |
+| Flap selector | F / R | Flaps on the Hornet, gear assist otherwise | Left stick flick ↓ / ↑ |
 | Pitch up | Mouse back or ↓ | Pull back | Right stick down |
 | Fine stick and rudder | Hold Shift | — | — |
 | Toggle gear | G | Gear | Y |

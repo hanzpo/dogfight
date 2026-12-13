@@ -119,7 +119,8 @@ export class PilotInput {
   private readonly viewDelta = { orbitX: 0, orbitY: 0, zoom: 0 };
   private orbiting = false;
   private readonly lastClient = { x: Number.NaN, y: Number.NaN };
-  private flapStep?: 1 | -1;
+  private flapStep?: ControlInput["flapStep"];
+  private flapPadReady = false;
   private pendingFire = false;
   private primaryHeld = false;
   private waitForRelease = false;
@@ -403,6 +404,7 @@ export class PilotInput {
   private catapultQueued = false;
   private aimQueued = false;
 
+  cycleFlaps() { this.flapStep = "cycle"; }
   queueGear() { this.gearQueued = !this.gearQueued; }
   queueHook() { this.hookQueued = !this.hookQueued; }
   queueCatapult() { this.catapultQueued = true; }
@@ -528,6 +530,7 @@ export class PilotInput {
 
   releaseControls(): void {
     this.keys.clear();
+    this.flapPadReady = false;
     this.flapStep = undefined;
     this.gearQueued = this.hookQueued = this.catapultQueued = false;
     this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingChaff = this.pendingJettison = false;
@@ -623,6 +626,15 @@ export class PilotInput {
       roll += axis(2);
       pitch += axis(3);
       yaw += axis(0);
+      // Require a deliberate vertical flick from centre. Rolling around
+      // the gate during a rudder input must never move the flap switch.
+      const x = pad.axes[0] ?? 0, y = pad.axes[1] ?? 0;
+      if (Math.hypot(x,y) < .22) this.flapPadReady = true;
+      else if (Math.abs(x) > .27) this.flapPadReady = false;
+      else if (this.flapPadReady && Math.abs(y) > .85) {
+        this.flapStep = y > 0 ? 1 : -1;
+        this.flapPadReady = false;
+      }
       const trigger = (index: number) => pad.buttons[index]?.value ?? 0;
       throttleRate += trigger(7) - trigger(6);
       if (!pad.buttons[0]?.pressed) this.acceptHeld = false;

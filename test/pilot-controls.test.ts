@@ -87,6 +87,31 @@ describe("combined desktop controls", () => {
     expect(input.sample(dt).flapStep).toBeUndefined();
   });
 
+  it("steps flaps once per vertical flick without moving them during rudder sweeps", () => {
+    const input = desktop();
+    input.scheme = "gamepad";
+    const axes = [0,0,0,0];
+    vi.stubGlobal("navigator",{getGamepads:()=>[{axes,buttons:[],connected:true,index:0}]});
+    const flick = (x:number,y:number) => {
+      axes[0]=x;
+      axes[1]=y;
+      return input.sample(dt).flapStep;
+    };
+    try {
+      expect(flick(0,1)).toBeUndefined();
+      flick(0,0);
+      expect(flick(0,1)).toBe(1);
+      expect(flick(0,1)).toBeUndefined();
+      flick(0,0);
+      flick(1,0);
+      expect(flick(.08,-.98)).toBeUndefined();
+      flick(0,0);
+      expect(flick(.08,-.98)).toBe(-1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("resets pre-flap keyboard layouts once, then retains new bindings", () => {
     const {flapDown,flapUp,...old} = DEFAULT_KEYS;
     expect(readBindings({...old,noseDown:"KeyW",powerUp:"KeyR",gear:"KeyJ"})).toEqual(DEFAULT_KEYS);

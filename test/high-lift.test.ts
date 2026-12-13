@@ -3,7 +3,8 @@ import { expect, it } from "vitest";
 import { clamp, degrees, radians } from "../src/math";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { createAircraft } from "../src/sim/aircraft";
-import { alphaForLiftCoefficient, coefficients, configuredAero, flapTarget, liftCoefficient } from "../src/sim/aero";
+import { alphaForLiftCoefficient, coefficients, configuredAero, liftCoefficient } from "../src/sim/aero";
+import { flapTarget } from "../src/sim/high-lift";
 import { FLIGHT_DT } from "../src/sim/config";
 import { atmosphere, pressureAtKeas, SEA_LEVEL_DENSITY } from "../src/sim/atmosphere";
 import { bodyAxes, stepAircraft } from "../src/sim/flight-model";
@@ -38,11 +39,13 @@ it("fits the MiG-29 clean and approach data without counting gear drag twice", (
 });
 
 it("lets pressure and a separate actuator constrain the MiG flaps with the gear still down", () => {
+  const flap = mig.aero.highLift!;
+  if (flap.schedule) throw new Error("Expected passive actuator");
   const speed = (kmh:number) => .5 * SEA_LEVEL_DENSITY * (kmh/3.6)**2;
-  expect(flapTarget(mig.aero,1,speed(400))).toBe(1);
+  expect(flapTarget(flap,1,speed(400))).toBe(1);
   // Figure 8.2, full extension versus equivalent speed.
   for (const [kmh,angle] of [[460,25],[500,21],[540,18.3],[580,16.4],[620,15]] as const) {
-    expect(Math.abs(25*flapTarget(mig.aero,1,speed(kmh))-angle)).toBeLessThan(.7);
+    expect(Math.abs(25*flapTarget(flap,1,speed(kmh))-angle)).toBeLessThan(.7);
   }
   const state = createFreeFlight("mig29a",[],undefined,"final");
   const jet = state.aircraft[0]!;
@@ -86,7 +89,9 @@ it("follows the F-16 scheduled lift data and estimated approach speeds at four w
     const v = approachSpeed(0,lb*.45359237,frame,radians(13),config);
     expect(Math.abs(v*3600/1852-knots)).toBeLessThan(1);
   }
-  expect(flapTarget(frame.aero,1,pressureAtKeas(305))).toBeCloseTo(.5,8);
+  const flap = frame.aero.highLift!;
+  if (flap.schedule) throw new Error("Expected passive actuator");
+  expect(flapTarget(flap,1,pressureAtKeas(305))).toBeCloseTo(.5,8);
 });
 
 it("matches the Hornet flight-test approach chart at 8.1 degrees with HALF and FULL selected", () => {
@@ -130,21 +135,22 @@ it.each(AIRFRAME_IDS)("%s keeps keyboard flap selection independent of gear and 
   expect(jet.flcs.flapFraction).toBe(takeoff);
   expect(press("KeyR")).toBe(0);
   expect(jet.flcs.flapFraction).toBeCloseTo(takeoff-5*FLIGHT_DT/flap.strokeS,9);
-  expect(settle()).toBe(0);
-  expect(flapLabel(jet.flcs,flap.travelRad)).toBe("");
+  expect(settle()).toBeCloseTo(0,8);
+  expect(flapLabel(jet.flcs,flap.travelRad)).toBe(flap.schedule === "hornet" ? "FLP AUTO" : "");
   expect(press("KeyF")).toBe(takeoff);
   expect(settle()).toBeCloseTo(takeoff,9);
   if (flap.intermediate) {
-    expect(flapLabel(jet.flcs,flap.travelRad)).toBe("FLP 30");
+    expect(flapLabel(jet.flcs,flap.travelRad)).toBe("FLP HALF");
     expect(press("KeyF")).toBe(1);
-    expect(settle()).toBe(1);
+    expect(flapLabel(jet.flcs,flap.travelRad)).toBe("FLP FULL");
+    expect(settle()).toBeCloseTo(1,9);
     expect(press("KeyR")).toBe(flap.intermediate);
   }
   expect(f.sortie.gearDown).toBe(true);
   expect(f.finished).toBe(false);
   const deployed = configuredAero(frame.aero,0,takeoff);
   expect(liftCoefficient(0,deployed)).toBeGreaterThan(liftCoefficient(0,frame.aero));
-  expect(flapTarget(frame.aero,1,2*flap.fullThroughPa)).toBeLessThan(1);
+  if (!flap.schedule) expect(flapTarget(flap,1,2*flap.fullThroughPa)).toBeLessThan(1);
 });
 
 it("recovers the Eagle's measured sink-rate trends, with the same moments in trim and free flight", () => {

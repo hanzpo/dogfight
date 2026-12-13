@@ -283,14 +283,10 @@ export interface RateTable {
 }
 /** Full travel values for a high-lift configuration, referenced to the
  * same aerodynamic area as the clean aircraft. */
-export interface HighLiftSpec {
+export type HighLiftSpec = {
   readonly travelRad: number;
   readonly intermediate?: number;
   readonly strokeS: number;
-  readonly fullThroughPa: number;
-  /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
-  readonly cleanAtPa?: number;
-  readonly hingeExponent?: number;
   readonly profileCd?: number;
   readonly clZero: number;
   readonly clAlpha: number;
@@ -305,7 +301,13 @@ export interface HighLiftSpec {
       readonly referenceProximity: number;
     };
   };
-}
+} & ({ readonly schedule: "hornet" } | {
+  readonly schedule?: undefined;
+  readonly fullThroughPa: number;
+  /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
+  readonly cleanAtPa?: number;
+  readonly hingeExponent?: number;
+});
 
 /** Rolling moment per full aileron deflection. Static pressure selects
  * between the altitude curves. Mach interpolates along each curve. */

@@ -15,8 +15,8 @@ export interface ControlInput {
   throttle: number;
   /** Hold to extend the aerodynamic brake, release to retract it. */
   airbrake?: boolean;
-  /** One detent on the flap selector, down (+1) or up (-1). */
-  flapStep?: 1 | -1;
+  /** One selector detent or a tap on the single cycling touch control. */
+  flapStep?: 1 | -1 | "cycle";
   fire: boolean;
   /** Missile pickle. It launches on the press, not while held. */
   missile?: boolean;

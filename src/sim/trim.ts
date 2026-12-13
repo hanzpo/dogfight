@@ -1,11 +1,12 @@
 import { Euler } from "three";
 import { solveIncreasing } from "../math";
-import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients } from "./aero";
+import { aeroAtFlow, coefficients, momentCoefficients } from "./aero";
 import { airData } from "./air-data";
 import { airframe } from "./airframes";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { F16_FLIGHT, type FlightSpec } from "./config";
 import { engineOutput, throttleForPower, thrustAtPower } from "./engine";
+import { wingAt, type WingState } from "./high-lift";
 import { trimFlcs } from "./flcs";
 import type { AircraftState } from "./types";
 
@@ -26,10 +27,11 @@ interface InitialFlight extends AirborneConfiguration {
 export function steadyFlight(
   altitudeM: number, speedMps: number, flight: FlightSpec, config: AirborneConfiguration = {},
 ) {
-  const { mach, qbar } = airData(altitudeM,speedMps);
-  const { geometry, flcs, engine } = flight;
-  const extension = flapTarget(flight.aero,config.flapCommand ?? 0,qbar);
-  const aero = configuredAero(flight.aero,config.gearFraction,extension);
+  const air = airData(altitudeM,speedMps);
+  const { mach, qbar } = air;
+  const { geometry, flcs, engine, aero } = flight;
+  const wing = (alpha:number, state?:WingState) =>
+    wingAt(flight,air,alpha,config.gearFraction ?? 0,config.flapCommand ?? 0,false,state);
   const area = geometry.wingAreaM2;
   const agl = config.heightAboveGroundM ?? Infinity;
   const sinkMps = -speedMps * Math.sin(config.pathRad ?? 0);
@@ -37,7 +39,7 @@ export function steadyFlight(
   const alphaMax = Math.min(flcs.alphaLimitRad,aero.clMaxAlphaRad);
   const alphaMin = Math.max(-flcs.alphaLimitRad*flcs.negativeAlphaLimitFraction,-aero.clMaxAlphaRad);
   function forces(alpha: number, thrust: number) {
-    const { cl, cd, groundCm } = coefficients(alpha,0,mach,agl,aero,geometry.wingSpanM,sinkMps);
+    const { cl, cd, groundCm } = coefficients(alpha,0,mach,agl,wing(alpha),geometry.wingSpanM,sinkMps);
     return {
       groundCm,
       normal: qbar * area * cl + thrust * Math.sin(alpha),
@@ -45,7 +47,7 @@ export function steadyFlight(
     };
   }
   return {
-    mach, qbar, alphaMin, alphaMax, forces, aero,
+    mach, qbar, alphaMin, alphaMax, forces, wing,
     thrust: (power: number) => thrustAtPower(power,altitudeM,mach,engine),
   };
 }
@@ -77,7 +79,7 @@ export function trimFlight(
   config: InitialFlight = {},
 ) {
   const path = config.pathRad ?? 0;
-  const { mach, qbar, alphaMin, alphaMax, forces, thrust, aero:wing } = steadyFlight(altitudeM,speedMps,flight,config);
+  const { mach, qbar, alphaMin, alphaMax, forces, thrust, wing } = steadyFlight(altitudeM,speedMps,flight,config);
   const weight = massKg * GRAVITY_MPS2;
   const along = weight * Math.sin(path);
   const normal = weight * Math.cos(path);
@@ -88,8 +90,10 @@ export function trimFlight(
   const actual = forces(alphaRad,output.thrustN);
   const forceErrorN = Math.hypot(actual.normal-normal,actual.along-along);
   const bodyLoad = Math.cos(path+alphaRad);
-  const aero = aeroAtFlow(wing,alphaRad,0,mach);
+  const settled:WingState = {};
+  const aero = aeroAtFlow(wing(alphaRad,settled),alphaRad,0,mach);
   const surfaces = trimFlcs(alphaRad,qbar,massKg,{...flight,aero},output.thrustN,actual.groundCm);
+  Object.assign(surfaces,settled);
   const pitchErrorNm = (momentCoefficients(alphaRad,0,0,0,0,surfaces.pitch,0,0,aero).pitch + actual.groundCm)
     * qbar * flight.geometry.wingAreaM2 * flight.geometry.meanChordM;
   return {

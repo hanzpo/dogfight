@@ -1,4 +1,6 @@
 import { Quaternion, Vector3 } from "three";
+import { airData } from "./air-data";
+import { wingAt } from "./high-lift";
 import { airStart, type StartPosition } from "./flight-start";
 import { advanceShuttle, carrierState, deckEnvironment, islandStrike, type CarrierState } from "./carrier-gear";
 import { CARRIER_ID, CARRIER_NAME, landingX } from "./carrier-layout";
@@ -190,11 +192,11 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
   shareStores(jet, stores);
   jet.stores.flares = FLARE.carried;
   jet.stores.chaff = CHAFF.carried;
-  const flap = airframe(id).aero.highLift;
+  const frame = airframe(id);
+  const flap = frame.aero.highLift;
   const gear = createUndercarriage();
   if (flap) {
-    gear.flapCommand = flap.intermediate;
-    jet.flcs.flapFraction = gear.flapCommand ?? 1;
+    wingAt(frame,airData(jet.position.y,0),0,1,flap.intermediate ?? 1,true,jet.flcs);
   }
   return {
     ...createWorld([jet]),

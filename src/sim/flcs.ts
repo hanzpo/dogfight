@@ -14,7 +14,12 @@ export interface FlcsState extends SurfaceCommands {
   pitchDatum: number;
   /** High-lift actuator position, stored separately from wheel or gear state. */
   flapFraction?: number;
-  /** Selected flap position. Until the first manual selection use the default schedule. */
+  /** Symmetric deflections, positive down. */
+  leadingEdgeRad?: number;
+  aileronDroopRad?: number;
+  /** The Hornet's active program can differ from the cockpit selector. */
+  flapMode?: "AUTO" | "HALF" | "FULL";
+  /** Pilot selection, independent of actual surface travel. */
   flapSetting?: number;
   /** Fixed elevator trim for a start inside ground effect. */
   pitchBias?: number;
@@ -136,7 +141,6 @@ export function trimFlcs(
   const liftPerWeight = qbar * flight.geometry.wingAreaM2 / (massKg * GRAVITY_MPS2);
   const reference = pitchDemand(0,liftPerWeight,flight,undefined,thrustN / (massKg*GRAVITY_MPS2));
   const state = createFlcsState();
-  if (flight.aero.highLift) state.flapFraction = flight.aero.flapFraction ?? 0;
   if (groundCm) state.pitchBias = -groundCm / flight.aero.cmPitchCommand;
   state.pitch = clamp(equilibriumPitch(alpha,0,flight) + (state.pitchBias ?? 0),pitchMinimum(flight.surfaces),1);
   state.pitchDatum = state.pitch;
@@ -318,7 +322,7 @@ export function controlLaws(
  * at its rate limit. Once the remaining error is rate × tau it follows
  * a first-order response, even if the transition falls within this step.
  */
-function actuate(value: number, target: number, rate: number, dt: number, tau = 0) {
+export function actuate(value: number, target: number, rate: number, dt: number, tau = 0) {
   if (dt === 0 || rate === 0 || value === target) return value;
   if (tau === 0) return moveToward(value,target,rate*dt);
   const error = target - value;

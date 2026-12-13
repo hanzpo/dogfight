@@ -91,7 +91,13 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
         brake = returning && speed > targetSpeed + 8;
       }
     }
-    stepSortie(state, controls, {
+    // The Hornet pilot operates the flap switch separately from the gear.
+    // Stow after lift-off, then select HALF and FULL on the return leg.
+    const flapStep = id !== "fa18c" ? undefined
+      : leg === "outbound" && s.gearDown ? -1
+      : leg === "final" && (!s.gearDown || (speed < 95 && jet.flcs.flapSetting !== 1)) ? 1
+      : undefined;
+    stepSortie(state, flapStep ? {...controls,flapStep} : controls, {
       brake,
       gear: (leg === "outbound" && s.gearDown) || (leg === "final" && !s.gearDown),
     });

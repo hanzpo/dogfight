@@ -19,6 +19,7 @@ export interface Briefing {
 
 export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, settings }: Briefing) {
   const touch = scheme === "touch";
+  const flaps = aircraft === "fa18c" ? "Flaps · AUTO / HALF / FULL" : "Extend / retract flaps";
   const pad = scheme === "gamepad";
   const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
   const rows: Array<{ keys: string[]; action: string; essential: boolean }> = [];
@@ -30,6 +31,9 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     essential(climb + " to climb · roll to turn", stick);
     essential("Throttle", touch ? "Slider" : "RT / LT");
     add("Rudder", touch ? "‹ / ›" : "Left stick");
+    if (pad && (!aircraft || airframe(aircraft).aero.highLift)) {
+      add(flaps, "Flick left stick ↓ / ↑");
+    }
   } else {
     essential(settings.invertMousePitch ? "Centre is neutral · move up to climb" : "Centre is neutral · move down to climb", "Mouse");
     essential("Hold to look around", "RMB", key("look"));
@@ -38,7 +42,9 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     add("Roll left / right", key("left"), key("right"));
     essential("Yaw left / right", key("yawLeft"), key("yawRight"));
     essential("Throttle up / down", key("powerUp"), key("powerDown"));
-    if (!aircraft || airframe(aircraft).aero.highLift) add("Extend / retract flaps", key("flapDown"), key("flapUp"));
+    if (!aircraft || airframe(aircraft).aero.highLift) {
+      add(flaps, key("flapDown"), key("flapUp"));
+    }
     add("Fine stick and rudder", "Shift");
     add("Zoom", "Wheel");
   }
@@ -47,6 +53,7 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     essential(freeFlight ? "Flight map · place targets" : "Mission map", touch ? "Map" : pad ? "D-pad ←" : key("map"));
     essential("Landing gear", touch ? "Gear" : pad ? "Y" : key("gear"));
     if (aircraft === "fa18c") {
+      if (touch) add(flaps, "Flaps");
       essential("Tailhook · release wire at idle", touch ? "Hook" : pad ? "L3" : key("hook"));
       essential("Catapult · connect or launch", touch ? "Connect / Launch" : pad ? "View" : key("catapult"));
     }

@@ -285,8 +285,8 @@ The [Eagle plan view](https://drawingdatabase.com/mcdonnell-douglas-f-15-eagle/)
 helps locate the break between the two surfaces. The roll mix and hinge offsets
 are estimates. The [Su-27SK manual](https://ru.djvu.online/file/aZDrdK2pk5MFY)
 gives the differential limits at 18° flap. The [Hornet manual](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=127)
-gives 30° of aileron droop at HALF and 42° at FULL. The viewer interpolates
-with actual flap extension, including on replay.
+gives 30° of aileron droop at HALF and 42° at FULL. The Hornet now records aileron droop separately so AUTO can deflect the
+inboard flap alone. Older tracks fall back to the inboard angle.
 
 ### Studio guides
 

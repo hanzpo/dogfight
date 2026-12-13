@@ -782,6 +782,8 @@ export class SharedFlight {
       v: triple(jet.velocity, 2),
       w: triple(jet.angularVelocity, 3),
       s: [round(jet.flcs.pitch, 3), round(jet.flcs.roll, 3), round(jet.flcs.yaw, 3), round(Math.min(1, Math.max(0, jet.flcs.flapFraction ?? 0)), 3)],
+      ...(jet.flcs.leadingEdgeRad !== undefined
+        ? {wing:[round(jet.flcs.leadingEdgeRad,4), round(jet.flcs.aileronDroopRad ?? 0,4)] as [number,number]} : {}),
       th: round(Math.min(1, Math.max(0, jet.controls.throttle)), 3),
       pw: round(Math.min(2, Math.max(0, jet.engine.power)), 3),
       ab: jet.engine.afterburner,
@@ -880,6 +882,8 @@ export class SharedFlight {
     surfaces.roll = current.s[1];
     surfaces.yaw = current.s[2];
     surfaces.flapFraction = current.s[3];
+    surfaces.leadingEdgeRad = current.wing?.[0];
+    surfaces.aileronDroopRad = current.wing?.[1];
     view.muzzle = current.gun && current.alive ? muzzleFor(frame, current.ammo + 1) : undefined;
     view.stations = remote.stations;
     const gear = remote.gear;

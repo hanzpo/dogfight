@@ -110,6 +110,8 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
         <Camera size={23} />
       </button>
       {sortie && <TouchButton className="touch-gear" pressed={gearDown} action={() => input.queueGear()}>Gear</TouchButton>}
+      {sortie && state?.aircraft[0]?.airframe === "fa18c" &&
+        <TouchButton className="touch-flaps" label="Cycle flaps" action={() => input.cycleFlaps()}>Flaps</TouchButton>}
       {sortie && <CarrierControls state={state} input={input}/>}
       {sortie && canJettison &&
         <TouchButton className="touch-jettison" action={() => input.queueJettison()}>Jettison</TouchButton>}

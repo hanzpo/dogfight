@@ -489,8 +489,7 @@ const FA18C: Airframe = {
   aero: aero({
     rateTable:FA18_LOW_SPEED_RATES,
     highLift:{
-      travelRad:radians(45), intermediate:2/3, strokeS:2.5,
-      fullThroughPa:pressureAtKeas(200), cleanAtPa:pressureAtKeas(250),
+      schedule:"hornet", travelRad:radians(45), intermediate:2/3, strokeS:2.5,
       clZero:.728, clAlpha:4.3, profileCd:.0179,
     },
     cmAlpha:-.21, cmQ:-7.8, cmPitchCommand:1.15,

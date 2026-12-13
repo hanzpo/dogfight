@@ -69,7 +69,7 @@ const SONIC_IMPACT_RATIO = 1.2 ** 3.5 - 1;
 // Impact pressure divided by ambient static pressure. For gamma = 1.4
 // the Rayleigh pitot formula includes the normal shock above Mach one.
 // https://society-of-flight-test-engineers.github.io/quarto-handbook/04-pitot-statics.html
-function impactRatio(mach: number) {
+export function impactRatio(mach: number) {
   const m2 = mach * mach;
   if (mach <= 1) return Math.expm1(3.5 * Math.log1p(.2 * m2));
   return 1.2 * m2 * (7.2 * m2 / (7 * m2 - 1)) ** 2.5 - 1;

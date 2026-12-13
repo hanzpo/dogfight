@@ -4,7 +4,7 @@ import type { FlcsState } from "../sim/flcs";
 import type { Section } from "../sim/structure";
 import { clamp, lerp, radians } from "../math";
 
-export type SurfacePosition = Pick<FlcsState, "pitch" | "roll" | "yaw" | "flapFraction">;
+export type SurfacePosition = Pick<FlcsState, "pitch" | "roll" | "yaw" | "flapFraction" | "leadingEdgeRad" | "aileronDroopRad">;
 const neutral: SurfacePosition = { pitch: 0, roll: 0, yaw: 0 };
 
 export interface Hinge {
@@ -62,8 +62,9 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
           return clamp(roll * aileronMaxRad - flap, -travel, radians(23));
         }
         if (frame.id === "fa18c") {
-          // HALF: both panels deflect 30°. FULL: 45° inboard, 42° outboard.
-          const droop = flap - .2 * Math.max(0, flap - radians(30));
+          // Old replays have only the inboard angle. In AUTO the two
+          // actuators are independent, so a moving flap need not imply droop.
+          const droop = controls.aileronDroopRad ?? flap - .2 * Math.max(0,flap-radians(30));
           return Math.max(-radians(42), roll * aileronMaxRad - droop);
         }
         return roll * aileronMaxRad;

@@ -9,21 +9,6 @@ export interface AeroCoefficients {
   stalled: boolean;
 }
 
-/** The selector sets the maximum requested travel. At higher speeds either
- * schedule the surface back to clean, or limit it by actuator hinge load. */
-export function flapTarget(aero: AeroSpec, command: number, qbar: number) {
-  const flap = aero.highLift;
-  if (!flap || command <= 0) return 0;
-  if (qbar <= flap.fullThroughPa) return Math.min(1,command);
-  if (flap.cleanAtPa !== undefined) {
-    if (qbar >= flap.cleanAtPa) return 0;
-    const start = Math.sqrt(flap.fullThroughPa);
-    const limit = (Math.sqrt(flap.cleanAtPa) - Math.sqrt(qbar)) / (Math.sqrt(flap.cleanAtPa) - start);
-    return Math.min(command,limit);
-  }
-  return Math.min(command,(flap.fullThroughPa/qbar) ** (flap.hingeExponent ?? 1));
-}
-
 /** Both trim and the force solver consume the same polar. The configuration
  * here is actual travel, independent of what the pilot selected. */
 export function configuredAero(aero: AeroSpec, gearFraction = 0, flapFraction = 0): AeroSpec {

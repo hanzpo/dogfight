@@ -22,9 +22,16 @@ export function alphaLabel(jet: Pick<AircraftState, "velocity" | "aoaRad">, pref
   return jet.velocity.lengthSq() > 1 ? prefix + " " + tenths(degrees(jet.aoaRad)) : "";
 }
 
-/** Show actual degrees. A second number identifies a selected position
- * the actuator has yet to reach, including inhibited extension at speed. */
-export function flapLabel({flapFraction = 0,flapSetting}: AircraftState["flcs"], travelRad = 0) {
+/** The Hornet indicates the selected program, not an angle. Call out
+ * the AUTO override when a landing detent is still selected at speed. */
+export function flapLabel(
+  {flapFraction = 0,flapSetting,flapMode}: Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode">,
+  travelRad = 0,
+) {
+  if (flapMode) {
+    const selected = flapSetting === 1 ? "FULL" : flapSetting ? "HALF" : "AUTO";
+    return selected === flapMode ? "FLP " + selected : selected + "/" + flapMode;
+  }
   const angle = Math.round(degrees(travelRad*flapFraction));
   const selected = Math.round(degrees(travelRad*(flapSetting ?? flapFraction)));
   if (angle !== selected) return "FLP " + angle + "/" + selected;

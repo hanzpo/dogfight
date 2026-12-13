@@ -1,12 +1,13 @@
 import { Vector3 } from "three";
 import { advanceBody, body, bodyAxes, inertia, pitchCouplingMoment, type ContactStep } from "./rigid-body";
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
-import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients, rollAtFlow } from "./aero";
+import { aeroAtFlow, coefficients, momentCoefficients, rollAtFlow } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { airData, incidenceHoldRate, incidenceRate, liftAxisLoad, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
+import { wingAt } from "./high-lift";
 import { stepFlcs } from "./flcs";
 import { advanceAirbrake, airbrakeArea } from "./airbrake";
 import { heightAboveGround } from "./terrain";
@@ -23,7 +24,7 @@ export function sanitizeControls(input: ControlInput): ControlInput {
     yaw: clamp(finite(input.yaw, 0), -1, 1),
     throttle: clamp(finite(input.throttle, 0), 0, 1),
     airbrake: input.airbrake === true,
-    ...(input.flapStep === 1 || input.flapStep === -1 ? {flapStep:input.flapStep} : {}),
+    ...(input.flapStep === 1 || input.flapStep === -1 || input.flapStep === "cycle" ? {flapStep:input.flapStep} : {}),
     fire: input.fire === true,
     missile: input.missile === true,
     flare: input.flare === true,
@@ -101,7 +102,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   aircraft.heightAboveGroundM = agl;
   const flow = relativeFlow(aircraft.velocity, axes, environment?.windMps);
   const { relative, speed, alpha, beta } = flow;
-  const { mach, qbar, pressurePa } = airData(aircraft.position.y, speed);
+  const air = airData(aircraft.position.y, speed);
+  const { mach, qbar, pressurePa } = air;
   // A vane cannot sense incidence from solver noise at a standstill.
   // Fade only the indicated angles. Loads always use the full airflow.
   const signal = clamp(qbar / 60, 0, 1);
@@ -123,20 +125,20 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const thrustN = engine.thrustN;
   const tensor = inertia(aircraft.engine.fuelKg, frame.mass);
   const flap = frame.aero.highLift;
-  if (flap) {
-    const selected = aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
-    // An online input can span several physics ticks. Change the selector
-    // once on the leading edge, even when the actuator is still moving.
-    if (controls.flapStep && controls.flapStep !== previousStep) {
-      const half = flap.intermediate;
-      aircraft.flcs.flapSetting = controls.flapStep > 0
-        ? half && selected < half ? half : 1
-        : half && selected > half ? half : 0;
-    }
-    const target = flapTarget(frame.aero,aircraft.flcs.flapSetting ?? selected,qbar);
-    aircraft.flcs.flapFraction = moveToward(aircraft.flcs.flapFraction ?? 0,target,dt/flap.strokeS);
+  let selected = aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
+  // An online input can span several physics ticks. Move the selector
+  // once on the leading edge, even when the actuator is still moving.
+  if (flap && controls.flapStep && controls.flapStep !== previousStep) {
+    const half = flap.intermediate;
+    // A network snapshot rounds the intermediate detent to nine digits.
+    // Test the two exact endpoints, never compare it to a rounded HALF.
+    if (controls.flapStep === "cycle" && selected === 1) selected = 0;
+    else if (controls.flapStep === -1) selected = half && selected === 1 ? half : 0;
+    else selected = half && selected === 0 ? half : 1;
+    aircraft.flcs.flapSetting = selected;
   }
-  const wing = configuredAero(frame.aero,environment?.gearFraction,aircraft.flcs.flapFraction);
+  const wing = wingAt(frame,air,aircraft.aoaRad,environment?.gearFraction ?? 0,selected,
+    !!environment?.weightOnWheels,aircraft.flcs,dt);
   const model = rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa);
   stepFlcs(
     aircraft.flcs,

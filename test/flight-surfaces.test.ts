@@ -377,7 +377,14 @@ it("shows actuator travel between key presses and across replay seeks, including
   const flap = (t: number) => sampleAt(replay, t)!.aircraft[0]!.surfaces!.flapFraction;
   expect(flap(time)).toBeCloseTo(end, 3);
   expect(flap(time / 2)).toBeCloseTo((start + end) / 2, 3);
-  for (const frame of replay.frames) delete frame.aircraft[0]!.flap;
+  expect(sampleAt(replay,0)!.aircraft[0]!.surfaces!.aileronDroopRad).toBeCloseTo(radians(30),3);
+  expect(sampleAt(replay,time)!.aircraft[0]!.surfaces!.aileronDroopRad).toBe(0);
+  for (const frame of replay.frames) {
+    delete frame.aircraft[0]!.flap;
+    delete frame.aircraft[0]!.wing;
+    delete frame.aircraft[0]!.program;
+  }
+  expect(sampleAt(replay,time/2)!.aircraft[0]!.surfaces!.aileronDroopRad).toBeUndefined();
   expect(flap(time / 2)).toBe(0);
 });
 

@@ -273,7 +273,15 @@ function surfacesAt(current: ReplayAircraftFrame, next: ReplayAircraftFrame, ble
   if (!current.u) return;
   const [pitch, roll, yaw] = lerp3(current.u, next.u ?? current.u, blend);
   if (![pitch, roll, yaw].every(v => Number.isFinite(v) && Math.abs(v) <= 1)) return;
-  return { pitch, roll, yaw, flapFraction: travelAt(current.flap, next.flap, blend, 1) };
+  const program = current.program;
+  return {
+    pitch, roll, yaw, flapFraction: travelAt(current.flap,next.flap,blend,1),
+    ...(current.wing ? {
+      leadingEdgeRad: travelAt(current.wing[0],next.wing?.[0],blend,radians(34)),
+      aileronDroopRad: travelAt(current.wing[1],next.wing?.[1],blend,radians(42)),
+    } : {}),
+    ...(program ? {flapSetting:program[0],flapMode:program[1]} : {}),
+  };
 }
 
 function lerp3(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {

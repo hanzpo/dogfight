@@ -127,6 +127,7 @@ export function snapshotFromMatch(
       surfaces: {
         pitch: aircraft.flcs.pitch, roll: aircraft.flcs.roll, yaw: aircraft.flcs.yaw,
         flapFraction: aircraft.flcs.flapFraction,
+        leadingEdgeRad: aircraft.flcs.leadingEdgeRad, aileronDroopRad: aircraft.flcs.aileronDroopRad,
       },
       rails: railsLoaded(aircraft.stores.missileStations, aircraft.stores.missiles),
       stations: viewerStations(state.sortie && aircraft.id === state.aircraft[0]?.id ? state.sortie.stores.inventory : aircraft.stores.inventory),

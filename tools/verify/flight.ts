@@ -36,10 +36,14 @@ for (const id of AIRFRAME_IDS) {
   checkLift(aero);
   if (aero.highLift) {
     const flap = aero.highLift;
-    assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0 && flap.travelRad < Math.PI/2);
-    assert(flap.cleanAtPa === undefined || flap.cleanAtPa > flap.fullThroughPa);
+    assert(flap.strokeS > 0 && flap.travelRad > 0 && flap.travelRad < Math.PI/2);
+    if (!flap.schedule) {
+      assert(flap.fullThroughPa > 0);
+      assert(flap.cleanAtPa === undefined || flap.cleanAtPa > flap.fullThroughPa);
+      assert((flap.hingeExponent ?? 1) > 0);
+    }
     assert(flap.intermediate === undefined || (flap.intermediate > 0 && flap.intermediate < 1));
-    assert((flap.hingeExponent ?? 1) > 0 && (flap.profileCd ?? 0) >= 0);
+    assert((flap.profileCd ?? 0) >= 0);
     checkLift(flap);
     for (let i=1; i<=20; i++) {
       const wing = configuredAero(aero,1,i/20);

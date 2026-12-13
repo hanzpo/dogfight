@@ -148,7 +148,8 @@ export function FlightDisplay({
       groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
       const config = configuration(mission,own.airbrakeTicks);
-      const flap = flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad);
+      const cleanAuto = own.flcs.flapMode === "AUTO" && !own.flcs.flapSetting && !mission?.gearDown;
+      const flap = cleanAuto ? "" : flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad);
       const gearAndFlaps = config.gear && flap ? config.gear + " " + flap : config.gear || flap;
       set("gear", gearAndFlaps);
       set("brake", config.brake);
