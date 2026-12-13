@@ -293,6 +293,15 @@ describe("flying with others", () => {
     const behind = createFreeFlight("f16c", [], DEFAULT_MISSION, "airborne");
     second.spawn(behind, 0);
     expect(behind.aircraft[0]!.position.distanceTo(first.state.aircraft[0]!.position)).toBeGreaterThan(700);
+    const lined = createFreeFlight("f16c", [], DEFAULT_MISSION, "runway");
+    const lead = createFreeFlight("f16c", [], DEFAULT_MISSION, "runway");
+    second.spawn(lined, 0);
+    const gap = lined.aircraft[0]!.position.clone().sub(lead.aircraft[0]!.position);
+    expect(gap.length()).toBeCloseTo(120, 0);
+    expect(gap.normalize().dot(new Vector3(0, 0, 1).applyQuaternion(lead.aircraft[0]!.orientation))).toBeGreaterThan(0.99);
+    for (let index = 0; index < 120; index += 1) stepSortie(lined, { ...idle, throttle: 0 }, { gear: true, brake: true });
+    expect(lined.aircraft[0]!.alive).toBe(true);
+    expect(lined.sortie.weightOnWheels).toBe(true);
 
     const parked = setup(false);
     parked.state = createFreeFlight("f16c", [], DEFAULT_MISSION, "ramp");

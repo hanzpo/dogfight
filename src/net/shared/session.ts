@@ -18,6 +18,8 @@ import { Random } from "../../sim/random";
 import { GEAR_TICKS, gearExtension } from "../../sim/runway";
 import type { SortieState } from "../../sim/sortie";
 import { terrainHeight } from "../../sim/terrain";
+import { baseById, toWorld } from "../../sim/world";
+import { CARRIER_ID } from "../../sim/carrier-layout";
 import { TRACER_TRAIL_SECONDS } from "../../sim/tracer";
 import type { AircraftState, MatchState } from "../../sim/types";
 import { STORES, type StoreId } from "../../sim/weapons/catalog";
@@ -38,6 +40,7 @@ export const RESPAWN_MS = 4_000;
 export const STALE_MS = 5_000;
 /** How far apart, one behind the other, jets that start in the air start. */
 const SPREAD_M = 400;
+const RUNWAY_SPREAD_M = 60;
 const PING_EVERY_MS = 1_000;
 /** A dead jet's wreck is still sent, but seldom. */
 const WRECK_EVERY_MS = 1_000;
@@ -136,10 +139,22 @@ function settleCondition(jet: AircraftState, current: FlightState): void {
   jet.destroyedBy = jet.destroyedReason = jet.destroyedWeapon = jet.lastHit = undefined;
 }
 
-/** Jets that start in the air start one behind the other, by seat, so nobody starts inside anybody. */
+/**
+ * Jets that start in the air start one behind the other, by seat, and jets
+ * lined up on a runway one ahead of the other, so nobody starts inside anybody.
+ */
 function spreadStart(state: SortieState, seat: number): void {
   const jet = state.aircraft[0]!;
-  if (state.sortie.weightOnWheels || seat <= 0 || jet.velocity.lengthSq() < 1) return;
+  if (seat <= 0) return;
+  const s = state.sortie;
+  if (jet.velocity.lengthSq() < 1) {
+    if (s.carrier?.onDeck || s.homeBase === CARRIER_ID) return;
+    const base = baseById(s.homeBase);
+    const line = toWorld(base, 0, base.halfLength - 110);
+    if (Math.hypot(jet.position.x - line.x, jet.position.z - line.z) > 5) return;
+    jet.position.addScaledVector(scratch.set(0, 0, 1).applyQuaternion(jet.orientation).setY(0).normalize(), RUNWAY_SPREAD_M * seat);
+    return;
+  }
   scratch.copy(jet.velocity).normalize();
   jet.position.addScaledVector(scratch, -SPREAD_M * seat);
   jet.position.y += SPREAD_M * seat * Math.tan((3 * Math.PI) / 180);
