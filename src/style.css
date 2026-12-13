@@ -316,6 +316,7 @@ button.recording:hover { border-color: var(--line-strong); color: var(--text); b
 .weapon-cues .ccip-dot { fill: var(--hud); stroke: none; }
 .weapon-cues .fall-line, .weapon-cues .steering-line { stroke-width: 1.1; }
 .weapon-cues .release-cue { stroke-width: 2.2; }
+.weapon-cues .ccip-held .ccip-pipper { stroke-dasharray: 3 2.5; }
 .flight-display[data-view="outside"] > :not(defs, .hud-summary, .warning-group, .control-indicator),
 .flight-display:not([data-view="outside"]) .hud-summary { display: none; }
 .flight-display[data-view="outside"] .warning-group text { text-anchor: start; }

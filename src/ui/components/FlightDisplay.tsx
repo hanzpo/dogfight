@@ -236,11 +236,6 @@ export function FlightDisplay({
 
       if (!cockpit) return;
 
-      const cues = own.damage.hudFailedAt === undefined
-        ? weaponCueMarkup({ state, own, project: (point) => viewer.project(point), width, height })
-        : { markup: "", readout: "" };
-      if (weaponCues.current) setMarkup(weaponCues.current, rendered.current, "weapon-cues", cues.markup);
-      set("weaponMode", cues.readout);
 
       const scales = style.readout === "rail" || style.readout === "tape";
       const showTapes = scales && width >= 620 && box.scales;
@@ -251,6 +246,11 @@ export function FlightDisplay({
         renderTape(altTicks.current, rendered.current, "alt", own.position.y * altitudeScale, 100, 1_000, box.halfHeight * 0.8, 1, style.readout === "rail");
       }
       const field = sizeHudField(hudField.current, viewer, width, height);
+      const cues = own.damage.hudFailedAt === undefined
+        ? weaponCueMarkup({ state, own, project: (point) => viewer.project(point), width, height, field })
+        : { markup: "", readout: "" };
+      if (weaponCues.current) setMarkup(weaponCues.current, rendered.current, "weapon-cues", cues.markup);
+      set("weaponMode", cues.readout);
       if (style.readout === "stack") {
         su27.current?.update(own, axes, heading, indicated, trueAirspeedMps, box.field);
         conformal.current?.setAttribute("visibility", "visible");

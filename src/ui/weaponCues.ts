@@ -24,6 +24,8 @@ export interface WeaponCueInput {
   project: Project;
   width: number;
   height: number;
+  /** Half-axes of the HUD glass in pixels, centred on the screen. */
+  field?: { rx: number; ry: number };
 }
 
 const HORIZON_M = 5_000;
@@ -135,7 +137,7 @@ export function gunImpact(own: AircraftState): Vector3 | undefined {
 }
 
 /** CCIP and CCRP for ground attack, and the target box for a radar lock, as SVG markup in screen pixels. */
-export function weaponCueMarkup({ state, own, project, width, height }: WeaponCueInput): { markup: string; readout: string } {
+export function weaponCueMarkup({ state, own, project, width, height, field }: WeaponCueInput): { markup: string; readout: string } {
   const parts: string[] = [];
   let readout = "";
   const fpmScreen = project(flightPathPoint(own));
@@ -201,12 +203,34 @@ export function weaponCueMarkup({ state, own, project, width, height }: WeaponCu
   if (!impact) return { markup: parts.join(""), readout };
   const at = project(impact.point);
   if (at.behind) return { markup: parts.join(""), readout };
-  const p = px(at, width, height);
+  let p = px(at, width, height);
   const bombSight = BOMB_SIGHT[own.airframe];
+  // An impact point below the glass is held at its edge. The bar on the fall line sits
+  // halfway to it, so the true point is as far below the symbol as the bar is above.
+  const inside = (q: { x: number; y: number }, margin: number) =>
+    !field || Math.hypot((q.x - width / 2) / (field.rx - margin), (q.y - height / 2) / (field.ry - margin)) <= 1;
+  const from = !fpmScreen.behind && inside(fpm, 14) ? fpm : { x: width / 2, y: height / 2 };
+  const delayed = fall.kind === "bomb" && field !== undefined && !inside(p, 14);
+  if (delayed) {
+    let low = 0, high = 1;
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2;
+      if (inside({ x: from.x + (p.x - from.x) * mid, y: from.y + (p.y - from.y) * mid }, 14)) low = mid;
+      else high = mid;
+    }
+    const held = { x: from.x + (p.x - from.x) * low, y: from.y + (p.y - from.y) * low };
+    const length = Math.hypot(held.x - from.x, held.y - from.y) || 1;
+    const nx = (held.y - from.y) / length, ny = -(held.x - from.x) / length;
+    const fraction = Math.max(0, 1 - Math.hypot(p.x - held.x, p.y - held.y) / length);
+    const cue = { x: from.x + (held.x - from.x) * fraction, y: from.y + (held.y - from.y) * fraction };
+    parts.push(`<line class="release-cue delay-cue" x1="${fixed(cue.x - nx * 10)}" y1="${fixed(cue.y - ny * 10)}" x2="${fixed(cue.x + nx * 10)}" y2="${fixed(cue.y + ny * 10)}"/>`);
+    p = held;
+  }
   if (fall.kind === "bomb" && bombSight.line && !fpmScreen.behind) {
     parts.push(`<line class="fall-line" x1="${fixed(fpm.x)}" y1="${fixed(fpm.y)}" x2="${fixed(p.x)}" y2="${fixed(p.y)}"/>`);
   }
-  parts.push(pipper(p.x, p.y, fall.kind === "bomb" ? bombSight.sight : bombSight.sight === "reticle" ? "reticle" : "ring"));
+  const symbol = pipper(p.x, p.y, fall.kind === "bomb" ? bombSight.sight : bombSight.sight === "reticle" ? "reticle" : "ring");
+  parts.push(delayed ? `<g class="ccip-held">${symbol}</g>` : symbol);
   readout = `CCIP ${(impact.point.distanceTo(own.position) / 1_000).toFixed(1)}`;
   return { markup: parts.join(""), readout };
 }

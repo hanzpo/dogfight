@@ -251,6 +251,19 @@ describe("HUD weapon cues", () => {
     expect(sight("su27s")).not.toContain("fall-line");
   });
 
+  it("holds a bomb sight that falls below the glass at its edge with a delay cue", () => {
+    const { state, jet } = diving();
+    state.sortie.stores.selected = 2;
+    const input = { state, own: jet, project: project(jet), width: 800, height: 600 };
+    const open = weaponCueMarkup({ ...input, field: { rx: 4000, ry: 3000 } });
+    expect(open.markup).not.toContain("delay-cue");
+    const tight = weaponCueMarkup({ ...input, field: { rx: 60, ry: 40 } });
+    expect(tight.markup).toContain("delay-cue");
+    expect(tight.markup).toContain("ccip-held");
+    const at = /class="ccip-pipper" cx="([\d.]+)" cy="([\d.]+)"/.exec(tight.markup)!;
+    expect(Math.hypot((Number(at[1]) - 400) / 60, (Number(at[2]) - 300) / 40)).toBeLessThanOrEqual(1);
+  });
+
   it("asks for a designation in CCRP, then shows the steering line and release cue", () => {
     const { state, jet } = diving();
     const stores = state.sortie.stores;
