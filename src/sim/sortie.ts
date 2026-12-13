@@ -19,7 +19,7 @@ import { stepCourseHazards, type CourseParticle } from "./course-hazards";
 import { stepFlightItems, type FlightItem } from "./flight-items";
 import { airframe, type AirframeId } from "./airframes";
 import {
-  airStore, armAir, DEFAULT_MISSION, equip, missionLoad, selectStore, toggleMode,
+  airStore, armAir, DEFAULT_MISSION, equip, missionLoad, restock, selectStore, shareStores, toggleMode,
   type MissionLoadout, type MissionStores, type StoreChoice,
 } from "./loadout";
 import { groundAt, nearestBase, onRunway, roadX, runwayAt, touchdownPoint } from "./airfield";
@@ -202,12 +202,6 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
   };
 }
 
-/** The jet's own stores are the mission's: one inventory, read by the missiles and the bombs alike. */
-function shareStores(jet: AircraftState, stores: MissionStores) {
-  jet.stores.inventory = stores.inventory;
-  syncMissiles(jet.stores);
-}
-
 export function placedObjects(s: Sortie) {
   return s.vehicles.filter((v): v is PracticeObject => "id" in v);
 }
@@ -252,9 +246,7 @@ export function editFreeFlight(
   s.lastClear = undefined;
   s.freeFlight.home = home;
   if (reset) {
-    const { selected, mode } = s.stores;
-    s.stores = { ...equip(jet.airframe, s.loadout), mode };
-    selectStore(s.stores,selected);
+    s.stores = restock(s.stores, equip(jet.airframe, s.loadout));
     shareStores(jet, s.stores);
     jet.stores.flares = FLARE.carried;
     jet.stores.chaff = CHAFF.carried;

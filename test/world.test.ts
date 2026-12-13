@@ -12,7 +12,8 @@ import { createFreeFlight, createSortie, stepSortie } from "../src/sim/sortie";
 import { SERVICE_SECONDS } from "../src/sim/service";
 import { terrainElevation, TERRAIN_GRID_STEP_M } from "../src/sim/terrain";
 import { approachSpeed, trimFlight } from "../src/sim/trim";
-import { AIRBASES, BASE, designators, LANDMARKS, toLocal, toWorld, WORLD, type Airbase } from "../src/sim/world";
+import { AIRBASES, BASE, designators, LANDMARKS, MAIN_BASE, toLocal, toWorld, WORLD, type Airbase } from "../src/sim/world";
+import { selectStore } from "../src/sim/loadout";
 
 const idle = {pitch:0, roll:0, yaw:0, throttle:0, fire:false};
 const open = (base: Airbase) => (u: number, v: number) => {
@@ -224,6 +225,19 @@ describe("apron service", () => {
     const time = s.service!.time;
     for (let i = 0; i < 10 * SORTIE_HZ; i++) stepSortie(state, idle, {gear:false, brake:true});
     expect(s.service!.time).toBe(time);
+  });
+
+  it("rearms the stores the missiles are fired from, and keeps a safe trigger safe", () => {
+    const state = createFreeFlight("f16c", [], undefined, "ramp", MAIN_BASE.id);
+    const jet = state.aircraft[0]!;
+    const s = state.sortie;
+    for (const entry of s.stores.inventory) entry.remaining = 0;
+    selectStore(s.stores, "safe");
+    for (let i = 0; i < (SERVICE_SECONDS + 1) * SORTIE_HZ; i++) stepSortie(state, idle, {gear:false, brake:true});
+    expect(s.service).toBeDefined();
+    expect(jet.stores.inventory).toBe(s.stores.inventory);
+    expect(jet.stores.missiles).toBeGreaterThan(0);
+    expect(s.stores.safe).toBe(true);
   });
 });
 
