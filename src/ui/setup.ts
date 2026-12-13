@@ -20,6 +20,11 @@ export function runwayMode(mode: Mode) {
   return mode === "sortie" || mode === "free";
 }
 
+export function coastalBriefing(aircraft?: AirframeId) {
+  const landing = aircraft === "fa18c" ? CARRIER_NAME + " or a runway" : "a runway";
+  return "Clear the five objectives along the coast road, then land and stop on " + landing + ".";
+}
+
 export const MODES: readonly Choice<Mode>[] = [
   { value: "free", label: "Free flight" },
   { value: "sortie", label: "Coastal run" },

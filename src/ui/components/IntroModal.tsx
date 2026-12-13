@@ -5,6 +5,7 @@ import { STORES } from "../../sim/weapons/catalog";
 import { duelLoad } from "../../sim/weapons/loadouts";
 import { keyLabel, type FlightAction } from "../input/bindings";
 import type { ControlScheme, PilotInputSettings } from "../input/pilot-input";
+import { coastalBriefing } from "../setup";
 import { Dialog, KeyList } from "./Dialog";
 
 export interface Briefing {
@@ -94,8 +95,8 @@ export function IntroModal({ open, onClose, ...briefing }: Briefing & {
   const essentials = rows.filter(row => row.essential);
   return (
     <Dialog open={open} onClose={onClose} title={freeFlight ? "Free flight" : sortie ? "Coastal run" : "Flight controls"}
-      description={freeFlight ? "Open the map for practice targets, rings and runway guidance. Save a checkpoint in the pause menu to fly a section again." :
-        sortie ? "Clear the five coastal objectives, then land and stop on the runway." : undefined} className="intro">
+      description={freeFlight ? "Use the map to place practice markers or find a landing site. Save a checkpoint in the pause menu to fly a section again." :
+        sortie ? coastalBriefing(briefing.aircraft) : undefined} className="intro">
       <KeyList bindings={essentials} />
       <details className="brief-keys">
         <summary>All controls</summary>

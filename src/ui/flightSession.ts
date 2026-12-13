@@ -1,7 +1,8 @@
 import type { Loadout, MatchState } from "../sim/types";
 import type { AirframeId } from "../sim/airframes";
 import { duelScenario } from "../sim/scenario";
-import type { Sortie } from "../sim/sortie";
+import { steeringToCarrier, type Sortie } from "../sim/sortie";
+import { CARRIER_NAME } from "../sim/carrier-layout";
 
 export interface Series {
   won: number;
@@ -47,5 +48,6 @@ export function progress(s: Sortie) {
     return "";
   }
   const done = s.vehicles.filter(v => v.cleared !== undefined).length;
-  return done === s.vehicles.length ? "Return and stop on the runway" : done + " / " + s.vehicles.length + " cleared";
+  if (done < s.vehicles.length) return done + " / " + s.vehicles.length + " cleared";
+  return "Land and stop on " + (steeringToCarrier(s) ? CARRIER_NAME : "a runway");
 }

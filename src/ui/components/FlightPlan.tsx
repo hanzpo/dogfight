@@ -4,7 +4,7 @@ import { SCENARIOS, scenarioById } from "../../sim/scenarios";
 import { AIRFRAMES } from "../../sim/airframes";
 import { preset } from "../../sim/weapons/loadouts";
 import { CARRIER_ID } from "../../sim/carrier-layout";
-import { BASES, ENEMY_AIRCRAFT, OPPONENTS, startChoices, withBase, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
+import { BASES, ENEMY_AIRCRAFT, OPPONENTS, coastalBriefing, startChoices, withBase, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
 
 const ACTIVITIES = [
   {value:"free", label:"Free flight"},
@@ -102,7 +102,7 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
             mission:{...setup.mission, preset:suggested.preset, loads:{...setup.mission.loads, [suggested.aircraft]:undefined}},
           })}>Use {AIRFRAMES[suggested.aircraft].name}, {preset(suggested.aircraft, suggested.preset, "ground").name}</button></>}
         </p>}
-        {current === "sortie" && <p className="plan-task">Clear five objectives along the coast road and land at any base.</p>}
+        {current === "sortie" && <p className="plan-task">{coastalBriefing(setup.aircraft)}</p>}
         {current === "airquake" && <>
           <FlightSelector name="format" legend="AI duel format"
             choices={[{value:"airquake",label:"Rounds"},{value:"training",label:"Training"}]}

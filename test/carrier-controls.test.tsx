@@ -3,9 +3,11 @@ import { expect, it, vi } from "vitest";
 import { CARRIER_ID, landingX } from "../src/sim/carrier-layout";
 import { CarrierDeck } from "../src/sim/carrier-motion";
 import { AIM_Z } from "../src/sim/carrier-start";
-import { createFreeFlight, destination, chooseDestination, stepSortie } from "../src/sim/sortie";
+import { createFreeFlight, createSortie, destination, chooseDestination, stepSortie } from "../src/sim/sortie";
 import { deckGeometry } from "../src/viewer/carrier-deck";
 import { CarrierControls } from "../src/ui/components/CarrierControls";
+import { FlightMap } from "../src/ui/components/FlightMap";
+import { progress } from "../src/ui/flightSession";
 import { LandingLog } from "../src/ui/components/FlightMenu";
 import { plotCarrier, hitsCarrier } from "../src/ui/components/CarrierSymbol";
 import { frameChart } from "../src/ui/flightChart";
@@ -40,6 +42,20 @@ it("tracks the chosen carrier through a turn, then hands steering back to the fl
   }
   chooseDestination(s,undefined);
   expect(destination(s,jet.position)).toEqual(shore);
+});
+
+it("briefs the Hornet on deck recovery and follows a diversion after Coastal run", () => {
+  const state = createSortie("fa18c",undefined,"runway",CARRIER_ID);
+  const s = state.sortie;
+  const chart = () => render(<FlightMap flight={s} jet={state.aircraft[0]} save={()=>{}} cancel={()=>{}}/>);
+  expect(chart()).toContain("Kestrel or a runway");
+  for (const point of s.vehicles) point.cleared = 1;
+  s.focus = -1;
+  expect(progress(s)).toBe("Land and stop on Kestrel");
+  expect(chart()).toContain(progress(s));
+  chooseDestination(s,"corran");
+  expect(progress(s)).toBe("Land and stop on a runway");
+  expect(chart()).toContain(progress(s));
 });
 
 it("separates airspeed from taxi speed and cues the actual bar pickup", () => {

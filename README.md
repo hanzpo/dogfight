@@ -572,9 +572,11 @@ in. Choose the difficulty and the other aircraft in either format.
 
 ## Coastal run
 
-Open **Briefing** in the hangar to see the route. Start on the runway,
-clear the five coastal objectives, then land and stop on the runway.
-Use **N** or **Map** to review progress and find the field. North is up.
+Open **Briefing** in the hangar to see the route from your chosen base.
+Clear the five coastal objectives, then land and stop on a runway or
+return to Kestrel in the Hornet. Use **N** or **Map** to review progress.
+**Centre on aircraft** zooms in for taxiing. **Fit all** restores the route.
+North is up.
 Choose fuel and the two wing stations in **Loadout**. The HUD shows
 remaining rounds from the start. Changing selection leaves the map and
 runway guidance alone. Release before pressing again after a switch.
@@ -603,7 +605,7 @@ objective stops producing new particles. Existing ones finish their paths.
 The mission uses the same six-degree-of-freedom flight model as duels.
 The runway adds wheel contact, suspension, tyre friction and braking.
 Gear and airbrake drag act through the aerodynamic model. Land manually
-and come to a stop on the runway to finish. Solo flights are unranked.
+and come to a stop on the runway or deck to finish. Solo flights are unranked.
 
 Open the in-flight menu for sound volume or press **M** to mute and unmute.
 

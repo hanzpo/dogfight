@@ -3,7 +3,8 @@ import { AirplaneTilt, ArrowUUpLeft, Balloon, Check, CircleDashed, Flag, Target,
 import { bodyAxes } from "../../sim/flight-model";
 import { CARRIER_ID, CARRIER_NAME } from "../../sim/carrier-layout";
 import { shipTrack } from "../../sim/carrier-motion";
-import type { Setup } from "../setup";
+import { coastalBriefing, type Setup } from "../setup";
+import { progress } from "../flightSession";
 import type { TrackPoint } from "../../sim/flight-track";
 import { chooseDestination, createFreeFlight, createSortie, mapChanged, placedObjects, type Sortie } from "../../sim/sortie";
 import { COMBAT_AIRFRAME_IDS, airframe, type AirframeId } from "../../sim/airframes";
@@ -96,8 +97,11 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
     return {x,z,onGround:!!mission?.weightOnWheels,heading:Math.atan2(nose.x,-nose.z)*180/Math.PI};
   });
   const parked = plane?.onGround && !draft.points.length ? apronAt(plane.x,plane.z) ?? runwayAt(plane.x,plane.z) : undefined;
-  const [view,setView] = useState(()=>mission?.carrier?.onDeck ? frameChart(shipTrack(mission.carrier.time),480) :
-    route ? frameAll([...route, ...(plane ? [plane] : [])]) :
+  const [view,setView] = useState(()=>route ? frameAll([
+      ...route, ...(plane ? [plane] : []),
+      ...(mission?.homeBase === CARRIER_ID && carrierTime !== undefined ? [shipTrack(carrierTime)] : []),
+    ]) :
+    mission?.carrier?.onDeck && !draft.points.length ? frameChart(shipTrack(mission.carrier.time),480) :
     plane?.onGround && !draft.points.length && plane.x>BASE.x+65 && plane.x<BASE.x+265 &&
       Math.abs(plane.z-BASE.z)<1500 ? AIRPORT_VIEW :
     parked && parked !== MAIN_BASE ? frameChart(parked,2*parked.halfLength+900) :
@@ -215,9 +219,9 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state
       </div>
       <div className="map-sidebar">
         <h3>Coastal run</h3>
-        <p className="map-instruction">{complete === route.length
-          ? "Land and stop at any base."
-          : "Follow the coast road, clear the five marked objectives, then land and stop on the runway."}</p>
+        <p className="map-instruction">{mission && complete === route.length
+          ? progress(mission) + "."
+          : coastalBriefing(jet?.airframe ?? brief?.aircraft)}</p>
         <div className="mission-count">{complete} / {route.length} cleared</div>
         <div className="mission-legs" aria-hidden>{route.map((v,i)=>
           <i data-done={v.cleared !== undefined} key={i} />)}</div>
