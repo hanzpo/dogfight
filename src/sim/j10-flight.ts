@@ -65,6 +65,8 @@ export const J10_FLIGHT: FlightSpec = {
   }),
   // Command gains and actuator limits are estimates for the game aircraft.
   surfaces: SURFACES,
+  // Vayu IV/2020 p. 37: +9/−3 g. The 26° limit and roll rate are estimates.
+  // https://www.vayuaerospace.in/Issue/202010071813439609.pdf#page=37
   flcs: flcs(9, 26, 300, {
     slowTrimAlphaRad: radians(13), approachRollFraction: .48, approachPitchGain: 1, loadedRollReduction: .5,
     // Keep the incidence and load loops within the servo response on

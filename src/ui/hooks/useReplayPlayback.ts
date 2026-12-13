@@ -279,6 +279,7 @@ function surfacesAt(current: ReplayAircraftFrame, next: ReplayAircraftFrame, ble
     ...(current.wing ? {
       leadingEdgeRad: travelAt(current.wing[0],next.wing?.[0],blend,radians(34),-radians(2)),
       aileronDroopRad: travelAt(current.wing[1],next.wing?.[1],blend,radians(42)),
+      ...(current.wing[2] !== undefined ? {canardBrake: travelAt(current.wing[2],next.wing?.[2],blend,1)} : {}),
     } : {}),
     ...(program ? {flapSetting:program[0],flapMode:program[1],
       ...(program[2] !== undefined ? {approachTrimRad:program[2]} : {})} : {}),

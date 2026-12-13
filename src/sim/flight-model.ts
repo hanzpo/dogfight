@@ -10,6 +10,7 @@ import { stepEngine } from "./engine";
 import { wingAt } from "./high-lift";
 import { stepFlcs } from "./flcs";
 import { advanceAirbrake, airbrakeArea } from "./airbrake";
+import { heavyStores, mirageLaw } from "./mirage";
 import { heightAboveGround } from "./terrain";
 import type { AircraftState, ControlInput } from "./types";
 import { clamp, moveToward } from "../math";
@@ -154,10 +155,11 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const wheels = flap?.schedule === "hornet" && environment?.compressedLegs !== undefined
     ? environment.compressedLegs >= 2 : !!environment?.weightOnWheels;
   const wing = wingAt(frame,air,aircraft.aoaRad,environment?.gearFraction ?? 0,selected,wheels,aircraft.flcs,dt,
-    viper ? {
+    viper || frame.aero.leadingEdge ? {
       mainLegs:environment?.mainLegs ?? 0, mainWheelSpeedMps:environment?.mainWheelSpeedMps ?? 0,
-      idle:controls.throttle <= 0,
+      idle:controls.throttle <= 0, noseLeg:!!environment?.noseCompressed,
     } : undefined, q);
+  const law = mirageLaw(frame.flcs,!!frame.flcs.elasticStop && heavyStores(aircraft.stores.inventory),mach,pressurePa);
   const model = pitchAtFlow(rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa),mach,pressurePa);
   stepFlcs(
     aircraft.flcs,
@@ -184,7 +186,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       altitudeM: aircraft.position.y,
     },
     dt,
-    model === frame.aero ? frame : {...frame,aero:model},
+    model === frame.aero && law === frame.flcs ? frame : {...frame,aero:model,flcs:law},
   );
 
   aircraft.massKg = currentMass(aircraft);

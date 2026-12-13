@@ -266,9 +266,9 @@ describes the tradeoff between roll response and lateral stability.
 | MiG-29A | Hydromechanical pitch through the ARU, series dampers, an incidence kicker and no g limiter | [Flight controls, pp. 1-61 to 1-63](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84), [COC, p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90), [AFCS, p. 1-68](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
 | F-5E | Direct linkages with damping and a fixed initial trim datum | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81) |
 | Su-27S | SDU pitch command with an override stop at the incidence and load limits, and a stick-and-rate law with the gear down | [РЛЭ book 1, §4](https://ru.djvu.online/file/aZDrdK2pk5MFY), [book 2, §§7 and 9](https://studfile.net/preview/6713501/page:9/), [simulator description](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
-| Mirage 2000C | Electronic commands and relaxed pitch stability | [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
-| Gripen C | Electronic commands, relaxed pitch stability and feedback from incidence, rate and acceleration | [Gripen control study](https://www.sciencedirect.com/science/article/pii/S1474667015332274) |
-| J-10A | Canard and split elevon pitch control with roll mixed into the elevons | [Dimensions and performance figures in Vayu IV/2020, p. 35](https://www.vayuaerospace.in/Issue/202010071813439609.pdf#page=37). The feedback gains are estimates. |
+| Mirage 2000C | Electronic load command with an elastic stop at 8.5 g, an incidence limit, the AIR/AIR and CHARGES limits and automatic slats | [Manuel Pilote §2.1, pp. 45–54](https://letsflyvfr.com/wp-content/uploads/2024/11/mirage-2000c-flight-manual-2-pdf-free.pdf#page=45), [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
+| Gripen C | Electronic commands, relaxed pitch stability, feedback from incidence, rate and acceleration, automatic leading-edge flaps and a foreplane brake on the ground | [Gripen control study](https://www.sciencedirect.com/science/article/pii/S1474667015332274), [ICAS 2000 paper 3113, §3.2](https://icas.org/ICAS_ARCHIVE/ICAS2000/PAPERS/ICA3113.PDF#page=2), [Saab fact sheet](https://www.saab.com/globalassets/products/aeronautics/gripen-c-series/20190219_aggressor-v18-final.pdf#page=5) |
+| J-10A | Canard and split elevon pitch control with roll mixed into the elevons, +9/−3 g | [Dimensions and performance figures in Vayu IV/2020, p. 37](https://www.vayuaerospace.in/Issue/202010071813439609.pdf#page=37). The feedback gains, the incidence limit and the roll rate are estimates. |
 
 The references inform the choice of architecture. Gains, gearing,
 derivatives, servo travel and approach schedules are estimates for this
@@ -432,6 +432,58 @@ SDU mode follow the gear handle.
 | F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
 | MiG-29A | [LEF and flap travel](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/010.webp), [LEF logic](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=82) and [its choice of 9°](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/032.webp). [Clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp) and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves. |
 | Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1), [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) and the [leading-edge schedule, book 2 §9](https://studfile.net/preview/6713501/page:9/). |
+| Mirage 2000C | [Slat schedule and stroke, Manuel Pilote p. 50](https://letsflyvfr.com/wp-content/uploads/2024/11/mirage-2000c-flight-manual-2-pdf-free.pdf#page=50). [NASA TM-75793, §7 and plate 6](https://ntrs.nasa.gov/api/citations/19800013819/downloads/19800013819.pdf#page=6) for the minimum-drag slat setting. |
+| Gripen C | [ICAS 2000 paper 3113, §3.2](https://icas.org/ICAS_ARCHIVE/ICAS2000/PAPERS/ICA3113.PDF#page=2) and the [FOI ADMIRE report FOI-R--1624--SE](https://www.foi.se/rapportsammanfattning?reportNo=FOI-R--1624--SE), table 2.2, for the flap and foreplane travel and rates. [Saab](https://www.saab.com/markets/india/gripen-for-india/technology/gripens-stol-capabilities-originate-from-a-unique-air-basing-system) for the foreplane brake. |
+| J-10A | No leading-edge devices are modelled. |
+
+The three deltas have no flap selector. **F** and **R** do nothing, the HUD
+shows no flap label and the touch layout has no **Flaps** button.
+
+The **Mirage 2000C** has two pairs of automatic slats and no flaps.
+
+- Documented ([Manuel Pilote §2.1, pp. 46–53](https://letsflyvfr.com/wp-content/uploads/2024/11/mirage-2000c-flight-manual-2-pdf-free.pdf#page=46)): the slats
+  are driven by incidence, start at 4° and reach full travel at 10°, take
+  2.6 s for a full stroke and lead with the pitch stick. They retract
+  with the gear down. The AIR/AIR setting gives about 8.5 g at the elastic
+  stop at 80% of aft travel, 29° of incidence, 27° near 100 knots and
+  290°/s of roll. CHARGES gives 5.5 g at the stop and 150°/s.
+- Estimated: the 30° slat travel, the drag and pitch increments, the
+  30-knot blend between the two incidence limits, 9 g at the mechanical
+  stop in AIR/AIR and 6 g in CHARGES. The jet selects CHARGES when it
+  carries bombs or rockets. The manual says the stop can be pulled through
+  but gives no figure for it.
+- The lift curve already contains the scheduled slats. The increments act
+  only when the slats leave their schedule: with the gear down, at the
+  actuator rate limit and during the stick lead. They add drag and nose-down
+  pitch, from the leading-edge suction that [Polhamus, equation 15](https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12)
+  splits from the vortex lift. The lift is unchanged, so the 13° approach
+  stays at about 138 knots with more power.
+- The model has no separate slat parts, so the viewer cannot show them.
+  Replays and online views still carry the slat angle.
+
+The **Gripen C** has automatic leading-edge flaps and all-moving foreplanes.
+
+- Documented: the flaps are automatic and reduce buffet in turns
+  ([ICAS 2000 paper 3113, §3.2](https://icas.org/ICAS_ARCHIVE/ICAS2000/PAPERS/ICA3113.PDF#page=2)).
+  Saab lists +9/−3 g and more than 300°/s of roll ([fact sheet](https://www.saab.com/globalassets/products/aeronautics/gripen-c-series/20190219_aggressor-v18-final.pdf#page=5)).
+  After touchdown the foreplanes and elevons push the aircraft down onto
+  its wheels ([Saab](https://www.saab.com/markets/india/gripen-for-india/technology/gripens-stol-capabilities-originate-from-a-unique-air-basing-system)).
+  The interim limits in the [1993 accident report](https://shk.se/download/18.2d6f089b18faca29dc815cfb/1698927104735/RM-1993_3-JAS-39-F-7.pdf)
+  (20° and 8 g, after a waiver from 7 g) applied to test software and are not used.
+- From the [ADMIRE generic model](https://www.foi.se/rapportsammanfattning?reportNo=FOI-R--1624--SE), table 2.2: 20°/s for
+  the flaps, 50°/s and 55° nose down for the foreplanes.
+- Estimated: the flap schedule with incidence and Mach, its 27° travel,
+  the drag and pitch increments, the 26° incidence limit, and the
+  foreplane brake loads. The foreplane is a flat plate at 55° on the
+  measured model area. It deploys with both main legs and the nose leg
+  compressed at idle, and retracts when the throttle opens.
+- The model has no separate flap parts. The viewer turns the foreplanes to
+  the braking stop, and replays and online views carry both.
+
+The **J-10A** has no public data on its leading-edge devices, incidence
+limit or control law, and its model has no separate parts for them. The
+lift curve includes their assumed net effect, and only the published
++9/−3 g limits are documented.
 
 For the remaining aircraft, actuator
 times, retraction schedules and [profile drag increments](https://research.tudelft.nl/files/71038050/published_OpenAP_drag_polar.pdf#page=8)

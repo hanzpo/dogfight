@@ -4,6 +4,7 @@ import { airframe, burnsTracer, missileSpec, muzzleFor, type AirframeId, type Mi
 import { atmosphere } from "../../sim/atmosphere";
 import { kineticEnergyJ } from "../../sim/ballistics";
 import { FLIGHT_DT } from "../../sim/config";
+import { wingFrame } from "../../sim/replay";
 import {
   applyBlast, applyHit, breakSystems, condition, hitSeverity, hitVolumesFor, lossKind, systemRoll,
   type Condition,
@@ -783,7 +784,7 @@ export class SharedFlight {
       w: triple(jet.angularVelocity, 3),
       s: [round(jet.flcs.pitch, 3), round(jet.flcs.roll, 3), round(jet.flcs.yaw, 3), round(Math.min(1, Math.max(0, jet.flcs.flapFraction ?? 0)), 3)],
       ...(jet.flcs.leadingEdgeRad !== undefined
-        ? {wing:[round(jet.flcs.leadingEdgeRad,4), round(jet.flcs.aileronDroopRad ?? 0,4)] as [number,number]} : {}),
+        ? {wing:wingFrame(jet.flcs.leadingEdgeRad,jet.flcs.aileronDroopRad,jet.flcs.canardBrake)} : {}),
       th: round(Math.min(1, Math.max(0, jet.controls.throttle)), 3),
       pw: round(Math.min(2, Math.max(0, jet.engine.power)), 3),
       ab: jet.engine.afterburner,
@@ -884,6 +885,7 @@ export class SharedFlight {
     surfaces.flapFraction = current.s[3];
     surfaces.leadingEdgeRad = current.wing?.[0];
     surfaces.aileronDroopRad = current.wing?.[1];
+    surfaces.canardBrake = current.wing?.[2];
     view.muzzle = current.gun && current.alive ? muzzleFor(frame, current.ammo + 1) : undefined;
     view.stations = remote.stations;
     const gear = remote.gear;

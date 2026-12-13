@@ -4,7 +4,7 @@ import { flankerAlphaLimit } from "./flanker";
 import { takeoffLandingAlpha, takeoffLandingRate } from "./viper";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { alphaForNormalForce, liftCoefficient } from "./aero";
-import { F16_FLIGHT, FLCS, type AxisControl, type FlcsSpec, type FlightSpec, type SurfaceSpec } from "./config";
+import { F16_FLIGHT, FLCS, type AxisControl, type ElasticStop, type FlcsSpec, type FlightSpec, type SurfaceSpec } from "./config";
 import { clamp, lerp, moveToward, radians } from "../math";
 
 export interface SurfaceCommands {
@@ -37,6 +37,8 @@ export interface FlcsState extends SurfaceCommands {
   kickerEngaged?: boolean;
   altFlaps?: boolean;
   aileronDroopRad?: number;
+  /** Fraction of the foreplane travel to the braking position. */
+  canardBrake?: number;
   /** The Hornet's active program can differ from the cockpit selector. */
   flapMode?: "AUTO" | "HALF" | "FULL";
   /** Pilot selection, independent of actual surface travel. */
@@ -164,13 +166,21 @@ function loadDemand(
   const x = k * Math.abs(stick);
   const tail = (k - 1) / ((1-knee)*(k-knee));
   const fraction = x <= knee ? x : knee + (x-knee) / (1+tail*(x-knee));
-  const goal = lerp(level,limit,fraction);
+  const detent = aft && !unloaded ? flcs.elasticStop : undefined;
+  const goal = detent ? elasticDemand(Math.abs(stick),detent,level,limit,gLimit) : lerp(level,limit,fraction);
   const alpha = speedLimited && stick === 0 ? slowTrimAlphaRad
     : alphaForNormalForce(goal,scale,thrustPerWeight,aero);
   return {
     goalG:unloaded ? 0 : goal, speedLimited, alpha,
     loadAuthority:unloaded ? 0 : clamp(Math.abs(stop/gLimit)-1,0,1),
   };
+}
+
+// Where lift runs out first, the detent keeps its share of the range.
+function elasticDemand(stick: number, detent: ElasticStop, level: number, limit: number, gLimit: number) {
+  const held = lerp(level,limit,(detent.loadFactor-1)/(gLimit-1));
+  if (stick <= detent.stick) return lerp(level,held,stick/detent.stick);
+  return lerp(held,limit,(stick-detent.stick)/(1-detent.stick));
 }
 
 // The actuator state is proportional to actual displacement. Both

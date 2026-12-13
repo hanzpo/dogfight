@@ -292,7 +292,9 @@ compare intermediate values to the formula. The extension to negative
 incidence mirrors the lift increment. Above 15° the model joins the
 existing peak smoothly. The canard delta is an approximation to the
 sharp delta in the paper. The polar includes the assumed net effect of
-automatic camber and trim.
+automatic camber and trim. For the Mirage and Gripen that reference is the
+leading edge on its clean schedule, and [the README](../../README.md#high-lift-and-ground-effect)
+describes the increments when it leaves it.
 
 As a check on approach, the tests solve for incidence at representative
 masses on a 3° descent. [Dassault](https://www.dassault-aviation.com/en/defense/customer-support/operational-aircraft/mirage-2000/)

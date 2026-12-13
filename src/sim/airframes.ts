@@ -16,6 +16,8 @@ import {
   AL31_DRY, AL31_MAX, EAGLE_MAX, F404_DRY, F404_MAX, FULCRUM_MAX, MIRAGE_DRY, MIRAGE_MAX, TIGER_MAX,
 } from "./thrust-curves";
 import { J10_FLIGHT } from "./j10-flight";
+import { CANARD_BRAKE, LEADING_EDGE_FLAP } from "./gripen";
+import { SLATS } from "./mirage";
 import { massProperties } from "./mass-properties";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
 import { GRAVITY_MPS2, pressureAtKeas } from "./atmosphere";
@@ -735,11 +737,19 @@ const M2000C: Airframe = {
     ...deltaLift(2.45,3.24), clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
     ...mirageDrag(inducedK(9.13, 41, .66)),
     alphaDepartureRad: radians(38),
+    // Manuel Pilote §2.1.3–2.1.4: two pairs of automatic slats, full stroke
+    // in 2.6 s. Their 30° travel, suction share and moment are estimates.
+    leadingEdge:{schedule:"mirage", travelRad:radians(30), strokeS:SLATS.strokeS, suction:.5, cmPerCl:.02},
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 29, 270, {
+  // Manuel Pilote §2.1.4, pp. 48 and 51: load command, elastic stop at 43.2
+  // of 54 mm aft, about 8.5 g there in AIR/AIR, 290°/s. The 9 g at the
+  // mechanical stop is an estimate.
+  // https://letsflyvfr.com/wp-content/uploads/2024/11/mirage-2000c-flight-manual-2-pdf-free.pdf#page=48
+  flcs: flcs(9, 29, 290, {
     slowTrimAlphaRad:radians(15), approachRollFraction:.45, approachPitchGain:.72, loadedRollReduction:.5,
     alphaTrackingGain:3.35, pitchRateGain:.26, rollRateGain:.15,
+    elasticStop:{stick:43.2/54, loadFactor:8.5},
   }),
   // Two DEFA 554s under the intakes; the left one stands for both.
   gun: { ...GUNS.defa554, muzzleOffsetM: [-0.45, -0.18, 1.2] as const },
@@ -849,9 +859,19 @@ const JAS39C: Airframe = {
     ...deltaLift(3,3.32), clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
     ...gripenDrag(inducedK(8.4, 25.54, .74)),
     alphaDepartureRad: radians(36),
+    // The suction share and moment of the flaps are estimates.
+    leadingEdge:{
+      schedule:"gripen", travelRad:LEADING_EDGE_FLAP.travelRad,
+      strokeS:LEADING_EDGE_FLAP.travelRad/LEADING_EDGE_FLAP.rateRadS, suction:.5, cmPerCl:.02,
+    },
+    canardBrake:CANARD_BRAKE,
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 26, 260, {
+  // Saab Gripen Aggressor fact sheet: +9/−3 g and more than 300°/s. The
+  // 26° limit is an estimate. SHK RM 1993:3 gives 20° and 8 g, after a
+  // waiver from 7 g, for the 1993 test software.
+  // https://www.saab.com/globalassets/products/aeronautics/gripen-c-series/20190219_aggressor-v18-final.pdf#page=5
+  flcs: flcs(9, 26, 300, {
     slowTrimAlphaRad:radians(13), approachRollFraction:.48, approachPitchGain:.78, loadedRollReduction:.5,
     alphaTrackingGain:3.85, pitchRateGain:.31, rollRateGain:.18,
   }),
