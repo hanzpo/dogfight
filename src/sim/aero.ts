@@ -41,6 +41,19 @@ export function rollAtFlow(aero: AeroSpec, alphaRad: number, mach: number, press
   return {...aero,clRollCommand:cl,cnRollCommand:cl*aero.cnRollCommand/aero.clRollCommand};
 }
 
+export function pitchAtFlow(aero: AeroSpec, mach: number, pressurePa: number): AeroSpec {
+  const table = aero.pitchResponse;
+  if (!table) return aero;
+  const { rows, pressuresPa:[low,high] } = table;
+  const altitude = clamp((pressurePa-low)/(high-low),0,1);
+  let i = 1;
+  while (i < rows.length-1 && mach > rows[i]![0]) i++;
+  const a = rows[i-1]!, b = rows[i]!;
+  const t = clamp((mach-a[0])/(b[0]-a[0]),0,1);
+  const factor = lerp(lerp(a[1],a[2],altitude),lerp(b[1],b[2],altitude),t);
+  return factor === 1 ? aero : {...aero,cmPitchCommand:aero.cmPitchCommand*factor};
+}
+
 /** Sample once per step. The table is for longitudinal flow. Its influence
  * vanishes in pure sideslip, in reverse flow and above the subsonic range.
  * Keep the steady force polar and the unsampled airframe spec intact. */

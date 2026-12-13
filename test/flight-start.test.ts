@@ -5,7 +5,7 @@ import { cloneFlight, logContact } from "../src/sim/flight-log";
 import { recordStep, startTrack } from "../src/sim/flight-track";
 import { clamp } from "../src/math";
 import { airData } from "../src/sim/air-data";
-import { configuredAero } from "../src/sim/aero";
+import { coefficients, configuredAero } from "../src/sim/aero";
 import { pitchDemand, pitchMinimum } from "../src/sim/flcs";
 import { inertia } from "../src/sim/rigid-body";
 import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
@@ -189,7 +189,14 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
       const axis = flcs.pitchControl;
       let error = descent-jet.velocity.y;
       let gradient = error > 0 ? flcs.maxLoadFactor-1 : 1-flcs.minLoadFactor;
-      if (axis.type === "command") {
+      // The MiG-29 linkage and the Su-27 takeoff-landing mode move the
+      // tail from the stick without a load or incidence loop.
+      const sdu = (jet.flcs.sduLanding ?? 0) > 0;
+      const damper = axis.type === "linkage" && !!axis.damperOnly;
+      const rateGain = sdu ? flcs.flanker!.takeoffLanding.rateGain : damper ? axis.damping : 0;
+      const direct = axis.type === "linkage" && axis.servoTravel === 0 || damper || sdu;
+      let ground = 0;
+      if (!direct) {
         // At approach speed there may be much less than maximum rated g
         // available. Measure the stick gradient either side of neutral.
         const {qbar} = airData(jet.position.y,speed);
@@ -199,21 +206,28 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
           jet.engine.thrustN/(jet.massKg*GRAVITY_MPS2)).goalG;
         const dx = error >= 0 ? .01 : -.01;
         gradient = (demand(dx)-demand(0))/dx;
-      } else if (axis.servoTravel === 0) {
+      } else {
         // This pilot has to fly a direct elevator. Estimate the load per
         // stick travel from the static pitch balance. Use the pitch inertia
         // and restoring moment to estimate the delay before the flare.
+        // With a pitch-rate path the pilot leads the incidence change.
         const {qbar} = airData(jet.position.y,speed);
         const force = qbar * geometry.wingAreaM2;
         const stiffness = -aero.cmAlpha * force * geometry.meanChordM;
         const lead = Math.sqrt(inertia(jet.engine.fuelKg,mass).iyy / stiffness);
-        error -= lead * jet.acceleration.y;
-        const gearing = axis.gearingPa / (axis.gearingPa + qbar);
+        if (!rateGain) error -= lead * jet.acceleration.y;
+        const gearing = axis.type === "linkage" ? axis.gearingPa / (axis.gearingPa + qbar) : 1;
         const liftSlope = force*aero.clAlpha / (jet.massKg*GRAVITY_MPS2);
-        gradient = liftSlope * gearing * aero.cmPitchCommand / -aero.cmAlpha
-          * (error >= 0 ? 1 - jet.flcs.pitchDatum : jet.flcs.pitchDatum - pitchMinimum(surfaces));
+        const datum = jet.flcs.directDatum ?? jet.flcs.pitchDatum;
+        gradient = (error >= 0 ? 1 - datum : datum - pitchMinimum(surfaces))
+          / (-aero.cmAlpha / (liftSlope * gearing * aero.cmPitchCommand)
+            + rateGain * (GRAVITY_MPS2/speed + 1/(liftSlope*.85)));
+        // The pilot also holds off the nose-down moment of ground effect.
+        const wing = configuredAero(aero,1,jet.flcs.flapFraction);
+        const {groundCm} = coefficients(jet.aoaRad,0,0,height,wing,geometry.wingSpanM,-jet.velocity.y);
+        ground = -groundCm / (aero.cmPitchCommand * gearing);
       }
-      const pitch = clamp(.79*error/(GRAVITY_MPS2*gradient),-.25,.25);
+      const pitch = clamp(.79*error/(GRAVITY_MPS2*gradient) + ground,-.25,.25);
       trim = clamp(trim + .0004*(targetSpeed-speed),0,.6);
       const throttle = flare ? 0 : clamp(trim + .04*(targetSpeed-speed),0,1);
       input = {...input, throttle, pitch:f.sortie.log.last?0:pitch};

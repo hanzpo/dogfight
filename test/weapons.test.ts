@@ -92,7 +92,7 @@ describe("radar missiles", () => {
       const pickle = launchedAt < 0 && blue.seeker.tone === "lock" && blue.stores.selected === "r27r";
       if (pickle) launchedAt = i;
       const turning = turnAway && launchedAt >= 0 && i > launchedAt + 60;
-      sim.setHumanControls(blue.id, { ...fly(), roll: turning ? 1 : 0, pitch: turning ? 1 : 0, missileType, missile: pickle });
+      sim.setHumanControls(blue.id, { ...fly(), pitch: turning ? 1 : 0, missileType, missile: pickle });
       sim.setHumanControls(red.id, fly());
       sim.step();
     }

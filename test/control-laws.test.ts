@@ -69,7 +69,7 @@ function slowFlight(id: AirframeId, weightOverDynamicLift: number) {
 it("keeps the integrator at trim when body load differs from the one-g lift-axis demand", () => {
   for (const id of AIRFRAME_IDS) {
     const axis = airframe(id).flcs.pitchControl;
-    if (axis.type === "linkage" && !axis.servoTravel) continue;
+    if (axis.type === "linkage" && (!axis.servoTravel || axis.damperOnly)) continue;
     const {jet,trim} = slowFlight(id,.4);
     const integral = jet.flcs.alphaIntegralRad;
     stepAircraft(jet,FLIGHT_DT,clearAir);

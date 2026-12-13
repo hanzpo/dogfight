@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { advanceBody, body, bodyAxes, inertia, pitchCouplingMoment, type ContactStep } from "./rigid-body";
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
-import { aeroAtFlow, coefficients, momentCoefficients, rollAtFlow } from "./aero";
+import { aeroAtFlow, coefficients, momentCoefficients, pitchAtFlow, rollAtFlow } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { airData, incidenceHoldRate, incidenceRate, liftAxisLoad, relativeFlow, windForce } from "./air-data";
 import { airframe } from "./airframes";
@@ -157,8 +157,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
     viper ? {
       mainLegs:environment?.mainLegs ?? 0, mainWheelSpeedMps:environment?.mainWheelSpeedMps ?? 0,
       idle:controls.throttle <= 0,
-    } : undefined);
-  const model = rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa);
+    } : undefined, q);
+  const model = pitchAtFlow(rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa),mach,pressurePa);
   stepFlcs(
     aircraft.flcs,
     {
@@ -180,6 +180,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       thrustN,
       pitchCouplingNm: pitchCouplingMoment(p,r,tensor),
       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),
+      mach,
+      altitudeM: aircraft.position.y,
     },
     dt,
     model === frame.aero ? frame : {...frame,aero:model},

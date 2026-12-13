@@ -8,11 +8,13 @@ import { hornetAero, hornetFlaps } from "./hornet";
 import {
   flaperonFraction, LEADING_EDGE, leadingEdgeIncrement, leadingEdgeLead, leadingEdgeSchedule, takeoffLandingGains,
 } from "./viper";
+import { FULCRUM_LEF, fulcrumExtended, fulcrumReference } from "./fulcrum";
+import { FLANKER_LE, flankerReference, flankerRetracted, flankerSchedule } from "./flanker";
 
 type Air = ReturnType<typeof airData>;
 export type WingState = Pick<FlcsState,
   "flapFraction"|"flapSetting"|"flapMode"|"leadingEdgeRad"|"aileronDroopRad"|"approachBlend"|"approachTrimRad"
-  |"leadingEdgeLagRad"|"altFlaps"
+  |"leadingEdgeLagRad"|"altFlaps"|"leadingEdgeOut"|"leadingEdgeInputs"|"leadingEdgeCm"|"sduLanding"
 >;
 export interface WheelSignals {
   mainLegs: number;
@@ -39,7 +41,7 @@ export function flapTarget(
  * per physics tick. Without a time step, solve for settled positions. */
 export function wingAt(
   flight:FlightSpec, air:Air, alpha:number, gear:number, selector:number, wheels:boolean,
-  state:WingState = {}, dt?:number, ground?:WheelSignals,
+  state:WingState = {}, dt?:number, ground?:WheelSignals, pitchRateRadS = 0,
 ): AeroSpec {
   const {aero,surfaces} = flight;
   const flap = aero.highLift;
@@ -78,7 +80,53 @@ export function wingAt(
   if (flap.schedule === "viper") return viperWing(flight,air,alpha,gear,selector > 0,state,dt,ground);
   const target = flapTarget(flap,selector,air.qbar);
   state.flapFraction = dt === undefined ? target : moveToward(state.flapFraction ?? 0,target,dt/flap.strokeS);
-  return configuredAero(aero,gear,state.flapFraction);
+  const wing = configuredAero(aero,gear,state.flapFraction);
+  if (!flap.leadingEdge) return wing;
+  let reference:number;
+  if (flap.leadingEdge === "fulcrum") {
+    const forced = gear > 0 || selector > 0;
+    const q = dt === undefined ? 0 : pitchRateRadS;
+    const previous = dt === undefined ? undefined : state.leadingEdgeOut;
+    const out = fulcrumExtended(previous,alpha,q,air.mach,forced);
+    const command = out ? FULCRUM_LEF.downRad : 0;
+    const rate = FULCRUM_LEF.downRad/FULCRUM_LEF.strokeS;
+    let span = dt ?? 0;
+    const before = state.leadingEdgeInputs;
+    if (dt !== undefined && before && previous !== undefined && out !== previous && !forced) {
+      // Locate the switch inside the last step so the stroke starts on time.
+      const at = (t:number) => fulcrumExtended(previous,lerp(before[0],alpha,t),lerp(before[1],q,t),
+        lerp(before[2],air.mach,t),false) === out;
+      let low = 0, high = 1;
+      for (let i = 0; i < 20; i++) {
+        const middle = (low+high)/2;
+        if (at(middle)) high = middle;
+        else low = middle;
+      }
+      span += (.5-high)*dt;
+    }
+    state.leadingEdgeOut = out;
+    state.leadingEdgeInputs = dt === undefined ? undefined : [alpha,q,air.mach];
+    // A settled solution has no switching history. Put the two-position
+    // device at the steady reference, so trim keeps the fitted polar.
+    state.leadingEdgeRad = dt === undefined ? (out && forced ? command : fulcrumReference(alpha,air.mach,0))
+      : moveToward(state.leadingEdgeRad ?? command,command,span*rate);
+    reference = fulcrumReference(alpha,air.mach,state.flapFraction);
+  } else {
+    const kmh = calibratedAirspeedFromMach(air.mach,air.pressurePa) * 3.6;
+    const landing = gear > 0 ? 1 : 0;
+    const retracted = flankerRetracted(kmh,air.mach,dt === undefined ? undefined : state.leadingEdgeOut);
+    state.leadingEdgeOut = retracted;
+    const command = landing ? FLANKER_LE.landingRad : retracted ? 0 : flankerSchedule(alpha);
+    state.leadingEdgeRad = dt === undefined ? (landing ? command : flankerReference(alpha,kmh,air.mach,0))
+      : actuate(state.leadingEdgeRad ?? command,command,FLANKER_LE.rateRadS,dt);
+    const fade = flight.flcs.flanker?.takeoffLanding.fadeS ?? 0;
+    const mode = dt === undefined || !fade ? landing : lerp(state.sduLanding ?? landing,landing,-Math.expm1(-dt/fade));
+    state.sduLanding = Math.abs(mode-landing) < 1e-4 ? landing : mode;
+    reference = flankerReference(alpha,kmh,air.mach,state.flapFraction);
+  }
+  const increment = leadingEdgeIncrement(alpha,state.leadingEdgeRad,reference);
+  state.leadingEdgeCm = increment.cm;
+  return {...wing, cmZero:wing.cmZero + increment.cm, leadingEdgeIncrement:{cl:increment.cl, cd:increment.cd}};
 }
 
 function viperWing(

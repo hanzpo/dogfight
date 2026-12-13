@@ -302,6 +302,8 @@ export type HighLiftSpec = {
   };
 } & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | {
   readonly schedule?: undefined;
+  /** An automatic leading edge beside the selected trailing-edge flaps. */
+  readonly leadingEdge?: "fulcrum" | "flanker";
   readonly fullThroughPa: number;
   /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
   readonly cleanAtPa?: number;
@@ -314,6 +316,12 @@ export interface RollResponse {
   readonly pressuresPa: readonly [number, number];
   readonly rows: readonly (readonly [mach:number, lowAltitude:number, highAltitude:number])[];
   readonly fadeRad: readonly [start:number, end:number, retention:number];
+}
+/** Pitch control power against Mach, as a fraction of the low-speed
+ * value, at a low and a high reference pressure. */
+export interface PitchResponse {
+  readonly pressuresPa: readonly [number, number];
+  readonly rows: readonly (readonly [mach:number, lowAltitude:number, highAltitude:number])[];
 }
 /** Fitted landing increments relative to free flight. The independent
  * variable in the flight-test curves is sink rate in feet per second. */
@@ -340,6 +348,7 @@ export type AeroSpec = Numbers<typeof BASE_AERO> & {
    * CL mirrors about clZero, with the same per-radian slope on both sides. */
   readonly liftKnot?: { readonly alphaRad: number; readonly deltaCl: number; readonly slope: number };
   readonly rollResponse?: RollResponse;
+  readonly pitchResponse?: PitchResponse;
   readonly rateTable?: RateTable;
   readonly highLift?: HighLiftSpec;
   readonly flapFraction?: number;
@@ -369,7 +378,36 @@ export interface TakeoffLandingLaw {
   readonly rollFraction: number;
   readonly trimRad: readonly [low:number, high:number];
 }
-export type FlcsSpec = Numbers<typeof FLCS> & { readonly takeoffLanding?: TakeoffLandingLaw };
+/** A stick stop or kicker that the pilot can pull through. Forces are in
+ * kgf, with the stick force at full travel converting them to travel. */
+export interface StickLimiter {
+  readonly forceKgf: number;
+  readonly fullTravelForceKgf: number;
+}
+/** Su-27 SDU: stick and pitch rate only with the gear down, and the
+ * ОПР stop at the incidence and load limits in flight. */
+export interface FlankerPitch {
+  readonly limiter: StickLimiter & { readonly overrideAlphaRad: number };
+  readonly takeoffLanding: { readonly rateGain: number; readonly fadeS: number; readonly trimPerS: number };
+}
+/** MiG-29 linkage: ARU-3V gearing, pitch trim and the СОС kicker. */
+export interface FulcrumPitch {
+  readonly limiter: StickLimiter & {
+    readonly kickTo: number;
+    readonly rate: number;
+    readonly pitchLeadS: number;
+    readonly releaseRad: number;
+  };
+  readonly trimPerS: number;
+  readonly trimAuthority: number;
+  /** Extra gearing pressure per unit of ARU rod retraction. */
+  readonly aruGearing: number;
+}
+export type FlcsSpec = Numbers<typeof FLCS> & {
+  readonly takeoffLanding?: TakeoffLandingLaw;
+  readonly flanker?: FlankerPitch;
+  readonly fulcrum?: FulcrumPitch;
+};
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
 

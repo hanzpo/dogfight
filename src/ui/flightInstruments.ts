@@ -11,6 +11,7 @@ import { FLIGHT_RADIUS } from "../sim/practice";
 import { GEAR_TICKS } from "../sim/runway";
 import { destination, MISSION_RADIUS, steeringBase, steeringToCarrier, steeringToChoice, type Sortie } from "../sim/sortie";
 import type { AircraftState } from "../sim/types";
+import { AIRFRAMES, type AirframeId } from "../sim/airframes";
 
 export function tenths(value: number) {
   return Math.abs(value) < .05 ? "0.0" : value.toFixed(1);
@@ -29,9 +30,16 @@ export function trimLabel({approachTrimRad,flapMode}: Pick<AircraftState["flcs"]
   return approachTrimRad === undefined || flapMode === "AUTO" ? "" : "TRIM " + degrees(approachTrimRad).toFixed(1);
 }
 
+/** Pitch trim moves the stick datum: on the MiG-29 linkage at all times,
+ * on the Su-27 in TAKEOFF-LANDING mode, and in the Hornet and Viper laws. */
+export function pitchTrim(airframe: AirframeId, flcs: Pick<AircraftState["flcs"],"approachTrimRad"|"flapMode"|"sduLanding">) {
+  const law = AIRFRAMES[airframe].flcs;
+  return !!trimLabel(flcs) || !!law.fulcrum || !!law.flanker && (flcs.sduLanding ?? 0) > 0;
+}
+
 export function flapLabel(
-  {flapFraction = 0,flapSetting,flapMode,altFlaps,leadingEdgeRad}:
-    Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode"|"altFlaps"|"leadingEdgeRad">,
+  {flapFraction = 0,flapSetting,flapMode,altFlaps,leadingEdgeLagRad}:
+    Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode"|"altFlaps"|"leadingEdgeLagRad">,
   travelRad = 0,
 ) {
   if (flapMode) {
@@ -39,7 +47,7 @@ export function flapLabel(
     return selected === flapMode ? "FLP " + selected : selected + "/" + flapMode;
   }
   const angle = Math.round(degrees(travelRad*flapFraction));
-  if (leadingEdgeRad !== undefined) return (altFlaps ? "ALT " : "") + (angle || altFlaps ? "FLP " + angle : "");
+  if (leadingEdgeLagRad !== undefined) return (altFlaps ? "ALT " : "") + (angle || altFlaps ? "FLP " + angle : "");
   const selected = Math.round(degrees(travelRad*(flapSetting ?? flapFraction)));
   if (angle !== selected) return "FLP " + angle + "/" + selected;
   return angle ? "FLP " + angle : "";

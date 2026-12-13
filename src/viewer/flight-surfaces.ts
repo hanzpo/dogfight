@@ -2,6 +2,7 @@ import { Matrix4, Mesh, Object3D, Vector3 } from "three";
 import type { Airframe } from "../sim/airframes";
 import type { FlcsState } from "../sim/flcs";
 import type { Section } from "../sim/structure";
+import { FULCRUM_LEF } from "../sim/fulcrum";
 import { clamp, lerp, radians } from "../math";
 
 export type SurfacePosition = Pick<FlcsState, "pitch" | "roll" | "yaw" | "flapFraction" | "leadingEdgeRad" | "aileronDroopRad">;
@@ -75,9 +76,14 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
   if (node.name !== "Stabilator_L" && node.name !== "Stabilator_R") return;
   // Estimate half the aileron travel when no differential limit is published.
   const roll = side * (frame.surfaces.differentialTailRad ?? .5 * aileronMaxRad);
+  // GAF T.O. 1F-MIG29-1, p. 1-61: no differential taileron with the LEF out.
+  // https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84
+  const lift = frame.aero.highLift;
+  const fulcrum = !!lift && !lift.schedule && lift.leadingEdge === "fulcrum";
   return {
     section: "aft", axis: new Vector3(facing, 0, 0),
-    angle: controls => pitchAngle(controls.pitch, controls.roll * roll),
+    angle: controls => pitchAngle(controls.pitch, controls.roll * roll
+      * (fulcrum ? 1 - clamp((controls.leadingEdgeRad ?? 0) / FULCRUM_LEF.downRad,0,1) : 1)),
   };
 }
 

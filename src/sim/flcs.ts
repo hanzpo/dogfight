@@ -1,4 +1,6 @@
 import { approachIncidence, trimApproach } from "./hornet";
+import { aruExtension, aruTravel, FULCRUM_LEF, fulcrumAlphaLimit } from "./fulcrum";
+import { flankerAlphaLimit } from "./flanker";
 import { takeoffLandingAlpha, takeoffLandingRate } from "./viper";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { alphaForNormalForce, liftCoefficient } from "./aero";
@@ -19,6 +21,20 @@ export interface FlcsState extends SurfaceCommands {
   /** Symmetric deflections, positive down. */
   leadingEdgeRad?: number;
   leadingEdgeLagRad?: number;
+  /** MiG-29 LEF commanded out, or Su-27 leading edge retracted for speed. */
+  leadingEdgeOut?: boolean;
+  /** Incidence, pitch rate and Mach at the last MiG-29 LEF decision. */
+  leadingEdgeInputs?: readonly [number, number, number];
+  /** Pitching moment of the leading edge away from its steady schedule. */
+  leadingEdgeCm?: number;
+  /** Su-27 SDU TAKEOFF-LANDING mode in the pitch command mix. */
+  sduLanding?: number;
+  /** Neutral of a stick-and-rate pitch path, moved by trim. */
+  directDatum?: number;
+  /** Stick position after a limiter stop, and the stop itself. */
+  stickPosition?: number;
+  limiterStop?: number;
+  kickerEngaged?: boolean;
   altFlaps?: boolean;
   aileronDroopRad?: number;
   /** The Hornet's active program can differ from the cockpit selector. */
@@ -85,6 +101,8 @@ export interface FlcsInputs {
   thrustN: number;
   incidenceHoldRateRadS: number;
   pitchCouplingNm: number;
+  mach?: number;
+  altitudeM?: number;
 }
 
 export function gainSchedule(dynamicPressurePa: number, flcs: FlcsSpec = FLCS): number {
@@ -192,14 +210,100 @@ export function trimFlcs(
 /** A mechanical channel retains its stick path and rate damper. The
  * augmentation servo cannot displace the linkage beyond its own travel. */
 export function driveAxis(
-  axis: AxisControl, command: number, stick: number, rate: number, pressure: number, datum = 0,
+  axis: AxisControl, command: number, stick: number, rate: number, pressure: number, datum = 0, bias = 0,
 ) {
   if (axis.type === "command") return clamp(command,-1,1);
   const pilot = datum + stick * axis.gearingPa / (axis.gearingPa+pressure);
   const damper = rate * axis.damping;
-  if (axis.damperOnly) return clamp(pilot - clamp(damper,-axis.servoTravel,axis.servoTravel),-1,1);
+  if (axis.damperOnly) return clamp(pilot - clamp(damper-bias,-axis.servoTravel,axis.servoTravel),-1,1);
   const lever = pilot - damper;
   return clamp(lever + clamp(command-lever,-axis.servoTravel,axis.servoTravel),-1,1);
+}
+
+/** A preloaded stop. Input is pilot force over the force at full travel.
+ * Up to the stop the stick follows it, the next band of force only loads
+ * the preload, and beyond that the stick moves on with the force. */
+export function stickThroughStop(input: number, stop: number, band: number) {
+  if (input <= stop) return input;
+  return Math.max(stop,input-band);
+}
+
+function trimStep(state: FlcsState, direction: number, perS: number, dt: number) {
+  if (!direction) {
+    state.trimHoldS = 0;
+    return 0;
+  }
+  const held = Math.sign(state.trimHoldS ?? 0) === direction ? Math.abs(state.trimHoldS!) : 0;
+  state.trimHoldS = direction*(held+dt);
+  return direction*perS*(held ? dt : Math.max(dt,.1));
+}
+
+// GAF T.O. 1F-MIG29-1, pp. 1-61 to 1-68. A mechanical linkage, trimmed
+// over 80% of the taileron travel, with the ARU stops and series dampers
+// that also cancel the LEF pitching moment while the LEF are out, the
+// flaps up and the dampers on. The kicker pushes the stick forward of
+// neutral at the incidence limit, or earlier with pitch rate, until 17 kp
+// more is applied. Practical Aerodynamics §4.3, figs. 4.8–4.9: the ARU
+// also raises the stick-to-taileron ratio as its rod retracts. Its share
+// on top of the fitted feel schedule, the kick position, its rate, lead
+// and release margin are estimates.
+// https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/105.webp
+// https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84
+function fulcrumPitch(state: FlcsState, input: FlcsInputs, flight: FlightSpec, rate: number, dt: number) {
+  const { flcs, aero, surfaces } = flight;
+  const spec = flcs.fulcrum!;
+  const lower = pitchMinimum(surfaces);
+  const trim = trimStep(state,input.pitchTrim ?? 0,spec.trimPerS,dt);
+  const datum = clamp((state.pitchDatum ?? 0) + trim,lower*spec.trimAuthority,spec.trimAuthority);
+  state.pitchDatum = datum;
+  const {limiter} = spec;
+  const band = limiter.forceKgf / limiter.fullTravelForceKgf;
+  const free = 1 + band;
+  const armed = !input.weightOnWheels && !(input.gearFraction ?? 0);
+  const limit = fulcrumAlphaLimit(state.leadingEdgeRad ?? 0);
+  const predicted = input.alphaRad + limiter.pitchLeadS*Math.max(0,input.q);
+  const engaged = armed && (predicted >= limit || (!!state.kickerEngaged && predicted > limit-limiter.releaseRad));
+  let stop = state.limiterStop ?? free;
+  if (engaged && !state.kickerEngaged) stop = Math.min(stop,state.stickPosition ?? input.pitchStick);
+  stop = moveToward(stop,engaged ? limiter.kickTo : free,limiter.rate*dt);
+  state.kickerEngaged = engaged;
+  state.limiterStop = stop;
+  const position = stickThroughStop(input.pitchStick,stop,band);
+  state.stickPosition = position;
+  state.limiterActive = input.pitchStick > stop;
+  state.alphaIntegralRad = 0;
+  state.commandedG = input.loadFactor;
+  state.commandedAlphaRad = input.alphaRad;
+  const speedOfSound = input.mach ? input.trueAirspeedMps/input.mach : 340.294;
+  const extension = aruExtension(input.trueAirspeedMps,input.altitudeM ?? 0,speedOfSound);
+  const travel = aruTravel(extension);
+  const lever = position * (position < 0 ? datum-lower : 1-datum);
+  const out = (state.leadingEdgeRad ?? 0) / FULCRUM_LEF.downRad * (state.flapFraction ? 0 : 1);
+  const bias = -(state.leadingEdgeCm ?? 0) / aero.cmPitchCommand * out;
+  const gearing = input.dynamicPressurePa * (1 + spec.aruGearing*(1-extension));
+  const tail = driveAxis(flcs.pitchControl,0,lever,rate,gearing,datum,bias);
+  return clamp(tail,lower*travel.down,travel.up);
+}
+
+/** Stick position where the commanded incidence or load reaches the limit. */
+function flankerStop(
+  input: FlcsInputs, flight: FlightSpec, command: FlightSpec, state: FlcsState, liftPerWeight: number,
+  thrustPerWeight: number,
+) {
+  const alpha = flankerAlphaLimit(input.mach ?? 0);
+  const over = (stick:number) => {
+    const demand = pitchDemand(stick,liftPerWeight,command,state,thrustPerWeight);
+    return demand.alpha >= alpha || demand.goalG >= flight.flcs.maxLoadFactor;
+  };
+  if (over(0)) return 0;
+  if (!over(1)) return 1;
+  let low = 0, high = 1;
+  for (let i = 0; i < 24; i++) {
+    const middle = (low+high)/2;
+    if (over(middle)) high = middle;
+    else low = middle;
+  }
+  return low;
 }
 
 function longitudinal(
@@ -208,6 +312,7 @@ function longitudinal(
   const { flcs, geometry } = flight;
   state.pitchWashout += (input.q - state.pitchWashout) * -Math.expm1(-dt/1.2);
   const rate = input.q - state.pitchWashout;
+  if (flcs.fulcrum) return fulcrumPitch(state,input,flight,rate,dt);
   const lower = pitchMinimum(flight.surfaces);
   const datum = state.pitchDatum ?? 0;
   // Map each half of the mechanical stick to the physical travel left
@@ -224,19 +329,39 @@ function longitudinal(
   }
   const liftPerWeight = input.dynamicPressurePa * geometry.wingAreaM2 / (input.massKg * GRAVITY_MPS2);
   const thrustPerWeight = input.thrustN / (input.massKg * GRAVITY_MPS2);
-  const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state,thrustPerWeight);
+  const flanker = flcs.flanker;
+  const direct = flanker ? state.sduLanding ?? 0 : 0;
+  let stick = input.pitchStick;
+  let command = flight;
+  if (flanker) {
+    // Su-27SK РЛЭ book 1, §4 and book 2, §9. The ОПР works in FLIGHT mode
+    // only: a 15 kgf step at the permitted incidence or load. The
+    // full-travel force and the override incidence are estimates.
+    // https://ru.djvu.online/file/aZDrdK2pk5MFY
+    // https://studfile.net/preview/6713501/page:9/
+    const {limiter} = flanker;
+    command = {...flight, flcs:{...flcs, alphaLimitRad:limiter.overrideAlphaRad,
+      negativeAlphaLimitFraction:flcs.alphaLimitRad*flcs.negativeAlphaLimitFraction/limiter.overrideAlphaRad}};
+    const stop = flankerStop(input,flight,command,state,liftPerWeight,thrustPerWeight);
+    state.limiterStop = stop;
+    const band = limiter.forceKgf / limiter.fullTravelForceKgf;
+    stick = lerp(stickThroughStop(input.pitchStick,stop,band),input.pitchStick,direct);
+    state.stickPosition = stick;
+  }
+  const demand = pitchDemand(stick,liftPerWeight,command,state,thrustPerWeight);
   const approach = state.approachBlend ?? 0;
   const law = flcs.takeoffLanding;
   const landing = law && approach > 0 ? approach : 0;
   const held = landing ? pitchDemand(input.pitchStick,liftPerWeight,flight,{...state,approachBlend:0},thrustPerWeight)
     : demand;
   const min = -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
-  const max = flcs.alphaLimitRad;
+  const max = flanker ? flanker.limiter.overrideAlphaRad : flcs.alphaLimitRad;
   const raw = demand.alpha + state.alphaIntegralRad * (1-approach);
   const target = clamp(raw,min,max);
   state.commandedAlphaRad = target;
   state.commandedG = demand.goalG;
-  state.limiterActive = !input.weightOnWheels && (raw >= max-1e-7 || raw <= min+1e-7);
+  state.limiterActive = !input.weightOnWheels && (flanker ? direct < .5 && input.pitchStick > state.limiterStop!
+    : raw >= max-1e-7 || raw <= min+1e-7);
 
   // Measured load feedback supplements the incidence loop. Convert its
   // error into an equivalent change of incidence using the local pressure.
@@ -270,7 +395,18 @@ function longitudinal(
   // As the nose wheel unloads, the main gear reaction still resists
   // rotation. Dampen the transient rate in the direct elevator path.
   const ground = input.pitchStick + equilibriumPitch(0,0,flight) - feedback*(input.q+rate);
-  const air = pitchTrim + feedback * (qCommand - input.q) + (state.pitchBias ?? 0);
+  let air = pitchTrim + feedback * (qCommand - input.q) + (state.pitchBias ?? 0);
+  if (flanker && direct > 0) {
+    // Su-27SK РЛЭ book 2, §9: TAKEOFF-LANDING moves the stabilator by stick
+    // and pitch rate only. The rate gain and trim rate are estimates.
+    const {rateGain,trimPerS} = flanker.takeoffLanding;
+    const neutral = clamp((state.directDatum ?? state.pitch) + trimStep(state,input.pitchTrim ?? 0,trimPerS,dt),lower,1);
+    state.directDatum = neutral;
+    const lever = input.pitchStick * (input.pitchStick < 0 ? neutral-lower : 1-neutral);
+    air = lerp(air,neutral + lever - rateGain*input.q,direct);
+  } else if (flanker) {
+    state.directDatum = undefined;
+  }
   // Only filter the switch for command mixing. Use one centre-to-stop
   // actuator transit as the filter time constant in both directions.
   // Contact impulses, wheel loads and indicated gear state stay immediate.
@@ -282,7 +418,7 @@ function longitudinal(
 
   const actual = drive(request);
   const stop = (raw >= max && error > 0) || (raw <= min && error < 0) || ((request-actual)*error > 1e-10);
-  if (input.weightOnWheels || state.departed || demand.speedLimited || approach > .001) {
+  if (input.weightOnWheels || state.departed || demand.speedLimited || approach > .001 || direct > .001) {
     state.alphaIntegralRad *= Math.exp(-dt/.5);
   } else if (!stop) {
     // Integrate an incidence error. A fixed radians-per-g conversion
