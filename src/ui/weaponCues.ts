@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { bodyAxes } from "../sim/rigid-body";
 import { currentStore } from "../sim/loadout";
 import { ROCKET_EXIT_MPS } from "../sim/flight-items";
-import { STORES } from "../sim/weapons/catalog";
+import { STORES, type GuidedStore } from "../sim/weapons/catalog";
 import { predictImpact, solveRelease, surfaceHeight, type Falling } from "../sim/weapons/ballistics";
 import { projectileDeceleration } from "../sim/ballistics";
 import { atmosphere, GRAVITY_MPS2 } from "../sim/atmosphere";
@@ -167,6 +167,23 @@ export function weaponCueMarkup({ state, own, project, width, height, field }: W
       readout = `GUN ${(range / 1_000).toFixed(1)}`;
     }
     return { markup: parts.join(""), readout };
+  }
+  const selected = stores && currentStore(stores);
+  const selectedEntry = selected && selected !== "gun" ? STORES[selected] : undefined;
+  if (stores && selectedEntry?.kind === "guided") {
+    const guided = selectedEntry as GuidedStore;
+    const mode = guided.guidance === "laser" ? "LASE" : guided.guidance.toUpperCase();
+    if (!stores.designation) return { markup:parts.join(""), readout:`${mode} DESIG` };
+    const target = new Vector3(...stores.designation);
+    const marked = project(target);
+    if (!marked.behind) {
+      const p = px(marked,width,height);
+      parts.push(`<path class="target-diamond" d="M${fixed(p.x)} ${fixed(p.y - 7)}l7 7-7 7-7-7z"/>`);
+      parts.push(`<text class="lock-range" x="${fixed(p.x + 11)}" y="${fixed(p.y + 4)}">${mode}</text>`);
+    }
+    const range = (target.distanceTo(own.position) / 1000).toFixed(1);
+    const lock = stores.designationVehicle !== undefined ? " LOCK" : "";
+    return { markup:parts.join(""), readout:`${mode} ${range}${lock}` };
   }
   const fall = stores && falling(currentStore(stores));
   if (!stores || !fall) return { markup: parts.join(""), readout };

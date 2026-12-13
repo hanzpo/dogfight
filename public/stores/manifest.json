@@ -718,6 +718,244 @@
       },
       "bytes": 22032
     },
+    "gbu12": {
+      "name": "GBU-12",
+      "kind": "guided",
+      "catalogue": {
+        "lengthM": 3.27,
+        "diameterM": 0.273,
+        "spanM": 1.37
+      },
+      "bboxMin": [
+        -0.4867,
+        -0.4867,
+        -1.97
+      ],
+      "bboxMax": [
+        0.4867,
+        0.4867,
+        1.3
+      ],
+      "lugTopY": 0.1565,
+      "lugsZ": [
+        0.25,
+        -0.25
+      ],
+      "lugSpacingM": 0.5,
+      "triangles": 1068,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 28644
+    },
+    "kab500l": {
+      "name": "KAB-500L",
+      "kind": "guided",
+      "catalogue": {
+        "lengthM": 3.68,
+        "diameterM": 0.4,
+        "spanM": 0.85
+      },
+      "bboxMin": [
+        -0.429,
+        -0.429,
+        -2.18
+      ],
+      "bboxMax": [
+        0.429,
+        0.429,
+        1.5
+      ],
+      "lugTopY": 0.22,
+      "lugsZ": [
+        0.25,
+        -0.25
+      ],
+      "lugSpacingM": 0.5,
+      "triangles": 820,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 22924
+    },
+    "ls500j": {
+      "name": "LS-500J",
+      "kind": "guided",
+      "catalogue": {
+        "lengthM": 3.5,
+        "diameterM": 0.377,
+        "spanM": 0.9
+      },
+      "bboxMin": [
+        -0.454,
+        -0.454,
+        -2.05
+      ],
+      "bboxMax": [
+        0.454,
+        0.454,
+        1.45
+      ],
+      "lugTopY": 0.2085,
+      "lugsZ": [
+        0.25,
+        -0.25
+      ],
+      "lugSpacingM": 0.5,
+      "triangles": 822,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 22988
+    },
+    "agm65d": {
+      "name": "AGM-65D",
+      "kind": "guided",
+      "catalogue": {
+        "lengthM": 2.49,
+        "diameterM": 0.305,
+        "spanM": 0.72
+      },
+      "bboxMin": [
+        -0.2567,
+        -0.2567,
+        -1.245
+      ],
+      "bboxMax": [
+        0.2567,
+        0.2567,
+        1.245
+      ],
+      "lugTopY": 0.1725,
+      "lugsZ": [
+        0.3735,
+        -0.3735
+      ],
+      "lugSpacingM": 0.747,
+      "triangles": 822,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 25824
+    },
+    "kh29t": {
+      "name": "Kh-29T",
+      "kind": "guided",
+      "catalogue": {
+        "lengthM": 3.9,
+        "diameterM": 0.38,
+        "spanM": 1.1
+      },
+      "bboxMin": [
+        -0.3922,
+        -0.3922,
+        -1.95
+      ],
+      "bboxMax": [
+        0.3922,
+        0.3922,
+        1.95
+      ],
+      "lugTopY": 0.21,
+      "lugsZ": [
+        0.585,
+        -0.585
+      ],
+      "lugSpacingM": 1.17,
+      "triangles": 790,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 25156
+    },
+    "as30l": {
+      "name": "AS-30L",
+      "kind": "guided",
+      "catalogue": {
+        "lengthM": 3.65,
+        "diameterM": 0.342,
+        "spanM": 1.0
+      },
+      "bboxMin": [
+        -0.3567,
+        -0.3567,
+        -1.825
+      ],
+      "bboxMax": [
+        0.3567,
+        0.3567,
+        1.825
+      ],
+      "lugTopY": 0.191,
+      "lugsZ": [
+        0.5475,
+        -0.5475
+      ],
+      "lugSpacingM": 1.095,
+      "triangles": 790,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 25160
+    },
+    "kd88": {
+      "name": "KD-88",
+      "kind": "guided",
+      "catalogue": {
+        "lengthM": 5.6,
+        "diameterM": 0.38,
+        "spanM": 1.2
+      },
+      "bboxMin": [
+        -0.429,
+        -0.429,
+        -2.8
+      ],
+      "bboxMax": [
+        0.429,
+        0.429,
+        2.8
+      ],
+      "lugTopY": 0.21,
+      "lugsZ": [
+        0.84,
+        -0.84
+      ],
+      "lugSpacingM": 1.68,
+      "triangles": 758,
+      "check": {
+        "components": 1,
+        "nonmanifold_edges": 0,
+        "boundary_edges": 0,
+        "degenerate_faces": 0,
+        "inward_faces": 0
+      },
+      "bytes": 24316
+    },
     "lau68": {
       "name": "LAU-68",
       "kind": "rockets",

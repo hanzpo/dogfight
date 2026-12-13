@@ -63,9 +63,9 @@ const F16: Layout = [
   ...both(["l2", "r8"], ["2", "8"], { kind: "wing", pylon: "f16-wing", launchers: { aim9m: "lau129", aim120c: "lau129" }, accepts: { aim9m: 1, aim120c: 1 } }),
   ...both(["l3", "r7"], ["3", "7"], {
     kind: "wing", pylon: "f16-wing", launchers: { aim9m: "lau129", aim120c: "lau129" },
-    accepts: { aim9m: 1, aim120c: 1, mk82: 3, mk82se: 3, mk84: 1, lau68: 1 },
+    accepts: { aim9m: 1, aim120c: 1, mk82: 3, mk82se: 3, mk84: 1, gbu12: 1, agm65d: 1, lau68: 1 },
   }),
-  ...both(["l4", "r6"], ["4", "6"], { kind: "wing", pylon: "f16-wing", accepts: { tank370: 1, mk82: 1, mk82se: 1, mk84: 1 } }),
+  ...both(["l4", "r6"], ["4", "6"], { kind: "wing", pylon: "f16-wing", accepts: { tank370: 1, mk82: 1, mk82se: 1, mk84: 1, gbu12: 1 } }),
   { id: "c5", label: "5", kind: "centreline", pylon: "f16-centre", accepts: { tank300: 1 } },
 ];
 
@@ -73,11 +73,11 @@ const FA18: Layout = [
   ...both(["l1", "r9"], ["1", "9"], { kind: "wingtip", outboard: true, launchers: { aim9m: "lau7" }, accepts: { aim9m: 1 } }),
   ...both(["l2", "r8"], ["2", "8"], {
     kind: "wing", pylon: "fa18-wing", launchers: { aim9m: "lau127", aim120c: "lau127", aim7m: "lau116" },
-    accepts: { aim9m: 1, aim120c: 1, aim7m: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
+    accepts: { aim9m: 1, aim120c: 1, aim7m: 1, mk82: 2, mk82se: 2, mk84: 1, gbu12: 1, agm65d: 1, lau61: 1 },
   }),
   ...both(["l3", "r7"], ["3", "7"], {
     kind: "wing", pylon: "fa18-wing", launchers: { aim7m: "lau116", aim120c: "lau127", aim9m: "lau127" },
-    accepts: { aim7m: 1, aim120c: 1, aim9m: 1, tank330: 1, mk82: 2, mk82se: 2, mk84: 1, lau61: 1 },
+    accepts: { aim7m: 1, aim120c: 1, aim9m: 1, tank330: 1, mk82: 2, mk82se: 2, mk84: 1, gbu12: 1, agm65d: 1, lau61: 1 },
   }),
   ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", cantDeg: 45, launchers: { aim7m: "lau116", aim120c: "lau116" }, accepts: { aim7m: 1, aim120c: 1 } }),
   { id: "c5", label: "5", kind: "centreline", pylon: "fa18-centre", accepts: { tank330: 1, mk82: 1, mk84: 1 } },
@@ -102,11 +102,11 @@ const MIG29: Layout = [
   ...both(["l1", "r6"], ["1", "6"], { kind: "wing", pylon: "mig29-wing", launchers: { r60m: "apu60", r73: "p72" }, accepts: { r60m: 1, r73: 1 } }),
   ...both(["l2", "r5"], ["2", "5"], {
     kind: "wing", pylon: "mig29-wing", launchers: { r60m: "apu60", r73: "p72" },
-    accepts: { r60m: 1, r73: 1, fab250: 1, fab500: 1, b8m1: 1 },
+    accepts: { r60m: 1, r73: 1, fab250: 1, fab500: 1, kab500l: 1, kh29t: 1, b8m1: 1 },
   }),
   ...both(["l3", "r4"], ["3", "4"], {
     kind: "wing", pylon: "mig29-wing", launchers: { r27r: "apu470", r73: "p72", r60m: "apu60" },
-    accepts: { r27r: 1, r73: 1, r60m: 1, fab250: 1, fab500: 1, b8m1: 1 },
+    accepts: { r27r: 1, r73: 1, r60m: 1, fab250: 1, fab500: 1, kab500l: 1, kh29t: 1, b8m1: 1 },
   }),
   { id: "c7", label: "7", kind: "centreline", pylon: "mig29-centre", accepts: { ptb1150: 1 } },
 ];
@@ -116,12 +116,12 @@ const SU27: Layout = [
   ...both(["l2", "r9"], ["2", "9"], { kind: "wing", pylon: "su27-wing", launchers: { r73: "p72" }, accepts: { r73: 1 } }),
   ...both(["l3", "r8"], ["3", "8"], {
     kind: "wing", pylon: "su27-wing", launchers: { r27r: "apu470", r27er: "apu470" },
-    accepts: { r27r: 1, r27er: 1, fab250: 4, fab500: 1, b8m1: 1 },
+    accepts: { r27r: 1, r27er: 1, fab250: 4, fab500: 1, kab500l: 1, kh29t: 1, b8m1: 1 },
   }),
   ...both(["l4", "r7"], ["4", "7"], { kind: "fuselage", launchers: { r27r: "aku470", r27er: "aku470" }, accepts: { r27r: 1, r27er: 1 } }),
   ...both(["c5", "c6"], ["5", "6"], {
     kind: "centreline", pylon: "su27-tunnel", launchers: { r27r: "aku470", r27er: "aku470" },
-    accepts: { r27r: 1, r27er: 1, fab250: 4, fab500: 1 },
+    accepts: { r27r: 1, r27er: 1, fab250: 4, fab500: 1, kab500l: 1 },
   }),
 ];
 
@@ -129,29 +129,29 @@ const M2000: Layout = [
   ...both(["l1", "r9"], ["1", "9"], { kind: "wing", pylon: "m2000-wing", launchers: { magic2: "lm2000" }, accepts: { magic2: 1 } }),
   ...both(["l2", "r8"], ["2", "8"], {
     kind: "wing", pylon: "m2000-wing", launchers: { super530d: "lm530" },
-    accepts: { super530d: 1, rpl522: 1, sampt25: 1, mk82: 1 },
+    accepts: { super530d: 1, rpl522: 1, sampt25: 1, mk82: 1, gbu12: 1, as30l: 1 },
   }),
-  ...both(["l3", "r7"], ["3", "7"], { kind: "fuselage", accepts: { sampt25: 1, mk82: 1 } }),
-  ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", accepts: { sampt25: 1, mk82: 1 } }),
-  { id: "c5", label: "5", kind: "centreline", pylon: "m2000-centre", accepts: { rpl522: 1, sampt25: 1, mk82: 1 } },
+  ...both(["l3", "r7"], ["3", "7"], { kind: "fuselage", accepts: { sampt25: 1, mk82: 1, gbu12: 1 } }),
+  ...both(["l4", "r6"], ["4", "6"], { kind: "fuselage", accepts: { sampt25: 1, mk82: 1, gbu12: 1 } }),
+  { id: "c5", label: "5", kind: "centreline", pylon: "m2000-centre", accepts: { rpl522: 1, sampt25: 1, mk82: 1, gbu12: 1, as30l: 1 } },
 ];
 
 const F5: Layout = [
   ...both(["l1", "r7"], ["1", "7"], { kind: "wingtip", outboard: true, launchers: { aim9p: "lau7" }, accepts: { aim9p: 1 } }),
-  ...both(["l2", "r6"], ["2", "6"], { kind: "wing", pylon: "f5-wing", accepts: { mk82: 1, mk82se: 1, lau68: 1 } }),
-  ...both(["l3", "r5"], ["3", "5"], { kind: "wing", pylon: "f5-wing", accepts: { tank275: 1, mk82: 1, mk82se: 1, mk84: 1, lau68: 1 } }),
-  { id: "c4", label: "4", kind: "centreline", pylon: "f5-centre", accepts: { tank275: 1, mk82: 1, mk82se: 1 } },
+  ...both(["l2", "r6"], ["2", "6"], { kind: "wing", pylon: "f5-wing", accepts: { mk82: 1, mk82se: 1, gbu12: 1, lau68: 1 } }),
+  ...both(["l3", "r5"], ["3", "5"], { kind: "wing", pylon: "f5-wing", accepts: { tank275: 1, mk82: 1, mk82se: 1, mk84: 1, gbu12: 1, lau68: 1 } }),
+  { id: "c4", label: "4", kind: "centreline", pylon: "f5-centre", accepts: { tank275: 1, mk82: 1, mk82se: 1, gbu12: 1 } },
 ];
 
 const JAS39: Layout = [
   ...both(["l1", "r8"], ["1", "8"], { kind: "wingtip", outboard: true, launchers: { irist: "jas-rail", aim9m: "jas-rail" }, accepts: { irist: 1, aim9m: 1 } }),
   ...both(["l2", "r7"], ["2", "7"], {
     kind: "wing", pylon: "jas39-wing", launchers: { irist: "jas-rail", aim9m: "jas-rail", aim120c: "jas-rail" },
-    accepts: { irist: 1, aim9m: 1, aim120c: 1, mk82: 1, lau68: 1 },
+    accepts: { irist: 1, aim9m: 1, aim120c: 1, mk82: 1, gbu12: 1, agm65d: 1, lau68: 1 },
   }),
   ...both(["l3", "r6"], ["3", "6"], {
     kind: "wing", pylon: "jas39-wing", launchers: { aim120c: "jas-rail" },
-    accepts: { aim120c: 1, mk82: 1, mk84: 1, tank1100: 1, lau68: 1 },
+    accepts: { aim120c: 1, mk82: 1, mk84: 1, tank1100: 1, gbu12: 1, lau68: 1 },
   }),
   { id: "c4", label: "4", kind: "centreline", pylon: "jas39-centre", accepts: { tank1100: 1, mk82: 1 } },
 ];
@@ -160,9 +160,9 @@ const J10: Layout = [
   ...both(["l1", "r11"], ["1", "11"], { kind: "wing", pylon: "j10-outer", launchers: { pl8: "pl8-rail" }, accepts: { pl8: 1 } }),
   ...both(["l2", "r10"], ["2", "10"], {
     kind: "wing", pylon: "j10-wing", launchers: { pl8: "pl8-rail", pl11: "pl12-rail", pl12: "pl12-rail" },
-    accepts: { pl8: 1, pl11: 1, pl12: 1, b250_3: 1, hf7: 1 },
+    accepts: { pl8: 1, pl11: 1, pl12: 1, b250_3: 1, ls500j: 1, kd88: 1, hf7: 1 },
   }),
-  ...both(["l3", "r9"], ["3", "9"], { kind: "wing", pylon: "j10-wing", launchers: { pl12: "pl12-rail" }, accepts: { tank1600: 1, b250_3: 1, pl12: 1, hf7: 1 } }),
+  ...both(["l3", "r9"], ["3", "9"], { kind: "wing", pylon: "j10-wing", launchers: { pl12: "pl12-rail" }, accepts: { tank1600: 1, b250_3: 1, pl12: 1, ls500j: 1, hf7: 1 } }),
   ...both(["l4", "r8"], ["4", "8"], { kind: "fuselage", accepts: { b250_3: 1 } }),
   ...both(["l5", "r7"], ["5", "7"], { kind: "fuselage", accepts: { b250_3: 1 } }),
   { id: "c6", label: "6", kind: "centreline", pylon: "j10-centre", accepts: { tank800: 1, b250_3: 1 } },

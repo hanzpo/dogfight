@@ -209,4 +209,33 @@ def pl12(d):
     return store, palette(PALETTES["missile_ru"], radome="#ecebe6", accent="#2a3a8c")
 
 
-BUILDERS = {f.__name__: f for f in (aim9m, aim9p, irist, r60m, r73, magic2, aim7m, r27r, r27er, super530d, aim120c, pl8, pl11, pl12)}
+def ground_missile(store_id, d, scheme):
+    R, L = d["diameterM"] / 2, d["lengthM"]
+    store = Store(store_id, (L * 0.35, L * 0.65), LUG_HEIGHT)
+    profile = Profile().add(dome(0.0, R * 0.55, 3, 80), GLASS)
+    profile.add(ogive(R * 0.45, L * 0.12, R * 0.45, R, 4), ACCENT)
+    tail(profile, L, R, R * 0.8)
+    store.body(profile, cap=DARK)
+    store.fins(X, [(R, L * 0.24, L * 0.16), (d["spanM"] / 2, L * 0.32, L * 0.08)], 0.03)
+    store.fins(X, [(R, L * 0.74, L * 0.18), (d["spanM"] / 2, L * 0.84, L * 0.08)], 0.03)
+    store.hangers()
+    return store, palette(PALETTES[scheme])
+
+
+def agm65d(d):
+    return ground_missile("agm65d", d, "missile")
+
+
+def kh29t(d):
+    return ground_missile("kh29t", d, "missile_ru")
+
+
+def as30l(d):
+    return ground_missile("as30l", d, "missile")
+
+
+def kd88(d):
+    return ground_missile("kd88", d, "missile_ru")
+
+
+BUILDERS = {f.__name__: f for f in (aim9m, aim9p, irist, r60m, r73, magic2, aim7m, r27r, r27er, super530d, aim120c, pl8, pl11, pl12, agm65d, kh29t, as30l, kd88)}

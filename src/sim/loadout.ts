@@ -78,6 +78,7 @@ export interface MissionStores {
   mode: AimMode;
   /** CCRP target, on the ground. */
   designation?: [number, number, number];
+  designationVehicle?: number;
   /** Seconds to the next rocket in a ripple. */
   rippleS: number;
   triggerHeld: boolean;
@@ -86,7 +87,7 @@ export interface MissionStores {
 
 export function groundWeapon(id: StoreId) {
   const kind = STORES[id].kind;
-  return kind === "bomb" || kind === "rockets";
+  return kind === "bomb" || kind === "guided" || kind === "rockets";
 }
 
 export function equip(airframe: AirframeId, loadout: MissionLoadout = DEFAULT_MISSION): MissionStores {
@@ -189,6 +190,7 @@ export function selectStore(stores: MissionStores, choice: StoreChoice) {
   if (stores.safe !== wasSafe && stores.triggerHeld) stores.waitForRelease = true;
   if (stores.selected !== previous) {
     stores.designation = undefined;
+    stores.designationVehicle = undefined;
     if (stores.triggerHeld) stores.waitForRelease = true;
   }
   return true;
@@ -211,6 +213,7 @@ export function shareStores(jet: AircraftState, stores: MissionStores) {
 export function toggleMode(stores: MissionStores) {
   stores.mode = stores.mode === "ccip" ? "ccrp" : "ccip";
   stores.designation = undefined;
+  stores.designationVehicle = undefined;
 }
 
 export type TriggerCommand =

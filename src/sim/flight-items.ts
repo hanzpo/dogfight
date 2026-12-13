@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import { airframe, fromModel } from "./airframes";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { flyWeapons, operateWeapons, type Armament } from "./air-combat";
+import { guideItem, updateGuidedTarget } from "./guided-ground";
 import { pollTrigger } from "./loadout";
 import { Random } from "./random";
 import { aeroRatesToRotationVector, bodyAxes } from "./rigid-body";
@@ -9,13 +10,13 @@ import { SORTIE_HZ } from "./runway";
 import { sceneContact, terrainEntry } from "./scene-contact";
 import type { SortieState, Vehicle } from "./sortie";
 import type { AircraftState, ProjectileState, SimEventType } from "./types";
-import { STORES, type StoreId } from "./weapons/catalog";
+import { STORES, type GuidedStore, type StoreId } from "./weapons/catalog";
 import { stepBody, solveRelease, type Falling } from "./weapons/ballistics";
 import { take } from "./weapons/inventory";
 import { storeCentre } from "./weapons/mounts";
 
 const dt = 1 / SORTIE_HZ;
-export type ItemKind = "bomb" | "rocket";
+export type ItemKind = "bomb" | "rocket" | "guided";
 export interface MovingPoint {
   id: number;
   position: Vector3;
@@ -27,17 +28,27 @@ export interface MovingPoint {
 export interface FlightItem extends MovingPoint {
   kind: ItemKind;
   store: StoreId;
+  target?: { position: Vector3; vehicle?: number };
 }
 
-export function copyItem<T extends Pick<FlightItem,"position" | "previousPosition" | "velocity">>(item: T): T {
+export function copyItem<T extends Pick<FlightItem,"position" | "previousPosition" | "velocity" | "target">>(item: T): T {
   return {
     ...item, position:item.position.clone(), previousPosition:item.previousPosition.clone(), velocity:item.velocity.clone(),
+    ...(item.target ? { target:{ ...item.target, position:item.target.position.clone() } } : {}),
   };
 }
 
 export function falling(item: Pick<FlightItem, "kind" | "store">): Falling {
   const entry = STORES[item.store];
   if (entry.kind === "rockets") return { kind: "rocket", rocket: entry.rocket };
+  if (entry.kind === "guided") {
+    const guided = entry as GuidedStore;
+    if (guided.powered) return { kind: "rocket", rocket: {
+      name:guided.name, massKg:guided.massKg, ...guided.powered, diameterM:guided.diameterM,
+      dragCoefficient:guided.dragCoefficient, lethalRadiusM:guided.lethalRadiusM,
+    } };
+    return { kind: "bomb", store: { ...guided, kind:"bomb" } };
+  }
   if (entry.kind === "bomb") return { kind: "bomb", store: entry };
   throw new Error(`${item.store} does not fall`);
 }
@@ -57,7 +68,8 @@ export function releaseVelocity(jet: AircraftState, arm: Vector3, kind: ItemKind
 // A store leaves with the motion of its station on the rotating airframe.
 export function releaseItem(jet: AircraftState, id: number, store: StoreId, station: string, count: number, index: number): FlightItem {
   const frame = airframe(jet.airframe);
-  const kind: ItemKind = STORES[store].kind === "rockets" ? "rocket" : "bomb";
+  const entry = STORES[store];
+  const kind: ItemKind = entry.kind === "rockets" ? "rocket" : entry.kind === "guided" ? "guided" : "bomb";
   const [right,up,forward] = fromModel(frame, storeCentre(jet.airframe, station, store, count, kind === "rocket" ? 0 : index));
   const arm = new Vector3(-right,up,forward).applyQuaternion(jet.orientation);
   const position = jet.position.clone().add(arm);
@@ -124,11 +136,11 @@ function resolveItem(state: SortieState, item: FlightItem) {
   const entry = STORES[item.store];
   const actorId = state.aircraft[0]!.id;
   const position = at.toArray() as [number, number, number];
-  if (entry.kind === "bomb" && item.age < entry.armingS) {
+  if ((entry.kind === "bomb" || entry.kind === "guided") && item.age < entry.armingS) {
     state.events.push({time:state.time,type:"scene-impact",actorId,position,detail:`${entry.name} dud, not armed`});
     return true;
   }
-  const radius = entry.kind === "bomb" ? entry.lethalRadiusM : entry.kind === "rockets" ? entry.rocket.lethalRadiusM : 0;
+  const radius = entry.kind === "bomb" || entry.kind === "guided" ? entry.lethalRadiusM : entry.kind === "rockets" ? entry.rocket.lethalRadiusM : 0;
   const name = entry.kind === "rockets" ? entry.rocket.name : entry.name;
   state.events.push({time:state.time,type:"detonation",actorId,position,detail:name,radiusM:radius});
   blast(state, at, radius, name, contact.prop);
@@ -137,11 +149,20 @@ function resolveItem(state: SortieState, item: FlightItem) {
 
 function release(state: SortieState, jet: AircraftState, store: StoreId) {
   const s = state.sortie;
+  const entry = STORES[store];
   const taken = take(s.stores.inventory, store);
   if (!taken) return;
   const item = releaseItem(jet, ++s.shotSequence, store, taken.entry.station, taken.entry.count, taken.index);
+  if (entry.kind === "guided" && s.stores.designation) {
+    item.target = {
+      position:new Vector3(...s.stores.designation),
+      ...(s.stores.designationVehicle !== undefined ? { vehicle:s.stores.designationVehicle } : {}),
+    };
+    s.stores.designation = undefined;
+    s.stores.designationVehicle = undefined;
+  }
   s.items.push(item);
-  state.events.push({type:"item-released",time:state.time,actorId:jet.id,detail:STORES[store].name});
+  state.events.push({type:"item-released",time:state.time,actorId:jet.id,detail:entry.name});
 }
 
 /** Where the flight path meets the ground, or failing that the ground under the nose. */
@@ -157,6 +178,7 @@ function stepStores(state: SortieState, jet: AircraftState) {
   const s = state.sortie;
   const stores = s.stores;
   stores.rippleS = Math.max(0, stores.rippleS - dt);
+  updateGuidedTarget(state,jet);
   const command = pollTrigger(stores, jet.controls.fire);
   if (!command || command.kind !== "store") return command?.kind === "gun";
   const entry = STORES[command.store];
@@ -165,6 +187,10 @@ function stepStores(state: SortieState, jet: AircraftState) {
       release(state, jet, command.store);
       stores.rippleS = entry.rippleS;
     }
+    return false;
+  }
+  if (entry.kind === "guided") {
+    if (command.fresh) release(state,jet,command.store);
     return false;
   }
   if (entry.kind !== "bomb") return false;
@@ -221,7 +247,10 @@ export function stepFlightItems(state: SortieState, jet: AircraftState) {
   for (const item of s.items) {
     item.previousPosition.copy(item.position);
     stepBody(item, falling(item), dt);
-    if (!resolveItem(state,item) && item.age < 120) s.items[kept++] = item;
+    guideItem(state,item,dt);
+    const entry = STORES[item.store];
+    const maxFlightS = entry.kind === "guided" ? entry.maxFlightS : 120;
+    if (!resolveItem(state,item) && item.age < maxFlightS) s.items[kept++] = item;
   }
   s.items.length=kept;
 }

@@ -28,6 +28,17 @@ export interface BombStore extends Body {
   armingS: number;
 }
 
+export interface GuidedStore extends Body {
+  kind: "guided";
+  guidance: "laser" | "tv" | "ir";
+  dragCoefficient: number;
+  explosiveKg: number;
+  lethalRadiusM: number;
+  armingS: number;
+  maxFlightS: number;
+  powered?: { propellantKg: number; thrustN: number; burnS: number };
+}
+
 export interface RocketPodStore extends Body {
   kind: "rockets";
   rounds: number;
@@ -50,7 +61,7 @@ export interface TankStore extends Body {
   fuelKg: number;
 }
 
-export type Store = MissileStore | BombStore | RocketPodStore | TankStore;
+export type Store = MissileStore | BombStore | GuidedStore | RocketPodStore | TankStore;
 
 const missile = (body: Body, id: MissileId, guidance: Guidance): MissileStore => ({ ...body, kind: "missile", missile: id, guidance });
 
@@ -130,6 +141,38 @@ export const STORES = {
   b250_3: {
     kind: "bomb", name: "250-3", origin: "cn", massKg: 250, lengthM: 2.2, diameterM: 0.28, spanM: 0.4,
     dragCoefficient: 0.24, explosiveKg: 87, lethalRadiusM: 30, armingS: 2.5,
+  },
+  gbu12: {
+    kind: "guided", guidance: "laser", name: "GBU-12", origin: "us", massKg: 277, lengthM: 3.27, diameterM: 0.273, spanM: 1.37,
+    dragCoefficient: 0.28, explosiveKg: 87, lethalRadiusM: 35, armingS: 2, maxFlightS: 90,
+  },
+  kab500l: {
+    kind: "guided", guidance: "laser", name: "KAB-500L", origin: "ru", massKg: 534, lengthM: 3.68, diameterM: 0.4, spanM: 0.85,
+    dragCoefficient: 0.27, explosiveKg: 200, lethalRadiusM: 45, armingS: 2.5, maxFlightS: 90,
+  },
+  ls500j: {
+    kind: "guided", guidance: "laser", name: "LS-500J", origin: "cn", massKg: 500, lengthM: 3.5, diameterM: 0.377, spanM: 0.9,
+    dragCoefficient: 0.27, explosiveKg: 200, lethalRadiusM: 45, armingS: 2.5, maxFlightS: 90,
+  },
+  agm65d: {
+    kind: "guided", guidance: "ir", name: "AGM-65D", origin: "us", massKg: 220, lengthM: 2.49, diameterM: 0.305, spanM: 0.72,
+    dragCoefficient: 0.3, explosiveKg: 57, lethalRadiusM: 25, armingS: 1.2, maxFlightS: 50,
+    powered: { propellantKg: 40, thrustN: 4500, burnS: 3.5 },
+  },
+  kh29t: {
+    kind: "guided", guidance: "tv", name: "Kh-29T", origin: "ru", massKg: 680, lengthM: 3.9, diameterM: 0.38, spanM: 1.1,
+    dragCoefficient: 0.3, explosiveKg: 317, lethalRadiusM: 55, armingS: 1.5, maxFlightS: 60,
+    powered: { propellantKg: 150, thrustN: 12_000, burnS: 4 },
+  },
+  as30l: {
+    kind: "guided", guidance: "laser", name: "AS-30L", origin: "fr", massKg: 520, lengthM: 3.65, diameterM: 0.342, spanM: 1,
+    dragCoefficient: 0.29, explosiveKg: 240, lethalRadiusM: 45, armingS: 1.5, maxFlightS: 60,
+    powered: { propellantKg: 110, thrustN: 10_000, burnS: 4 },
+  },
+  kd88: {
+    kind: "guided", guidance: "tv", name: "KD-88", origin: "cn", massKg: 670, lengthM: 5.6, diameterM: 0.38, spanM: 1.2,
+    dragCoefficient: 0.28, explosiveKg: 165, lethalRadiusM: 45, armingS: 1.5, maxFlightS: 75,
+    powered: { propellantKg: 160, thrustN: 8_000, burnS: 6 },
   },
 
   lau68: {

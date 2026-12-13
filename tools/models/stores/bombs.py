@@ -86,4 +86,23 @@ def b250_3(d):
     return store, palette(PALETTES["bomb_ru"])
 
 
-BUILDERS = {f.__name__: f for f in (mk82, mk82se, mk84, fab250, fab500, sampt25, b250_3)}
+def gbu12(d):
+    R, L = d["diameterM"] / 2, d["lengthM"]
+    store = Store("gbu12", (1.05, 1.55), LUG_HEIGHT)
+    profile = bomb((0.025, 0.08), 0.92, R, 2.05, (2.82, 0.075), (L, 0.04)).band(0.16, 0.28, YELLOW)
+    store.body(profile, cap=METAL, cap_nose=METAL)
+    store.fins(X, [(R, 0.72, 0.38), (0.42, 0.92, 0.18)], 0.025)
+    store.fins(X, [(0.075, 2.60, 0.40), (d["spanM"] / 2, 2.82, 0.22)], 0.03)
+    store.bomb_lugs()
+    return store, palette(PALETTES["bomb_us"])
+
+
+def kab500l(d):
+    return m62("kab500l", d, (1.25, 1.75), 0.72, 2.35, 2.90, 3.08, 0.20, 0.05)
+
+
+def ls500j(d):
+    return m62("ls500j", d, (1.20, 1.70), 0.70, 2.25, 2.78, 2.96, 0.20, 0.05)
+
+
+BUILDERS = {f.__name__: f for f in (mk82, mk82se, mk84, fab250, fab500, sampt25, b250_3, gbu12, kab500l, ls500j)}
