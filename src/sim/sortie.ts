@@ -21,6 +21,7 @@ import { groundAt, nearestBase, onRunway, roadX, runwayAt, touchdownPoint } from
 import { baseById, toWorld, WORLD, type BaseSides, type Side } from "./world";
 import { stepScenario, type ActiveScenario, type ScenarioOffer, type ScenarioResult } from "./scenarios/runner";
 import { serviceOnApron } from "./service";
+import { structureStrike } from "./obstacles";
 import { GEAR_LAYOUT } from "./gear-geometry";
 import {
   crossedRing, FLIGHT_RADIUS, isTarget, placeObjects, readLayout, samePlacement,
@@ -292,11 +293,13 @@ function shotDown(jet: AircraftState) {
   return weapon.kind === "gun" ? "Shot down by guns." : `Shot down by ${/^(A|E|I|O|R-)/.test(weapon.name) ? "an" : "a"} ${weapon.name}.`;
 }
 
-function fail(state: SortieState, cause: keyof typeof FAILURES) {
+const STRUCK = "Flew into a structure.";
+
+function fail(state: SortieState, cause: keyof typeof FAILURES | "structure") {
   state.finished = true;
   const jet = state.aircraft[0]!;
   state.finishReason = state.sortie.freeFlight && cause === "boundary" ? "Left the free flight area."
-    : (cause === "damage" && shotDown(jet)) || FAILURES[cause];
+    : cause === "structure" ? STRUCK : (cause === "damage" && shotDown(jet)) || FAILURES[cause];
   if (cause === "boundary") jet.forfeitReason = "left the arena";
   else if (cause !== "damage") groundLoss(state,jet);
 }
@@ -397,6 +400,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   const { x, z } = jet.position;
   if (Math.hypot(WORLD.x - x, WORLD.z - z) > (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS)) return fail(state, "boundary");
   if (s.contactFailure) return fail(state, s.contactFailure);
+  if (structureStrike(jet, startPosition, startOrientation)) return fail(state, "structure");
   // Arrival completes the return leg. A touch-and-go can now lead back
   // to the course without a marker pointing at the strip behind the pilot.
   if (s.freeFlight?.home && s.phase === "flight" && s.weightOnWheels && onRunway(x,z)) {
