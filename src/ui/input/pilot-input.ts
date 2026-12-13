@@ -589,10 +589,12 @@ export class PilotInput {
   /** Which missile type the pickle fires, in load order, while missiles are the primary. */
   missileType = 0;
 
+  blackedOut = false;
+
   sample(dt: number, missiles?: number, missileTypes = 1): ControlInput {
     // Online rooms keep ticking behind the menu. Never forward inputs
     // from menu navigation to the aircraft.
-    if (!this.active) {
+    if (!this.active || this.blackedOut) {
       return { pitch:0, roll:0, yaw:0, throttle:this.throttle, fire:false, missile:false, flare:false, chaff:false };
     }
     const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;

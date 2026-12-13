@@ -10,6 +10,7 @@ import { ControlOptions } from "../ControlOptions";
 import { StickIndicator } from "../StickIndicator";
 import { Dialog } from "../Dialog";
 import { FlightDisplay } from "../FlightDisplay";
+import { PilotVision } from "../PilotVision";
 import { TacticalOverlay } from "../TacticalOverlay";
 import { ViewerCanvas } from "../ViewerCanvas";
 import { useCockpitAudio } from "../../hooks/useCockpitAudio";
@@ -90,6 +91,7 @@ export function OnlineFlight({
           {!menuOpen && instruments && <>
             <AirframeStatus jet={match.state?.aircraft.find(jet => jet.id === seat)} />
             <FlightDisplay pilot={match.inputRef.current} stateRef={match.liveStateRef} viewerRef={viewer} followId={seat} detailsOpen={false} />
+            <PilotVision pilot={match.inputRef.current} stateRef={match.liveStateRef} followId={seat} />
             <TacticalOverlay pilot={match.inputRef.current} stateRef={match.liveStateRef} viewerRef={viewer} followId={seat} />
             {pointerFlying && <StickIndicator input={match.inputRef.current} />}
           </>}

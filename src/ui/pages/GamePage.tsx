@@ -12,6 +12,7 @@ import { StickIndicator } from "../components/StickIndicator";
 import { LoadoutEditor } from "../components/LoadoutEditor";
 import { Dialog, KeyList } from "../components/Dialog";
 import { FlightDisplay } from "../components/FlightDisplay";
+import { PilotVision } from "../components/PilotVision";
 import { InstantReplay } from "../components/InstantReplay";
 import { flightBindings, IntroModal } from "../components/IntroModal";
 import { TacticalOverlay } from "../components/TacticalOverlay";
@@ -247,6 +248,7 @@ export function FlightSession({ search, shared }: {search: string; shared?: Shar
       {instruments && <>
         <AirframeStatus jet={state?.aircraft[0]}/>
         <FlightDisplay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER} detailsOpen={false} />
+        <PilotVision pilot={input} stateRef={match.liveStateRef} followId={PLAYER} />
         {scheme !== "touch" && sortie && <CarrierControls state={state} input={input}/>}
         {sortie && state && mission && <SortiePanel state={state} viewer={viewer}/>}
         {solo && state && mission && <ScenarioPanel state={state as SortieState}/>}

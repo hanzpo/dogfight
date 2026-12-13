@@ -218,6 +218,8 @@ button.recording:hover { border-color: var(--line-strong); color: var(--text); b
 
 /* The flight instruments and cues share one unchanging green across all jets.
    Warnings use amber. Symbol shape and weight convey state changes. */
+.pilot-vision { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.pilot-redout { background: #8e0b0b; mix-blend-mode: multiply; }
 .flight-display, .tactical {
   position: fixed; inset: 0; width: 100%; height: 100%;
   z-index: 2; pointer-events: none;
