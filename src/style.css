@@ -672,7 +672,7 @@ kbd {
 }
 
 .results .dialog-title { font-size: 40px; }
-.results-matchup { margin: 18px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); }
+.results-matchup { margin: 18px 0 0; font-size: 14px; font-weight: 500; color: var(--text-faint); }
 
 .results-won .dialog-title { color: var(--good); }
 .results-lost .dialog-title { color: var(--danger); }
