@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AIRFRAME_IDS } from "../src/sim/airframes";
 import { STORES, type StoreId } from "../src/sim/weapons/catalog";
 import { carriage, hardpointPosition, hardpoints } from "../src/sim/weapons/hardpoints";
-import { presets, validLoad } from "../src/sim/weapons/loadouts";
+import { PRESETS, presets, validLoad } from "../src/sim/weapons/loadouts";
 
 const manifest = JSON.parse(readFileSync("public/stores/manifest.json", "utf8")) as { stores: Record<string, unknown> };
 const modelled = (id: StoreId) => id in manifest.stores && existsSync(`public/stores/${id}.glb`);
@@ -38,6 +38,18 @@ describe("stations", () => {
       expect(ox).toBeCloseTo(-x, 2);
       expect(oy).toBeCloseTo(y, 2);
       expect(oz).toBeCloseTo(z, 2);
+    }
+  });
+
+  it("lists only presets that every station accepts, with one id per role", () => {
+    for (const id of Object.keys(PRESETS) as Array<keyof typeof PRESETS>) {
+      for (const role of ["air", "ground"] as const) {
+        const list = presets(id, role);
+        expect(new Set(list.map((preset) => preset.id)).size, id + " " + role).toBe(list.length);
+        for (const preset of list) expect(validLoad(id, preset.load), id + " " + preset.id).toEqual(preset.load);
+      }
+      const names = PRESETS[id].map((preset) => preset.role + preset.name);
+      expect(new Set(names).size, id).toBe(names.length);
     }
   });
 
