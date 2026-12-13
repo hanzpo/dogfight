@@ -290,6 +290,8 @@ export type HighLiftSpec = {
   readonly clZero: number;
   readonly clAlpha: number;
   readonly inducedK?: number;
+  /** Peak lift at full travel, where it differs from the clean peak. */
+  readonly clMax?: number;
   readonly ground?: {
     readonly clIncrement?: number;
     readonly clGain?: number;
@@ -300,7 +302,7 @@ export type HighLiftSpec = {
       readonly referenceProximity: number;
     };
   };
-} & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | {
+} & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | { readonly schedule: "tiger" } | {
   readonly schedule?: undefined;
   /** An automatic leading edge beside the selected trailing-edge flaps. */
   readonly leadingEdge?: "fulcrum" | "flanker";
@@ -308,6 +310,9 @@ export type HighLiftSpec = {
   /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
   readonly cleanAtPa?: number;
   readonly hingeExponent?: number;
+  /** A two-position switch that raises the flaps at the first calibrated
+   * speed and lowers them again at the second. */
+  readonly blowUpKnots?: readonly [retract:number, lower:number];
 });
 
 /** Automatic leading-edge devices of a delta. The steady polar already
@@ -432,11 +437,28 @@ export interface ElasticStop {
   readonly stick: number;
   readonly loadFactor: number;
 }
+/** F-15 pitch: ratio-changed linkage with series trim, and a CAS that
+ * commands load from stick position through limited series servos. */
+export interface EaglePitch {
+  readonly maxRatio: number;
+  readonly casIntegralRad: number;
+  readonly casAuthorityRad: number;
+  readonly casGainRadPerG: number;
+  readonly rateGain: number;
+  readonly washoutRadS: number;
+  readonly casIntegralRadPerGs: number;
+  readonly seriesTrimRadS: number;
+  readonly trimPerS: number;
+  readonly inhibitAlphaRad: number;
+  readonly inhibitGain: number;
+}
 export type FlcsSpec = Numbers<typeof FLCS> & {
   readonly takeoffLanding?: TakeoffLandingLaw;
   readonly flanker?: FlankerPitch;
   readonly fulcrum?: FulcrumPitch;
   readonly elasticStop?: ElasticStop;
+  readonly eagle?: EaglePitch;
+  readonly pilotLimit?: "eagle" | "tiger";
 };
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;

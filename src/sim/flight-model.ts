@@ -8,7 +8,9 @@ import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
 import { wingAt } from "./high-lift";
+import { TIGER_DETENTS, TIGER_SWITCH } from "./tiger";
 import { stepFlcs } from "./flcs";
+import { pilotPitch } from "./pilot";
 import { advanceAirbrake, airbrakeArea } from "./airbrake";
 import { heavyStores, mirageLaw } from "./mirage";
 import { heightAboveGround } from "./terrain";
@@ -117,7 +119,8 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   aircraft.sideslipRad = beta * signal;
   aircraft.mach = mach;
   aircraft.airbrakeTicks = advanceAirbrake(frame.id, aircraft.airbrakeTicks ?? 0,
-    !!controls.airbrake, dt, mach, aircraft.position.y, environment?.gearFraction, environment?.noseCompressed);
+    !!controls.airbrake, dt, mach, aircraft.position.y, environment?.gearFraction, environment?.noseCompressed,
+    aircraft.aoaRad);
 
   const p = aircraft.angularVelocity.x;
   const q = aircraft.angularVelocity.y;
@@ -141,7 +144,11 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   let selected = viper ? environment?.flapCommand ?? 0 : aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
   // An online input can span several physics ticks. Move the selector
   // once on the leading edge, even when the actuator is still moving.
-  if (flap && !viper && controls.flapStep && controls.flapStep !== previousStep) {
+  if (flap?.schedule === "tiger" && controls.flapStep && controls.flapStep !== previousStep) {
+    const at = Math.round((aircraft.flcs.flapSetting ?? TIGER_SWITCH.auto) * (TIGER_DETENTS.length-1));
+    const next = controls.flapStep === "cycle" ? (at+1) % TIGER_DETENTS.length : clamp(at+controls.flapStep,0,TIGER_DETENTS.length-1);
+    aircraft.flcs.flapSetting = TIGER_DETENTS[next];
+  } else if (flap && !viper && controls.flapStep && controls.flapStep !== previousStep) {
     const half = flap.intermediate;
     // A network snapshot rounds the intermediate detent to nine digits.
     // Test the two exact endpoints, never compare it to a rounded HALF.
@@ -159,14 +166,21 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       mainLegs:environment?.mainLegs ?? 0, mainWheelSpeedMps:environment?.mainWheelSpeedMps ?? 0,
       idle:controls.throttle <= 0, noseLeg:!!environment?.noseCompressed,
     } : undefined, q);
-  const law = mirageLaw(frame.flcs,!!frame.flcs.elasticStop && heavyStores(aircraft.stores.inventory),mach,pressurePa);
+  const flcsLaw = mirageLaw(frame.flcs,!!frame.flcs.elasticStop && heavyStores(aircraft.stores.inventory),mach,pressurePa);
   const model = pitchAtFlow(rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa),mach,pressurePa);
+  const law = model === frame.aero && flcsLaw === frame.flcs ? frame : {...frame,aero:model,flcs:flcsLaw};
+  const gravityLoad = axes.up.y*Math.cos(aircraft.aoaRad) + axes.nose.y*Math.sin(aircraft.aoaRad);
+  const pitchStick = frame.flcs.pilotLimit ? pilotPitch(controls.pitch, law, {
+    massKg: aircraft.massKg, fuelKg: aircraft.engine.fuelKg, mach, dynamicPressurePa: qbar, trueAirspeedMps: speed,
+    thrustN, gravityLoad, pitchDatum: aircraft.flcs.pitchDatum ?? 0, pitchRateRadS: q,
+    rollStick: controls.roll,
+  }) : controls.pitch;
   stepFlcs(
     aircraft.flcs,
     {
       weightOnWheels: wheels,
       gearFraction: environment?.gearFraction,
-      pitchStick: controls.pitch,
+      pitchStick,
       pitchTrim: controls.pitchTrim,
       rollStick: controls.roll,
       yawPedal: controls.yaw,
@@ -184,9 +198,10 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),
       mach,
       altitudeM: aircraft.position.y,
+      gravityLoad,
     },
     dt,
-    model === frame.aero && law === frame.flcs ? frame : {...frame,aero:model,flcs:law},
+    law,
   );
 
   aircraft.massKg = currentMass(aircraft);

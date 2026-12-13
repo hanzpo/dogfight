@@ -11,11 +11,13 @@ import {
 } from "./viper";
 import { FULCRUM_LEF, fulcrumExtended, fulcrumReference } from "./fulcrum";
 import { FLANKER_LE, flankerReference, flankerRetracted, flankerSchedule } from "./flanker";
+import { TIGER_LE_MAX_RAD, TIGER_SWITCH, tigerFlaps, tigerUnits } from "./tiger";
 
 type Air = ReturnType<typeof airData>;
 export type WingState = Pick<FlcsState,
   "flapFraction"|"flapSetting"|"flapMode"|"leadingEdgeRad"|"aileronDroopRad"|"approachBlend"|"approachTrimRad"
-  |"leadingEdgeLagRad"|"altFlaps"|"leadingEdgeOut"|"leadingEdgeInputs"|"leadingEdgeCm"|"sduLanding"|"canardBrake"
+  |"leadingEdgeLagRad"|"altFlaps"|"leadingEdgeOut"|"leadingEdgeInputs"|"leadingEdgeCm"|"sduLanding"|"canardBrake"|"flapsBlown"
+  |"tigerStage"|"tigerHigh"
 > & Partial<Pick<FlcsState,"commandedAlphaRad">>;
 export interface WheelSignals {
   mainLegs: number;
@@ -80,7 +82,14 @@ export function wingAt(
     return hornetAero(aero,gear,alpha,program,state.leadingEdgeRad,trailing,state.aileronDroopRad);
   }
   if (flap.schedule === "viper") return viperWing(flight,air,alpha,gear,selector > 0,state,dt,ground);
-  const target = flapTarget(flap,selector,air.qbar);
+  if (flap.schedule === "tiger") return tigerWing(flight,air,alpha,gear,state,dt);
+  let target = flapTarget(flap,selector,air.qbar);
+  if (flap.blowUpKnots) {
+    const knots = calibratedAirspeedFromMach(air.mach,air.pressurePa) * 3600/1852;
+    const [up,down] = flap.blowUpKnots;
+    state.flapsBlown = knots >= up || (knots > down && !!(dt !== undefined && state.flapsBlown));
+    target = state.flapsBlown ? 0 : Math.min(1,selector);
+  }
   state.flapFraction = dt === undefined ? target : moveToward(state.flapFraction ?? 0,target,dt/flap.strokeS);
   const wing = configuredAero(aero,gear,state.flapFraction);
   if (!flap.leadingEdge) return wing;
@@ -161,4 +170,27 @@ function viperWing(
   const wing = configuredAero(aero,gear,state.flapFraction);
   const increment = leadingEdgeIncrement(alpha,state.leadingEdgeRad,leadingEdgeSchedule(alpha,ratio));
   return {...wing, cmZero:wing.cmZero + increment.cm, leadingEdgeIncrement:{cl:increment.cl, cd:increment.cd}};
+}
+
+// DCS F-5E-3 flight manual §6.11: AC electric actuators drive both flap
+// sets, and a mechanical link to the horizontal tail holds pitch trim as
+// they move, so no pitching moment is added. The trailing-edge polar is
+// the full 24/20 configuration. The leading edge adds the F-16 TP-1538
+// increments only where it differs from 24° per 20° of trailing edge.
+// https://www.digitalcombatsimulator.com/upload/iblock/528/DCS%20F-5%D0%95-3%20Flight%20Manual_ENG.pdf#page=108
+function tigerWing(flight:FlightSpec, air:Air, alpha:number, gear:number, state:WingState, dt?:number): AeroSpec {
+  const {aero} = flight;
+  const flap = aero.highLift!;
+  const knots = calibratedAirspeedFromMach(air.mach,air.pressurePa) * 3600/1852;
+  const program = tigerFlaps(state.flapSetting ?? TIGER_SWITCH.auto,gear,tigerUnits(alpha),knots,air.mach,air.pressurePa,
+    state.tigerStage,state.tigerHigh);
+  state.tigerStage = program.stage;
+  state.tigerHigh = program.high;
+  const trailing = program.trailingDeg/20, leading = radians(program.leadingDeg);
+  state.flapFraction = dt === undefined ? trailing : moveToward(state.flapFraction ?? 0,trailing,dt/flap.strokeS);
+  state.leadingEdgeRad = dt === undefined ? leading
+    : moveToward(state.leadingEdgeRad ?? 0,leading,dt*TIGER_LE_MAX_RAD/flap.strokeS);
+  const wing = configuredAero(aero,gear,state.flapFraction);
+  const increment = leadingEdgeIncrement(alpha,state.leadingEdgeRad,TIGER_LE_MAX_RAD*state.flapFraction);
+  return {...wing, leadingEdgeIncrement:{cl:increment.cl, cd:increment.cd}};
 }

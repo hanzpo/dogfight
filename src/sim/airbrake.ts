@@ -10,6 +10,7 @@ type Airbrake = {
   lowerDegrees?: number;
   openS: number;
   closeS?: number;
+  retractAlphaRad?: number;
 } & (
   | { model:"plate"; areaM2:number; aspectOne?:boolean; linear?:boolean }
   | { model:"installed"; fullCd:number }
@@ -20,7 +21,10 @@ type Airbrake = {
 // an upper bound. Areas are the sum of like panels, before projection.
 export const AIRBRAKES: Record<AirframeId, Airbrake> = {
   f16c:   { degrees:60, openS:2, closeS:6, model:"plate", areaM2:14.26 * .3048**2 },
-  f15c:   { degrees:45, openS:1.5, model:"installed", fullCd:.0436 },
+  // T.O. 1F-15C-1 §3.10: retracts above 25 units of AOA and stays in until
+  // the AOA is below it. 25 units taken as about 15°, an estimate.
+  // https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19
+  f15c:   { degrees:45, openS:1.5, model:"installed", fullCd:.0436, retractAlphaRad:radians(15) },
   fa18c:  { degrees:60, openS:2.5, model:"plate", linear:true, areaM2:13.9 * .3048**2 },
   su27s:  { degrees:54, openS:.85, model:"plate", areaM2:2.6 },
   mig29a: { degrees:56, lowerDegrees:60, openS:3, model:"blowback" },
@@ -98,11 +102,12 @@ const MIG_PROJECTED = Math.sin(MIG_ANGLE);
 
 export function advanceAirbrake(
   id: AirframeId, ticks: number, held: boolean, dt: number,
-  mach: number, altitudeM: number, gearFraction = 0, noseCompressed = false,
+  mach: number, altitudeM: number, gearFraction = 0, noseCompressed = false, alphaRad = 0,
 ) {
   if (!held && !ticks) return 0;
   const spec = AIRBRAKES[id];
   let limit = 1;
+  if (spec.retractAlphaRad !== undefined && alphaRad > spec.retractAlphaRad) limit = 0;
   if (id === "f16c" && gearFraction === 1 && !noseCompressed) limit = 43 / spec.degrees;
   if (spec.model === "blowback") {
     const effect = gearFraction > 0 ? 0 : migEffectiveness(mach,altitudeM);

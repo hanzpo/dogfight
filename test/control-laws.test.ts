@@ -123,7 +123,12 @@ it.each(["f15c","m2000c","jas39c","j10a"] as const)("%s leaves tail clearance to
   const moderate = rotate(id,55,.4);
   expect(moderate.failure).toBeUndefined();
   expect(moderate.climb).toBeGreaterThan(0);
-  expect(rotate(id,55,1).failure).toBe("strike");
+  // The F-15B elevator sweep trims about 1° of incidence per degree of
+  // stabilator, so even the full 26° lifts the F-15 off before the tail
+  // reaches the runway at this speed.
+  // https://apps.dtic.mil/sti/tr/pdf/ADA230462.pdf#page=48
+  if (id === "f15c") expect(rotate(id,55,1).climb).toBeGreaterThan(0);
+  else expect(rotate(id,55,1).failure).toBe("strike");
 });
 
 // The reference speeds have no published matching mass. Use representative
@@ -241,7 +246,11 @@ it.each(AIRFRAME_IDS)("%s produces distinct measured pitch responses at 50 m/s",
     jet.orientation.setFromEuler(new Euler(-radians(12),0,0));
     jet.commandedControls = {pitch,roll:0,yaw:0,throttle:.55,fire:false};
     for (let tick=0; tick<60; tick++) stepAircraft(jet,FLIGHT_DT);
-    expect(jet.angularVelocity.y).toBeGreaterThan(previous + radians(.25));
+    // At 50 m/s the F-15 stick asks the stabilator for more than its
+    // 46°/s actuator can move in half a second from half aft stick.
+    // https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25
+    const rateBound = id === "f15c" && pitch > .5;
+    expect(jet.angularVelocity.y).toBeGreaterThan(previous + (rateBound ? -1e-9 : radians(.25)));
     expect(jet.velocity.y).toBeLessThan(0);
     previous = jet.angularVelocity.y;
   }

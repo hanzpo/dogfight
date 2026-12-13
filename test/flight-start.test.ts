@@ -7,6 +7,7 @@ import { clamp } from "../src/math";
 import { airData } from "../src/sim/air-data";
 import { coefficients, configuredAero } from "../src/sim/aero";
 import { pitchDemand, pitchMinimum } from "../src/sim/flcs";
+import { eagleRatio } from "../src/sim/eagle";
 import { inertia } from "../src/sim/rigid-body";
 import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { bodyAxes } from "../src/sim/flight-model";
@@ -194,7 +195,8 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
       const sdu = (jet.flcs.sduLanding ?? 0) > 0;
       const damper = axis.type === "linkage" && !!axis.damperOnly;
       const rateGain = sdu ? flcs.flanker!.takeoffLanding.rateGain : damper ? axis.damping : 0;
-      const direct = axis.type === "linkage" && axis.servoTravel === 0 || damper || sdu;
+      // The F-15 pilot flies the mechanical path through the pitch ratio.
+      const direct = axis.type === "linkage" && axis.servoTravel === 0 || damper || sdu || !!flcs.eagle;
       let ground = 0;
       if (!direct) {
         // At approach speed there may be much less than maximum rated g
@@ -216,10 +218,11 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
         const stiffness = -aero.cmAlpha * force * geometry.meanChordM;
         const lead = Math.sqrt(inertia(jet.engine.fuelKg,mass).iyy / stiffness);
         if (!rateGain) error -= lead * jet.acceleration.y;
-        const gearing = axis.type === "linkage" ? axis.gearingPa / (axis.gearingPa + qbar) : 1;
+        const gearing = flcs.eagle ? eagleRatio(airframe(id),qbar,speed)
+          : axis.type === "linkage" ? axis.gearingPa / (axis.gearingPa + qbar) : 1;
         const liftSlope = force*aero.clAlpha / (jet.massKg*GRAVITY_MPS2);
         const datum = jet.flcs.directDatum ?? jet.flcs.pitchDatum;
-        gradient = (error >= 0 ? 1 - datum : datum - pitchMinimum(surfaces))
+        gradient = (flcs.eagle ? 1 : error >= 0 ? 1 - datum : datum - pitchMinimum(surfaces))
           / (-aero.cmAlpha / (liftSlope * gearing * aero.cmPitchCommand)
             + rateGain * (GRAVITY_MPS2/speed + 1/(liftSlope*.85)));
         // The pilot also holds off the nose-down moment of ground effect.

@@ -21,8 +21,9 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
   const touch = scheme === "touch";
   const flaps = aircraft === "fa18c" ? "Flaps · AUTO / HALF / FULL"
     : aircraft === "f16c" ? "ALT FLAPS · extend / normal"
-    : aircraft === "mig29a" ? "Flaps · down / up"
-    : aircraft === "su27s" ? "Flaperons · down / up" : "Extend / retract flaps";
+    : aircraft === "mig29a" || aircraft === "f15c" ? "Flaps · down / up"
+    : aircraft === "su27s" ? "Flaperons · down / up"
+    : aircraft === "f5e" ? "Flaps · UP / FXD / AUTO / FULL" : "Extend / retract flaps";
   const pad = scheme === "gamepad";
   const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
   const rows: Array<{ keys: string[]; action: string; essential: boolean }> = [];

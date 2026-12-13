@@ -1,6 +1,7 @@
 import { approachIncidence, trimApproach } from "./hornet";
 import { aruExtension, aruTravel, FULCRUM_LEF, fulcrumAlphaLimit } from "./fulcrum";
 import { flankerAlphaLimit } from "./flanker";
+import { EAGLE_BOOST, EAGLE_STICK, eagleCasLimits, eagleCommand, eagleInterconnect, eagleRatio, eagleRollRatio } from "./eagle";
 import { takeoffLandingAlpha, takeoffLandingRate } from "./viper";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { alphaForNormalForce, liftCoefficient } from "./aero";
@@ -35,6 +36,15 @@ export interface FlcsState extends SurfaceCommands {
   stickPosition?: number;
   limiterStop?: number;
   kickerEngaged?: boolean;
+  /** F-15 CAS integrator, its pitch rate washout, the mechanical
+   * stabilator command and the flap blow-up switch. */
+  casIntegral?: number;
+  /** F-5E auto flap stage and the fixed-flap altitude latch. */
+  tigerStage?: number;
+  tigerHigh?: boolean;
+  casWashout?: number;
+  mechanicalPitch?: number;
+  flapsBlown?: boolean;
   altFlaps?: boolean;
   aileronDroopRad?: number;
   /** Fraction of the foreplane travel to the braking position. */
@@ -105,6 +115,8 @@ export interface FlcsInputs {
   pitchCouplingNm: number;
   mach?: number;
   altitudeM?: number;
+  /** Lift-axis load that gravity alone would give in unaccelerated flight. */
+  gravityLoad?: number;
 }
 
 export function gainSchedule(dynamicPressurePa: number, flcs: FlcsSpec = FLCS): number {
@@ -295,6 +307,54 @@ function fulcrumPitch(state: FlcsState, input: FlcsInputs, flight: FlightSpec, r
   return clamp(tail,lower*travel.down,travel.up);
 }
 
+// T.O. 1F-15C-1 §§3.11.1 and 3.14.1 and NASA TM-72861 appendix. The stick
+// moves the stabilator through the pitch ratio changer, the series trim
+// unloads the CAS, and the CAS commands load from stick position with
+// washed-out pitch rate damping and a stall inhibitor. TN D-7941 fig. 11
+// and table 2 give the loop shape and the scale-model gains; the full-scale
+// gains, the trim rate and the inhibitor threshold are estimates.
+// https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25
+function eaglePitch(state: FlcsState, input: FlcsInputs, flight: FlightSpec, dt: number) {
+  const { flcs, surfaces } = flight;
+  const spec = flcs.eagle!;
+  const lower = pitchMinimum(surfaces);
+  const max = surfaces.elevatorMaxRad;
+  let datum = clamp((state.pitchDatum ?? 0) + trimStep(state,input.pitchTrim ?? 0,spec.trimPerS,dt),lower,1);
+  const stick = input.pitchStick;
+  const lever = stick * (stick < 0 ? EAGLE_STICK.forwardM/EAGLE_STICK.aftM : 1);
+  const ratio = eagleRatio(flight,input.dynamicPressurePa,input.trueAirspeedMps);
+  const trimStepMax = spec.seriesTrimRadS/max*dt;
+  if (input.weightOnWheels && Math.abs(stick) > .1) datum = clamp(datum + Math.sign(stick)*trimStepMax,lower,1);
+  const mechanical = clamp(datum + lever*ratio,-EAGLE_BOOST.downRad/max,EAGLE_BOOST.upRad/max);
+  state.mechanicalPitch = mechanical * max;
+  const command = eagleCommand(stick);
+  state.casWashout = (state.casWashout ?? 0) + (input.q - (state.casWashout ?? 0)) * -Math.expm1(-dt*spec.washoutRadS);
+  const washed = input.q - state.casWashout;
+  const limits = eagleCasLimits(mechanical*max,spec.casAuthorityRad);
+  const up = limits.up/max, down = limits.down/max;
+  const error = command - 1 - (input.loadFactor - (input.gravityLoad ?? 1));
+  const inhibit = spec.inhibitGain * Math.max(0,input.alphaRad - spec.inhibitAlphaRad);
+  const fixed = (spec.casGainRadPerG*error - spec.rateGain*washed - inhibit)/max;
+  const held = spec.casIntegralRad/max;
+  let integral = state.casIntegral ?? 0;
+  let next = integral + spec.casIntegralRadPerGs/max * error * dt;
+  if (inhibit > 0) next = Math.min(next,integral);
+  const free = clamp(fixed + integral,-down,up);
+  if (input.weightOnWheels) integral *= Math.exp(-dt/.5);
+  else if (free === fixed + integral || Math.abs(next) < Math.abs(integral)) integral = clamp(next,-held,held);
+  if (!input.weightOnWheels && Math.abs(stick) < .1 && !inhibit) {
+    const moved = clamp(datum + clamp(integral,-trimStepMax,trimStepMax),lower,1) - datum;
+    datum += moved;
+    integral -= moved;
+  }
+  state.pitchDatum = datum;
+  state.casIntegral = integral;
+  state.commandedG = command;
+  state.commandedAlphaRad = input.alphaRad;
+  state.limiterActive = false;
+  return clamp(mechanical + clamp(fixed + integral,-down,up),lower,1);
+}
+
 /** Stick position where the commanded incidence or load reaches the limit. */
 function flankerStop(
   input: FlcsInputs, flight: FlightSpec, command: FlightSpec, state: FlcsState, liftPerWeight: number,
@@ -323,6 +383,7 @@ function longitudinal(
   state.pitchWashout += (input.q - state.pitchWashout) * -Math.expm1(-dt/1.2);
   const rate = input.q - state.pitchWashout;
   if (flcs.fulcrum) return fulcrumPitch(state,input,flight,rate,dt);
+  if (flcs.eagle) return eaglePitch(state,input,flight,dt);
   const lower = pitchMinimum(flight.surfaces);
   const datum = state.pitchDatum ?? 0;
   // Map each half of the mechanical stick to the physical travel left
@@ -466,8 +527,16 @@ function lateral(
   const rollRate = law ? lerp(scheduled,input.rollStick*flcs.maxRollRateRadS*law.rollFraction,approach) : scheduled;
   const pCommand = rollRate * Math.cos(input.alphaRad) * yawMargin * (state.departed ? .3 : 1);
   const rollTrim = -(aero.clP*pCommand*halfSpan + aero.clBeta*input.betaRad + aero.clR*rHat) / aero.clRollCommand;
+  // The F-15 roll and yaw linkages carry the ratio changer and the
+  // aileron-rudder interconnect. The CAS still senses stick force.
+  const eagle = !!flcs.eagle;
+  const mechanical = state.mechanicalPitch ?? 0;
+  const rollStick = eagle ? input.rollStick * eagleRollRatio(mechanical,input.gearFraction ?? 0,input.r) : input.rollStick;
+  const interconnect = eagle && !input.weightOnWheels
+    ? eagleInterconnect(mechanical,state.flapFraction ?? 0,input.mach ?? 0) * rollStick
+      * flight.surfaces.aileronMaxRad / flight.surfaces.rudderMaxRad : 0;
   let roll = driveAxis(flcs.rollControl,rollTrim + flcs.rollRateGain * schedule * (pCommand-input.p),
-    input.rollStick,input.p,input.dynamicPressurePa);
+    rollStick,input.p,input.dynamicPressurePa);
 
   const range = flight.surfaces.aileronSchedule;
   if (range) {
@@ -487,7 +556,8 @@ function lateral(
   const yawTrim = -(aero.cnBeta*betaCommand + aero.cnP*pHat + aero.cnR*rHat + aero.cnRollCommand*roll) / aero.cnYawCommand;
   const yawDemand = clamp(yawTrim,-1,1) + flcs.sideslipGain * schedule * (input.betaRad-betaCommand)
     + flcs.yawDamperGain * schedule * (slope*pCommand - input.r + state.yawWashout);
-  const yaw = driveAxis(flcs.yawControl,yawDemand,input.yawPedal,yawError-state.yawWashout,input.dynamicPressurePa);
+  const yaw = driveAxis(flcs.yawControl,yawDemand,input.yawPedal + interconnect,yawError-state.yawWashout,
+    input.dynamicPressurePa);
   return {roll,yaw};
 }
 
