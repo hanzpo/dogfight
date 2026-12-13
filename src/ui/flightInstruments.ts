@@ -68,11 +68,17 @@ export function navCaption(s: Sortie, jet: AircraftState) {
   const target = destination(s, jet.position);
   const distance = jet.position.distanceTo(target);
   const range = distance < 995 ? Math.round(distance / 10) * 10 + " M" : (distance / 1000).toFixed(1) + " KM";
+  const cue = s.scenario?.cue;
+  if (cue && !cue.runway) return cue.label.toUpperCase() + "  " + range;
   const objective = s.vehicles[s.focus];
   if (!objective) {
-    const base = nearestBase(jet.position.x, jet.position.z);
+    const base = nearestBase(target.x, target.z);
     const end = designators(base)[toLocal(base, target.x, target.z).v < 0 ? 0 : 1];
     return (base.kind === "main" ? "RWY " : base.name.toUpperCase() + " ") + end + "  " + range;
+  }
+  if (s.scenario) {
+    const ring = s.vehicles.slice(0, s.focus).filter(v => v.kind === "Ring").length + 1;
+    return (objective.kind === "Ring" ? "RING " + ring : "TGT") + "  " + range;
   }
   const label = objective.kind === "Ring" ? "RING" : "PT";
   return label + " " + (s.focus + 1) + "  " + range;
