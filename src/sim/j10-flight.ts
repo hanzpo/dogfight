@@ -1,5 +1,6 @@
 import { radians } from "../math";
 import { GRAVITY_MPS2 } from "./atmosphere";
+import { AL31_DRY, AL31_MAX } from "./thrust-curves";
 import { SURFACES, type FlightSpec, type RateTable } from "./config";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
 
@@ -42,7 +43,10 @@ export const J10_FLIGHT: FlightSpec = {
   // https://mil.sina.cn/sd/2019-05-14/detail-ihvhiews1757107.d.html?vt=4
   // Exclude the estimated 0.85 m nose probe from the inertia scaling.
   mass: scaledMass(8_890, 3_200, .6, span, length - .85),
-  engine: engine(dryN, wetN, .75 * perKgfHour, 1.92 * perKgfHour, 1),
+  engine: {
+    ...engine(dryN, wetN, .75 * perKgfHour, 1.92 * perKgfHour, 1),
+    military: AL31_DRY, maximum: AL31_MAX,
+  },
   aero: aero({
     rateTable: rates,
     // Small-angle lift from the same lattice. Vortex strength from the

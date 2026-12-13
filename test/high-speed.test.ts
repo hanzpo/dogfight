@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { createAircraft } from "../src/sim/aircraft";
 import { alphaForLiftCoefficient, coefficients, configuredAero } from "../src/sim/aero";
-import { atmosphere } from "../src/sim/atmosphere";
+import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { FLIGHT_DT } from "../src/sim/config";
 import { engineOutput } from "../src/sim/engine";
 import { stepAircraft } from "../src/sim/flight-model";
@@ -55,13 +55,44 @@ it("reproduces F-15 flight-test points and keeps gear drag additive", () => {
   expect(gear.cd-clean.cd).toBeCloseTo(aero.gearCd,12);
 });
 
-it("finds the Eagle high-speed equilibrium and holds it in the flight loop", () => {
-  const plane = airframe("f15c");
-  const altitude = 40_000 * .3048;
+it("checks the MiG-29 against the three MAI thrust and drag pairs", () => {
+  const { engine, aero } = airframe("mig29a");
+  const alpha = alphaForLiftCoefficient(0,aero);
+  // Tables 3.17–19. Net thrust (kgf) and drag at zero lift.
+  for (const [height,mach,kgf,cd] of [
+    [1_000, .8, 17_300, .024], [5_000, .9, 12_500, .026], [11_000, 1.5, 11_400, .048],
+  ] as const) {
+    const net = engineOutput(2,height,mach,engine).thrustN;
+    expect(Math.abs(net/(kgf*GRAVITY_MPS2)-1)).toBeLessThan(.04);
+    expect(coefficients(alpha,0,mach,1000,aero).cd).toBeCloseTo(cd,3);
+  }
+});
+
+it("preserves AL-31 dry and augmented thrust ratios across installations", () => {
+  for (const id of ["su27s","j10a"] as const) {
+    const { engine } = airframe(id);
+    const ratio = (p:number,h:number,m:number) =>
+      engineOutput(p,h,m,engine).thrustN / engineOutput(p,0,0,engine).thrustN;
+    // Sha, fig. 2.5 and Yu et al., fig. 2. The last point is a check
+    // on extrapolation against CN115659520A table 1, beyond the last row.
+    expect(ratio(1,11_000,1)).toBeCloseTo(.36,2);
+    expect(ratio(1,11_000,1.5)).toBeCloseTo(.49,2);
+    expect(ratio(1,15_000,2)).toBeCloseTo(.274,2);
+    expect(Math.abs(ratio(2,20_000,1.5)/(19.1/122.4)-1)).toBeLessThan(.05);
+  }
+});
+
+it.each([
+  ["f15c", 40_000 * .3048, 2.35, 2.6],
+  ["mig29a", 11_000, 2.15, 2.48],
+  ["su27s", 11_000, 2.15, 2.48],
+  ["j10a", 11_000, 1.75, 2.2],
+] as const)("%s holds its predicted high-speed equilibrium in the flight loop", (id,altitude,min,max) => {
+  const plane = airframe(id);
   const speed = maximumLevelSpeed(altitude,plane);
   const mach = speed / atmosphere(altitude).speedOfSoundMps;
-  expect(mach).toBeGreaterThan(2.35);
-  expect(mach).toBeLessThan(2.6);
+  expect(mach).toBeGreaterThan(min);
+  expect(mach).toBeLessThan(max);
   const excess = (v:number) => specificExcessPower(altitude,v,1,combatMass(plane),true,plane);
   expect(excess(speed-1)).toBeGreaterThan(0);
   expect(excess(speed+1)).toBeLessThan(0);

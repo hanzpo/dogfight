@@ -11,8 +11,8 @@ import {
   type GunSpec,
   type MissileSpec,
 } from "./config";
-import { EAGLE_DRAG } from "./mach-drag";
-import { EAGLE_MAX } from "./thrust-curves";
+import { EAGLE_DRAG, flankerDrag, fulcrumDrag } from "./mach-drag";
+import { AL31_DRY, AL31_MAX, EAGLE_MAX, FULCRUM_MAX } from "./thrust-curves";
 import { J10_FLIGHT } from "./j10-flight";
 import { massProperties } from "./mass-properties";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
@@ -392,14 +392,14 @@ const MIG29A: Airframe = {
   role: "Brawler",
   geometry: geometry(38, 11.36, 17.32, 3.768),
   mass: scaledMass(11_000, 3_380, 0.6, 11.36, 17.32),
-  engine: engine(98_800, 162_600, 2.2e-5, 5.9e-5, 0.8),
+  engine: { ...engine(98_800, 162_600, 2.2e-5, 5.9e-5, 0.8), maximum: FULCRUM_MAX },
   aero: aero({
     rateTable:MIG29_LOW_SPEED_RATES, rollResponse:MIG29_ROLL,
     cmAlpha:-.60, cmQ:-9.8, cmPitchCommand:1.02,
     // Practical Aerodynamics, figs. 2.2, 8.2–8.4. Fit the attached-flow
     // branch through 24°. The peak and stroke time are estimates.
     clZero:.06, clAlpha:4.10, clMax:1.61, clMaxAlphaRad:radians(35), clSeparated:.5,
-    cd0:.026, gearCd:.030, inducedK:inducedK(11.36,38,.64), alphaDepartureRad:radians(38),
+    ...fulcrumDrag(inducedK(11.36,38,.64)), gearCd:.030, alphaDepartureRad:radians(38),
     highLift:{
       travelRad:radians(25), strokeS:3, fullThroughPa:10_000, hingeExponent:.9,
       clZero:.24, clAlpha:3.80, inducedK:.16,
@@ -630,7 +630,7 @@ const SU27S: Airframe = {
   mass: massProperties(16_380, 9_400, .55, {
     massKg:232.96, ixx:28.31*5.5**2, iyy:131.5*5.5**2, izz:157.2*5.5**2, ixz:3.2*5.5**2,
   }),
-  engine: engine(149_000, 245_200, 2.1e-5, 5.4e-5),
+  engine: { ...engine(149_000, 245_200, 2.1e-5, 5.4e-5), military: AL31_DRY, maximum: AL31_MAX },
   aero: aero({
     rateTable:SU27_LOW_SPEED_RATES,
     highLift:{
@@ -640,7 +640,7 @@ const SU27S: Airframe = {
     },
     cmAlpha:-.095, cmQ:-8.2, cmPitchCommand:1.08,
     clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.55,
-    cd0: 0.0225, inducedK: inducedK(14.7, 62, 0.74), alphaDepartureRad: radians(40),
+    ...flankerDrag(inducedK(14.7, 62, .74)), alphaDepartureRad: radians(40),
   }),
   surfaces: SURFACES,
   flcs: flcs(9, 26, 180, {

@@ -332,6 +332,42 @@ Game results vary with fuel mass. The plotted net propulsive force includes
 [installation and trim drag](https://ntrs.nasa.gov/api/citations/19940006733/downloads/19940006733.pdf#page=8),
 so it cannot directly validate the thrust column.
 
+### MiG-29A
+
+The [MAI dissertation, fig. 3.9](https://mai.ru/upload/iblock/e89/47gqynomntabe3orm5268ltgogsazski/METODIKA-FORMIROVANIYA-OBLIKA-SAMOLETA-S-UCHETOM-VEROYATNOSTI-DOSTIZHENIYA-ZADANNYKH-LETNO_TEKHNICHESKIKH-KHARAKTERISTIK.pdf#page=61)
+provides available thrust. Its required thrust trace includes external
+drag and is excluded. The game normalizes the curves to the study's
+16,000 kgf reference and uses the pressure law on p. 59 above 11 km.
+The 15 km trace agrees near Mach 1.5 but shows about 15% more thrust
+at Mach 2.35. That spread matters when interpreting the upper envelope.
+Figure 4.26 on p. 106 supplies zero-lift drag for 38 m². The induced
+term retains the span-efficiency estimate. Tables 3.17–19 check three
+pairs of thrust and drag readings between 1 and 11 km. The simulated
+clean equilibrium at 11 km is about 5% above the
+[published speed at altitude](https://www.mo.gov.cz/avis/publikace/pulstoleti_migu/komplet.pdf#page=21).
+
+### Su-27S and J-10A
+
+Both use normalized AL-31F estimates with their respective static ratings
+and engine counts. Dry thrust follows the reference trace in
+[Sha, fig. 2.5](https://mai.ru/upload/iblock/ca2/20190901-Dissetratsii-SHa-Mingun-_2_.pdf#page=65).
+[Yu et al., fig. 2](https://mdpi-res.com/d_attachment/machines/machines-13-00860/article_deploy/machines-13-00860.pdf#page=6)
+shows a similar trend at 11 and 15 km. For augmented power,
+[table 1 of CN115659520A](https://patentimages.storage.googleapis.com/3f/69/16/4af1f7b41c92a2/CN115659520A.pdf#page=6)
+lists four airborne points with limited provenance. Three anchor the
+estimate. The 20 km point is a check on pressure scaling. The unmeasured
+sections borrow the subsonic trend of the MiG and the high-Mach plateau
+of the dry curve. Differences between inlets are unresolved.
+
+The Su-27 subsonic minimum draws on
+[Orenburg State, p. 116](https://elib.osu.ru/bitstream/123456789/10096/1/3183_20120625.pdf#page=116).
+The transonic rise and subsequent decline are estimates. At the
+[published 2,500 km/h](https://assets.publishing.service.gov.uk/media/5a75619f40f0b6360e473ad3/1996_AFM_Vol_2_Gen_En_Mob_Pt_2_OET.pdf#page=177)
+at 11 km, the modeled thrust, 62 m² reference area and dynamic pressure
+imply a total drag coefficient near .028. This constrains the estimate
+and cannot independently validate it. The J-10A keeps its separate
+canard-delta drag estimate.
+
 ## J-10A flight estimates
 
 The [clean J-10A](../../src/sim/j10-flight.ts) uses the same integration,

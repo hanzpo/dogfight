@@ -1,4 +1,5 @@
 import { clamp, degrees, lerp, sample, smooth, solveIncreasing } from "../math";
+import { inducedRise } from "./mach-drag";
 import { AERO, GEOMETRY, type AeroSpec } from "./config";
 
 export interface AeroCoefficients {
@@ -147,11 +148,6 @@ export function waveDrag(mach: number, aero: AeroSpec = AERO): number {
   return aero.waveDragSupersonicFloor + (aero.waveDragPeak - aero.waveDragSupersonicFloor) * decay;
 }
 
-export function inducedFactor(mach: number, aero: AeroSpec = AERO): number {
-  if (mach <= 0.9) return aero.inducedK;
-  return aero.inducedK * (1 + 1.9 * Math.min(mach - 0.9, 0.8));
-}
-
 /** Smoothly lose the ground increment by one span above the surface. */
 function groundProximity(heightAboveGroundM: number, spanM: number) {
   return (1 - clamp(heightAboveGroundM/spanM,0,1)) ** 2;
@@ -161,7 +157,7 @@ function dragFromLiftCoefficient(cl: number, mach: number, aero: AeroSpec = AERO
   const table = aero.dragPolar;
   const cl2 = cl * cl;
   if (!table || mach <= table.mach[0]!) {
-    return aero.cd0 + waveDrag(mach,aero) + inducedFactor(mach,aero) * cl2 * groundFactor;
+    return aero.cd0 + waveDrag(mach,aero) + inducedRise(mach,aero.inducedK) * cl2 * groundFactor;
   }
   const { mach:axis, clSquared, cd } = table;
   // Interpolate in CL² so a parabolic polar stays parabolic. Extend the
