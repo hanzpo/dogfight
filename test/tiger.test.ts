@@ -5,12 +5,14 @@ import { airData } from "../src/sim/air-data";
 import { airframe } from "../src/sim/airframes";
 import { atmosphere } from "../src/sim/atmosphere";
 import { FLIGHT_DT, FLIGHT_HZ } from "../src/sim/config";
+import { createFlcsState, stepFlcs } from "../src/sim/flcs";
 import { stepAircraft } from "../src/sim/flight-model";
+import { pilotPitch, type PilotInputs } from "../src/sim/pilot";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { SORTIE_HZ } from "../src/sim/runway";
 import { createNeutralMerge, neutralMerge } from "../src/sim/scenario";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
-import { TIGER_SWITCH, tigerFlaps } from "../src/sim/tiger";
+import { TIGER_SWITCH, tigerAllowable, tigerFlaps } from "../src/sim/tiger";
 import { flapLabel } from "../src/ui/flightInstruments";
 import { PilotInput } from "../src/ui/input/pilot-input";
 import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
@@ -124,9 +126,50 @@ it("loses pitch power supersonic", () => {
   expect(pitchAtFlow(tiger.aero, 1.6, sea).cmPitchCommand / tiger.aero.cmPitchCommand).toBeCloseTo(.174, 9);
 });
 
-// T.O. 1F-5E-1 §6: the F-5E reaches its 7.33 g limit above 360 KIAS and is
-// lift limited below. There is no limiter. Supersonic the tail loses power.
-it("bounds a full pull by lift subsonic and by tail power supersonic", () => {
+// T.O. 1F-5E-1 fig. 5-6 sheet 20: +7.33 g, +5.8 g roll entry, and +6.5 g
+// and +5.2 g from 0.95 IMN with more than 2,200 lb of internal fuel.
+it("schedules the load limit with fuel, Mach and lateral stick", () => {
+  const fuel = (lb: number) => lb * .45359237;
+  expect(tigerAllowable(fuel(2600), .9)).toBe(7.33);
+  expect(tigerAllowable(fuel(2600), 1.2)).toBe(6.5);
+  expect(tigerAllowable(fuel(1800), 1.2)).toBe(7.33);
+  expect(tigerAllowable(fuel(2600), .9, 1)).toBeCloseTo(5.8, 9);
+  expect(tigerAllowable(fuel(2600), 1.2, -1)).toBeCloseTo(5.2, 9);
+});
+
+function pilotInputs(v: number, h: number): PilotInputs {
+  const {qbar, mach} = airData(h, v);
+  const fuelKg = tiger.mass.internalFuelKg*tiger.mass.startFuelFraction;
+  return {massKg: tiger.mass.emptyKg+fuelKg, fuelKg, mach, dynamicPressurePa: qbar, trueAirspeedMps: v,
+    thrustN: 0, gravityLoad: 1, pitchDatum: 0, pitchRateRadS: 0, rollStick: 0};
+}
+
+// The pilot model is an estimate. Across the change from full travel to the
+// pull to the limit, the stick and the tail command move without a step.
+it("moves the pilot stick and tail command smoothly from full travel to the limit pull", () => {
+  let stick = pilotPitch(1, tiger, pilotInputs(100, 1500)), tail = NaN;
+  expect(stick).toBe(1);
+  let largest = {stick: 0, tail: 0};
+  for (let v = 100; v <= 290; v += .05) {
+    const input = pilotInputs(v, 1500);
+    const next = pilotPitch(1, tiger, input);
+    const state = createFlcsState(tiger.surfaces);
+    stepFlcs(state, {pitchStick: next, rollStick: 0, yawPedal: 0, alphaRad: radians(5), betaRad: 0, p: 0, q: 0, r: 0,
+      trueAirspeedMps: v, dynamicPressurePa: input.dynamicPressurePa, loadFactor: 1, massKg: input.massKg, thrustN: 0,
+      incidenceHoldRateRadS: 0, pitchCouplingNm: 0, mach: input.mach, altitudeM: 1500, gravityLoad: 1}, FLIGHT_DT, tiger);
+    if (!Number.isNaN(tail)) largest = {stick: Math.max(largest.stick, Math.abs(next-stick)),
+      tail: Math.max(largest.tail, Math.abs(state.pitch-tail))};
+    stick = next;
+    tail = state.pitch;
+  }
+  expect(stick).toBeLessThan(.8);
+  expect(largest.stick).toBeLessThan(.003);
+  expect(largest.tail).toBeLessThan(.003);
+});
+
+// There is no limiter. The pilot model pulls to the limit where the wing can
+// reach it, a few tenths over at most. Supersonic the tail loses power.
+it("bounds a full pull by the load limit subsonic and by tail power supersonic", () => {
   const peaks = new Map<string, number>();
   for (const h of [500,1500,3000,8000]) for (const v of [200,250,290,330,400,450]) {
     if (airData(h,v).qbar > 0.5 * 1.225 * (710*1852/3600)**2) continue;
@@ -140,10 +183,12 @@ it("bounds a full pull by lift subsonic and by tail power supersonic", () => {
     }
     peaks.set(v + "/" + h, peak);
   }
-  expect(Math.max(...peaks.values())).toBeLessThan(9);
-  expect(peaks.get("250/1500")).toBeGreaterThan(7.33);
-  expect(peaks.get("330/1500")).toBeGreaterThan(7.33);
+  expect(Math.max(...peaks.values())).toBeLessThan(7.33 + .3);
+  expect(peaks.get("250/1500")).toBeGreaterThan(6.8);
+  expect(peaks.get("290/1500")).toBeGreaterThan(6.8);
+  expect(peaks.get("330/1500")).toBeGreaterThan(6.3);
   expect(peaks.get("400/3000")).toBeLessThan(5);
   expect(peaks.get("450/8000")).toBeLessThan(4);
   expect(peaks.get("200/8000")).toBeLessThan(5);
+  expect(pilotPitch(1, tiger, pilotInputs(200, 8000))).toBe(1);
 });

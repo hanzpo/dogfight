@@ -10,6 +10,7 @@ import { stepEngine } from "./engine";
 import { wingAt } from "./high-lift";
 import { TIGER_DETENTS, TIGER_SWITCH } from "./tiger";
 import { stepFlcs } from "./flcs";
+import { pilotPitch } from "./pilot";
 import { advanceAirbrake, airbrakeArea } from "./airbrake";
 import { heightAboveGround } from "./terrain";
 import type { AircraftState, ControlInput } from "./types";
@@ -165,12 +166,19 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       idle:controls.throttle <= 0,
     } : undefined, q);
   const model = pitchAtFlow(rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa),mach,pressurePa);
+  const law = model === frame.aero ? frame : {...frame,aero:model};
+  const gravityLoad = axes.up.y*Math.cos(aircraft.aoaRad) + axes.nose.y*Math.sin(aircraft.aoaRad);
+  const pitchStick = frame.flcs.pilotLimit ? pilotPitch(controls.pitch, law, {
+    massKg: aircraft.massKg, fuelKg: aircraft.engine.fuelKg, mach, dynamicPressurePa: qbar, trueAirspeedMps: speed,
+    thrustN, gravityLoad, pitchDatum: aircraft.flcs.pitchDatum ?? 0, pitchRateRadS: q,
+    rollStick: controls.roll,
+  }) : controls.pitch;
   stepFlcs(
     aircraft.flcs,
     {
       weightOnWheels: wheels,
       gearFraction: environment?.gearFraction,
-      pitchStick: controls.pitch,
+      pitchStick,
       pitchTrim: controls.pitchTrim,
       rollStick: controls.roll,
       yawPedal: controls.yaw,
@@ -188,10 +196,10 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),
       mach,
       altitudeM: aircraft.position.y,
-      gravityLoad: axes.up.y*Math.cos(aircraft.aoaRad) + axes.nose.y*Math.sin(aircraft.aoaRad),
+      gravityLoad,
     },
     dt,
-    model === frame.aero ? frame : {...frame,aero:model},
+    law,
   );
 
   aircraft.massKg = currentMass(aircraft);

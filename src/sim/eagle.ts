@@ -74,3 +74,34 @@ export function eagleInterconnect(mechanicalRad: number, flapFraction: number, m
   const perAileron = x >= zero ? Math.min(.55,.55*(x-zero)/11.6) : Math.max(-.85,.85*(x-zero)/7.2);
   return perAileron * clamp((1-mach)/.05,0,1);
 }
+
+export function eagleStickFor(load: number) {
+  const {aftM, forwardM, metres, loads} = EAGLE_STICK;
+  const last = metres.length - 1;
+  const x = load > loads[last]!
+    ? metres[last]! + (load-loads[last]!) * (metres[last]!-metres[last-1]!) / (loads[last]!-loads[last-1]!)
+    : load < loads[0]!
+      ? metres[0]! + (load-loads[0]!) * (metres[1]!-metres[0]!) / (loads[1]!-loads[0]!)
+      : sample(load, loads, metres);
+  return x / (x < 0 ? forwardM : aftM);
+}
+
+// US patent 4,302,745, cols. 4 and 5: the F-15 overload warning system
+// allows 336,000/GW g up to 9.0 g at M .92 and below, and 274,000/GW g up
+// to 7.33 g above, with GW in pounds and a hysteresis band from M .91 to
+// .92. Lateral stick lowers it by up to 20% over 4.12 in of effective
+// travel, 4 in of real travel. T.O. 1F-15C-1 §3.23.2: it warns and does
+// not limit. The linear change across the band is an estimate.
+// https://patentimages.storage.googleapis.com/dd/1c/da/f0c1baa0d059b3/US4302745.pdf#page=4
+export const EAGLE_OWS = {
+  subsonic: {weightG: 336_000, maxG: 9}, supersonic: {weightG: 274_000, maxG: 7.33}, mach: [.91, .92],
+  lateral: .2 * 4 / 4.12,
+} as const;
+
+export function eagleAllowable(massKg: number, mach: number, rollStick = 0) {
+  const {subsonic, supersonic, mach: [from, to], lateral} = EAGLE_OWS;
+  const pounds = massKg / .45359237;
+  const low = Math.min(subsonic.maxG, subsonic.weightG/pounds);
+  const high = Math.min(supersonic.maxG, supersonic.weightG/pounds);
+  return (low + (high-low) * clamp((mach-from)/(to-from),0,1)) * (1 - lateral*Math.min(Math.abs(rollStick),1));
+}

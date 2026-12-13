@@ -625,6 +625,7 @@ const F15C: Airframe = {
     elevatorRateRadS:radians(46), aileronRateRadS:radians(100), rudderRateRadS:radians(105),
   },
   flcs: flcs(9, 27, 205, {
+    pilotLimit:"eagle",
     // NASA TM-72861 appendix: ±10° of pitch CAS and ±5° of yaw CAS. The
     // yaw damper acts through that servo. Roll gearing is an estimate.
     pitchControl:linkage(10/26,9700,.21), rollControl:linkage(.36,6600,.055), yawControl:linkage(5/30,10500,0),
@@ -838,6 +839,7 @@ const F5E: Airframe = {
     ...SURFACES, differentialTailRad:0, elevatorMaxRad:radians(17), elevatorDownRad:radians(5.5), initialElevatorRad:radians(1.5),
   },
   flcs: flcs(7.3, 26, 240, {
+    pilotLimit:"tiger",
     // The linkage's half-travel pressure is an estimate.
     pitchControl:linkage(0,FLCS.referenceQ,.26), rollControl:linkage(0,8900,.035), yawControl:linkage(0,12600,.44),
     slowTrimAlphaRad:radians(12), approachRollFraction:.65, loadedRollReduction:.32, coordinationGain:.62,

@@ -428,6 +428,7 @@ export type FlcsSpec = Numbers<typeof FLCS> & {
   readonly flanker?: FlankerPitch;
   readonly fulcrum?: FulcrumPitch;
   readonly eagle?: EaglePitch;
+  readonly pilotLimit?: "eagle" | "tiger";
 };
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;

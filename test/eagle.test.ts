@@ -5,9 +5,13 @@ import { advanceAirbrake } from "../src/sim/airbrake";
 import { airframe } from "../src/sim/airframes";
 import { pressureAtKeas } from "../src/sim/atmosphere";
 import { AIRBRAKE_TICKS, FLIGHT_DT, FLIGHT_HZ } from "../src/sim/config";
-import { EAGLE_STICK, eagleCasLimits, eagleCommand, eagleInterconnect, eagleRatio, eagleRollRatio } from "../src/sim/eagle";
+import {
+  EAGLE_STICK, eagleAllowable, eagleCasLimits, eagleCommand, eagleInterconnect, eagleRatio, eagleRollRatio, eagleStickFor,
+} from "../src/sim/eagle";
+import { createFlcsState, stepFlcs } from "../src/sim/flcs";
 import { stepAircraft } from "../src/sim/flight-model";
 import { wingAt, type WingState } from "../src/sim/high-lift";
+import { pilotPitch, type PilotInputs } from "../src/sim/pilot";
 import { createNeutralMerge, neutralMerge } from "../src/sim/scenario";
 
 const eagle = airframe("f15c");
@@ -103,14 +107,57 @@ it("holds 1 g at neutral stick and a steady load at part stick", () => {
   const neutral = pull(250, 3000, 0, 8);
   expect(Math.abs(neutral.jet.loadFactor - 1)).toBeLessThan(.1);
   const part = pull(250, 3000, .3, 8);
-  expect(part.jet.loadFactor).toBeGreaterThan(eagleCommand(.3) - .5);
-  expect(part.jet.loadFactor).toBeLessThan(eagleCommand(.3) + .5);
+  const command = eagleCommand(.3*eagleStickFor(9));
+  expect(part.jet.loadFactor).toBeGreaterThan(command - .5);
+  expect(part.jet.loadFactor).toBeLessThan(command + .5);
 });
 
-// With no limiter, a full pull at high dynamic pressure runs to the load the
-// stick gradient asks for. At low speed the wing and the stall inhibitor
-// bound it instead.
-it("keeps a full pull near the stick gradient across the envelope", () => {
+// US patent 4,302,745, cols. 4 and 5: the overload warning system allows
+// 336,000/GW g, at most 9 g, to M .92 and 274,000/GW g, at most 7.33 g,
+// above, less up to 20% with lateral stick.
+it("schedules the overload warning limit with weight, Mach and lateral stick", () => {
+  const pounds = (lb: number) => lb * .45359237;
+  expect(eagleAllowable(pounds(36_000), .8)).toBe(9);
+  expect(eagleAllowable(pounds(42_000), .8)).toBeCloseTo(8, 9);
+  expect(eagleAllowable(pounds(36_000), 1.2)).toBeCloseTo(7.33, 9);
+  expect(eagleAllowable(pounds(42_000), 1.2)).toBeCloseTo(274/42, 9);
+  expect(eagleAllowable(pounds(36_000), .8, 1)).toBeCloseTo(9*(1-.8/4.12), 9);
+  for (let x = -1; x <= 1; x += .125) expect(eagleCommand(eagleStickFor(eagleCommand(x)))).toBeCloseTo(eagleCommand(x), 9);
+});
+
+function pilotInputs(v: number, h: number): PilotInputs {
+  const {qbar, mach} = airData(h, v);
+  const massKg = eagle.mass.emptyKg + eagle.mass.internalFuelKg*eagle.mass.startFuelFraction;
+  return {massKg, fuelKg: massKg-eagle.mass.emptyKg, mach, dynamicPressurePa: qbar, trueAirspeedMps: v, thrustN: 0,
+    gravityLoad: 1, pitchDatum: 0, pitchRateRadS: 0, rollStick: 0};
+}
+
+// The pilot model is an estimate. Across the change from full travel to the
+// pull to the limit, the stick and the stabilator command move without a step.
+it("moves the pilot stick and tail command smoothly from full travel to the limit pull", () => {
+  let stick = pilotPitch(1, eagle, pilotInputs(100, 1500)), tail = NaN;
+  expect(stick).toBe(1);
+  let largest = {stick: 0, tail: 0};
+  for (let v = 100; v <= 290; v += .05) {
+    const input = pilotInputs(v, 1500);
+    const next = pilotPitch(1, eagle, input);
+    const state = createFlcsState(eagle.surfaces);
+    stepFlcs(state, {pitchStick: next, rollStick: 0, yawPedal: 0, alphaRad: radians(5), betaRad: 0, p: 0, q: 0, r: 0,
+      trueAirspeedMps: v, dynamicPressurePa: input.dynamicPressurePa, loadFactor: 1, massKg: input.massKg, thrustN: 0,
+      incidenceHoldRateRadS: 0, pitchCouplingNm: 0, mach: input.mach, altitudeM: 1500, gravityLoad: 1}, FLIGHT_DT, eagle);
+    if (!Number.isNaN(tail)) largest = {stick: Math.max(largest.stick, Math.abs(next-stick)),
+      tail: Math.max(largest.tail, Math.abs(state.pitch-tail))};
+    stick = next;
+    tail = state.pitch;
+  }
+  expect(stick).toBeCloseTo(eagleStickFor(9), 9);
+  expect(largest.stick).toBeLessThan(.002);
+  expect(largest.tail).toBeLessThan(.002);
+});
+
+// T.O. 1F-15C-1 §3.23.2: no limiter. The pilot model pulls to the warning
+// limit where the wing can reach it, and to full travel where it cannot.
+it("pulls a full game stick to the overload warning limit across the envelope", () => {
   const peaks = new Map<string, number>();
   for (const h of [500,1500,3000,8000]) for (const v of [200,250,290,330,400,450]) {
     if (airData(h,v).qbar > 107_000) continue;
@@ -118,10 +165,14 @@ it("keeps a full pull near the stick gradient across the envelope", () => {
     expect(alpha, v + "/" + h).toBeLessThan(eagle.aero.alphaDepartureRad);
     peaks.set(v + "/" + h, peak);
   }
-  expect(Math.max(...peaks.values())).toBeLessThan(eagleCommand(1) + 1);
-  expect(peaks.get("250/1500")).toBeGreaterThan(10);
-  expect(peaks.get("330/1500")).toBeGreaterThan(10.8);
-  expect(peaks.get("400/3000")).toBeGreaterThan(10.8);
-  expect(peaks.get("450/8000")).toBeGreaterThan(10.8);
+  expect(Math.max(...peaks.values())).toBeLessThan(9.6);
+  for (const at of ["250/500","250/1500","290/1500","250/3000"]) {
+    expect(peaks.get(at), at).toBeGreaterThan(8.5);
+  }
+  for (const at of ["330/1500","400/3000","450/8000"]) {
+    expect(peaks.get(at), at).toBeGreaterThan(7);
+    expect(peaks.get(at), at).toBeLessThan(7.33 + .5);
+  }
   expect(peaks.get("200/8000")).toBeLessThan(7);
+  expect(pilotPitch(1, eagle, pilotInputs(200, 8000))).toBe(1);
 });

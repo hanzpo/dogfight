@@ -262,9 +262,9 @@ describes the tradeoff between roll response and lateral stability.
 | --- | --- | --- |
 | F-16C | Electronic pitch and roll commands with a low-speed incidence schedule, and takeoff and landing gains with the gear handle down | [NASA simulation study](https://ntrs.nasa.gov/citations/19800005879), [flight manual, p. 1-127](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=142) |
 | F/A-18C | Electronic commands with a wider incidence range and stronger yaw feedback | [NASA flight-control research](https://ntrs.nasa.gov/citations/19970001360) |
-| F-15C | Hydromechanical pitch, roll and yaw through pitch and roll ratio changers and an aileron-rudder interconnect, with a three-axis CAS of limited authority and no g limiter | [NASA TM-72861 appendix and figs. 17–23](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14), [TN D-7941 fig. 11 and tables 2–3](https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25), [T.O. 1F-15C-1 §§3.11–3.14](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=20) |
+| F-15C | Hydromechanical pitch, roll and yaw through pitch and roll ratio changers and an aileron-rudder interconnect, with a three-axis CAS of limited authority and no g limiter. A pilot technique estimate pulls full game stick to the overload warning limit | [NASA TM-72861 appendix and figs. 17–23](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14), [TN D-7941 fig. 11 and tables 2–3](https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25), [T.O. 1F-15C-1 §§3.11–3.14](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=20), [US patent 4,302,745](https://patentimages.storage.googleapis.com/dd/1c/da/f0c1baa0d059b3/US4302745.pdf#page=4) |
 | MiG-29A | Hydromechanical pitch through the ARU, series dampers, an incidence kicker and no g limiter | [Flight controls, pp. 1-61 to 1-63](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84), [COC, p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90), [AFCS, p. 1-68](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
-| F-5E | Direct linkages with dampers, a fixed initial trim datum, no limiter and the supersonic loss of tail power | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81), [NASA CR-96008 table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) |
+| F-5E | Direct linkages with dampers, a fixed initial trim datum, no limiter and the supersonic loss of tail power. A pilot technique estimate pulls full game stick to the load limit | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81), [NASA CR-96008 table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75), [T.O. 1F-5E-1 fig. 5-6](https://archive.org/download/F5EFFlightManual/F-5E-F-Flight-Manual_text.pdf#page=241) |
 | Su-27S | SDU pitch command with an override stop at the incidence and load limits, and a stick-and-rate law with the gear down | [РЛЭ book 1, §4](https://ru.djvu.online/file/aZDrdK2pk5MFY), [book 2, §§7 and 9](https://studfile.net/preview/6713501/page:9/), [simulator description](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
 | Mirage 2000C | Electronic commands and relaxed pitch stability | [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
 | Gripen C | Electronic commands, relaxed pitch stability and feedback from incidence, rate and acceleration | [Gripen control study](https://www.sciencedirect.com/science/article/pii/S1474667015332274) |
@@ -478,11 +478,22 @@ the flaps up with DOWN selected.
   interconnect. Fig. 23 read alone gives up to 6° of rudder per cm of
   lateral stick, ten times the stated gradient; the stated gradient is
   used.
-- A full pull peaks at 11.0 g at 250 m/s and 1,500 m, 11.2 g at 330 m/s
-  and 1,500 m, 11.3 g at 400 m/s and 3,000 m and 11.9 g at 450 m/s and
-  8,000 m, against 8.8, 8.9, 9.0 and 9.0 g before. At 200 m/s and 8,000 m
-  the wing stops it at about 5.8 g. Before this change a hidden 9 g limit
-  held every pull near 9 g.
+- Documented: the overload warning system allows 336,000/GW g, at most
+  9 g, up to M 0.92, and 274,000/GW g, at most 7.33 g, above it, with GW
+  in pounds. Full lateral stick lowers the limit by about 20%
+  ([US patent 4,302,745, cols. 4–5](https://patentimages.storage.googleapis.com/dd/1c/da/f0c1baa0d059b3/US4302745.pdf#page=4)).
+- Pilot technique estimate, not part of the control system: full aft
+  game stick, from the player or a bot, is the physical stick whose CAS
+  command is that limit, with the gravity part of the load added back.
+  Where the wing cannot reach the limit the stick goes to full travel, so
+  maximum AOA, rotation and flare do not change. The two blend smoothly
+  from 85% to 100% of the available load. The limit changes linearly
+  across the M 0.91 to 0.92 band.
+- A full pull peaks at 9.0 g at 250 m/s and 1,500 m and 8.8 g at 200 m/s
+  and 1,500 m. Above M 0.92 it peaks at 7.5 g at 330 m/s and 1,500 m and
+  at 400 m/s and 3,000 m, and 7.6 g at 450 m/s and 8,000 m. At 200 m/s and
+  8,000 m the wing stops it at 5.8 g, as before. With the stick alone a
+  full pull asks for about 11.3 g and reaches 11 to 12 g.
 
 The **F-5E** has a thumb switch for UP, FXD and AUTO and a lever for
 FULL. **R** and **F** step through UP, FXD, AUTO and FULL; a new flight
@@ -519,10 +530,21 @@ the flaps up.
   transonic rise in pitch sensitivity, and the tail movement of the
   flap interconnect on the 3D model. The F-5E model has no leading-edge
   flap parts, so views show the trailing edge only.
-- A full pull peaks at 7.9 g at 250 m/s and 1,500 m and 8.2 g at 330 m/s
-  and 1,500 m, as before within 0.6 g. Supersonic it falls from 9.2 g to
-  4.4 g at 400 m/s and 3,000 m, and from 9.7 g to 3.3 g at 450 m/s and
-  8,000 m.
+- Documented: +7.33 g symmetric and +5.8 g roll entry, and +6.5 g and
+  +5.2 g from 0.95 IMN with more than 2,200 lb of internal fuel
+  ([T.O. 1F-5E-1 fig. 5-6 sheet 20](https://archive.org/download/F5EFFlightManual/F-5E-F-Flight-Manual_text.pdf#page=241)).
+- Pilot technique estimate, not part of the control system: full aft
+  game stick, from the player or a bot, is the stick that holds that
+  limit in a steady pull, from the trimmed pitch balance and the linkage
+  gearing. The pilot also eases off pitch rate above the steady pull
+  rate. Where the wing or the tail cannot reach the limit the stick goes
+  to full travel. The blend and the ramps with fuel, Mach and lateral
+  stick are estimates.
+- A full pull peaks at 7.1 g at 250 m/s and 1,500 m, 7.5 g at 250 m/s and
+  500 m, and 6.4 g at 330 m/s and 1,500 m, where the 6.5 g limit applies.
+  Supersonic the tail limits it to 4.4 g at 400 m/s and 3,000 m and 3.3 g
+  at 450 m/s and 8,000 m, as before. With the stick alone it reaches 7.9 to
+  8.4 g subsonic.
 
 | Aircraft | Basis of the model |
 | --- | --- |

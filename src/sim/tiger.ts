@@ -1,4 +1,4 @@
-import { degrees, radians } from "../math";
+import { clamp, degrees, radians } from "../math";
 import { atmosphere } from "./atmosphere";
 
 // DCS F-5E-3 flight manual §6.11: the thumb switch selects UP, FXD or AUTO,
@@ -57,4 +57,22 @@ export function tigerFlaps(
     if (s === 1 && units < 7.5) s = 0;
   }
   return at(s);
+}
+
+// T.O. 1F-5E-1 fig. 5-6 sheet 20, clean with tip missiles: +7.33 g
+// symmetric and +5.8 g roll entry, and +6.5 and +5.2 g from 0.95 IMN with
+// more than 2,200 lb of internal fuel. The first of the two marked Mach
+// numbers is read as the F-5E. The 100 lb and 0.01 IMN ramps and the
+// linear change with lateral stick are estimates.
+// https://archive.org/download/F5EFFlightManual/F-5E-F-Flight-Manual_text.pdf#page=241
+export const TIGER_LIMITS = {
+  clean: {symmetricG: 7.33, rollG: 5.8}, heavy: {symmetricG: 6.5, rollG: 5.2}, heavyFuelLb: 2200, heavyMach: .95,
+} as const;
+
+export function tigerAllowable(fuelKg: number, mach: number, rollStick = 0) {
+  const {clean, heavy, heavyFuelLb, heavyMach} = TIGER_LIMITS;
+  const loaded = clamp((fuelKg/.45359237 - heavyFuelLb + 100)/100,0,1) * clamp((mach - heavyMach + .01)/.01,0,1);
+  const lateral = Math.min(Math.abs(rollStick),1);
+  const limit = (set: {symmetricG: number, rollG: number}) => set.symmetricG + (set.rollG-set.symmetricG) * lateral;
+  return limit(clean) + (limit(heavy)-limit(clean)) * loaded;
 }
