@@ -18,6 +18,11 @@ const READABLE_VERSIONS: readonly number[] = [3, 4];
 
 export const SEEKER_TONES: readonly SeekerTone[] = ["off", "search", "growl", "lock"];
 
+export function wingFrame(leadingEdgeRad: number, aileronDroopRad = 0, canardBrake?: number): NonNullable<ReplayAircraftFrame["wing"]> {
+  const wing = round<[number, number]>([leadingEdgeRad, aileronDroopRad], 4);
+  return canardBrake === undefined ? wing : [...wing, Math.round(canardBrake * 1e4) / 1e4];
+}
+
 export interface ReplayAircraftFrame {
   id: string;
   p: [number, number, number];
@@ -29,8 +34,8 @@ export interface ReplayAircraftFrame {
   brake?: number;
   /** Flap extension fraction. Omitted when up and on older tracks. */
   flap?: number;
-  /** Symmetric leading edge and aileron droop, radians. */
-  wing?: [number, number];
+  /** Symmetric leading edge and aileron droop, radians, then any foreplane brake travel. */
+  wing?: [number, number] | [number, number, number];
   /** Switch and active program are separate during overspeed reversion. */
   program?: [number, "AUTO" | "HALF" | "FULL", number?];
   ammo: number;
@@ -159,7 +164,7 @@ export class ReplayRecorder {
         u: round<[number, number, number]>([aircraft.flcs.pitch, aircraft.flcs.roll, aircraft.flcs.yaw], 3),
         ...(aircraft.airbrakeTicks ? {brake:aircraft.airbrakeTicks} : {}),
         ...(aircraft.flcs.leadingEdgeRad !== undefined
-          ? { wing: round<[number,number]>([aircraft.flcs.leadingEdgeRad,aircraft.flcs.aileronDroopRad ?? 0],4) } : {}),
+          ? { wing: wingFrame(aircraft.flcs.leadingEdgeRad,aircraft.flcs.aileronDroopRad,aircraft.flcs.canardBrake) } : {}),
         ...(aircraft.flcs.flapMode ? { program: [aircraft.flcs.flapSetting ?? 0,aircraft.flcs.flapMode,
           ...(aircraft.flcs.approachTrimRad !== undefined ? [Number(aircraft.flcs.approachTrimRad.toFixed(4))] : [])] as
           ReplayAircraftFrame["program"] } : {}),

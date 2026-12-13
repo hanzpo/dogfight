@@ -28,7 +28,7 @@ export const flightState = z.object({
   v: speed,
   w: turn,
   s: z.tuple([range(10), range(10), range(10), unit]),
-  wing: z.tuple([range(1), unit]).optional(),
+  wing: z.union([z.tuple([range(1), unit]), z.tuple([range(1), unit, unit])]).optional(),
   th: unit,
   pw: z.number().min(0).max(2),
   ab: z.boolean(),

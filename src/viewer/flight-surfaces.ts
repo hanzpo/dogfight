@@ -4,7 +4,7 @@ import type { FlcsState } from "../sim/flcs";
 import type { Section } from "../sim/structure";
 import { clamp, lerp, radians } from "../math";
 
-export type SurfacePosition = Pick<FlcsState, "pitch" | "roll" | "yaw" | "flapFraction" | "leadingEdgeRad" | "aileronDroopRad">;
+export type SurfacePosition = Pick<FlcsState, "pitch" | "roll" | "yaw" | "flapFraction" | "leadingEdgeRad" | "aileronDroopRad" | "canardBrake">;
 const neutral: SurfacePosition = { pitch: 0, roll: 0, yaw: 0 };
 
 export interface Hinge {
@@ -31,9 +31,10 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
   if (node.name === "Canard_L" || node.name === "Canard_R") {
     // The foreplanes pivot forward of the CG. A nose-up input
     // raises their leading edges, opposite to the tailplanes below.
+    const brake = frame.aero.canardBrake?.angleRad ?? 0;
     return {
       section: "nose", axis: new Vector3(1, 0, 0),
-      angle: controls => -pitchAngle(controls.pitch),
+      angle: controls => lerp(-pitchAngle(controls.pitch), brake, controls.canardBrake ?? 0),
     };
   }
   const facing = frame.modelYawDeg === 180 ? -1 : 1;

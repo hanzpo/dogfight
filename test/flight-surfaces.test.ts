@@ -137,14 +137,17 @@ describe.each(pitchChannels)("$id $prefix pitch surfaces", ({ id, prefix }) => {
       const side = Math.sign(panel.getWorldPosition(new Vector3()).x);
       return { panel, side };
     });
-    const checkPose = (pitch: number, roll: number) => {
+    // On the runway at idle the Gripen foreplanes go to their braking stop.
+    const brakeRad = foreplane ? frame.aero.canardBrake?.angleRad ?? 0 : 0;
+    const checkPose = (pitch: number, roll: number, brake = 0) => {
       for (const { panel, side } of panels) {
         const { x, y, z, w } = panel.quaternion;
         const angle = Math.sign(x) * 2 * Math.atan2(Math.hypot(x, y, z), w);
         const demand = pitch * elevatorMaxRad - (elevon ? side * roll * aileronMaxRad : 0);
-        expect(angle * sign).toBeCloseTo(Math.max(-elevatorDownRad, Math.min(elevatorMaxRad, demand)), 3);
+        const clipped = Math.max(-elevatorDownRad, Math.min(elevatorMaxRad, demand));
+        expect(angle * sign).toBeCloseTo(brakeRad ? clipped + (-brakeRad - clipped) * brake : clipped, 3);
         expect(angle * sign).toBeLessThanOrEqual(elevatorMaxRad + 1e-7);
-        expect(angle * sign).toBeGreaterThanOrEqual(-elevatorDownRad - 1e-7);
+        expect(angle * sign).toBeGreaterThanOrEqual(-Math.max(elevatorDownRad, brakeRad) - 1e-7);
       }
     };
     const poses = [];
@@ -160,11 +163,12 @@ describe.each(pitchChannels)("$id $prefix pitch surfaces", ({ id, prefix }) => {
         const jet = snapshotFromMatch(state).aircraft[0]!;
         expect(jet.surfaces).toMatchObject({ pitch: pilot.flcs.pitch, roll: pilot.flcs.roll, yaw: pilot.flcs.yaw });
         update(jet.surfaces);
-        checkPose(pilot.flcs.pitch, pilot.flcs.roll);
+        checkPose(pilot.flcs.pitch, pilot.flcs.roll, pilot.flcs.canardBrake);
         if (!lateral && i === 0) expect(Math.abs(pilot.flcs.pitch - request)).toBeGreaterThan(.25);
         if (i % 10 === 0) {
           recorder.captureNow(state);
-          poses.push({ time: recorder.replay.frames.at(-1)!.t, pitch: pilot.flcs.pitch, roll: pilot.flcs.roll });
+          poses.push({ time: recorder.replay.frames.at(-1)!.t, pitch: pilot.flcs.pitch, roll: pilot.flcs.roll,
+            brake: pilot.flcs.canardBrake ?? 0 });
         }
       }
     }
@@ -179,10 +183,10 @@ describe.each(pitchChannels)("$id $prefix pitch surfaces", ({ id, prefix }) => {
     for (let i = poses.length - 1; i > 0; i--) {
       const a = poses[i]!, b = poses[i - 1]!;
       update(sampleAt(replay, a.time)!.aircraft[0]!.surfaces);
-      checkPose(a.pitch, a.roll);
+      checkPose(a.pitch, a.roll, a.brake);
       update(sampleAt(replay, (a.time + b.time) / 2)!.aircraft[0]!.surfaces);
       // Replay interpolates the actuators before mixing and clipping each side.
-      checkPose((a.pitch + b.pitch) / 2, (a.roll + b.roll) / 2);
+      checkPose((a.pitch + b.pitch) / 2, (a.roll + b.roll) / 2, (a.brake + b.brake) / 2);
     }
     for (const frame of replay.frames) delete frame.aircraft[0]!.u;
     const old = sampleAt(replay, .4)!.aircraft[0]!;

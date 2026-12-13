@@ -16,6 +16,7 @@ import {
   AL31_DRY, AL31_MAX, EAGLE_MAX, F404_DRY, F404_MAX, FULCRUM_MAX, MIRAGE_DRY, MIRAGE_MAX, TIGER_MAX,
 } from "./thrust-curves";
 import { J10_FLIGHT } from "./j10-flight";
+import { CANARD_BRAKE, LEADING_EDGE_FLAP } from "./gripen";
 import { SLATS } from "./mirage";
 import { massProperties } from "./mass-properties";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
@@ -829,9 +830,19 @@ const JAS39C: Airframe = {
     ...deltaLift(3,3.32), clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
     ...gripenDrag(inducedK(8.4, 25.54, .74)),
     alphaDepartureRad: radians(36),
+    // The suction share and moment of the flaps are estimates.
+    leadingEdge:{
+      schedule:"gripen", travelRad:LEADING_EDGE_FLAP.travelRad,
+      strokeS:LEADING_EDGE_FLAP.travelRad/LEADING_EDGE_FLAP.rateRadS, suction:.5, cmPerCl:.02,
+    },
+    canardBrake:CANARD_BRAKE,
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 26, 260, {
+  // Saab Gripen Aggressor fact sheet: +9/−3 g and more than 300°/s. The
+  // 26° limit is an estimate. SHK RM 1993:3 gives 20° and 8 g, after a
+  // waiver from 7 g, for the 1993 test software.
+  // https://www.saab.com/globalassets/products/aeronautics/gripen-c-series/20190219_aggressor-v18-final.pdf#page=5
+  flcs: flcs(9, 26, 300, {
     slowTrimAlphaRad:radians(13), approachRollFraction:.48, approachPitchGain:.78, loadedRollReduction:.5,
     alphaTrackingGain:3.85, pitchRateGain:.31, rollRateGain:.18,
   }),
