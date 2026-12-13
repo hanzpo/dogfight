@@ -69,6 +69,9 @@ export class CloudRenderer {
   readonly windOffset = new THREE.Vector2();
   readonly weather = weatherTexture();
   readonly noise = new THREE.Data3DTexture(cloudNoise(), SIZE, SIZE, SIZE);
+  // A step through the volume is often longer than the billows it crosses.
+  // Reading unfiltered detail there makes cloud edges crawl as the eye moves.
+  private readonly billows = new THREE.Data3DTexture(cloudNoise(), SIZE, SIZE, SIZE);
 
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly paint?: RunwayMaps) {
     this.target = new THREE.WebGLRenderTarget(1, 1, {
@@ -79,6 +82,12 @@ export class CloudRenderer {
     this.noise.minFilter = this.noise.magFilter = THREE.LinearFilter;
     this.noise.wrapS = this.noise.wrapT = this.noise.wrapR = THREE.RepeatWrapping;
     this.noise.needsUpdate = true;
+    this.billows.format = THREE.RedFormat;
+    this.billows.minFilter = THREE.LinearMipmapLinearFilter;
+    this.billows.magFilter = THREE.LinearFilter;
+    this.billows.generateMipmaps = true;
+    this.billows.wrapS = this.billows.wrapT = this.billows.wrapR = THREE.RepeatWrapping;
+    this.billows.needsUpdate = true;
     this.geometry.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
@@ -87,7 +96,7 @@ export class CloudRenderer {
       uniforms: {
         sceneDepth: { value: this.target.depthTexture },
         weather: { value: this.weather },
-        densityNoise: { value: this.noise },
+        densityNoise: { value: this.billows },
         inverseProjection: { value: new THREE.Matrix4() },
         cameraWorld: { value: new THREE.Matrix4() },
         farPlane: { value: 1 },
@@ -155,9 +164,10 @@ export class CloudRenderer {
             float detail = 1. - smoothstep(160., 900., lengthM);
             float amount = smoothstep(.12, .85, mass.x);
             if (detail > 0.) {
-              float roll = texture(densityNoise, moving / 2370.).r;
-              float fold = texture(densityNoise, moving / 930.).r;
-              float wisp = texture(densityNoise, moving / 290.).r;
+              float span = log2(lengthM * ${SIZE}.) - 1.3;
+              float roll = textureLod(densityNoise, moving / 2370., span - log2(2370.)).r;
+              float fold = textureLod(densityNoise, moving / 930., span - log2(930.)).r;
+              float wisp = textureLod(densityNoise, moving / 290., span - log2(290.)).r;
               float fine = 1. - smoothstep(60., 260., lengthM);
               float erode = mix(roll, mix(fold, wisp, .37 * fine + .07), .71 * detail);
               float shape = smoothstep(.17, .59, mass.x + (erode - .537) * 3.45);
@@ -436,6 +446,7 @@ export class CloudRenderer {
     this.material.dispose();
     this.geometry.dispose();
     this.noise.dispose();
+    this.billows.dispose();
     this.weather.dispose();
   }
 }
