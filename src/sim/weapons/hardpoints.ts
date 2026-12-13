@@ -10,14 +10,16 @@ export type PylonId =
   | "su27-wing" | "su27-tunnel"
   | "m2000-wing" | "m2000-centre"
   | "f5-wing" | "f5-centre"
-  | "jas39-wing" | "jas39-centre";
+  | "jas39-wing" | "jas39-centre"
+  | "j10-outer" | "j10-wing" | "j10-centre";
 
 /** Missile rails and ejectors. Each holds one missile. */
 export type LauncherId =
   | "lau129" | "lau7" | "lau127" | "lau114" | "lau116" | "lau106"
   | "apu60" | "p72" | "apu470" | "aku470"
   | "lm2000" | "lm530"
-  | "jas-rail";
+  | "jas-rail"
+  | "pl8-rail" | "pl12-rail";
 
 /** Racks that hold several bombs or that hold one bomb under a pylon. */
 export type RackId = "ter" | "mer" | "ver" | "mbd3" | "single";
@@ -152,8 +154,19 @@ const JAS39: Layout = [
   { id: "c4", label: "4", kind: "centreline", pylon: "jas39-centre", accepts: { tank1100: 1, mk82: 1 } },
 ];
 
+const J10: Layout = [
+  ...both(["l1", "r11"], ["1", "11"], { kind: "wing", pylon: "j10-outer", launchers: { pl8: "pl8-rail" }, accepts: { pl8: 1 } }),
+  ...both(["l2", "r10"], ["2", "10"], {
+    kind: "wing", pylon: "j10-wing", launchers: { pl8: "pl8-rail", pl11: "pl12-rail", pl12: "pl12-rail" },
+    accepts: { pl8: 1, pl11: 1, pl12: 1, b250_3: 1 },
+  }),
+  ...both(["l3", "r9"], ["3", "9"], { kind: "wing", pylon: "j10-wing", launchers: { pl12: "pl12-rail" }, accepts: { tank1600: 1, b250_3: 1, pl12: 1 } }),
+  ...both(["l4", "r8"], ["4", "8"], { kind: "fuselage", accepts: { b250_3: 1 } }),
+  ...both(["l5", "r7"], ["5", "7"], { kind: "fuselage", accepts: { b250_3: 1 } }),
+  { id: "c6", label: "6", kind: "centreline", pylon: "j10-centre", accepts: { tank800: 1, b250_3: 1 } },
+];
+
 export const HARDPOINTS: Record<AirframeId, Layout> = {
-  j10a: [],
   f16c: F16,
   fa18c: FA18,
   f15c: F15,
@@ -162,6 +175,7 @@ export const HARDPOINTS: Record<AirframeId, Layout> = {
   m2000c: M2000,
   f5e: F5,
   jas39c: JAS39,
+  j10a: J10,
 };
 
 export function hardpoints(id: AirframeId): Layout {

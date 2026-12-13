@@ -2,7 +2,6 @@ import type { AirframeId, BodyPoint } from "../airframes";
 
 /** Where each station meets the airframe, measured off the model by tools/models/mounts/build.py: right, up, nose, metres, origin mid-length. */
 export const HARDPOINT_POSITIONS: Record<AirframeId, Record<string, BodyPoint>> = {
-  j10a: {},
   f16c: {
     l1: [-4.81, -0.102, -2.23], r9: [4.81, -0.102, -2.23],
     l2: [-4, -0.098, -2.6], r8: [4, -0.098, -2.6],
@@ -18,11 +17,11 @@ export const HARDPOINT_POSITIONS: Record<AirframeId, Record<string, BodyPoint>> 
     c5: [0, -0.569, -1.6],
   },
   f15c: {
-    l2a: [-2.68, -0.281, -1.45], r8b: [2.68, -0.281, -1.45],
-    l2b: [-3.52, -0.281, -1.45], r8a: [3.52, -0.281, -1.45],
     l2: [-3.1, -0.151, -2.2], r8: [3.1, -0.151, -2.2],
     l3: [-1.2, -1.164, 1.07], r7: [1.2, -1.164, 1.07],
     l4: [-1.2, -1.211, -2.81], r6: [1.2, -1.211, -2.81],
+    l2a: [-2.68, -0.281, -1.45], r8b: [2.68, -0.281, -1.45],
+    l2b: [-3.52, -0.281, -1.45], r8a: [3.52, -0.281, -1.45],
     c5: [0, -1.156, -0.9],
   },
   mig29a: {
@@ -57,5 +56,13 @@ export const HARDPOINT_POSITIONS: Record<AirframeId, Record<string, BodyPoint>> 
     l2: [-3.1, 0.364, -3.49], r7: [3.1, 0.364, -3.49],
     l3: [-2.05, 0.337, -2.39], r6: [2.05, 0.337, -2.39],
     c4: [0, -0.2, -0.8],
+  },
+  j10a: {
+    l1: [-4.05, -0.689, -4.44], r11: [4.05, -0.687, -4.44],
+    l2: [-3.05, -0.646, -3.4], r10: [3.05, -0.646, -3.4],
+    l3: [-2.05, -0.607, -2.14], r9: [2.05, -0.607, -2.14],
+    l4: [-0.48, -0.893, 1], r8: [0.48, -0.893, 1],
+    l5: [-0.48, -0.9, -3.2], r7: [0.48, -0.9, -3.2],
+    c6: [0, -0.905, -1],
   },
 };

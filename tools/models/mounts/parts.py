@@ -193,6 +193,9 @@ PYLONS = {
     "f5-centre": PylonSpec(0.22, 1.6, 0.18, nose=0.4, tail=0.3),
     "jas39-wing": PylonSpec(0.28, 1.8, 0.16, nose=0.45, tail=0.3, lug=0.15, top_shift=-0.1),
     "jas39-centre": PylonSpec(0.22, 1.7, 0.2, nose=0.4, tail=0.3),
+    "j10-outer": PylonSpec(0.22, 1.3, 0.14, nose=0.35, tail=0.2, lug=0.1, top_shift=-0.05, colour=LIGHT_GREY),
+    "j10-wing": PylonSpec(0.3, 1.8, 0.16, nose=0.45, tail=0.3, lug=0.15, top_shift=-0.1, colour=LIGHT_GREY),
+    "j10-centre": PylonSpec(0.22, 1.7, 0.2, nose=0.4, tail=0.3, colour=LIGHT_GREY),
 }
 
 
@@ -275,6 +278,8 @@ RAILS = {
     "lm2000": RailSpec(2.2, 0.13, 0.11, shift=-0.1, slot_z=0.2, nose=0.5, colour=LIGHT_GREY),
     "lm530": RailSpec(2.5, 0.14, 0.12, shift=-0.1, slot_z=0.25, nose=0.5, colour=LIGHT_GREY),
     "jas-rail": RailSpec(2.2, 0.11, 0.1, shift=-0.1, slot_z=0.2, nose=0.45),
+    "pl8-rail": RailSpec(2.2, 0.12, 0.1, shift=-0.1, slot_z=0.2, nose=0.45, colour=LIGHT_GREY),
+    "pl12-rail": RailSpec(2.7, 0.13, 0.11, shift=-0.1, slot_z=0.25, nose=0.5, colour=LIGHT_GREY),
 }
 
 EJECTORS = {
