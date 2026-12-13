@@ -3,7 +3,7 @@ import { clamp, moveToward, smooth } from "../math";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { BAR_REACH, HOOK, ISLAND, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START,
   WIRE_HALF_SPAN, WIRE_Z, hookTip, landingX, wireEnds } from "./carrier-layout";
-import { CarrierDeck, shipTrack } from "./carrier-motion";
+import { CarrierDeck, CarrierStep, shipTrack } from "./carrier-motion";
 import { FLIGHT_DT as DT } from "./config";
 import type { FlightEnvironment } from "./flight-model";
 import { GEAR_LAYOUT } from "./gear-geometry";
@@ -42,11 +42,11 @@ export function carrierState(): CarrierState {
   return {time:0, onDeck:false, hookDown:false, hookAngle:HOOK.up, bar:0};
 }
 
-export function deckNear(jet: AircraftState, time: number) {
+export function deckNear(jet: AircraftState, time: number, dt = 0) {
   if (jet.position.y > 100) return;
   const track = shipTrack(time);
   if (Math.hypot(jet.position.x-track.x,jet.position.z-track.z) > 210) return;
-  return new CarrierDeck(time,track);
+  return dt ? new CarrierStep(time,dt,track) : new CarrierDeck(time,track);
 }
 
 const island = [
@@ -239,7 +239,7 @@ export function deckEnvironment(
   jet: AircraftState, gear: Undercarriage, brake: boolean, ops: CarrierState, time: number,
   commands: {hook?:boolean; catapult?:boolean},
 ): FlightEnvironment {
-  const deck = deckNear(jet,time - DT);
+  const deck = deckNear(jet,time - DT,DT);
   const env = groundEnvironment(jet,gear,brake,deck);
   ops.time = time;
   ops.onDeck = !!deck && gear.weightOnWheels;

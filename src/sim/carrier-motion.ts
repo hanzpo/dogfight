@@ -183,3 +183,19 @@ export class CarrierDeck {
     if (onDeck(p.x,p.z)) return this.origin.y + dy;
   }
 }
+
+/** advanceBody integrates the constrained velocity for the full step.
+ * Use the displacement of the same material point over that interval.
+ * An instantaneous tangent would creep sideways on every turn. */
+export class CarrierStep extends CarrierDeck {
+  private readonly end: CarrierDeck;
+  constructor(time: number, private readonly dt: number, track = shipTrack(time)) {
+    super(time,track);
+    this.end = new CarrierDeck(time + dt);
+  }
+
+  override velocityAt(point: Vector3) {
+    return this.local(point).applyQuaternion(this.end.orientation).add(this.end.origin)
+      .sub(point).divideScalar(this.dt);
+  }
+}

@@ -2,7 +2,8 @@ import { strict as assert } from "node:assert";
 import { expect, it } from "vitest";
 import { CARRIER_ID, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_START, WIRE_Z, landingX, wireEnds } from "../src/sim/carrier-layout";
 import { CarrierDeck, SHIP_SPEED } from "../src/sim/carrier-motion";
-import { islandStrike, launchAction, sweptWire } from "../src/sim/carrier-gear";
+import { islandStrike, launchAction, launchToe, sweptWire } from "../src/sim/carrier-gear";
+import { bodyAxes } from "../src/sim/rigid-body";
 import { FLIGHT_DT, FLIGHT_HZ as HZ } from "../src/sim/config";
 import { cloneFlight, deckSpeed } from "../src/sim/flight-log";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
@@ -38,6 +39,29 @@ it("holds at power until commanded, pulls over a finite stroke and releases acco
     return speed;
   });
   expect(shots[0]! - shots[1]!).toBeGreaterThan(6);
+});
+
+it("keeps the mains aligned behind the connected nose gear through a turn", () => {
+  const state = flight("runway"), jet = state.aircraft[0]!, ops = state.sortie.carrier!;
+  // Move the initial pose to the middle of a turn without flying the first leg.
+  state.time = ops.time = 1200;
+  state.tick = state.time * HZ;
+  const {x,y,z} = new CarrierDeck(0).local(jet.position);
+  const turn = new CarrierDeck(state.time);
+  jet.position.copy(turn.world(x,y,z));
+  jet.orientation.copy(turn.orientation);
+  jet.velocity.copy(turn.velocityAt(jet.position));
+  const rate = turn.omega.clone().applyQuaternion(turn.inverse);
+  jet.angularVelocity.set(rate.z,-rate.x,-rate.y);
+  for (let i=0; i<8*HZ; ++i) stepSortie(state,neutral,released);
+  const deck = new CarrierDeck(state.time);
+  const toe = launchToe(deck,jet.position,jet.orientation);
+  const nose = bodyAxes(jet.orientation).nose.applyQuaternion(deck.inverse);
+  expect(state.finished).toBe(false);
+  expect(ops.shuttle).toBeDefined();
+  // Lateral creep at the toe precedes the yaw that accumulates over a full turn.
+  expect(Math.abs(toe.x - LAUNCH_TRACKS[0])).toBeLessThan(.0002);
+  expect(Math.abs(Math.atan2(nose.x,nose.z))).toBeLessThan(1e-5);
 });
 
 it("allows taxi pickup on either rail, away from the island, and disconnect at idle", () => {
