@@ -267,7 +267,7 @@ function complete(state: SortieState, objective: Objective, active: ActiveScenar
       return nearestBase(x, z) === base && Math.abs(u) < base.halfLength && Math.abs(v) < base.halfLength + 300;
     }
     case "refuel":
-      return !!s.service && s.service.time >= active.stageAt;
+      return active.flown && !!s.service && s.service.time >= active.stageAt;
     case "survive":
       return state.time - active.stageAt >= objective.seconds;
   }
@@ -303,17 +303,17 @@ function aim(state: SortieState, scenario: Scenario, active: ActiveScenario) {
     const point = touchdownPoint(baseById(objective.base), jet.position);
     active.cue = { ...point, label: baseById(objective.base).name, runway: true };
   } else if (objective.kind === "refuel") {
-    const base = friendlyBase(state, jet.position.x, jet.position.z);
+    const base = friendlyBase(state, jet.position.x, jet.position.z, scenario.start.base);
     if (base) active.cue = { ...touchdownPoint(base, jet.position), label: base.name, runway: true };
   }
 }
 
-function friendlyBase(state: SortieState, x: number, z: number) {
+function friendlyBase(state: SortieState, x: number, z: number, skip: string) {
   const s = state.sortie;
   let best: Airbase | undefined, distance = Infinity;
   for (const base of AIRBASES) {
     const side = sideOf(s.sides, base);
-    if (side !== "neutral" && side !== s.side) continue;
+    if (base.id === skip || side !== "neutral" && side !== s.side) continue;
     const d = Math.hypot(base.x - x, base.z - z);
     if (d < distance) {
       distance = d;

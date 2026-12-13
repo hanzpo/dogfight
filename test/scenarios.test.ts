@@ -93,7 +93,8 @@ function complete(state: SortieState, scenario: Scenario, objective: Objective) 
       step(state, 2, { ...level, throttle: 0 });
       return;
     case "refuel": {
-      const base = AIRBASES.find(b => (s.sides?.[b.id] ?? "neutral") !== "red")!;
+      if (state.sortie.phase !== "flight") complete(state, scenario, { kind: "reach", label: "", x: jet.position.x, z: jet.position.z, radius: 1 });
+      const base = AIRBASES.find(b => (s.sides?.[b.id] ?? "neutral") !== "red" && b.id !== scenario.start.base)!;
       parkAt(state, base.id, "ramp");
       step(state, 7, { ...level, throttle: 0 });
       return;
@@ -102,7 +103,6 @@ function complete(state: SortieState, scenario: Scenario, objective: Objective) 
       step(state, objective.seconds + 0.1);
       return;
   }
-  void scenario;
 }
 
 describe("free roam", () => {
@@ -284,6 +284,16 @@ describe("scenarios", () => {
     expect(state.sortie.vehicles.map(v => v.kind)).toEqual(["Balloon"]);
     expect(state.aircraft.map(a => a.id)).toEqual(["blue-1", "red-2"]);
     expect(state.missiles.every(m => m.ownerId === "blue-1")).toBe(true);
+  });
+
+  it("does not count a refuel before the ferry has flown", () => {
+    const scenario = scenarioById("ferry-kell")!;
+    const state = start(scenario);
+    parkAt(state, "ellis", "ramp");
+    step(state, 7, { ...level, throttle: 0 });
+    expect(state.sortie.service?.base).toBe("ellis");
+    expect(state.sortie.scenario?.stage).toBe(0);
+    expect(state.sortie.scenario?.cue?.label).not.toBe("Port Ellis");
   });
 
   it("refuels only on aprons of the pilot's side or of nobody", () => {
