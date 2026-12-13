@@ -316,6 +316,15 @@ at mid-thickness. They follow the same `leadingEdgeRad`, from the 2° up
 ground hold to 25° down. A round nose on the panel turns inside a matching
 cove in the wing, so no gap opens through that range.
 
+The MiG-29A's leading-edge flaps run from just outboard of the wing break
+to the fixed tip, along the panel line in the
+[Eduard plan view](https://www.eduard.com/out/media/1157.pdf#page=9). They
+are built like the F-16's, with a round nose in a cove. The audit reads the
+travel from `FULCRUM_LEF` in `src/sim/fulcrum.ts`, as it reads the F-16's
+from `src/sim/viper.ts`. The exporter skips the shade bake on the part of
+each panel behind its hinge. That part sits inside the cove at rest and
+would otherwise bake dark.
+
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it

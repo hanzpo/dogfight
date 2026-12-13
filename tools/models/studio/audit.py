@@ -58,6 +58,23 @@ def pitch_steps(group):
     return range(round(2 * low), round(2 * high) + 1)
 
 
+def leading_edge_travel(jet):
+    """Leading-edge droop in degrees, read from the simulation."""
+    source, pattern = {
+        "f16c": ("viper.ts", r"LEADING_EDGE = \{\s*upRad: radians\((-?[\d.]+)\), downRad: radians\(([\d.]+)\)"),
+        "mig29a": ("fulcrum.ts", r"FULCRUM_LEF = \{\s*downRad: radians\(([\d.]+)\)"),
+        "su27s": ("flanker.ts", r"FLANKER_LE = \{\s*downRad: radians\(([\d.]+)\)"),
+        "m2000c": ("airframes.ts", r"leadingEdge:\{schedule:\"mirage\", travelRad:radians\(([\d.]+)\)"),
+        "jas39c": ("gripen.ts", r"LEADING_EDGE_FLAP = \{ travelRad: radians\(([\d.]+)\)"),
+    }[jet]
+    text = (Path(__file__).resolve().parents[3] / "src" / "sim" / source).read_text()
+    entry = re.search(pattern, text)
+    if not entry:
+        raise ValueError(f"No leading-edge travel for {jet} in {source}")
+    values = [float(v) for v in entry.groups()]
+    return (values[0], values[1]) if len(values) == 2 else (0, values[0])
+
+
 def check_wing_panels(group, parts):
     """Sweep each panel and its neighbours about their exported hinge axes."""
     # Name, shell count per wing, signed mechanical stops in degrees.
@@ -65,12 +82,11 @@ def check_wing_panels(group, parts):
         "m2000c": [("Elevon", 2, -25, 25)],
         "j10a": [("Elevon", 2, -25, 25)],
         "jas39c": [("Elevon", 2, -25, 25)],
-        # Leading edges from LEADING_EDGE in src/sim/viper.ts.
-        "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, -2, 25)],
+        "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, *leading_edge_travel("f16c"))],
         "su27s": [("Flaperon", 1, -34, 22)],
         "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25)],
         "f15c": [("Flap", 1, -30, 0), ("Aileron", 1, -20, 20)],
-        "mig29a": [("Flap", 1, -25, 0), ("Aileron", 1, -20, 20)],
+        "mig29a": [("Flap", 1, -25, 0), ("Aileron", 1, -20, 20), ("LeadingEdge", 1, *leading_edge_travel("mig29a"))],
         "fa18c": [("Flap", 3, -45, 0), ("Aileron", 1, -42, 25), ("LeadingEdge", 1, 0, 34)],
     }.get(group.name)
     if not layout:
@@ -99,13 +115,14 @@ def check_wing_panels(group, parts):
                 raise ValueError(f"Apply rotation and scale to {obj.name} before export")
             origin = obj.matrix_world.translation
             axis = Vector(obj["hingeAxis"]).normalized()
-            if axis.x * facing < .8:
+            # Leading-edge hinges follow the sweep of the wing, up to 60° on a delta.
+            if axis.x * facing < (.5 if name.startswith("LeadingEdge") else .8):
                 raise ValueError(f"Invalid hinge on {obj.name}")
             chord = Vector((-axis.y, axis.x, 0)).normalized() * (-1 if name == "LeadingEdge" else 1)
             skins = panels[:1] if linked else panels
             blades = [p.clipped(lambda v: (v-origin).dot(chord) - .035) for p in skins]
             sweep = []
-            for step in range(2 * low, 2 * high + 1):
+            for step in range(round(2 * low), round(2 * high) + 1):
                 angle = step / 2
                 rot = Matrix.Rotation(radians(angle), 3, axis)
                 pose = [p.moved(origin, rot, origin) for p in panels]
