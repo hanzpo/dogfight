@@ -26,6 +26,8 @@ In the neutral pose, the audit also checks that each shell connects to the
 largest shell through a chain of intersecting surfaces. The check uses world
 space so it includes separate control surfaces with their own pivots. For the
 F-15C, Su-27S, MiG-29A and J-10A the audit repeats that check at all 103 brake positions.
+It reads the travel of each panel from [`airbrake.ts`](../../src/sim/airbrake.ts),
+the same values the viewer uses.
 The main panel, sleeve and ram must clear the fuselage, the sleeve and ram
 must stay connected and neither may cut through the panel. The smaller
 attachment fittings may intersect. The MiG has two panels, each with
@@ -216,8 +218,8 @@ to check the cant of the inlets and the [display photos](https://www.europeanair
 to check the dorsal panel outline. Compare the raised brake with the
 [rear view](https://vpk.name/images/i881563.html) and
 [underside details](https://pikabu.ru/story/o_vizualnyikh_razlichiyakh_istrebiteley_semeystva_su27_5133292).
-These show other airframes. The panel travel of 53° is a visual estimate,
-as are small stencils and heat discolouration.
+These show other airframes. The panel opens 54°, as in the simulation.
+Small stencils and heat discolouration are visual estimates.
 
 The MiG-29A follows Blue 10 at Farnborough in 1988. Check the
 [profile](https://b-domke.de/AviationImages/Fulcrum/0624.html),
@@ -230,8 +232,8 @@ with the [view from above](https://commons.wikimedia.org/wiki/File:Polish_MiG-29
 Use the [rear view](https://www.flugzeug-bild.de/bild/militaerflugzeuge~mig~mig-29/70319/triebwerk-und-seitenleitwerk-der-polnischen-mig-29.html)
 and [raised and lowered brake panels](https://www.mycity-military.com/slika.php?slika=139754_52461480_MIG-29+AIR+BRAKE.jpg)
 for the split opening around the fixed centre housing. The last three
-photographs show other aircraft. The angles, fine stencils and weathering
-are estimates. The recesses and metal bands share the paint atlas.
+photographs show other aircraft. The doors open 56° and 60°, as in the
+simulation. Fine stencils and weathering are estimates. The recesses and metal bands share the paint atlas.
 
 The Mirage 2000C follows [2-EY, no. 42 at Orange](https://www.planespotters.net/photo/1769517/2-ey-armee-de-lair-french-air-force-dassault-mirage-2000c).
 Compare the [front quarter at Albacete](https://commons.wikimedia.org/wiki/File:FRA_Mirage_2000,_Albacete_AFB,_Spain,_NATO_Trident_Juncture_15_(22721915166).jpg)

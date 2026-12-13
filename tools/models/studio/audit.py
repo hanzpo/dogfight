@@ -1,6 +1,7 @@
 """Check the editable aircraft meshes in Blender. Use --views to also render drawing overlays."""
 from math import fsum, radians, tan
 from pathlib import Path
+import re
 import sys
 
 import bmesh
@@ -217,12 +218,21 @@ def check_yaw_surfaces(group, parts):
                     raise ValueError(f"{obj.name} crosses {part.obj.name} outside the joint at {angle} degrees")
 
 
+def airbrake_travel(jet):
+    """Upper and lower panel travel in degrees, read from the simulation."""
+    source = (Path(__file__).resolve().parents[3] / "src" / "sim" / "airbrake.ts").read_text()
+    entry = re.search(rf"^\s*{jet}:\s*\{{\s*degrees:([\d.]+)(?:,\s*lowerDegrees:([\d.]+))?", source, re.M)
+    if not entry:
+        raise ValueError(f"No airbrake travel for {jet} in airbrake.ts")
+    return float(entry[1]), float(entry[2] or entry[1])
+
+
 def check_speedbrake(group, parts):
     """Sweep each linkage through the same positions as viewer/speedbrake.ts."""
     assembly = next((o for o in group.all_objects if o.name.startswith("SpeedbrakeAssembly")), None)
     if not assembly:
-        if group.name == "j10a":
-            raise ValueError("Missing J-10A brake assembly")
+        if group.name in ("j10a",):
+            raise ValueError(f"Missing {group.name} brake assembly")
         return
     suffix = assembly.name.removeprefix("SpeedbrakeAssembly")
     children = {o.name: o for o in assembly.children}
@@ -231,9 +241,9 @@ def check_speedbrake(group, parts):
     skin = max(fixed, key=lambda p: len(p.triangles))
     linkages = []
     count = assembly.get("actuators", 1)
-
-    if group.name == "j10a" and (count != 2 or "SpeedbrakeLower" + suffix not in children):
-        raise ValueError("J-10A needs two upper and two lower brake linkages")
+    # Paired doors on one panel share its transform, one door per side.
+    doors = assembly.get("leaves", 1)
+    upper, lower = airbrake_travel(group.name)
 
     def members(obj):
         # The long shells are barrels and rods. Ignore small collars,
@@ -242,32 +252,33 @@ def check_speedbrake(group, parts):
             return max((point - part.vertices[0]).length_squared for point in part.vertices)
         return set(sorted((p for p in moving if p.obj == obj), key=length, reverse=True)[:count])
 
-    for name, field, sign in (("Speedbrake", "travelDegrees", 1), ("SpeedbrakeLower", "lowerTravelDegrees", -1)):
-        if sign == -1 and name + suffix not in children:
+    for name, travel in (("Speedbrake", upper), ("SpeedbrakeLower", -lower),
+                         ("SpeedbrakeL", upper), ("SpeedbrakeR", upper)):
+        if name + suffix not in children:
             continue
         panel, sleeve, rod = [children[name + part + suffix] for part in ("", "Sleeve", "Ram")]
+        if any(abs(panel.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
+            raise ValueError(f"Apply rotation and scale to {panel.name} before export")
+        axis = Vector(panel.get("hingeAxis", (1, 0, 0))).normalized()
         origins = [o.matrix_world.translation for o in (panel, sleeve, rod)]
-        travel = assembly.get(field, 45 if sign == 1 else 0)
-        if not 0 < sign * travel <= 90:
-            raise ValueError(f"Invalid {field} on {group.name}")
-        linkages.append((panel, sleeve, rod, origins, radians(travel), members(sleeve), members(rod)))
+        linkages.append((panel, sleeve, rod, origins, axis, radians(travel), members(sleeve), members(rod)))
+    if not linkages:
+        raise ValueError(f"{assembly.name} has no brake panel")
 
     ticks = 102  # AIRBRAKE_TICKS in src/sim/runway.ts
     for tick in range(ticks + 1):
-        pose, doors = [], []
-        for panel, sleeve, rod, (hinge, base, pin), travel, barrels, pistons in linkages:
-            tilt = Matrix.Rotation(travel * tick / ticks, 3, 'X')
+        pose, opened = [], []
+        for panel, sleeve, rod, (hinge, base, pin), axis, travel, barrels, pistons in linkages:
+            tilt = Matrix.Rotation(travel * tick / ticks, 3, axis)
             pickup = hinge + tilt @ (pin - hinge)
             turn = (pin - base).rotation_difference(pickup - base).to_matrix()
             transforms = {panel: (hinge, tilt, hinge), sleeve: (base, turn, base), rod: (pin, turn, pickup)}
             pieces = {p: p.moved(*transforms[p.obj]) for p in moving if p.obj in transforms}
             pose.extend(pieces.values())
-            # The J-10A upper pair share a transform, as do the lower
-            # doors. Test both skins independently of the pins.
+            # Test each door skin independently of its pins and fittings.
             leaves = sorted((q for p, q in pieces.items() if p.obj == panel),
-                            key=lambda part: len(part.triangles), reverse=True)
-            leaves = leaves[:2 if group.name == "j10a" else 1]
-            if group.name == "j10a" and (
+                            key=lambda part: len(part.triangles), reverse=True)[:doors]
+            if doors == 2 and (
                     len(leaves) != 2 or not all(
                         any(all(side * v.x > 0 for v in leaf.vertices) for leaf in leaves)
                         for side in (-1, 1))):
@@ -278,9 +289,9 @@ def check_speedbrake(group, parts):
                 if skin.tree.overlap(part.tree):
                     raise ValueError(f"{part.obj.name} intersects the skin on tick {tick}")
             for door in leaves:
-                if any(door.tree.overlap(p.tree) for p in [*doors, *tubes, *rams]):
+                if any(door.tree.overlap(p.tree) for p in [*opened, *tubes, *rams]):
                     raise ValueError(f"{panel.name} brake collision on tick {tick}")
-                doors.append(door)
+                opened.append(door)
             if (not tubes or len(tubes) != count or len(rams) != count or
                     any(sum(bool(t.tree.overlap(r.tree)) for r in rams) != 1 for t in tubes) or
                     any(sum(bool(t.tree.overlap(r.tree)) for t in tubes) != 1 for r in rams)):

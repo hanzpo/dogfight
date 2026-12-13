@@ -136,9 +136,9 @@ def pack_attributes(path):
             continue
         node["name"] = name.removesuffix("_" + path.stem)
         obj = bpy.data.objects.get(name)
-        for field in ("travelDegrees", "lowerTravelDegrees"):
-            if obj and field in obj:
-                node.setdefault("extras", {})[field] = obj[field]
+        if obj and "hingeAxis" in obj:
+            x, y, z = obj["hingeAxis"]
+            node.setdefault("extras", {})["hingeAxis"] = [x, z, -y]
     binary = memoryview(source)[28+size:]
     views = model["bufferViews"]
     # Blender exports one tightly packed view per attribute. Do not touch
