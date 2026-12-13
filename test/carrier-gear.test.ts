@@ -1,12 +1,16 @@
 import { Box3, Group, Mesh, type Object3D, Texture, Vector3 } from "three";
 import { expect, it } from "vitest";
-import { BAR_REACH, HOOK, LAUNCH_TRACKS, hookTip } from "../src/sim/carrier-layout";
+import { BAR, BAR_REACH, HOOK, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START, barDimensions, hookTip } from "../src/sim/carrier-layout";
 import { STATIC_SAG, STRUT_TRAVEL, wheelStations } from "../src/sim/gear-geometry";
 import { createUndercarriage } from "../src/sim/landing-gear";
 import { GEAR_TICKS } from "../src/sim/runway";
 import { LandingGear } from "../src/viewer/airfield";
 import { mountCarrierGear } from "../src/viewer/carrier-gear";
-import { carrierState } from "../src/sim/carrier-gear";
+import { carrierState, launchLink } from "../src/sim/carrier-gear";
+import { CarrierDeck } from "../src/sim/carrier-motion";
+import { FLIGHT_HZ } from "../src/sim/config";
+import { createFreeFlight, stepSortie } from "../src/sim/sortie";
+import { DeckEquipment } from "../src/viewer/carrier-equipment";
 import { Deflector } from "../src/viewer/carrier-deflector";
 import { aircraftModel, loadModel } from "./aircraftModel";
 
@@ -125,7 +129,7 @@ it("keeps the launch bar between the tyres and its toe on the shuttle through st
       expect(halfWidth).toBeLessThan(.14);
       if (fraction === 0) expect(new Box3().setFromObject(bar, true).max.y).toBeLessThan(-.64);
       if (fraction === 1) {
-        expect(bottom).toBeCloseTo(-radius, 6);
+        expect(bottom).toBeCloseTo(BAR.bed-radius, 6);
         expect(reach).toBeCloseTo(BAR_REACH, 6);
       } else expect(bottom).toBeGreaterThan(0);
     }
@@ -142,6 +146,47 @@ it("keeps the launch bar between the tyres and its toe on the shuttle through st
   gear.gearTicks = 0;
   wheels.update(gear);
   expect(wheels.visible).toBe(false);
+});
+
+it("keeps the loaded nose gear and visible pin on the shuttle until the end of the rail", () => {
+  const rig = new DeckEquipment(), jet = new Group(), wheels = new LandingGear("fa18c");
+  jet.add(wheels);
+  const bar = wheels.getObjectByName("LaunchBar")!;
+  const shuttle = rig.getObjectByName("Shuttle1")!;
+  const radius = wheelStations("fa18c").find(w => w.steerable)!.radius;
+  const {length} = barDimensions(radius);
+  const state = createFreeFlight("fa18c",[],{preset:"clean",fuel:55},"runway","kestrel");
+  const s = state.sortie, ops = s.carrier!, body = state.aircraft[0]!;
+  const controls = {...body.controls, throttle:1, pitch:1, yaw:1};
+  const switches = {gear:false,brake:false};
+  for (let i=0; i<4*FLIGHT_HZ; ++i) stepSortie(state,controls,switches);
+  let gap = 0, error = 0, travel = 0;
+  for (let i=0; i<5*FLIGHT_HZ && ops.shuttle; ++i) {
+    stepSortie(state,controls,{...switches,catapult:i===0});
+    const deck = new CarrierDeck(state.time);
+    jet.position.copy(body.position);
+    jet.quaternion.copy(body.orientation);
+    const link = launchLink(deck,jet.position,jet.quaternion);
+    if (!ops.shuttle) {
+      expect(link.toe.z).toBeGreaterThanOrEqual(SHUTTLE_END);
+      break;
+    }
+    wheels.update(s);
+    jet.updateMatrixWorld(true);
+    rig.update(ops,deck,jet);
+    const pin = deck.local(bar.localToWorld(new Vector3(0,0,length)));
+    const seat = shuttle.position.clone();
+    seat.y += BAR.bed+BAR.pinRadius;
+    error = Math.max(error,pin.distanceTo(seat),Math.abs(ops.shuttle.travel+SHUTTLE_START-pin.z));
+    gap = Math.max(gap,link.gap);
+    travel = ops.shuttle.travel;
+  }
+  expect(ops.reset?.track).toBe(0);
+  expect(travel).toBeGreaterThan(SHUTTLE_END-SHUTTLE_START-1);
+  expect(gap).toBeLessThan(.001);
+  expect(error).toBeLessThan(.005);
+  for (let i=0;i<FLIGHT_HZ/2;++i) stepSortie(state,controls,switches);
+  expect(launchLink(new CarrierDeck(state.time),body.position,body.orientation).gap).toBeGreaterThan(.25);
 });
 
 it("folds both links to the pins on the moving deflector, including after disconnection", async () => {

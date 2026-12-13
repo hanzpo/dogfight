@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { clamp, smooth } from "../math";
 import { CABLE_HEIGHT, REWIND_TIME, SHUTTLE_RETURN, launchToe, type CarrierState } from "../sim/carrier-gear";
 import {
-  DECK_OUTLINE, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START, WIRE_Z,
+  BAR, DECK_OUTLINE, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START, WIRE_Z,
   hookTip, landingX, wireEnds,
 } from "../sim/carrier-layout";
 import { deckApproach } from "../sim/carrier-start";
@@ -40,14 +40,15 @@ function hardware() {
     fixtures.push(block(p.x,.083,p.z,.32,.092,.19,0x7a7872,LANDING_ANGLE));
   }
   const shuttle = mergeGeometries([
-    block(0,.039,0,.22,.07,1.12,0x606569),
+    block(0,BAR.bed-.035,0,.22,.07,1.12,0x606569),
     block(0,.066,-.12,.33,.09,.12,0x464c4c),
     block(0,.061,.16,.34,.1,.19,0x898b87),
     block(0,.117,.19,.32,.026,.15,0xd09b44),
     block(0,.109,-.17,.33,.035,.15,0xabab9f),
   ]);
-  const shuttles = LAUNCH_TRACKS.map(x => {
+  const shuttles = LAUNCH_TRACKS.map((x,i) => {
     const mesh = new T.Mesh(shuttle,metal);
+    mesh.name = "Shuttle"+(i+1);
     mesh.position.set(x,0,SHUTTLE_START);
     return mesh;
   });

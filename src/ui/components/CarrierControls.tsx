@@ -19,13 +19,14 @@ export function CarrierControls({state,input}:{state?:MatchState; input:PilotInp
     <span className="deck-hint"><kbd>{key(action)}</kbd>{text}</span>;
 
   if (op.shuttle || op.track !== undefined) {
-    if (op.shuttle?.release !== undefined || (op.shuttle && op.bar < 1)) return null;
+    if (op.shuttle?.release !== undefined) return null;
     const action = launchAction(op,throttle);
+    if (op.shuttle && op.bar < 1 && !action) return null;
     if (touch) return action
       ? <TouchButton className="touch-deck" action={()=>input.queueCatapult()}>{action}</TouchButton>
       : null;
     return <div className="deck-keys">
-      {op.shuttle && throttle < .8 && hint("powerUp","Throttle up")}
+      {op.shuttle && op.bar === 1 && throttle < .8 && hint("powerUp","Throttle up")}
       {action && hint("catapult",action)}
     </div>;
   }

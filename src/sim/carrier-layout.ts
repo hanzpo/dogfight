@@ -40,6 +40,13 @@ export function wireEnds(z: number) {
  * Positive angle swings the hook down from the aft horizontal. */
 export const HOOK = { y:-.50, z:-4.78, length:1.96, up:radians(-3), down:radians(56) } as const;
 export const BAR_REACH = .75;
+/** Pivot offsets from the nose axle and the top of the shuttle bed. */
+export const BAR = { forward:.164, height:.31, pinRadius:.024, bed:.074 } as const;
+export function barDimensions(radius:number) {
+  const reach = BAR_REACH - BAR.forward;
+  const drop = BAR.height + radius - BAR.bed - BAR.pinRadius;
+  return { length:Math.hypot(reach,drop), angle:Math.atan2(drop,reach) };
+}
 export function hookTip(angle: number) {
   return {y:HOOK.y - HOOK.length*Math.sin(angle), z:HOOK.z - HOOK.length*Math.cos(angle)};
 }

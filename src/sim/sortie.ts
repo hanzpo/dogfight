@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from "three";
 import { airStart, type StartPosition } from "./flight-start";
-import { carrierState, deckEnvironment, islandStrike, type CarrierState } from "./carrier-gear";
+import { advanceShuttle, carrierState, deckEnvironment, islandStrike, type CarrierState } from "./carrier-gear";
 import { CARRIER_ID, CARRIER_NAME, landingX } from "./carrier-layout";
 import { CarrierDeck } from "./carrier-motion";
 import { AIM_Z, startOnCarrier } from "./carrier-start";
@@ -418,7 +418,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   advanceClock(state);
   const s = state.sortie;
   const jet = state.aircraft[0]!;
-  advanceGear(s, s.phase, switches.gear);
+  advanceGear(s, s.phase, switches.gear && !s.carrier?.shuttle);
   if (!s.gearDown) s.flapCommand = undefined;
   if (switches.selection !== undefined) selectStore(s.stores,switches.selection);
   if (switches.aimMode) toggleMode(s.stores);
@@ -443,6 +443,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   startPosition.copy(jet.position);
   startOrientation.copy(jet.orientation);
   flyAirframe(jet, DT, s.stores.inventory, environment);
+  if (s.carrier?.shuttle) advanceShuttle(jet, s.carrier);
   advanceWheels(jet, s, s.brake, DT);
   for (const other of state.aircraft) {
     if (other === jet || isKinematic(other)) continue;

@@ -1,12 +1,12 @@
 import { type Quaternion, Vector3 } from "three";
 import { clamp, moveToward, smooth } from "../math";
 import { GRAVITY_MPS2 } from "./atmosphere";
-import { BAR_REACH, HOOK, ISLAND, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START,
+import { BAR, barDimensions, HOOK, ISLAND, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START,
   WIRE_HALF_SPAN, WIRE_Z, hookTip, landingX, wireEnds } from "./carrier-layout";
 import { CarrierDeck, CarrierStep, shipTrack } from "./carrier-motion";
 import { FLIGHT_DT as DT } from "./config";
 import type { FlightEnvironment } from "./flight-model";
-import { GEAR_LAYOUT } from "./gear-geometry";
+import { GEAR_LAYOUT, STATIC_SAG, STRUT_TRAVEL } from "./gear-geometry";
 import { groundEnvironment, type Undercarriage } from "./landing-gear";
 import { sweepAirframe, upright } from "./obstacles";
 import { body, bodyAxes, inverseInertia, type BodyAxes, type InertiaTensor } from "./rigid-body";
@@ -171,30 +171,49 @@ export function wireRelease(jet: AircraftState, deck: CarrierDeck) {
 
 export function launchAction(ops: CarrierState, throttle: number) {
   if (!ops.shuttle) return ops.track === undefined ? undefined : "Connect";
-  if (ops.shuttle.release !== undefined || ops.bar < 1) return;
+  if (ops.shuttle.release !== undefined) return;
   if (throttle < .15) return "Disconnect";
-  if (throttle >= .8) return "Launch";
+  if (ops.bar === 1 && throttle >= .8) return "Launch";
 }
 
-/** Toe position in deck coordinates if the launch bar were lowered.
- * Also used by the alignment cue and the interpolated shuttle mesh. */
+const hornet = GEAR_LAYOUT.fa18c;
+const axleDrop = hornet.height + STATIC_SAG - hornet.noseRadius;
+const link = barDimensions(hornet.noseRadius);
+
+/** Fit the rigid bar between the sprung fork and the shuttle bed. The
+ * strut can compress freely, but extending to its stop loads the rail.
+ * Use the same geometry for the solver, the pickup cue and the mesh. */
+export function launchLink(deck:CarrierDeck, position:Vector3, orientation:Quaternion) {
+  const local = deck.inverse.clone().multiply(orientation);
+  const nose = new Vector3(0,0,1).applyQuaternion(local);
+  const up = new Vector3(0,1,0).applyQuaternion(local);
+  const centre = deck.local(position);
+  const gap = centre.y + hornet.nose*nose.y - axleDrop*up.y - hornet.noseRadius;
+  const compression = clamp(-gap / Math.max(.01,up.y),0,STRUT_TRAVEL);
+  const forward = hornet.nose + BAR.forward, down = axleDrop - compression - BAR.height;
+  const rise = centre.y + forward*nose.y - down*up.y - BAR.bed - BAR.pinRadius;
+  const verticalReach = link.length * Math.hypot(nose.y,up.y);
+  const angle = Math.atan2(nose.y,up.y) + Math.asin(clamp(rise/Math.max(.01,verticalReach),-1,1));
+  const pin = new Vector3(forward+link.length*Math.cos(angle),0,down+link.length*Math.sin(angle));
+  const toe = centre.addScaledVector(nose,pin.x).addScaledVector(up,-pin.z);
+  return {toe,pin,angle,gap,compression};
+}
+
 export function launchToe(deck:CarrierDeck, position:Vector3, orientation:Quaternion) {
-  const gear = GEAR_LAYOUT.fa18c;
-  const point = new Vector3(0,-gear.height,gear.nose + BAR_REACH);
-  return deck.local(point.applyQuaternion(orientation).add(position));
+  return launchLink(deck,position,orientation).toe;
 }
 
 export const PICKUP = {along:2.4, across:1.2, speedMps:3} as const;
 
 function catapult(
-  jet: AircraftState, ops: CarrierState, deck: CarrierDeck, axes: BodyAxes, command: boolean, noseDown: boolean,
+  jet: AircraftState, ops: CarrierState, deck: CarrierDeck, axes: BodyAxes, command: boolean, env: FlightEnvironment,
 ) {
-  const gear = GEAR_LAYOUT.fa18c;
+  if (!ops.shuttle && (!env.noseCompressed || ops.hookDown)) return;
   const forward = new Vector3(0,0,1).applyQuaternion(deck.orientation);
   const lateral = new Vector3(1,0,0).applyQuaternion(deck.orientation);
-  const {x,y,z} = launchToe(deck,jet.position,jet.orientation);
+  const {toe:{x,z},gap,pin} = launchLink(deck,jet.position,jet.orientation);
   const offset = z - SHUTTLE_START;
-  if (noseDown && !ops.hookDown && !ops.shuttle && Math.abs(offset) < PICKUP.along && axes.nose.dot(forward) > .99 &&
+  if (!ops.shuttle && Math.abs(offset) < PICKUP.along && axes.nose.dot(forward) > .99 &&
       jet.velocity.distanceTo(deck.velocityAt(jet.position)) < PICKUP.speedMps) {
     ops.track = LAUNCH_TRACKS.findIndex(tx => Math.abs(tx-x) < PICKUP.across);
     if (ops.track < 0 || ops.track === ops.reset?.track) ops.track = undefined;
@@ -211,27 +230,49 @@ function catapult(
   const track = LAUNCH_TRACKS[shuttle.track]!;
   const stroke = SHUTTLE_END - SHUTTLE_START;
   const fired = shuttle.release !== undefined;
-  if (fired) shuttle.travel = clamp(offset,0,stroke);
-  if (offset >= stroke || Math.abs(x-track) > 3 || Math.abs(y) > 1.5) {
-    if (fired) ops.reset = { track:shuttle.track, time:ops.time };
-    ops.shuttle = undefined;
-    return;
-  }
-  const arm = new Vector3(gear.nose,0,-gear.noseMountUp);
+  // Leave the pin above the jaws during pickup until it can seat inside
+  // the slot. Lowering the bar alone cannot make a misaligned jet ready.
+  const side = track-x;
+  const aligned = Math.abs(side)<.06 && Math.abs(offset)<.025;
+  if (ops.bar < 1) ops.bar = moveToward(ops.bar,aligned ? 1 : .75,DT/.65);
+  ops.barTrack = shuttle.track;
+  const mount = new Vector3(hornet.nose,0,-hornet.noseMountUp);
+  const axle = new Vector3(hornet.nose,0,axleDrop);
   const elapsed = ops.time - (shuttle.release ?? ops.time);
   // Finite pressure rise and expansion over the useful stroke. The
   // launch provides work, never a target speed or a rotation command.
   const pull = 275_000 * smooth(elapsed/.18) / (1 + .38*shuttle.travel/stroke)
     * smooth((stroke-shuttle.travel)/5);
-  return (dt: number, tensor: InertiaTensor) => {
-    constrain(jet,axes,tensor,deck,arm,lateral,(track-x)*6,-95_000,95_000,dt);
+  const wheels = env.contact;
+  env.contact = (dt,tensor) => {
     if (fired) {
       forward.addScaledVector(deck.normal,-.065);
-      constrain(jet,axes,tensor,deck,arm,forward,0,pull,pull,dt);
+      constrain(jet,axes,tensor,deck,mount,forward,0,pull,pull,dt);
     } else {
-      constrain(jet,axes,tensor,deck,arm,forward,-offset*5,-230_000,230_000,dt);
+      constrain(jet,axes,tensor,deck,mount,forward,clamp(-offset*6,-2,2),-230_000,230_000,dt);
     }
+    wheels?.(dt,tensor);
+    constrain(jet,axes,tensor,deck,pin,lateral,clamp(side*10,-1.4,1.4),-95_000,95_000,dt);
+    // A unilateral stop. Only react against extension that would lift
+    // the axle clear of the deck, after wheel and propulsion impulses.
+    constrain(jet,axes,tensor,deck,axle,deck.normal,-gap/dt,-Infinity,0,dt);
   };
+}
+
+/** Sample the integrated pose. The shuttle separates at the rail end,
+ * independently of pitch, steering input and weight on the mains. */
+export function advanceShuttle(jet:AircraftState, ops:CarrierState) {
+  const shuttle = ops.shuttle;
+  if (shuttle?.release === undefined) return;
+  const deck = new CarrierDeck(ops.time);
+  const toe = launchToe(deck,jet.position,jet.orientation);
+  const travel = toe.z - SHUTTLE_START;
+  const span = SHUTTLE_END - SHUTTLE_START;
+  if (travel >= span) {
+    const fraction = (span-shuttle.travel)/(travel-shuttle.travel);
+    ops.reset = {track:shuttle.track,time:ops.time - DT*(1-fraction)};
+    ops.shuttle = undefined;
+  } else shuttle.travel = Math.max(0,travel);
 }
 
 /** Resolve hardware at the same instant as ordinary wheel contact. */
@@ -256,8 +297,10 @@ export function deckEnvironment(
     ops.cable = undefined;
   }
   ops.hookAngle = moveToward(ops.hookAngle,ops.hookDown ? HOOK.down : HOOK.up,(HOOK.down-HOOK.up)*DT/1.25);
-  ops.bar = moveToward(ops.bar,ops.shuttle ? 1 : 0,DT/.65);
-  ops.barTrack = ops.shuttle?.track ?? (ops.bar ? ops.barTrack : undefined);
+  if (!ops.shuttle) {
+    ops.bar = moveToward(ops.bar,0,DT/.65);
+    if (!ops.bar) ops.barTrack = undefined;
+  }
   if (!deck || gear.contactFailure) {
     ops.shuttle = ops.cable = ops.previousTip = undefined;
     return env;
@@ -276,15 +319,17 @@ export function deckEnvironment(
       tip.y < 3 && Math.abs(tip.x - landingX(tip.z)) < WIRE_HALF_SPAN &&
       jet.velocity.distanceTo(deck.velocityAt(jet.position)) > 20) ops.bolterAt = ops.time;
   ops.previousTip = tip;
-  const rig = ops.cable
-    ? arrest(jet,ops,deck,tip,axes)
-    : catapult(jet,ops,deck,axes,!!commands.catapult,!!env.noseCompressed);
-  if (rig) {
+  if (ops.cable) {
+    const pull = arrest(jet,ops,deck,tip,axes);
     const wheels = env.contact;
-    env.contact = (dt,tensor) => {
-      rig(dt,tensor);
+    if (pull) env.contact = (dt,tensor) => {
+      pull(dt,tensor);
       wheels?.(dt,tensor);
     };
+  } else {
+    catapult(jet,ops,deck,axes,!!commands.catapult,env);
+    // The shuttle guides the fork. The aerodynamic rudder remains live.
+    if (ops.shuttle) gear.steering = 0;
   }
   return env;
 }

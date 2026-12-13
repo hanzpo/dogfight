@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { BAR_REACH } from "../sim/carrier-layout";
+import { BAR, barDimensions } from "../sim/carrier-layout";
 
 export const PAINT = 0xb6bfc2, DARK = 0x42494c, STEEL = 0x808687, EDGE = 0xd5d9d7;
 // Each rigid piece has a single draw call.
@@ -167,10 +167,8 @@ function launchBar(length: number, toe: number, down: number) {
 
 export function hornetNose(radius: number) {
   const { wheel, halfTrack } = twinWheels(radius);
-  const height = .31, forward = .164, toe = .024;
-  const reach = BAR_REACH - forward, drop = height + radius - toe;
-  const down = Math.atan2(drop, reach);
-  const length = Math.hypot(reach, drop);
+  const { height, forward, pinRadius:toe } = BAR;
+  const {length,angle:down} = barDimensions(radius);
   const enamel = new T.MeshStandardMaterial({vertexColors:true, roughness:.48, metalness:.25});
   const leg = new T.Mesh(piston(),enamel);
   const upper = new T.Mesh(upperBarrel(),enamel);
@@ -185,7 +183,7 @@ export function hornetNose(radius: number) {
   fork.add(bar);
   leg.add(upper,fork);
 
-  function pose(extension: number, steering: number, barFraction: number) {
+  function pose(extension: number, steering: number, barFraction: number, seated = down) {
     // Only the piston telescopes. Its children keep their rigid proportions.
     upper.scale.y = fork.scale.y = 1 / leg.scale.y;
     fork.rotation.y = steering;
@@ -194,7 +192,7 @@ export function hornetNose(radius: number) {
     // the raised toe as the strut shortens to clear the underside.
     const raised = -Math.atan2(leg.scale.y - leg.position.y - height - .72, length);
     const stowed = T.MathUtils.lerp(-Math.PI/2, raised, extension);
-    bar.rotation.x = T.MathUtils.lerp(stowed,down,barFraction);
+    bar.rotation.x = T.MathUtils.lerp(stowed,seated,barFraction);
   }
   return { wheel, leg, pose };
 }

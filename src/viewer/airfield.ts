@@ -3,6 +3,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Sortie, RoadVehicle } from "../sim/sortie";
 import { PracticeField } from "./practice";
 import { hornetNose } from "./hornet-gear";
+import { launchLink, type CarrierState } from "../sim/carrier-gear";
+import { CarrierDeck } from "../sim/carrier-motion";
 import { fieldLights } from "./field-lights";
 import { buildings } from "./apron";
 import { outstations, scenery, spin } from "./scenery";
@@ -138,15 +140,19 @@ export class LandingGear extends T.Group {
     return true;
   }
 
-  update(gear: Undercarriage & { carrier?: { bar: number } }, wreck?: T.Object3D, noseLost = false) {
+  update(gear: Undercarriage & { carrier?: Pick<CarrierState,"bar"|"shuttle"> & {time?:number} }, wreck?: T.Object3D, noseLost = false) {
     const extension = gearExtension(gear);
+    const op = gear.carrier;
+    const link = op?.shuttle && op.time !== undefined && this.parent && !wreck
+      ? launchLink(new CarrierDeck(op.time),this.parent.position,this.parent.quaternion) : undefined;
     this.visible = extension > 0;
     this.legs.forEach((part, i) => {
       const {station, wheel, leg} = part;
       if (!wreck) part.folded = undefined;
       leg.visible = wheel.visible = !noseLost || !station.steerable;
       if (!this.visible || !leg.visible) return;
-      const centre = wheelCentre(station, extension, gear.compression[i]!);
+      const sag = station.steerable && link ? link.compression : gear.compression[i]!;
+      const centre = wheelCentre(station, extension, sag);
       wheel.position.set(-centre.right, -centre.down, centre.forward);
       wheel.rotation.set(gear.wheelAngle[i]!, station.steerable ? gear.steering : 0, 0, "YXZ");
       this.direction.subVectors(wheel.position, leg.position);
@@ -159,7 +165,7 @@ export class LandingGear extends T.Group {
       }
       leg.scale.y = this.direction.length();
       leg.quaternion.setFromUnitVectors(LEG_AXIS, this.direction.normalize());
-      part.poseNose?.(extension,gear.steering,gear.carrier?.bar ?? 0);
+      part.poseNose?.(extension,gear.steering,op?.bar ?? 0,link?.angle);
     });
   }
 }

@@ -82,6 +82,26 @@ it("allows taxi pickup on either rail, away from the island, and disconnect at i
   }
 });
 
+it("waits for an offset taxi pickup to seat before accepting launch", () => {
+  const state = flight("ramp",100), jet = state.aircraft[0]!, ops = state.sortie.carrier!;
+  const deck = new CarrierDeck(0);
+  jet.position.copy(deck.world(LAUNCH_TRACKS[1]+1.1,1.91,SHUTTLE_START-8));
+  jet.velocity.copy(deck.velocityAt(jet.position));
+  jet.velocity.z += 2;
+  const power = {...neutral,throttle:1};
+  stepSortie(state,neutral,{...released,catapult:true});
+  expect(ops.shuttle?.track).toBe(1);
+  expect(launchAction(ops,0)).toBe("Disconnect");
+  for (let i=0; i<3*HZ && launchAction(ops,1)!=="Launch"; ++i) {
+    stepSortie(state,power,{...released,catapult:jet.controls.throttle>=.8});
+    assert(ops.shuttle && ops.shuttle.release === undefined);
+  }
+  expect(launchAction(ops,1)).toBe("Launch");
+  const pin = launchToe(new CarrierDeck(state.time),jet.position,jet.orientation);
+  expect(Math.abs(pin.x-LAUNCH_TRACKS[1])).toBeLessThan(.06);
+  expect(Math.abs(pin.z-SHUTTLE_START)).toBeLessThan(.025);
+});
+
 it("only catches a low, forward-moving shoe inside an actual cable span", () => {
   WIRE_Z.forEach((z,i) => {
     const cross = (x:number, z:number, y:number) => [-2,2].map(d =>
