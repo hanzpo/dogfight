@@ -104,6 +104,7 @@ export interface SortieSwitches {
   selection?: StoreChoice;
   /** Switches the bombing mode between CCIP and CCRP on the press. */
   aimMode?: boolean;
+  radarMode?: boolean;
 }
 
 export type SortieState = MatchState & { sortie: Sortie };
@@ -421,6 +422,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   let commanded = s.brake && !input.airbrake ? { ...input, airbrake:true } : input;
   if (pickle && !input.missile) commanded = { ...commanded, missile:true };
   jet.commandedControls = commanded;
+  if (switches.radarMode) jet.commandedControls = { ...jet.commandedControls, radarMode:true };
   commandOpponents(state);
   const environment = s.carrier
     ? deckEnvironment(jet,s,s.brake,s.carrier,state.time,switches)

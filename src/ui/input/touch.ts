@@ -72,8 +72,8 @@ export function observeThumbZones(surface: HTMLElement) {
       top: view.top,
       stackedMapRight: tool && tool.top >= view.bottom ? Math.max(view.right, tool.right) : undefined,
       baseline: buttons.bottom,
-      // Five 44px actions separated by 6px, even with the shorter stack.
-      bottom: Math.min(stick.top, buttons.bottom - 244),
+      // Six 44px actions separated by 6px, even with the shorter stack.
+      bottom: Math.min(stick.top, buttons.bottom - 294),
       insetLeft: Math.max(0, view.left - 64),
       insetRight: Math.max(0, surface.clientWidth - Math.max(stick.right, buttons.right)),
     });

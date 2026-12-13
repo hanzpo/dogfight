@@ -11,6 +11,7 @@ import { bodyAxes } from "./rigid-body";
 import { terrainHeight } from "./terrain";
 import type { AircraftState, MatchState, ProjectileState } from "./types";
 import type { StationStore } from "./weapons/inventory";
+import { updateRadarMode } from "./weapons/radar";
 
 /** The random streams and id counters the air-to-air weapons draw on. */
 export interface Armament {
@@ -48,6 +49,7 @@ export function operateWeapons(
 ): { rounds: number; launched: boolean } {
   const ammo = aircraft.ammo;
   fireGun(state, aircraft, dt, arms.rng, arms.nextRound, trigger);
+  updateRadarMode(aircraft);
   updateSeeker(state, aircraft, arms.missileRng);
   const launched = !!launchMissile(state, aircraft, dt, arms.nextStore);
   dispenseFlares(state, aircraft, dt, arms.nextStore);

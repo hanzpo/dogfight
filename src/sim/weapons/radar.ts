@@ -32,6 +32,22 @@ export const NOTCH_MPS = 30;
 /** How far an active radar seeker sees a fighter. */
 export const ACTIVE_SEEKER_RANGE_M = 15_000;
 export const ACTIVE_SEEKER_CONE_RAD = radians(20);
+export const HELMET_CONE_RAD = radians(60);
+export const COMBAT_LOCK_RANGE_M = 10_000;
+
+export function helmetSight(aircraft: AircraftState): boolean {
+  const selected = aircraft.stores.selected;
+  return (aircraft.airframe === "mig29a" || aircraft.airframe === "su27s") && selected === "r73" ||
+    aircraft.airframe === "j10a" && selected === "pl8";
+}
+
+export function updateRadarMode(aircraft: AircraftState): void {
+  const pressed = aircraft.commandedControls.radarMode === true;
+  if (!aircraft.radar && !pressed) return;
+  const radar = (aircraft.radar ??= {});
+  if (pressed && !radar.modeHeld) radar.mode = radar.mode === "combat" ? "search" : "combat";
+  radar.modeHeld = pressed || undefined;
+}
 
 const scratch = new Vector3();
 
@@ -83,6 +99,8 @@ export function updateRadar(state: MatchState, own: AircraftState, guidance: Gui
     return;
   }
   const seeker = own.seeker;
+  const combat = radar.mode === "combat";
+  const acquisitionRange = combat ? Math.min(lockRange(own), COMBAT_LOCK_RANGE_M) : lockRange(own);
   const enemies = state.aircraft.filter((other) => other.alive && other.team !== own.team);
   const held = radar.targetId ? enemies.find((other) => other.id === radar.targetId) : undefined;
   if (held) {
@@ -102,7 +120,7 @@ export function updateRadar(state: MatchState, own: AircraftState, guidance: Gui
   for (const other of enemies) {
     const line = other.position.clone().sub(own.position);
     const range = line.length();
-    if (angleOff(line, nose) > BORESIGHT_RAD || range > lockRange(own) || inNotch(own.position, other)) continue;
+    if (angleOff(line, nose) > RADARS[own.airframe].gimbalRad || range > acquisitionRange || inNotch(own.position, other)) continue;
     if (range < bestRange) {
       best = other;
       bestRange = range;

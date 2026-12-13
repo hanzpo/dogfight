@@ -121,6 +121,7 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
         <div className="touch-buttons">
           {extra && hold("flare", "Flares")}
           {extra && hold("chaff", "Chaff")}
+          {extra && <TouchButton className="touch-radar" action={() => input.queueRadarMode()}>Radar</TouchButton>}
           {extra && hold("missile", "Missile")}
           {hold("fire", "Fire")}
           {sortie && canCycle &&

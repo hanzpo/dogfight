@@ -23,6 +23,7 @@ export interface ControlInput {
   /** Countermeasure release. One press dispenses one salvo. */
   flare?: boolean;
   chaff?: boolean;
+  radarMode?: boolean;
   /** Which of the missile types still loaded the pickle fires, in load order. */
   missileType?: number;
   /** Drops the tanks on the press, and the bombs and rockets on the next. */
@@ -69,8 +70,12 @@ export interface StoresState {
   selected?: StoreId;
 }
 
+export type RadarMode = "search" | "combat";
+
 export interface RadarState {
   targetId?: string;
+  mode?: RadarMode;
+  modeHeld?: boolean;
   /** Why the last lock broke, for the HUD. */
   broke?: "notch" | "gimbal" | "range";
 }
