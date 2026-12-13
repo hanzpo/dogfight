@@ -30,7 +30,8 @@ export interface ControlInput {
   jettison?: boolean;
 }
 
-export type Loadout = "guns" | "single" | "fox2" | "full";
+export const LOADOUT_IDS = ["guns", "single", "fox2", "full"] as const;
+export type Loadout = (typeof LOADOUT_IDS)[number];
 
 /**
  * What the missile's seeker is telling the pilot, as the tone in the headset.

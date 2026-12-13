@@ -1,6 +1,6 @@
 import { airframe } from "./airframes";
 import { apronAt } from "./airfield";
-import { equip, selectStore } from "./loadout";
+import { equip, restock, shareStores } from "./loadout";
 import type { SortieState } from "./sortie";
 import { sideOf } from "./world";
 
@@ -23,9 +23,8 @@ export function serviceOnApron(state: SortieState, dt: number) {
   const frame = airframe(jet.airframe);
   const fraction = s.loadout.fuel === undefined ? frame.mass.startFuelFraction : s.loadout.fuel / 100;
   jet.engine.fuelKg = Math.max(jet.engine.fuelKg, frame.mass.internalFuelKg * fraction);
-  const { selected, mode } = s.stores;
-  s.stores = { ...equip(jet.airframe, s.loadout), mode };
-  selectStore(s.stores, selected);
+  s.stores = restock(s.stores, equip(jet.airframe, s.loadout));
+  shareStores(jet, s.stores);
   jet.ammo = frame.gun.ammunition;
   s.service = { base: base.id, time: state.time };
 }

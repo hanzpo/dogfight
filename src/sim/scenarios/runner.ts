@@ -182,6 +182,7 @@ export function clearScenario(state: SortieState) {
 export function abandonScenario(state: SortieState) {
   const active = state.sortie.scenario;
   if (!active) return;
+  if (active.result) return clearScenario(state);
   state.sortie.scenarioResult = {
     id: active.id, success: false, reason: "Abandoned.", elapsed: state.time - active.startedAt, at: state.time,
   };

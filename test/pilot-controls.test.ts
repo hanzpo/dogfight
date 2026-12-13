@@ -257,6 +257,17 @@ describe("combined desktop controls", () => {
   });
 });
 
+describe("flight help", () => {
+  it("offers jettison in a duel only when the load carries something to drop", () => {
+    const settings = desktop().settings;
+    const jettison = (aircraft: "f16c" | "su27s", weapons: "fox2" | "full") =>
+      flightBindings({ scheme: "desktop", settings, aircraft, weapons }).some(row => row.keys.includes("J"));
+    expect(jettison("f16c", "full")).toBe(true);
+    expect(jettison("su27s", "full")).toBe(false);
+    expect(jettison("f16c", "fox2")).toBe(false);
+  });
+});
+
 describe("temporary camera offsets", () => {
   const subject: ViewerAircraft = {
     id:"blue-1",team:"blue",airframe:"f16c",alive:true,

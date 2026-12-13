@@ -1,7 +1,7 @@
 import { AIRFRAME_IDS, type AirframeId } from "./airframes";
-import type { Loadout } from "./types";
+import type { AircraftState, Loadout } from "./types";
 import { isStoreId, STORES, type StoreId } from "./weapons/catalog";
-import { copyInventory, isMissile, loadInventory, remainingOf, type StationStore } from "./weapons/inventory";
+import { copyInventory, isMissile, loadInventory, remainingOf, syncMissiles, type StationStore } from "./weapons/inventory";
 import { preset, validLoad, type StationLoad, type StationLoads } from "./weapons/loadouts";
 
 export interface MissionLoadout {
@@ -192,6 +192,20 @@ export function selectStore(stores: MissionStores, choice: StoreChoice) {
     if (stores.triggerHeld) stores.waitForRelease = true;
   }
   return true;
+}
+
+/** Fresh stores that keep the selector where it was: the same weapon, aiming mode and safety. */
+export function restock(stores: MissionStores, fresh: MissionStores): MissionStores {
+  fresh.mode = stores.mode;
+  selectStore(fresh, stores.selected);
+  if (stores.safe) fresh.safe = true;
+  return fresh;
+}
+
+/** The jet's own stores are the mission's: one inventory, read by the missiles and the bombs alike. */
+export function shareStores(jet: AircraftState, stores: MissionStores) {
+  jet.stores.inventory = stores.inventory;
+  syncMissiles(jet.stores);
 }
 
 export function toggleMode(stores: MissionStores) {

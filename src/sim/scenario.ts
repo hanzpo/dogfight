@@ -72,8 +72,17 @@ export const fox2Merge: ScenarioConfig = {
 };
 
 export function duelScenario(loadout: Loadout): ScenarioConfig {
-  if (loadout === "guns") return neutralMerge;
-  return loadout === "fox2" ? fox2Merge : { ...fox2Merge, id: "neutral-merge-v2-" + loadout, weapons: loadout };
+  switch (loadout) {
+    case "guns":
+      return neutralMerge;
+    case "fox2":
+      return fox2Merge;
+    case "single":
+    case "full":
+      return { ...fox2Merge, id: "neutral-merge-v2-" + loadout, weapons: loadout };
+    default:
+      return loadout satisfies never;
+  }
 }
 
 export function scenarioVariant(seed: number, base: ScenarioConfig = neutralMerge): ScenarioConfig {

@@ -306,6 +306,13 @@ describe("quiet cockpit",()=>{
     }
   });
 
+  it("names the modes a quick-match loadout points to as the mode menu does", () => {
+    const html = render(<LoadoutEditor initial={readSetup({mode:"quick"})} apply={noop} cancel={noop}/>);
+    for (const mode of ["airquake","sortie","free"] as const) {
+      expect(html).toContain(">" + MODES.find(m => m.value === mode)!.label + "</button>");
+    }
+  });
+
   it("offers the correct stations and starting fuel before launch",()=>{
     for (const mode of ["free","sortie"] as const) {
       const setup=readSetup({mode,jet:"f16c",mission:{preset:"cas",fuel:41}});
