@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import { GRAVITY_MPS2, atmosphere } from "./atmosphere";
 import { FLARE, MISSILE, type MissileSpec } from "./config";
 import { airframe, fromModel, missileSpec } from "./airframes";
+import { chaffThatSeduces } from "./countermeasures";
 import { applyBlast, breakSystems, hitVolumesFor, resolveLoss, systemRoll } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
@@ -240,6 +241,7 @@ export function launchMissile(
     massKg: spec.launchMassKg,
     ...(track ? { track } : {}),
     flaresSeen: [...aircraft.seeker.flaresSeen],
+    chaffSeen: [],
     ...(target && guidanceOf(kind) !== "ir"
       ? { uplink: { position: target.position.clone(), velocity: target.velocity.clone(), time: state.time } }
       : {}),
@@ -468,9 +470,10 @@ function activeSearch(state: MatchState, missile: MissileState, heading: Vector3
  * launcher loses the lock first it flies to where the target was going and
  * looks for it there.
  */
-function stepRadarSeeker(state: MatchState, missile: MissileState, guidanceKind: Guidance): Resolved | undefined {
+function stepRadarSeeker(state: MatchState, missile: MissileState, guidanceKind: Guidance, rng: Random): Resolved | undefined {
   const spec = missileSpec(missile.kind);
   const heading = missile.velocity.clone().normalize();
+  if (missile.chaffedUntilAge !== undefined && missile.age < missile.chaffedUntilAge) return undefined;
   const owner = state.aircraft.find((candidate) => candidate.id === missile.ownerId);
   let target = aircraftTrack(state, missile);
   if (missile.track && !target) {
@@ -482,6 +485,23 @@ function stepRadarSeeker(state: MatchState, missile: MissileState, guidanceKind:
     if (target.position.distanceTo(missile.position) > spec.fuzeRadiusM * 4) lose(state, missile, "gimbal limit");
     else missile.track = undefined;
     return undefined;
+  }
+
+  if (target) {
+    const decoy = chaffThatSeduces(state, missile.ownerId, target.position, missile.chaffSeen, rng);
+    if (decoy) {
+      missile.track = undefined;
+      missile.chaffedUntilAge = missile.age + 1.25;
+      state.events.push({
+        time: state.time,
+        type: "missile-decoyed",
+        actorId: missile.ownerId,
+        targetId: target.id,
+        detail: "seeker took chaff",
+        position: missile.position.toArray() as [number, number, number],
+      });
+      return undefined;
+    }
   }
 
   if (guidanceKind === "sarh") return target && supported ? seen(target) : undefined;
@@ -616,7 +636,7 @@ export function stepMissiles(state: MatchState, dt: number, rng: Random): void {
     missile.previousPosition.copy(missile.position);
     const spec = missileSpec(missile.kind);
     const guidanceKind = guidanceOf(missile.kind);
-    const target = guidanceKind === "ir" ? stepMissileSeeker(state, missile, rng) : stepRadarSeeker(state, missile, guidanceKind);
+    const target = guidanceKind === "ir" ? stepMissileSeeker(state, missile, rng) : stepRadarSeeker(state, missile, guidanceKind, rng);
 
     const air = atmosphere(missile.position.y);
     const speed = Math.max(missile.velocity.length(), 1);

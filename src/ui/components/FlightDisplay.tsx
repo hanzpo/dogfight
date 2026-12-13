@@ -154,12 +154,14 @@ export function FlightDisplay({
       if (stores && showStations) {
         set("missiles", station(missionAir ? Math.max(selected, 1) : 1));
         set("flares", missionAir ? "FLR " + own.stores.flares : station(2));
+        set("chaff", "CHF " + own.stores.chaff);
       }
       let inbound: RwrContact | undefined;
       if (armed) {
         if (!mission) {
           set("missiles", missile);
           set("flares", "FLR " + own.stores.flares);
+          set("chaff", "CHF " + own.stores.chaff);
         }
         const contacts = rwrContacts(state, own.id);
         drawRwr(rwrContactsGroup.current, rendered.current, contacts);
@@ -354,8 +356,9 @@ export function FlightDisplay({
         <g ref={group("srm")} display="none">
           <text ref={label("missiles")} className="hud-sub" y="15" />
           <text ref={label("flares")} className="hud-sub" y="30" />
+          <text ref={label("chaff")} className="hud-sub" y="45" />
         </g>
-        <text ref={label("weaponMode")} className="hud-sub" y="45" />
+        <text ref={label("weaponMode")} className="hud-sub" y="60" />
       </g>
 
       <g ref={group("engine")} className="engine-group">

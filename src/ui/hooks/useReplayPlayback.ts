@@ -123,6 +123,7 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
       };
     }),
     flares: current.flares ?? [],
+    chaff: current.chaff ?? [],
     bursts: burstsFrom(replay.events.filter((event) => Math.abs(event.time - time) < window)),
   };
 }
@@ -164,9 +165,19 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
         motorRemainingS: motor === 1 ? MISSILE.burnS : 0,
         massKg: MISSILE.launchMassKg,
         flaresSeen: [],
+        chaffSeen: [],
       }),
     ),
     flares: (current.flares ?? []).map(
+      ([x, y, z], index): FlareState => ({
+        id: index,
+        ownerId: "",
+        position: new Vector3(x, y, z),
+        velocity: new Vector3(),
+        age: 0,
+      }),
+    ),
+    chaff: (current.chaff ?? []).map(
       ([x, y, z], index): FlareState => ({
         id: index,
         ownerId: "",
@@ -222,9 +233,11 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
           missileStations: frame.m ? Math.min(airStores(replay.scenario.weapons ?? "fox2"), spec.rails.length) : 0,
           missiles,
           flares,
+          chaff: frame.c ?? 0,
           missileHeld: false,
           jettisonHeld: false,
           flareHeld: false,
+          chaffHeld: false,
           salvoRemaining: 0,
           salvoTimerS: 0,
           launchCooldownS: 0,

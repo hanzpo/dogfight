@@ -65,6 +65,7 @@ export interface ViewerSnapshot {
   coasting?: boolean;
   missiles?: ViewerMissile[];
   flares?: Array<[number, number, number]>;
+  chaff?: Array<[number, number, number]>;
   /** Missile bursts near the present; the viewer draws each one once. */
   bursts?: ViewerBurst[];
   /** Simulated time, so effects age independently of the frame rate. */

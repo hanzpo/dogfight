@@ -5,6 +5,7 @@ import { contextFromState, resolveTactical } from "../agents/autopilot";
 import { advanceClock } from "./aircraft";
 import { checkLoss, flyAirframe, flyWeapons, operateWeapons, type Armament } from "./air-combat";
 import { pollJettison, totalFuelKg } from "./external-stores";
+import { dispenseChaff } from "./countermeasures";
 import { fireGun } from "./gun";
 import { dispenseFlares } from "./missile";
 import { Random, mixSeed } from "./random";
@@ -291,6 +292,7 @@ export class DogfightSimulation {
       if (!aircraft.alive) continue;
       fireGun(this.state, aircraft, dt, this.rng, this.arms.nextRound);
       dispenseFlares(this.state, aircraft, dt, this.arms.nextStore);
+      dispenseChaff(this.state, aircraft, dt, this.arms.nextStore);
     }
     flyWeapons(this.state, dt, this.arms);
     return this.state;
@@ -458,6 +460,7 @@ export class DogfightSimulation {
       aircraft: state.aircraft.map(toPlain),
       missiles: state.missiles.map(toPlain),
       flares: state.flares.map(toPlain),
+      ...(state.chaff.length ? { chaff: state.chaff.map(toPlain) } : {}),
       rounds: packRounds(rounds, state.aircraft),
       rng: this.rng.save(),
       missileRng: this.missileRng.save(),
@@ -484,6 +487,7 @@ export class DogfightSimulation {
     state.aircraft = snapshot.aircraft.map((plain) => fromPlain<AircraftState>(plain));
     state.missiles = snapshot.missiles.map((plain) => fromPlain<MatchState["missiles"][number]>(plain));
     state.flares = snapshot.flares.map((plain) => fromPlain<MatchState["flares"][number]>(plain));
+    state.chaff = (snapshot.chaff ?? []).map((plain) => fromPlain<MatchState["chaff"][number]>(plain));
     state.projectiles = rounds
       ? rounds.map((round) => ({
           ...round,

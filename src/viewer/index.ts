@@ -143,6 +143,7 @@ export function snapshotFromMatch(
       motor: missile.motorRemainingS > 0,
     })),
     flares: state.flares.map((flare) => flare.position.toArray() as [number, number, number]),
+    chaff: state.chaff.map((cloud) => cloud.position.toArray() as [number, number, number]),
     bursts: burstsFrom(fresh),
   };
 }
@@ -361,6 +362,7 @@ export class DogfightViewer {
   private lastFlareSmokeTime = 0;
   private readonly missileMeshes: THREE.Group[] = [];
   private readonly flareSprites: THREE.Sprite[] = [];
+  private readonly chaffSprites: THREE.Sprite[] = [];
   private readonly drawnBursts = new Set<string>();
   /** Loaded models, and placeholders for airframes that have none yet. */
   private readonly models = new Map<AirframeId, THREE.Object3D>();
@@ -745,7 +747,7 @@ export class DogfightViewer {
       const clock = this.aftermathClock ??= {previous: now, elapsed: 0};
       if (inspection === "watch") clock.elapsed += Math.min(.1,(now - clock.previous)/1000);
       clock.previous = now;
-      snapshot = {...snapshot, time: snapshot.time + clock.elapsed, tracers:[], missiles:[], flares:[],
+      snapshot = {...snapshot, time: snapshot.time + clock.elapsed, tracers:[], missiles:[], flares:[], chaff:[],
         impacts: clock.elapsed || snapshot.aircraft.some(a => a.id === this.followId && a.loss === "impact") ? [] : snapshot.impacts,
         bursts: clock.elapsed ? [] : snapshot.bursts };
     } else if (this.aftermathClock) {
@@ -835,6 +837,7 @@ export class DogfightViewer {
     this.drawMissiles(snapshot);
     this.drawItems(snapshot);
     this.drawFlares(snapshot);
+    this.drawChaff(snapshot);
     this.drawBursts(snapshot);
     this.ageEffects(snapshot.time);
 
@@ -1139,6 +1142,24 @@ export class DogfightViewer {
     });
     for (let index = flares.length; index < this.flareSprites.length; index += 1) {
       this.flareSprites[index]!.visible = false;
+    }
+  }
+
+  private drawChaff(snapshot: ViewerSnapshot): void {
+    const chaff = snapshot.chaff ?? [];
+    chaff.forEach((position, index) => {
+      let sprite = this.chaffSprites[index];
+      if (!sprite) {
+        sprite = new THREE.Sprite(this.smokeMaterial);
+        this.effectGroup.add(sprite);
+        this.chaffSprites[index] = sprite;
+      }
+      sprite.visible = true;
+      sprite.position.fromArray(position);
+      sprite.scale.setScalar(18);
+    });
+    for (let index = chaff.length; index < this.chaffSprites.length; index += 1) {
+      this.chaffSprites[index]!.visible = false;
     }
   }
 

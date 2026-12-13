@@ -114,6 +114,9 @@ export function copySortie(state: SortieState): SortieState {
   copy.flares.forEach((flare, i) => Object.assign(flare, {
     position:state.flares[i]!.position.clone(), velocity:state.flares[i]!.velocity.clone(),
   }));
+  copy.chaff.forEach((cloud, i) => Object.assign(cloud, {
+    position:state.chaff[i]!.position.clone(), velocity:state.chaff[i]!.velocity.clone(),
+  }));
   copy.sortie.items = state.sortie.items.map(copyItem);
   copy.sortie.particles = state.sortie.particles.map(copyItem);
   return copy;

@@ -22,6 +22,7 @@ export interface ControlInput {
   missile?: boolean;
   /** Countermeasure release. One press dispenses one salvo. */
   flare?: boolean;
+  chaff?: boolean;
   /** Which of the missile types still loaded the pickle fires, in load order. */
   missileType?: number;
   /** Drops the tanks on the press, and the bombs and rockets on the next. */
@@ -52,11 +53,15 @@ export interface StoresState {
   missileStations: number;
   missiles: number;
   flares: number;
+  chaff: number;
   missileHeld: boolean;
   flareHeld: boolean;
+  chaffHeld: boolean;
   jettisonHeld: boolean;
   salvoRemaining: number;
   salvoTimerS: number;
+  chaffSalvoRemaining?: number;
+  chaffSalvoTimerS?: number;
   launchCooldownS: number;
   /** What hangs on each station, when the jet was loaded from a preset. */
   inventory?: StationStore[];
@@ -167,6 +172,8 @@ export interface MissileState {
   massKg: number;
   track?: MissileTrack;
   flaresSeen: number[];
+  chaffSeen: number[];
+  chaffedUntilAge?: number;
   /** For a radar missile: the target's last place and motion the launcher sent it. */
   uplink?: { position: Vector3; velocity: Vector3; time: number };
   /** An active radar missile flying on its own seeker. */
@@ -180,6 +187,8 @@ export interface FlareState {
   velocity: Vector3;
   age: number;
 }
+
+export type ChaffState = FlareState;
 
 export type SimEventType =
   | "gun-fired"
@@ -201,7 +210,8 @@ export type SimEventType =
   | "missile-lost"
   | "missile-detonation"
   | "missile-expired"
-  | "flares";
+  | "flares"
+  | "chaff";
 
 export interface SimEvent {
   time: number;
@@ -224,6 +234,7 @@ export interface MatchState {
   projectiles: ProjectileState[];
   missiles: MissileState[];
   flares: FlareState[];
+  chaff: ChaffState[];
   events: SimEvent[];
   finished: boolean;
   winnerId?: string;

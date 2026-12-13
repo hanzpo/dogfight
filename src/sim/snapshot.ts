@@ -17,6 +17,7 @@ export interface SimSnapshot {
   aircraft: unknown[];
   missiles: unknown[];
   flares: unknown[];
+  chaff?: unknown[];
   /** Base64 of nine floats per round: id, which aircraft fired it, position, velocity, age. */
   rounds: string;
   rng: number;

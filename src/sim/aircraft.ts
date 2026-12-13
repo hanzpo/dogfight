@@ -3,6 +3,7 @@ import { radians } from "../math";
 import { airframe, type AirframeId } from "./airframes";
 import { FLARE, FLIGHT_DT } from "./config";
 import { createDamageState } from "./damage";
+import { CHAFF } from "./countermeasures";
 import { createFlcsState } from "./flcs";
 import { loadInventory, syncMissiles } from "./weapons/inventory";
 import { duelLoad, type StationLoads } from "./weapons/loadouts";
@@ -28,8 +29,10 @@ export function createStores(config: StoreOptions, frame: AirframeId = "f16c"): 
     missileStations: stations,
     missiles: 0,
     flares: stations || inventory.length ? FLARE.carried : 0,
+    chaff: stations || inventory.length ? CHAFF.carried : 0,
     missileHeld: false,
     flareHeld: false,
+    chaffHeld: false,
     jettisonHeld: false,
     salvoRemaining: 0,
     salvoTimerS: 0,
@@ -84,7 +87,7 @@ export function createAircraft(
 }
 
 export function createWorld(aircraft: AircraftState[]): MatchState {
-  return { time:0, tick:0, aircraft, projectiles:[], missiles:[], flares:[], events:[], finished:false };
+  return { time:0, tick:0, aircraft, projectiles:[], missiles:[], flares:[], chaff:[], events:[], finished:false };
 }
 
 /** Time stamps are the end of the current step. Derive time from the

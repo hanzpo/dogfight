@@ -120,6 +120,7 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
       <div className="touch-actions">
         <div className="touch-buttons">
           {extra && hold("flare", "Flares")}
+          {extra && hold("chaff", "Chaff")}
           {extra && hold("missile", "Missile")}
           {hold("fire", "Fire")}
           {sortie && canCycle &&

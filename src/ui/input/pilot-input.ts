@@ -5,7 +5,7 @@ import { DEFAULT_KEYS, readBindings, type KeyMap } from "./bindings";
 
 export const CONTROL_SCHEMES = ["desktop", "gamepad", "touch"] as const;
 export type ControlScheme = (typeof CONTROL_SCHEMES)[number];
-export type TouchAction = "left" | "right" | "fire" | "missile" | "flare" | "brake";
+export type TouchAction = "left" | "right" | "fire" | "missile" | "flare" | "chaff" | "brake";
 
 export function defaultScheme(): ControlScheme {
   return typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "touch" : "desktop";
@@ -125,8 +125,10 @@ export class PilotInput {
   private waitForRelease = false;
   private pendingSecondary = false;
   private pendingFlare = false;
+  private pendingChaff = false;
   private pendingJettison = false;
   private jettisonPadHeld = false;
+  private chaffPadHeld = false;
   private readonly command = { x: 0, y: 0, rudder: 0 };
   private selection?: StoreChoice;
   private cyclePressed = false;
@@ -172,6 +174,7 @@ export class PilotInput {
       this.backHeld = !!buttons?.[1]?.pressed;
       this.brakeHeld = !!buttons?.[2]?.pressed;
       this.jettisonPadHeld = !!buttons?.[13]?.pressed;
+      this.chaffPadHeld = !!buttons?.[4]?.pressed;
     }
   }
 
@@ -241,6 +244,7 @@ export class PilotInput {
     if (code === key.centre) this.centreStick();
     if (code === key.primary) this.pendingFire = true;
     if (code === key.flare) this.pendingFlare = true;
+    if (code === key.chaff) this.pendingChaff = true;
     if (code === key.jettison) this.pendingJettison = true;
     if (code === key.cycle) this.queueStore("next");
     if (code === key.safe) this.queueStore("safe");
@@ -369,6 +373,7 @@ export class PilotInput {
       if (action === "fire") this.pendingFire = true;
       if (action === "missile") this.pendingSecondary = true;
       if (action === "flare") this.pendingFlare = true;
+      if (action === "chaff") this.pendingChaff = true;
     }
     if (pressed) this.held.add(action);
     else this.held.delete(action);
@@ -493,7 +498,7 @@ export class PilotInput {
     this.keys.clear();
     this.flapStep = undefined;
     this.gearQueued = false;
-    this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingJettison = false;
+    this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingChaff = this.pendingJettison = false;
     this.primaryHeld = this.waitForRelease = false;
     this.selection = undefined;
     this.command.x = this.command.y = this.command.rudder = 0;
@@ -544,7 +549,7 @@ export class PilotInput {
     // Online rooms keep ticking behind the menu. Never forward inputs
     // from menu navigation to the aircraft.
     if (!this.active) {
-      return { pitch:0, roll:0, yaw:0, throttle:this.throttle, fire:false, missile:false, flare:false };
+      return { pitch:0, roll:0, yaw:0, throttle:this.throttle, fire:false, missile:false, flare:false, chaff:false };
     }
     const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
     const deadzone = this.settings.gamepadDeadzone;
@@ -560,8 +565,9 @@ export class PilotInput {
     let fire = this.pendingFire || this.keys.has(key.primary);
     let missile = this.pendingSecondary;
     let flare = this.pendingFlare || this.keys.has(key.flare);
+    let chaff = this.pendingChaff || this.keys.has(key.chaff);
     let jettison = this.pendingJettison || this.keys.has(key.jettison);
-    this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingJettison = false;
+    this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingChaff = this.pendingJettison = false;
 
     if (this.scheme === "desktop") {
       if (!this.keys.has(key.noseUp) && !this.keys.has(key.noseDown)) pitch = this.stick.y;
@@ -576,6 +582,7 @@ export class PilotInput {
       fire ||= this.held.has("fire");
       missile ||= this.held.has("missile");
       flare ||= this.held.has("flare");
+      chaff ||= this.held.has("chaff");
     }
 
     if (pad) {
@@ -589,6 +596,8 @@ export class PilotInput {
       if (!pad.buttons[1]?.pressed) this.backHeld = false;
       fire ||= !!pad.buttons[5]?.pressed || (!this.acceptHeld && !this.offering && !!pad.buttons[0]?.pressed);
       flare ||= !this.backHeld && !!pad.buttons[1]?.pressed;
+      chaff ||= !this.chaffPadHeld && !!pad.buttons[4]?.pressed;
+      this.chaffPadHeld = !!pad.buttons[4]?.pressed;
       if (!pad.buttons[13]?.pressed) this.jettisonPadHeld = false;
       jettison ||= !this.jettisonPadHeld && !!pad.buttons[13]?.pressed;
       this.stick.x = clamp(axis(2), -1, 1);
@@ -642,6 +651,7 @@ export class PilotInput {
       fire,
       missile,
       flare,
+      chaff,
       ...(missiles !== undefined && missileTypes > 1 ? { missileType: this.missileType } : {}),
       ...(jettison ? { jettison } : {}),
     };

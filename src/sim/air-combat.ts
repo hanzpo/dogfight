@@ -1,6 +1,7 @@
 import { airframe } from "./airframes";
 import { groundLoss, resolveLoss } from "./damage";
 import { feedFromTanks } from "./external-stores";
+import { dispenseChaff, stepChaff } from "./countermeasures";
 import { stepAircraft, type FlightEnvironment } from "./flight-model";
 import { fireGun, stepProjectiles } from "./gun";
 import { hullContact } from "./landing-gear";
@@ -50,6 +51,7 @@ export function operateWeapons(
   updateSeeker(state, aircraft, arms.missileRng);
   const launched = !!launchMissile(state, aircraft, dt, arms.nextStore);
   dispenseFlares(state, aircraft, dt, arms.nextStore);
+  dispenseChaff(state, aircraft, dt, arms.nextStore);
   return { rounds: ammo - aircraft.ammo, launched };
 }
 
@@ -59,5 +61,6 @@ export function flyWeapons(
 ) {
   stepProjectiles(state, dt, arms.rng, scenery);
   stepFlares(state, dt);
+  stepChaff(state, dt);
   stepMissiles(state, dt, arms.missileRng);
 }

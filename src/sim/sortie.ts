@@ -7,6 +7,7 @@ import { logContact, type FlightLog } from "./flight-log";
 import { groundLoss, resolveLoss } from "./damage";
 import { pollJettison } from "./external-stores";
 import { checkLoss, flyAirframe } from "./air-combat";
+import { CHAFF } from "./countermeasures";
 import { FLARE } from "./config";
 import { mixSeed } from "./random";
 import {
@@ -254,8 +255,10 @@ export function editFreeFlight(
     selectStore(s.stores,selected);
     shareStores(jet, s.stores);
     jet.stores.flares = FLARE.carried;
+    jet.stores.chaff = CHAFF.carried;
     state.missiles.length = 0;
     state.flares.length = 0;
+    state.chaff.length = 0;
     s.alarm = false;
     jet.ammo = airframe(jet.airframe).gun.ammunition;
     s.items.length = 0;

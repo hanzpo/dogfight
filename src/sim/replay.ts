@@ -34,6 +34,7 @@ export interface ReplayAircraftFrame {
   s: [number, number, number, number, number, number, number];
   /** Missiles left, flares left, seeker tone as an index into `SEEKER_TONES`. */
   m?: [number, number, number];
+  c?: number;
 }
 
 export interface ReplayFrame {
@@ -44,6 +45,7 @@ export interface ReplayFrame {
   /** Position, velocity, whether the motor is burning, and who fired it (0 blue, 1 red). */
   missiles?: Array<[number, number, number, number, number, number, number, number]>;
   flares?: Array<[number, number, number]>;
+  chaff?: Array<[number, number, number]>;
 }
 
 export interface ReplayFile {
@@ -86,7 +88,7 @@ export class ReplayRecorder {
 
   capture(state: MatchState): void {
     this.takeEvents(state);
-    const busy = state.projectiles.length || state.missiles.length || state.flares.length;
+    const busy = state.projectiles.length || state.missiles.length || state.flares.length || state.chaff.length;
     const interval = busy ? this.everyTicks : this.everyTicks * 2;
     if (state.tick % interval !== 0 && !state.finished) return;
     if (this.replay.frames.at(-1)?.tick === state.tick) return;
@@ -143,6 +145,7 @@ export class ReplayRecorder {
               ] as [number, number, number],
             }
           : {}),
+        ...(aircraft.stores.chaff ? { c: aircraft.stores.chaff } : {}),
       })),
     };
     if (state.missiles.length) {
@@ -158,6 +161,9 @@ export class ReplayRecorder {
     }
     if (state.flares.length) {
       frame.flares = state.flares.map((flare) => round(flare.position.toArray() as [number, number, number], 1));
+    }
+    if (state.chaff.length) {
+      frame.chaff = state.chaff.map((cloud) => round(cloud.position.toArray() as [number, number, number], 1));
     }
     if (this.includeProjectiles && state.projectiles.length) {
       const guns = new Map(state.aircraft.map((aircraft) => [aircraft.id, airframe(aircraft.airframe).gun]));
