@@ -6,6 +6,7 @@ import { hornetNose } from "./hornet-gear";
 import { fieldLights } from "./field-lights";
 import { buildings } from "./apron";
 import { outstations, scenery, spin } from "./scenery";
+import { Ambient } from "./ambient";
 import { groundAt, roadX } from "../sim/airfield";
 import { SCENARIOS } from "../sim/scenarios";
 import { offerRing } from "../sim/scenarios/runner";
@@ -168,9 +169,10 @@ export class Airfield extends T.Group {
   readonly structures = buildings();
   private landmarks = scenery();
   private units: T.Mesh[] = [];
+  readonly life = new Ambient();
   constructor() {
     super();
-    this.add(this.structures, outstations(this.structures.material), this.landmarks, fieldLights());
+    this.add(this.structures, outstations(this.structures.material), this.landmarks, fieldLights(), this.life);
   }
   update(s: Sortie, jet: T.Object3D | undefined, time: number, impacted = false, noseLost = false) {
     spin(this.landmarks, time);

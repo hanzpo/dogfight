@@ -115,16 +115,6 @@ function bridgeSolids(mark: Landmark, layout: (typeof BRIDGES)[number]["layout"]
   return solids;
 }
 
-function shipSolids(mark: Landmark): Solid[] {
-  const h = (mark.heading ?? 0) * Math.PI / 180, theta = Math.PI - h;
-  const part = (along: number, y0: number, y1: number, w: number, d: number) =>
-    upright("ship", mark.x + Math.sin(h) * along, y0, y1, mark.z - Math.cos(h) * along, w, d, theta);
-  return [
-    part(0, -2.5, 7.1, 20, 130), part(70, -1.5, 6.5, 12, 12), part(-50, 7, 19, 18, 14), part(-58, 18, 26, 5, 5),
-    part(4, 7, 13, 16, 77),
-  ];
-}
-
 function platformSolids({ x, z }: Landmark): Solid[] {
   return [
     ...[[-18, -18], [18, -18], [-18, 18], [18, 18]].map(([dx, dz]) => cylinder("platform", x + dx!, z + dz!, 2.6, -12, 28)),
@@ -157,7 +147,6 @@ function landmarkSolids(mark: Landmark): Solid[] {
       ]);
     }
     case "platform": return platformSolids(mark);
-    case "ship": return shipSolids(mark);
     default: return [];
   }
 }

@@ -78,21 +78,6 @@ function platform(kit: Kit, mark: Landmark) {
   kit.beam(new T.Vector3(x + 26, 34, z + 26), new T.Vector3(x + 70, 58, z + 70), 1.4, 1.4, 0x8f8f8a);
 }
 
-function ship(kit: Kit, mark: Landmark) {
-  const h = (mark.heading ?? 0) * Math.PI / 180, theta = Math.PI - h;
-  const at = (along: number) => ({ x: mark.x + Math.sin(h) * along, z: mark.z - Math.cos(h) * along });
-  const part = (along: number, y: number, w: number, height: number, d: number, tint: number) => {
-    const p = at(along);
-    kit.box(p.x, y, p.z, w, height, d, tint, theta);
-  };
-  part(0, 2, 20, 9, 130, 0x2c3236);
-  part(70, 2.5, 12, 8, 12, 0x2c3236);
-  part(0, 6.8, 19, .6, 128, 0x8b3a2e);
-  part(-50, 13, 18, 12, 14, 0xe8e6df);
-  part(-58, 22, 5, 8, 5, 0x2d2d2d);
-  [0x3b6e8f, 0xb2532f, 0x6b7c3a, 0xc9a23d, 0x7a7d80].forEach((tint, i) => part(-28 + i * 16, 10, 16, 6, 13, tint));
-}
-
 function bridge(kit: Kit, centre: Landmark, layout: Bridge) {
   const { across, deck, a, b } = layout;
   const end = (d: number) => new T.Vector3(centre.x + across.x * d, deck, centre.z + across.z * d);
@@ -165,7 +150,6 @@ export function scenery() {
     else if (mark.kind === "lighthouse") lighthouse(kit, mark);
     else if (mark.kind === "mast") mast(kit, mark);
     else if (mark.kind === "platform") platform(kit, mark);
-    else if (mark.kind === "ship") ship(kit, mark);
     else if (mark.kind === "windfarm") {
       windfarm(kit, mark);
       group.add(rotors(mark));

@@ -250,7 +250,7 @@ describe("landmarks", () => {
   it("float on open water or stand on dry land", () => {
     for (const mark of LANDMARKS) {
       const ground = fieldElevation(mark.x, mark.z);
-      if (mark.kind === "ship" || mark.kind === "platform") expect(ground, mark.kind).toBeLessThan(-15);
+      if (mark.kind === "platform") expect(ground, mark.kind).toBeLessThan(-15);
       else if (mark.kind === "lighthouse" || mark.kind === "mast" || mark.kind === "town") expect(ground, mark.kind).toBeGreaterThan(3);
     }
   });
