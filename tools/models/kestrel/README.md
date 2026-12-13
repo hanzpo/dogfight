@@ -11,6 +11,12 @@ Use metres and keep the ship's origin on the flight deck. Blender uses +X to por
 - All geometry above Y = 0 fits inside the island rectangle, X from −33 to −21 and Z from −75 to −37. The mast reaches Y = 44.44.
 - The lift recesses and edge beams align with the deck paint. The port lift's inner edge sits at X = 24.7 to clear the angled stripe.
 
+## Moving deflector
+
+[The second Blender file](deflector.blend) holds one two-metre section, shown raised. Its three collections have separate origins at the deck hinge, lower arm and upper link. Edit the geometry in Edit Mode to keep those pivots. The exporter strips the preview transforms in memory and stores the three prototypes below the deck. The viewer draws six instances of each only on the active track. The upper face uses the same patch of deck paint in both poses.
+
+The ribs, paired arms and striped lip were drawn from [this view of the back of a raised panel](https://www.dvidshub.net/image/6325344/uss-carl-vinson-cvn-70-sailor-signals-jet-blast-deflector-raised). The dimensions and linkage are fitted to Kestrel. [The viewer](../../../src/viewer/carrier-deflector.ts) solves the joint positions from the bar animation. The panel is a visual detail.
+
 ## Editing and export
 
 Open `kestrel.blend` in Blender 5.0. Its nine assembly collections keep the shell, galleries, lift wells, deckhouses and small fittings editable. The hidden `REF • Kestrel lofting` collection contains orthographic guides and a packed broadside for scale comparison. Toggle its eye in the Outliner to check proportions.
@@ -26,7 +32,7 @@ blender --background --factory-startup tools/models/kestrel/kestrel.blend \
   --python-exit-code 1 --python tools/models/kestrel/export.py
 ```
 
-This writes [the runtime GLB](../../../public/models/kestrel.glb). The helper joins the visible assemblies in memory, exports the three materials and reuses the fleet's glTF attribute packing. The reference collection stays out of the export. The initial mesh has 34,590 triangles and three draw calls. Check the rim, lift corners and island bounds against the game deck after changing the shape.
+This writes [the runtime GLB](../../../public/models/kestrel.glb). The helper joins the visible assemblies in memory, exports the three materials and reuses the fleet's glTF attribute packing. The reference collection stays out of the export. The static hull has 34,590 triangles and three draw calls. The deflector adds 1,516 triangles per section across three additional instanced draws when raised. Check the rim, lift corners and island bounds against the game deck after changing the shape.
 
 ## Visual references
 

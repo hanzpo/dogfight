@@ -25,6 +25,8 @@ export interface CarrierState {
   hookDown: boolean;
   hookAngle: number;
   bar: number;
+  /** Keep the active rail while the linkage folds after detachment. */
+  barTrack?: number;
   /** The available track when taxiing through a pickup point. */
   track?: number;
   shuttle?: Shuttle;
@@ -255,6 +257,7 @@ export function deckEnvironment(
   }
   ops.hookAngle = moveToward(ops.hookAngle,ops.hookDown ? HOOK.down : HOOK.up,(HOOK.down-HOOK.up)*DT/1.25);
   ops.bar = moveToward(ops.bar,ops.shuttle ? 1 : 0,DT/.65);
+  ops.barTrack = ops.shuttle?.track ?? (ops.bar ? ops.barTrack : undefined);
   if (!deck || gear.contactFailure) {
     ops.shuttle = ops.cable = ops.previousTip = undefined;
     return env;

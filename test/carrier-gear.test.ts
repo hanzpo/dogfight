@@ -1,12 +1,14 @@
-import { Box3, Group, Mesh, type Object3D, Vector3 } from "three";
+import { Box3, Group, Mesh, type Object3D, Texture, Vector3 } from "three";
 import { expect, it } from "vitest";
-import { BAR_REACH, HOOK, hookTip } from "../src/sim/carrier-layout";
+import { BAR_REACH, HOOK, LAUNCH_TRACKS, hookTip } from "../src/sim/carrier-layout";
 import { STATIC_SAG, STRUT_TRAVEL, wheelStations } from "../src/sim/gear-geometry";
 import { createUndercarriage } from "../src/sim/landing-gear";
 import { GEAR_TICKS } from "../src/sim/runway";
 import { LandingGear } from "../src/viewer/airfield";
 import { mountCarrierGear } from "../src/viewer/carrier-gear";
-import { aircraftModel } from "./aircraftModel";
+import { carrierState } from "../src/sim/carrier-gear";
+import { Deflector } from "../src/viewer/carrier-deflector";
+import { aircraftModel, loadModel } from "./aircraftModel";
 
 function skinFaces(jet: Object3D) {
   return jet.getObjectByName("Airframe_Static")!.children.reduce((count, child) =>
@@ -140,4 +142,31 @@ it("keeps the launch bar between the tyres and its toe on the shuttle through st
   gear.gearTicks = 0;
   wheels.update(gear);
   expect(wheels.visible).toBe(false);
+});
+
+it("folds both links to the pins on the moving deflector, including after disconnection", async () => {
+  const scene = await loadModel("/models/kestrel.glb");
+  const screen = new Deflector(scene,new Texture());
+  expect(scene.getObjectByName("Deflector")).toBeUndefined();
+  expect(screen.plate.count).toBe(6);
+  const arm = screen.getObjectByName("DeflectorArm")!;
+  const ram = screen.getObjectByName("DeflectorRam")!;
+  const ops = carrierState();
+  for (const [track,x] of LAUNCH_TRACKS.entries()) {
+    ops.barTrack = track;
+    for (let tick=0;tick<64;tick++) {
+      ops.bar = 1-tick/64;
+      screen.update(ops);
+      screen.updateMatrixWorld(true);
+      expect(screen.position.x).toBe(x);
+      const knee = new Vector3(0,0,-1.62).applyMatrix4(arm.matrixWorld);
+      const eye = new Vector3(0,0,-1.33).applyMatrix4(ram.matrixWorld);
+      const pin = new Vector3(0,-.265,-2.04).applyMatrix4(screen.plate.matrixWorld);
+      expect(knee.distanceTo(ram.getWorldPosition(new Vector3()))).toBeLessThan(1e-9);
+      expect(pin.distanceTo(eye)).toBeLessThan(1e-9);
+    }
+    ops.bar = 0;
+    screen.update(ops);
+    expect(screen.visible).toBe(false);
+  }
 });

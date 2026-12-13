@@ -9,6 +9,36 @@ import bpy
 ROOT = Path(__file__).resolve().parents[3]
 
 
+def panel_sections():
+    # Each moving section has its own local pivot. Strip only the
+    # assembled preview transforms, keeping all the individual meshes.
+    source = Path(__file__).with_name("deflector.blend")
+    with bpy.data.libraries.load(str(source), link=False) as (_, parts):
+        parts.collections = ["Deflector", "DeflectorArm", "DeflectorRam"]
+    sections = []
+    for collection in parts.collections:
+        bpy.context.scene.collection.children.link(collection)
+        bpy.ops.object.select_all(action="DESELECT")
+        for part in collection.objects:
+            part.location = (0, 0, 0)
+            part.rotation_euler = (0, 0, 0)
+            part.select_set(True)
+        bpy.context.view_layer.objects.active = collection.objects[0]
+        bpy.ops.object.join()
+        section = bpy.context.active_object
+        section.name = section.data.name = collection.name
+        # Park the prototypes below the deck in a raw GLB preview. The
+        # runtime renderer takes the geometry from each object once.
+        section.location.z = -5
+        sections.append(section)
+    graph = bpy.data.materials["04 · Enamel"].node_tree
+    base = graph.nodes["Principled BSDF"].inputs["Base Color"]
+    for link in list(base.links):
+        graph.links.remove(link)
+    base.default_value = (1, 1, 1, 1)
+    return sections
+
+
 def export():
     ship = bpy.data.collections["Kestrel • 42"]
     destination = ROOT / "public/models/kestrel.glb"
@@ -26,6 +56,11 @@ def export():
     bpy.ops.object.join()
     shell = bpy.context.active_object
     shell.name = shell.data.name = "Kestrel"
+
+    sections = panel_sections()
+    for obj in (shell, *sections):
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = shell
 
     # In glTF, COLOR_0 already multiplies the base colour. Bypass the Blender Mix node.
     steel = bpy.data.materials["01 · Salted steel"].node_tree

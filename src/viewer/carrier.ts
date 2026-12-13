@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { CarrierState } from "../sim/carrier-gear";
 import { CarrierDeck, shipTrack } from "../sim/carrier-motion";
 import { DeckShade } from "./carrier-deck";
+import { Deflector } from "./carrier-deflector";
 import { DeckEquipment } from "./carrier-equipment";
 
 /** Load only inside visual range. Shore flights don't have to download
@@ -11,6 +12,7 @@ export class Carrier extends T.Group {
   private readonly shade = new DeckShade();
   private readonly gear = new DeckEquipment();
   private readonly surface: T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>;
+  private shield?: Deflector;
   private loading = false;
   private deck?: CarrierDeck;
 
@@ -26,7 +28,7 @@ export class Carrier extends T.Group {
   private load(renderer:T.WebGLRenderer) {
     this.loading = true;
     const anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
-    new T.TextureLoader().load("/models/kestrel-deck.webp", map => {
+    const paint = new T.TextureLoader().load("/models/kestrel-deck.webp", map => {
       if (this.signal.aborted) return map.dispose();
       map.colorSpace = T.SRGBColorSpace;
       map.anisotropy = anisotropy;
@@ -41,6 +43,11 @@ export class Carrier extends T.Group {
       scene.traverse(part => {
         if (part instanceof T.Mesh && part.material.map) part.material.map.anisotropy = anisotropy;
       });
+      // A cached copy of the original shell has no moving prototypes.
+      if (scene.getObjectByName("Deflector")) {
+        this.shield = new Deflector(scene,paint);
+        this.gear.add(this.shield);
+      }
       this.shade.occluder(scene);
       this.add(scene);
       this.invalidate();
@@ -67,7 +74,8 @@ export class Carrier extends T.Group {
     this.gear.visible = range < 4000;
     if (this.gear.visible) {
       this.gear.update(state,this.deck,player);
-      this.shade.update(renderer,this.deck.inverse);
+      this.shield?.update(state);
+      this.shade.update(renderer,this.deck.inverse,this.shield);
     }
   }
 

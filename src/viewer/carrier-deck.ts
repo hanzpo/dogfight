@@ -1,5 +1,6 @@
 import * as T from "three";
 import { DECK_BOUNDS, DECK_OUTLINE } from "../sim/carrier-layout";
+import type { Deflector } from "./carrier-deflector";
 import { shadowLight } from "./aircraft-shadow";
 import { SUN_DIRECTION } from "./weather";
 
@@ -34,6 +35,7 @@ export class DeckShade {
   private readonly last = new T.Vector3();
   private readonly light = new T.Vector3();
   private ready = {value:false};
+  private readonly panel = new T.Vector4(0,0,0,0);
 
   constructor() {
     this.scene.overrideMaterial = this.silhouette;
@@ -45,9 +47,17 @@ export class DeckShade {
     this.ready.value = false;
   }
 
-  update(renderer:T.WebGLRenderer, inverse:T.Quaternion) {
+  update(renderer:T.WebGLRenderer, inverse:T.Quaternion, shield?:Deflector) {
     if (!this.scene.children.length) return;
     this.light.copy(SUN_DIRECTION).applyQuaternion(inverse);
+    // Project the free edge separately so a moving panel doesn't
+    // invalidate the cached shadow of the entire superstructure.
+    if (shield?.visible) {
+      const angle = shield.plate.rotation.x;
+      const drop = 4*Math.sin(angle)/this.light.y;
+      this.panel.set(shield.position.x,shield.position.z,
+        -this.light.x*drop,-4*Math.cos(angle)-this.light.z*drop);
+    } else this.panel.set(0,0,0,0);
     if (this.ready.value && this.last.distanceToSquared(this.light) < 2e-5) return;
     this.last.copy(this.light);
     const {x,y,z} = this.light;
@@ -73,7 +83,7 @@ export class DeckShade {
     const deck = new T.MeshStandardMaterial({color:0x545657,roughness:.84,metalness:.075});
     deck.onBeforeCompile = shader => {
       const {caster,silhouette,sun,grain} = terrain.uniforms;
-      Object.assign(shader.uniforms,{caster,silhouette,sun,grain,deckMask:{value:this.mask.texture},hasMask:this.ready});
+      Object.assign(shader.uniforms,{caster,silhouette,sun,grain,deckMask:{value:this.mask.texture},hasMask:this.ready,panel:{value:this.panel}});
       const coords = "varying vec3 deckPoint; varying vec3 landPoint;\n";
       shader.vertexShader = coords + shader.vertexShader.replace("#include <begin_vertex>",`
         #include <begin_vertex>
@@ -85,6 +95,7 @@ export class DeckShade {
         uniform sampler2D grain;
         uniform sampler2D deckMask;
         uniform bool hasMask;
+        uniform vec4 panel;
         ${shadowLight}
       ` + shader.fragmentShader.replace("#include <roughnessmap_fragment>",`
         #include <roughnessmap_fragment>
@@ -95,9 +106,22 @@ export class DeckShade {
         vec2 st = (deckPoint.xz+vec2(27.,56.))/118. + .5;
         float cover = 0.;
         if (hasMask && all(lessThan(abs(st-.5),vec2(.5)))) cover = texture2D(deckMask,st).r;
+        float recess = 1.;
+        if (panel.y > 0.) {
+          vec2 p = deckPoint.xz-panel.xy;
+          if (abs(panel.w) > .001) {
+            float t = p.y/panel.w;
+            float dx = abs(p.x-t*panel.z);
+            if (t >= 0. && t <= 1.) cover=max(cover,1.-smoothstep(5.94,6.06,dx));
+          }
+          if (abs(p.x)<6. && p.y<0. && p.y> -4.) {
+            float channel = abs(abs(mod(p.x+1.,2.)-1.)-.32);
+            recess = mix(.32,.73,smoothstep(.10,.15,channel));
+          }
+        }
         float light = min(1.-.9*cover, sunlightAt(landPoint));
         outgoingLight -= (1.-light)*(reflectedLight.directDiffuse+reflectedLight.directSpecular);
-        outgoingLight *= .73+.27*light;
+        outgoingLight *= (.73+.27*light)*recess;
         #include <opaque_fragment>
       `);
     };
