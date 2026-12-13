@@ -260,7 +260,7 @@ describes the tradeoff between roll response and lateral stability.
 
 | Aircraft | Model used here | Background |
 | --- | --- | --- |
-| F-16C | Electronic pitch and roll commands with a low-speed incidence schedule | [NASA simulation study](https://ntrs.nasa.gov/citations/19800005879) |
+| F-16C | Electronic pitch and roll commands with a low-speed incidence schedule, and takeoff and landing gains with the gear handle down | [NASA simulation study](https://ntrs.nasa.gov/citations/19800005879), [flight manual, p. 1-127](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=142) |
 | F/A-18C | Electronic commands with a wider incidence range and stronger yaw feedback | [NASA flight-control research](https://ntrs.nasa.gov/citations/19970001360) |
 | F-15C | Pressure-dependent linkages and limited assistance | [NASA control system description, appendix](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14) |
 | MiG-29A | Mechanical paths with limited correction on three axes | [Flight controls, AFCS section](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
@@ -314,9 +314,44 @@ the flight computer reverted to AUTO. Slowing down restores that selection.
   the reference surface positions. The research aircraft is a proxy for
   the C model.
 
+The **F-16C** has no flap lever. The gear handle lowers the flaperons, and
+**F** / **R** set the ALT FLAPS switch to EXTEND / NORM. The HUD shows
+**FLP 20**, or **ALT FLP 20** with the switch at EXTEND. On touch, the
+**Gear** button lowers the flaperons.
+
+- The leading edge is automatic. It follows the
+  [NASA TP-1538 schedule, p. 34](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=40):
+  1.38° per degree of a lead-lag on incidence, less 9.05 times impact over
+  static pressure, plus 1.45°, through a 0.136 s lag at 25°/s. The
+  [flight manual, pp. 1-118 and 6-1](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=133)
+  limits it to 2° up and 25° down, and holds it 2° up with weight on both
+  main gears, or at idle with the main wheels above 60 knots.
+- The lift, drag and pitch effect of the leading edge comes from the
+  TP-1538 table III increments. The steady lift fit already equals the
+  low-speed table with the leading edge on its schedule, and the drag polar
+  comes from the real jet. So the increments apply only to the departure
+  from the steady schedule: on the ground hold, during the lead-lag and
+  the actuator lag, and at the rate limit. This reference state is an
+  assumption. The small Mach effect that TP-1538 predicts is not added.
+- The flaperons go to 20° with the gear handle down or ALT FLAPS at
+  EXTEND, and blow back to zero between 240 and 370 knots calibrated
+  ([p. 1-120](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=135)).
+  The 3 s stroke is an estimate.
+- Takeoff and landing gains engage with the gear handle down, or ALT FLAPS
+  below 400 knots ([p. 1-127](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=142)).
+  The stick commands pitch rate up to 10° and blends in incidence above it.
+  The jet holds about 21° at the aft stop with trim centred, and the roll
+  rate limit is fixed at half the cruise maximum
+  ([fig. 1-44](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=140)). There
+  is no load bias in these gains. **Q** and **E** trim the reference between
+  6° and 14°. Trim centres at 10° when the main wheels pass 60 knots
+  ([p. 6-2](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=449)), and
+  the final start trims for 11°. The gains, the stick rate, the trim range
+  and the 0.5 s fade between the two laws are estimates.
+
 | Aircraft | Basis of the model |
 | --- | --- |
-| F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift. The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
+| F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift, and its [leading-edge schedule](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=40) and [table III increments](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=53). [Flaperon and ALT FLAPS logic, p. 1-120](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=135). The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
 | F/A-18C | [Flap settings](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=124), [actuator rate](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87) and [landing speeds, p. 58](https://www.docdroid.net/file/download/uQCJuVs/f-18abcd-hornet-pocket-checklist-pdf.pdf#page=77). The full and half curves are fitted to the 8.1° chart. |
 | F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27) and [flap travel](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). |
 | F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
@@ -466,7 +501,7 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Throttle up / down | W / S |
 | Rudder left / right | A / D |
 | Extend / retract flaps, where fitted | F / R |
-| Approach trim nose down / up, F/A-18C | Q / E |
+| Approach trim nose down / up, F/A-18C and gear-down F-16C | Q / E |
 | Fine keyboard input | Hold Shift |
 | Change camera / zoom | V / wheel |
 | Cockpit / Chase | F1 / F2 |
@@ -623,7 +658,7 @@ objective stops producing new particles. Existing ones finish their paths.
 | --- | --- | --- | --- |
 | Increase / decrease power | W / S | Slider | RT / LT |
 | Yaw left / right | A / D | ‹ / › | Left stick |
-| Flap selector | F / R | Flaps on the Hornet, gear assist otherwise | Left stick flick ↓ / ↑ |
+| Flap selector, ALT FLAPS on the F-16C | F / R | Flaps on the Hornet, gear assist otherwise | Left stick flick ↓ / ↑ |
 | Pitch up | Mouse back or ↓ | Pull back | Right stick down |
 | Fine stick and rudder | Hold Shift | — | — |
 | Toggle gear | G | Gear | Y |
