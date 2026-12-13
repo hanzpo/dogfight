@@ -56,9 +56,10 @@ export function LoadoutEditor({initial, apply, cancel, actionText}: {
       </button>
     </> : mode === "quick" ? <div className="fixed-rules">
       <p>Quick match is guns only. Choose another mode to edit.</p>
-      <button type="button" onClick={() => setSetup({...setup, mode:"airquake"})}>Air Quake</button>
-      <button type="button" onClick={() => setSetup({...setup, mode:"sortie"})}>Mission</button>
-      <button type="button" onClick={() => setSetup({...setup, mode:"free"})}>Free flight</button>
+      {(["airquake", "sortie", "free"] as const).map(value =>
+        <button type="button" key={value} onClick={() => setSetup({...setup, mode:value})}>
+          {MODES.find(m => m.value === value)!.label}
+        </button>)}
     </div> : <>
       <fieldset className="duel-load">
         <legend className="visually-hidden">Air loadout</legend>
