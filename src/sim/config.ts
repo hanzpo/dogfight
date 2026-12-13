@@ -42,6 +42,8 @@ export const ENGINE = {
   spoolUpTau: 0.9,
   spoolDownTau: 1.4,
   afterburnerTau: 0.55,
+  // Both TSFC ratings use the total fuel flow per N of uninstalled
+  // thrust at that rating, in kg/(N s).
   tsfcMilitary: 1.9e-5,
   tsfcAfterburner: 5.4e-5,
   idleFraction: 0.06,

@@ -28,7 +28,22 @@ it.each(AIRFRAME_IDS)("%s keeps throttle, spool and initial conditions consisten
   }
 });
 
-it("reconstructs total static J-10A fuel flow from the core and burner increments", () => {
+it.each(AIRFRAME_IDS)("%s matches both fuel ratings and interpolates partial afterburner flow", id => {
+  const e = airframe(id).engine;
+  for (const [height,mach] of [[0,0],[6000,.85],[10000,1.4]] as const) {
+    const dry = engineOutput(1,height,mach,e);
+    const full = engineOutput(2,height,mach,e);
+    const dryFlow = dry.thrustN / e.installationEfficiency * e.tsfcMilitary;
+    const fullFlow = full.thrustN / e.installationEfficiency * e.tsfcAfterburner;
+    expect(dry.fuelFlowKgS).toBeCloseTo(dryFlow,11);
+    expect(full.fuelFlowKgS).toBeCloseTo(fullFlow,11);
+    expect(fullFlow).toBeGreaterThan(dryFlow);
+    const partial = engineOutput(1.3,height,mach,e);
+    expect(partial.fuelFlowKgS).toBeCloseTo(.7*dryFlow + .3*fullFlow,11);
+  }
+});
+
+it("reconstructs the two static J-10A fuel ratings in kg per kgf-hour", () => {
   const engine = airframe("j10a").engine;
   for (const [power,kgf,tsfc] of [[1,7770,.75],[2,12500,1.92]] as const) {
     const output = engineOutput(power,0,0,engine);

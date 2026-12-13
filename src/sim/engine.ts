@@ -29,11 +29,16 @@ export function engineOutput(power: number, altitudeM: number, mach: number, spe
   const coreLapse = sigma ** .82 * (1 - .18 * mach + .16 * mach * mach);
   const burnerLapse = sigma ** .70 * (1 - .10 * mach + .34 * mach * mach);
   const dry = spec.militaryThrustSlN * coreLapse * lerp(spec.idleFraction,1,clamp(power,0,1));
-  const wet = (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * burnerLapse * clamp(power-1,0,1);
+  const fraction = clamp(power-1,0,1);
+  const boost = (spec.afterburnerThrustSlN - spec.militaryThrustSlN) * burnerLapse;
+  // The full-power TSFC includes core fuel. Interpolate whole-engine flow
+  // between the two ratings, keeping the same thrust schedule.
+  const dryFlow = dry * spec.tsfcMilitary;
+  const fullFlow = (dry + boost) * spec.tsfcAfterburner;
   return {
-    thrustN: (dry + wet) * spec.installationEfficiency,
-    fuelFlowKgS: dry * spec.tsfcMilitary + wet * spec.tsfcAfterburner,
-    afterburner: wet > 0 && power > 1.02,
+    thrustN: (dry + fraction * boost) * spec.installationEfficiency,
+    fuelFlowKgS: lerp(dryFlow,fullFlow,fraction),
+    afterburner: boost > 0 && power > 1.02,
   };
 }
 

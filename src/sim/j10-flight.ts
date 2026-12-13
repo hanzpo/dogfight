@@ -31,10 +31,9 @@ const rates: RateTable = {
 // First-series AL-31FN estimate from AL-31F sea-level static data.
 // https://airshow.ru/expo/696/prod_1002_r.htm
 // https://roe.ru/pdfs/pdf_4785.pdf#page=1
-// The engine model applies burner TSFC to the added thrust only.
-const dryKgf = 7_770, wetKgf = 12_500;
-const dryN = dryKgf * GRAVITY_MPS2, wetN = wetKgf * GRAVITY_MPS2;
-const dryFlow = dryKgf * .75 / 3600, wetFlow = wetKgf * 1.92 / 3600;
+// Convert kg/(kgf h) to kg/(N s) at both ratings.
+const dryN = 7_770 * GRAVITY_MPS2, wetN = 12_500 * GRAVITY_MPS2;
+const perKgfHour = 1 / (GRAVITY_MPS2 * 3600);
 
 export const J10_FLIGHT: FlightSpec = {
   approachAlphaRad: radians(12),
@@ -43,7 +42,7 @@ export const J10_FLIGHT: FlightSpec = {
   // https://mil.sina.cn/sd/2019-05-14/detail-ihvhiews1757107.d.html?vt=4
   // Exclude the estimated 0.85 m nose probe from the inertia scaling.
   mass: scaledMass(8_890, 3_200, .6, span, length - .85),
-  engine: engine(dryN, wetN, dryFlow / dryN, (wetFlow - dryFlow) / (wetN - dryN), 1),
+  engine: engine(dryN, wetN, .75 * perKgfHour, 1.92 * perKgfHour, 1),
   aero: aero({
     rateTable: rates,
     // Small-angle lift from the same lattice. Vortex strength from the

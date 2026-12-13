@@ -158,8 +158,10 @@ exercise that implementation.
   fuel conservation through engine shutdown, transitions across the power
   range at multiple time steps, and trim residuals at both attainable and
   unattainable conditions. Fuel flow uses the [TSFC definition](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/specific-fuel-consumption/)
-  with separate core and augmentation estimates. Twin engines still share
-  an aggregate thrust and fuel model.
+  at both military and maximum power. Each rating describes the whole
+  engine. Partial afterburner interpolates between the two mass flows
+  at the current altitude and Mach. The TSFC values themselves are held
+  constant as an approximation. Twin engines share one aggregate model.
 - [Start and checkpoint tests](../../test/flight-start.test.ts) check the
   initial force and moment balance for 1,458 air starts. The matrix covers
   nine jets, two positions and every selectable fuel percentage. A test
