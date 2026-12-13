@@ -4,6 +4,7 @@ import { stepAircraft } from "../src/sim/flight-model";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { fox2Merge, neutralMerge } from "../src/sim/scenario";
 import { DogfightSimulation } from "../src/sim/simulation";
+import { BasicPursuitAgent, EnergyFighterAgent } from "../src/agents/baselines";
 import type { AircraftState } from "../src/sim/types";
 
 const DT = 1 / 120;
@@ -71,6 +72,22 @@ describe("mixed fights", () => {
       recorder.capture(sim.state);
     }
     expect(parseReplay(recorder.toJSON()).scenario.airframes).toEqual({ "blue-1": "jas39c", "red-1": "f15c" });
+  });
+
+  it.each([
+    [fox2Merge, "j10a", "f16c", "blue-1", "PL-8"],
+    [fox2Merge, "f16c", "j10a", "blue-1", "AIM-9M"],
+    [neutralMerge, "j10a", "f16c", "blue-1", undefined],
+  ] as const)("settles a fixed-seed J-10A duel: %#", async (scenario, blue, red, winner, missile) => {
+    const sim = new DogfightSimulation({ ...scenario, maxTime: 60, airframes: { "blue-1": blue, "red-1": red } });
+    sim.attachAgent("blue-1", new EnergyFighterAgent("blue"));
+    sim.attachAgent("red-1", new BasicPursuitAgent("red"));
+    await sim.runHeadless();
+    expect(sim.state.finishReason).toBe("opponent destroyed");
+    expect(sim.state.winnerId).toBe(winner);
+    expect(Object.values(sim.agentStats()).map((stats) => stats.failures)).toEqual([0, 0]);
+    const launches = sim.state.events.filter((event) => event.type === "missile-launch");
+    expect(launches.map((event) => event.detail?.split(",")[0])).toEqual(missile ? [missile] : []);
   });
 
   it("falls back to an F-16 for a seat nobody named", () => {

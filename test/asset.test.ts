@@ -291,7 +291,7 @@ function maxGap(from: Vector3[], to: Vector3[]) {
   return Math.sqrt(worst);
 }
 
-describe.each([AIRFRAMES.f16c, AIRFRAMES.fa18c, AIRFRAMES.f15c, AIRFRAMES.mig29a, AIRFRAMES.f5e, AIRFRAMES.su27s, AIRFRAMES.m2000c, AIRFRAMES.jas39c])("the $name model, calibrated", (frame) => {
+describe.each([AIRFRAMES.f16c, AIRFRAMES.fa18c, AIRFRAMES.f15c, AIRFRAMES.mig29a, AIRFRAMES.f5e, AIRFRAMES.su27s, AIRFRAMES.m2000c, AIRFRAMES.jas39c, AIRFRAMES.j10a])("the $name model, calibrated", (frame) => {
   const mesh = modelMesh(frame);
   const vertices = mesh.vertices;
 
@@ -538,7 +538,7 @@ describe.each([AIRFRAMES.f16c, AIRFRAMES.fa18c, AIRFRAMES.f15c, AIRFRAMES.mig29a
   });
 });
 
-describe.each([AIRFRAMES.f15c, AIRFRAMES.mig29a, AIRFRAMES.f5e, AIRFRAMES.su27s, AIRFRAMES.m2000c, AIRFRAMES.jas39c])("the $name model's stores and nozzles", (frame) => {
+describe.each([AIRFRAMES.f15c, AIRFRAMES.mig29a, AIRFRAMES.f5e, AIRFRAMES.su27s, AIRFRAMES.m2000c, AIRFRAMES.jas39c, AIRFRAMES.j10a])("the $name model's stores and nozzles", (frame) => {
   const vertices = modelVertices(frame);
 
   it("has its nozzles where the afterburner plumes are drawn, the size of the opening", () => {
