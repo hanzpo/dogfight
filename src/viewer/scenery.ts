@@ -1,6 +1,9 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { fieldElevation, groundAt } from "../sim/airfield";
+import { fieldElevation } from "../sim/airfield";
+import {
+  baseLayout, BRIDGE, BRIDGES, footing, townBuildings, TURBINE, turbines, type Bridge, type Point3,
+} from "../sim/landmarks";
 import { DAM, LAKE } from "../sim/landforms";
 import { TERRAIN_GRID_STEP_M } from "../sim/terrain";
 import { AIRBASES, LANDMARKS, type Airbase, type Landmark } from "../sim/world";
@@ -53,34 +56,10 @@ class Kit {
   }
 }
 
-let seed = 0x2f6e2b1;
-function random() {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-  return seed / 4_294_967_296;
-}
-
-/** Lowest ground under a square footprint, so nothing floats on a slope. */
-function footing(x: number, z: number, r: number) {
-  return Math.min(groundAt(x, z), groundAt(x - r, z - r), groundAt(x + r, z - r), groundAt(x - r, z + r), groundAt(x + r, z + r));
-}
-
 function town(kit: Kit, mark: Landmark) {
-  const half = (mark.size ?? 1200) / 2;
-  const tints = [0xb9b2a5, 0xa68f7a, 0xd8d2c4, 0x8f8c86, 0xc7b79c, 0x9a7f6b];
-  for (let gx = -half; gx <= half; gx += 70) for (let gz = -half; gz <= half; gz += 70) {
-    const r = Math.hypot(gx, gz) / half;
-    if (r > 1 || random() < .25 + .3 * r) continue;
-    for (let k = 0; k < 2; k++) {
-      const x = mark.x + gx + (random() - .5) * 26, z = mark.z + gz + (random() - .5) * 26;
-      const w = 14 + random() * 22, d = 12 + random() * 20;
-      const base = footing(x, z, Math.max(w, d) / 2);
-      const top = groundAt(x, z);
-      if (base < 2 || top - base > 9) continue;
-      const tall = 6 + random() * 10 + (1 - r) * (1 - r) * random() * 48;
-      const tint = tints[Math.floor(random() * tints.length)]!;
-      kit.box(x, base - 3 + (tall + 3) / 2, z, w, tall + 3, d, tint);
-      kit.box(x, base + tall + .4, z, w - 1.5, .8, d - 1.5, 0x5d5a55);
-    }
+  for (const b of townBuildings(mark)) {
+    kit.box(b.x, b.base - 3 + (b.tall + 3) / 2, b.z, b.w, b.tall + 3, b.d, b.tint);
+    kit.box(b.x, b.base + b.tall + .4, b.z, b.w - 1.5, .8, b.d - 1.5, 0x5d5a55);
   }
 }
 
@@ -104,28 +83,15 @@ function mast(kit: Kit, mark: Landmark) {
   kit.box(mark.x + 7, y + 2, mark.z + 4, 8, 4, 6, 0x9a9b94);
 }
 
-function turbines(mark: Landmark) {
-  const at: T.Vector3[] = [];
-  const yaw = (mark.heading ?? 0) * Math.PI / 180;
-  const along = new T.Vector3(Math.sin(yaw), 0, -Math.cos(yaw)), across = new T.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
-  const size = mark.size ?? 2400;
-  for (let row = -1; row <= 1; row++) for (let i = 0; i < 5; i++) {
-    const p = new T.Vector3(mark.x, 0, mark.z).addScaledVector(along, (i - 2) * size / 5 + row * 140).addScaledVector(across, row * 520);
-    p.y = footing(p.x, p.z, 5);
-    if (p.y > 3) at.push(p);
-  }
-  return at;
-}
-
 function windfarm(kit: Kit, mark: Landmark) {
   for (const p of turbines(mark)) {
-    kit.cylinder(p.x, p.y + 40, p.z, 1.3, 2.4, 80, 0xeef0ee, 10);
-    kit.box(p.x, p.y + 81, p.z, 3, 3, 9, 0xe6e8e6, (mark.heading ?? 0) * Math.PI / 180);
+    kit.cylinder(p.x, p.y + TURBINE.tower / 2, p.z, 1.3, 2.4, TURBINE.tower, 0xeef0ee, 10);
+    kit.box(p.x, p.y + TURBINE.hub, p.z, 3, 3, 9, 0xe6e8e6, (mark.heading ?? 0) * Math.PI / 180);
   }
 }
 
 function rotors(mark: Landmark) {
-  const blade = new T.BoxGeometry(1.4, 34, .5).translate(0, 17, 0);
+  const blade = new T.BoxGeometry(1.4, TURBINE.blade, .5).translate(0, TURBINE.blade / 2, 0);
   const parts = [0, 1, 2].map(i => blade.clone().rotateZ(i * Math.PI * 2 / 3));
   const geometry = mergeGeometries(parts);
   const placed = turbines(mark);
@@ -137,7 +103,7 @@ function rotors(mark: Landmark) {
   mesh.userData["spin"] = (seconds: number) => {
     placed.forEach((p, i) => {
       e.set(0, yaw, seconds * 1.6 + i * 1.3, "YXZ");
-      const hub = new T.Vector3(0, 0, -5).applyAxisAngle(new T.Vector3(0, 1, 0), yaw).add(p).setY(p.y + 81);
+      const hub = new T.Vector3(0, 0, -5).applyAxisAngle(new T.Vector3(0, 1, 0), yaw).add(new T.Vector3(p.x, 0, p.z)).setY(p.y + TURBINE.hub);
       mesh.setMatrixAt(i, matrix.compose(hub, q.setFromEuler(e), scale));
     });
     mesh.instanceMatrix.needsUpdate = true;
@@ -173,43 +139,23 @@ function ship(kit: Kit, mark: Landmark) {
   [0x3b6e8f, 0xb2532f, 0x6b7c3a, 0xc9a23d, 0x7a7d80].forEach((tint, i) => part(-28 + i * 16, 10, 16, 6, 13, tint));
 }
 
-/** A deck at a fixed height between the two points where the ground reaches it. */
-function bridge(kit: Kit, centre: Landmark) {
-  const h = (centre.heading ?? 0) * Math.PI / 180, deck = centre.deck ?? 40;
-  const across = { x: Math.sin(h), z: -Math.cos(h) };
-  const arch = deck - fieldElevation(centre.x, centre.z) > 250;
-  const reach = (sign: number) => {
-    for (let d = 20; d < 4000; d += 10) {
-      const x = centre.x + across.x * d * sign, z = centre.z + across.z * d * sign;
-      if (fieldElevation(x, z) >= deck - 1) return d + 25;
-    }
-    return 4000;
-  };
-  const a = reach(-1), b = reach(1);
+function bridge(kit: Kit, centre: Landmark, layout: Bridge) {
+  const { across, deck, a, b } = layout;
   const end = (d: number) => new T.Vector3(centre.x + across.x * d, deck, centre.z + across.z * d);
   const from = end(-a), to = end(b);
-  kit.beam(from, to, 14, 2.2, 0x8a8a84);
+  kit.beam(from, to, BRIDGE.width, BRIDGE.thickness, 0x8a8a84);
   for (const side of [-1, 1]) {
-    const off = new T.Vector3(-across.z, 0, across.x).multiplyScalar(side * 6.6);
+    const off = new T.Vector3(-across.z, 0, across.x).multiplyScalar(side * BRIDGE.rail);
     kit.beam(from.clone().add(off).setY(deck + 1.6), to.clone().add(off).setY(deck + 1.6), .4, 1.1, 0xc9c6bd);
   }
-  const span = a + b;
-  if (arch) {
-    const depth = .3 * span;
-    let previous: T.Vector3 | undefined;
-    for (let i = 0; i <= 24; i++) {
-      const t = i / 24, d = -.85 * a + .85 * span * t;
-      const p = end(d).setY(deck - 4 - depth * (2 * t - 1) ** 2);
-      if (previous) kit.beam(previous, p, 5, 3.4, 0xb8572f);
-      if (i % 2 === 0 && i > 2 && i < 22) kit.beam(p, end(d).setY(deck - 1), 1.2, 1.2, 0xb8572f);
-      previous = p;
-    }
-  } else {
-    for (let d = -a + 60; d < b - 30; d += 80) {
-      const p = end(d);
-      const ground = Math.max(fieldElevation(p.x, p.z), -10);
-      kit.box(p.x, (ground - 8 + deck - 1) / 2, p.z, 6, deck - 1 - ground + 8, 9, 0xa29f96, Math.atan2(across.x, across.z));
-    }
+  const point = (p: Point3) => new T.Vector3(p.x, p.y, p.z);
+  for (let i = 1; i < layout.rib.length; i++) {
+    kit.beam(point(layout.rib[i - 1]!), point(layout.rib[i]!), BRIDGE.rib.w, BRIDGE.rib.h, 0xb8572f);
+  }
+  for (const [p, q] of layout.hangers) kit.beam(point(p), point(q), BRIDGE.hanger, BRIDGE.hanger, 0xb8572f);
+  const yaw = Math.atan2(across.x, across.z);
+  for (const p of layout.piers) {
+    kit.box(p.x, (p.ground - 8 + deck - 1) / 2, p.z, BRIDGE.pier.w, deck - 1 - p.ground + 8, BRIDGE.pier.d, 0xa29f96, yaw);
   }
 }
 
@@ -235,25 +181,23 @@ function dam(kit: Kit) {
 function baseStructures(base: Airbase) {
   const p = new Batch();
   const { apron } = base;
-  const behind = apron.u1 + 30;
-  const civil = base.kind === "civil";
-  const first = civil ? apron.v1 + 70 : (apron.v0 + apron.v1) / 2 - (base.hangars - 1) * 45;
-  for (let i = 0; i < base.hangars; i++) {
-    p.x = behind;
-    p.z = first + i * 90;
+  const { hangars, tower: control, terminal } = baseLayout(base);
+  hangars.forEach(({ u, v }, i) => {
+    p.x = u;
+    p.z = v;
     hangar(p, i + 1, false);
-  }
-  if (base.tower) {
-    p.x = apron.u1 + 25;
-    p.z = apron.v0 - 45;
+  });
+  if (control) {
+    p.x = control.u;
+    p.z = control.v;
     tower(p);
   }
-  if (civil) {
+  if (terminal) {
     p.x = p.z = 0;
-    const length = apron.v1 - apron.v0 - 120, mid = (apron.v0 + apron.v1) / 2;
-    p.box(apron.u1 + 35, 8, mid, 48, 16, length, 0xd9dcda);
+    const { length, v: mid } = terminal;
+    p.box(terminal.u, 8, mid, 48, 16, length, 0xd9dcda);
     p.box(apron.u1 + 10.8, 9, mid, .4, 6, length - 4, 0x3d5560);
-    p.box(apron.u1 + 35, 16.4, mid, 50, .8, length + 2, 0x6d7275);
+    p.box(terminal.u, 16.4, mid, 50, .8, length + 2, 0x6d7275);
     for (let v = apron.v0 + 120; v < apron.v1 - 40; v += 120) p.box(apron.u1 - 8, 5, v, 22, 4, 4, 0xbfc4c6);
   }
   const geometry = p.finish();
@@ -287,12 +231,12 @@ export function scenery() {
     else if (mark.kind === "mast") mast(kit, mark);
     else if (mark.kind === "platform") platform(kit, mark);
     else if (mark.kind === "ship") ship(kit, mark);
-    else if (mark.kind === "bridge") bridge(kit, mark);
     else if (mark.kind === "windfarm") {
       windfarm(kit, mark);
       group.add(rotors(mark));
     }
   }
+  for (const { mark, layout } of BRIDGES) bridge(kit, mark, layout);
   dam(kit);
   const solid = new T.Mesh(kit.finish(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
   solid.name = "Landmark structures";
