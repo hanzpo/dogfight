@@ -264,7 +264,7 @@ describes the tradeoff between roll response and lateral stability.
 | F/A-18C | Electronic commands with a wider incidence range and stronger yaw feedback | [NASA flight-control research](https://ntrs.nasa.gov/citations/19970001360) |
 | F-15C | Hydromechanical pitch, roll and yaw through pitch and roll ratio changers and an aileron-rudder interconnect, with a three-axis CAS of limited authority and no g limiter | [NASA TM-72861 appendix and figs. 17–23](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14), [TN D-7941 fig. 11 and tables 2–3](https://ntrs.nasa.gov/api/citations/19750012221/downloads/19750012221.pdf#page=25), [T.O. 1F-15C-1 §§3.11–3.14](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=20) |
 | MiG-29A | Hydromechanical pitch through the ARU, series dampers, an incidence kicker and no g limiter | [Flight controls, pp. 1-61 to 1-63](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84), [COC, p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90), [AFCS, p. 1-68](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
-| F-5E | Direct linkages with damping and a fixed initial trim datum | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81) |
+| F-5E | Direct linkages with dampers, a fixed initial trim datum, no limiter and the supersonic loss of tail power | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81), [NASA CR-96008 table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) |
 | Su-27S | SDU pitch command with an override stop at the incidence and load limits, and a stick-and-rate law with the gear down | [РЛЭ book 1, §4](https://ru.djvu.online/file/aZDrdK2pk5MFY), [book 2, §§7 and 9](https://studfile.net/preview/6713501/page:9/), [simulator description](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
 | Mirage 2000C | Electronic commands and relaxed pitch stability | [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
 | Gripen C | Electronic commands, relaxed pitch stability and feedback from incidence, rate and acceleration | [Gripen control study](https://www.sciencedirect.com/science/article/pii/S1474667015332274) |
@@ -484,12 +484,52 @@ the flaps up with DOWN selected.
   the wing stops it at about 5.8 g. Before this change a hidden 9 g limit
   held every pull near 9 g.
 
+The **F-5E** has a thumb switch for UP, FXD and AUTO and a lever for
+FULL. **R** and **F** step through UP, FXD, AUTO and FULL; a new flight
+starts in AUTO. The HUD shows the switch and the leading and trailing
+edge angles, for example **FLP AUTO 18/16**, and nothing in AUTO with
+the flaps up.
+
+- Documented: the flaps stop at 0/0, 12/8, 18/16 and 24/20 degrees of
+  leading and trailing edge. AUTO works from indicated AOA in units with
+  hysteresis: 18/16 from 10.1 units and 24/20 from 13.6 units on the way
+  up below 330 knots, and 18/16 below 12, 12/8 below 10.1 and 0/0 below
+  7.5 on the way down. From 330 to 550 knots it uses 12/8 only. Above 550
+  knots or Mach 0.95 the flaps stay up, and with the gear down they go to
+  24/20. FXD holds 12/8, raises the leading edge climbing through 32,000 ft
+  and lowers it again descending through 28,000 ft. A mechanical link to
+  the tail holds pitch trim as the flaps move, so no pitching moment is
+  added
+  ([DCS F-5E-3 manual §6.11](https://www.digitalcombatsimulator.com/upload/iblock/528/DCS%20F-5%D0%95-3%20Flight%20Manual_ENG.pdf#page=108)).
+- Documented: pitch, roll and yaw are direct hydraulic linkages with
+  dampers and no limiter. The limit is +7.33 g. Above 360 knots a full
+  pull reaches it, and below that the wing limits the load
+  ([T.O. 1F-5E-1 §6](https://archive.org/download/F5EFFlightManual/F-5E-F-Flight-Manual_text.pdf)).
+  For the F-5A, control power over stability falls to 0.21 of its
+  M 0.875 value at M 1.25, and to about 0.17 at M 1.4
+  ([NASA CR-96008 table VI-B](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75)).
+- Estimated: 1.1° per AOA unit, which puts the 27–28 unit stall at the
+  31° lift peak; the 3 s stroke of both flap sets; the 11% more peak lift
+  at 24/20, read from the stall speed chart
+  ([T.O. 1F-5E-1 fig. 6-1](https://archive.org/download/F5EFFlightManual/F-5E-F-Flight-Manual_text.pdf#page=248));
+  the leading-edge lift and drag, from the F-16 TP-1538 table III per
+  degree and only where the leading edge differs from 24° per 20° of
+  trailing edge; and the blend of tail power from M 0.95 to M 1.25.
+- Not modelled: the nose strut hike, the CADC damper gain schedule, the
+  transonic rise in pitch sensitivity, and the tail movement of the
+  flap interconnect on the 3D model. The F-5E model has no leading-edge
+  flap parts, so views show the trailing edge only.
+- A full pull peaks at 7.9 g at 250 m/s and 1,500 m and 8.2 g at 330 m/s
+  and 1,500 m, as before within 0.6 g. Supersonic it falls from 9.2 g to
+  4.4 g at 400 m/s and 3,000 m, and from 9.7 g to 3.3 g at 450 m/s and
+  8,000 m.
+
 | Aircraft | Basis of the model |
 | --- | --- |
 | F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift, and its [leading-edge schedule](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=40) and [table III increments](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=53). [Flaperon and ALT FLAPS logic, p. 1-120](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=135). The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
 | F/A-18C | [Flap settings](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=124), [actuator rate](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87) and [landing speeds, p. 58](https://www.docdroid.net/file/download/uQCJuVs/f-18abcd-hornet-pocket-checklist-pdf.pdf#page=77). The full and half curves are fitted to the 8.1° chart. |
 | F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27), and [flap travel and blow-up switch](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). No leading-edge devices. |
-| F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
+| F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. [Auto flap schedule, §6.11](https://www.digitalcombatsimulator.com/upload/iblock/528/DCS%20F-5%D0%95-3%20Flight%20Manual_ENG.pdf#page=108) and the [stall speed chart, fig. 6-1](https://archive.org/download/F5EFFlightManual/F-5E-F-Flight-Manual_text.pdf#page=248). |
 | MiG-29A | [LEF and flap travel](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/010.webp), [LEF logic](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=82) and [its choice of 9°](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/032.webp). [Clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp) and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves. |
 | Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1), [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) and the [leading-edge schedule, book 2 §9](https://studfile.net/preview/6713501/page:9/). |
 

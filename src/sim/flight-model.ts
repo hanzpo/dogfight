@@ -8,6 +8,7 @@ import { airframe } from "./airframes";
 import { damageEffects, progressDamage } from "./damage";
 import { stepEngine } from "./engine";
 import { wingAt } from "./high-lift";
+import { TIGER_DETENTS, TIGER_SWITCH } from "./tiger";
 import { stepFlcs } from "./flcs";
 import { advanceAirbrake, airbrakeArea } from "./airbrake";
 import { heightAboveGround } from "./terrain";
@@ -141,7 +142,11 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   let selected = viper ? environment?.flapCommand ?? 0 : aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
   // An online input can span several physics ticks. Move the selector
   // once on the leading edge, even when the actuator is still moving.
-  if (flap && !viper && controls.flapStep && controls.flapStep !== previousStep) {
+  if (flap?.schedule === "tiger" && controls.flapStep && controls.flapStep !== previousStep) {
+    const at = Math.round((aircraft.flcs.flapSetting ?? TIGER_SWITCH.auto) * (TIGER_DETENTS.length-1));
+    const next = controls.flapStep === "cycle" ? (at+1) % TIGER_DETENTS.length : clamp(at+controls.flapStep,0,TIGER_DETENTS.length-1);
+    aircraft.flcs.flapSetting = TIGER_DETENTS[next];
+  } else if (flap && !viper && controls.flapStep && controls.flapStep !== previousStep) {
     const half = flap.intermediate;
     // A network snapshot rounds the intermediate detent to nine digits.
     // Test the two exact endpoints, never compare it to a rounded HALF.

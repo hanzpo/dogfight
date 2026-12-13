@@ -38,10 +38,16 @@ export function pitchTrim(airframe: AirframeId, flcs: Pick<AircraftState["flcs"]
 }
 
 export function flapLabel(
-  {flapFraction = 0,flapSetting,flapMode,altFlaps,leadingEdgeLagRad}:
-    Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode"|"altFlaps"|"leadingEdgeLagRad">,
+  {flapFraction = 0,flapSetting,flapMode,altFlaps,leadingEdgeLagRad,leadingEdgeRad = 0,tigerStage}:
+    Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode"|"altFlaps"|"leadingEdgeLagRad"|"leadingEdgeRad"
+      |"tigerStage">,
   travelRad = 0,
 ) {
+  if (tigerStage !== undefined) {
+    const mode = ["UP","FXD","AUTO","FULL"][Math.round((flapSetting ?? 2/3)*3)];
+    const position = Math.round(degrees(leadingEdgeRad)) + "/" + Math.round(degrees(travelRad*flapFraction));
+    return position === "0/0" ? mode === "AUTO" ? "" : "FLP " + mode : "FLP " + mode + " " + position;
+  }
   if (flapMode) {
     const selected = flapSetting === 1 ? "FULL" : flapSetting ? "HALF" : "AUTO";
     return selected === flapMode ? "FLP " + selected : selected + "/" + flapMode;

@@ -290,6 +290,8 @@ export type HighLiftSpec = {
   readonly clZero: number;
   readonly clAlpha: number;
   readonly inducedK?: number;
+  /** Peak lift at full travel, where it differs from the clean peak. */
+  readonly clMax?: number;
   readonly ground?: {
     readonly clIncrement?: number;
     readonly clGain?: number;
@@ -300,7 +302,7 @@ export type HighLiftSpec = {
       readonly referenceProximity: number;
     };
   };
-} & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | {
+} & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | { readonly schedule: "tiger" } | {
   readonly schedule?: undefined;
   /** An automatic leading edge beside the selected trailing-edge flaps. */
   readonly leadingEdge?: "fulcrum" | "flanker";

@@ -108,7 +108,8 @@ it("matches the Hornet flight-test approach chart at 8.1 degrees with HALF and F
 it.each(AIRFRAME_IDS)("%s keeps keyboard flap selection independent of gear and respects travel time", id => {
   const frame = airframe(id);
   const flap = frame.aero.highLift;
-  if (flap?.schedule === "viper") return;
+  // The F-16 and F-5E switches have their own tests.
+  if (flap?.schedule === "viper" || flap?.schedule === "tiger") return;
   const f = createFreeFlight(id);
   const jet = f.aircraft[0]!;
   const input = new PilotInput();

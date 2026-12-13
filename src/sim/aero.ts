@@ -22,6 +22,7 @@ export function configuredAero(aero: AeroSpec, gearFraction = 0, flapFraction = 
     clZero:lerp(aero.clZero,flap.clZero,flapFraction),
     clAlpha:lerp(aero.clAlpha,flap.clAlpha,flapFraction),
     inducedK:lerp(aero.inducedK,flap.inducedK ?? aero.inducedK,flapFraction),
+    ...(flap.clMax === undefined ? {} : {clMax:lerp(aero.clMax,flap.clMax,flapFraction)}),
   };
 }
 

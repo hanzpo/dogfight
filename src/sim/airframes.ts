@@ -798,6 +798,16 @@ const M2000C: Airframe = {
   },
 };
 
+// NASA CR-96008 table VI-B, F-5A with missiles at 40,000 ft: control power
+// over stability falls to .21 of its M .875 value at M 1.25, and with the
+// dive brake at M 1.4 to about .17. Held at 1 through M .95; the blend
+// between is an estimate.
+// https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75
+const TIGER_PITCH = {
+  pressuresPa:[101_325,18_750],
+  rows:[[.95,1,1],[1.25,.21,.21],[1.4,.174,.174],[2,.174,.174]],
+} as const;
+
 /** Small and cool: hard to see, hard to lock and hard to hit, and outclassed on paper by everything here. */
 const F5E: Airframe = {
   id: "f5e",
@@ -809,11 +819,15 @@ const F5E: Airframe = {
   aero: aero({
     rateTable:F5_LOW_SPEED_RATES,
     // Approximate F-5A control derivative per radian, scaled to full aft travel.
-    cmAlpha:-.85, cmQ:-10.0, cmPitchCommand:1.24*radians(17),
+    cmAlpha:-.85, cmQ:-10.0, cmPitchCommand:1.24*radians(17), pitchResponse:TIGER_PITCH,
     clZero:.04, clAlpha:3.6, clMax:1.54, clMaxAlphaRad:radians(31),
+    // DCS F-5E-3 manual §6.11: automatic maneuvering flaps, 24° leading and
+    // 20° trailing edge at full travel. T.O. 1F-5E-1 fig. 6-1 shows the
+    // 24/20 stall about 7 knots below the 0/0 stall, about 11% more peak
+    // lift; read from the chart, an estimate. The 3 s stroke is an estimate.
+    // https://archive.org/download/F5EFFlightManual/F-5E-F-Flight-Manual_text.pdf#page=248
     highLift:{
-      travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(200), cleanAtPa:pressureAtKeas(250),
-      clZero:.2, clAlpha:3.6, profileCd:.0033,
+      schedule:"tiger", travelRad:radians(20), strokeS:3, clZero:.2, clAlpha:3.6, clMax:1.54*1.11, profileCd:.0033,
     },
     ...tigerDrag(inducedK(8.13, 17.30, .84)),
     alphaDepartureRad: radians(32),

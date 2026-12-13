@@ -39,6 +39,9 @@ export interface FlcsState extends SurfaceCommands {
   /** F-15 CAS integrator, its pitch rate washout, the mechanical
    * stabilator command and the flap blow-up switch. */
   casIntegral?: number;
+  /** F-5E auto flap stage and the fixed-flap altitude latch. */
+  tigerStage?: number;
+  tigerHigh?: boolean;
   casWashout?: number;
   mechanicalPitch?: number;
   flapsBlown?: boolean;
