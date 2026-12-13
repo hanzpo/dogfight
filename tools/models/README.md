@@ -354,6 +354,17 @@ the nose and toward the lower skin, and the gap at the tip widens toward
 the upper skin. The travel comes from `LEADING_EDGE_FLAP` in
 `src/sim/gripen.ts`.
 
+The F-5E's leading-edge flaps hinge on the front spar line of the
+[F-5E 3-view](https://commons.wikimedia.org/wiki/File:Northrop_F-5E_Tiger_II_3-view.svg).
+That line gives about the flap area in the
+[NASA F-5E data](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21).
+The real flap starts at the leading-edge extension. Every wing face that
+crosses the break seam reaches out to the 2.47 m station, so the model
+starts the flap there and the stub keeps its contact probes. Both ends are
+streamwise with a 6 mm gap, and the flap stops short of the launcher rail.
+A round nose on the panel turns inside a matching cove, as on the F-16.
+The travel comes from `TIGER_LE_MAX_RAD` in `src/sim/tiger.ts`.
+
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it

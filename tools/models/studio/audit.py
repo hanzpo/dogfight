@@ -66,6 +66,7 @@ def leading_edge_travel(jet):
         "su27s": ("flanker.ts", r"FLANKER_LE = \{\s*downRad: radians\(([\d.]+)\)"),
         "m2000c": ("airframes.ts", r"leadingEdge:\{schedule:\"mirage\", travelRad:radians\(([\d.]+)\)"),
         "jas39c": ("gripen.ts", r"LEADING_EDGE_FLAP = \{ travelRad: radians\(([\d.]+)\)"),
+        "f5e": ("tiger.ts", r"TIGER_LE_MAX_RAD = radians\(([\d.]+)\)"),
     }[jet]
     text = (Path(__file__).resolve().parents[3] / "src" / "sim" / source).read_text()
     entry = re.search(pattern, text)
@@ -84,7 +85,7 @@ def check_wing_panels(group, parts):
         "jas39c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("jas39c"))],
         "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, *leading_edge_travel("f16c"))],
         "su27s": [("Flaperon", 1, -34, 22), ("LeadingEdge", 1, *leading_edge_travel("su27s"))],
-        "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25)],
+        "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25), ("LeadingEdge", 1, *leading_edge_travel("f5e"))],
         "f15c": [("Flap", 1, -30, 0), ("Aileron", 1, -20, 20)],
         "mig29a": [("Flap", 1, -25, 0), ("Aileron", 1, -20, 20), ("LeadingEdge", 1, *leading_edge_travel("mig29a"))],
         "fa18c": [("Flap", 3, -45, 0), ("Aileron", 1, -42, 25), ("LeadingEdge", 1, 0, 34)],

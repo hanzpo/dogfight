@@ -9,6 +9,7 @@ import { LEADING_EDGE_FLAP } from "../src/sim/gripen";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { neutralMerge } from "../src/sim/scenario";
 import { SORTIE_HZ } from "../src/sim/runway";
+import { TIGER_LE_MAX_RAD } from "../src/sim/tiger";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
 import { PilotInput } from "../src/ui/input/pilot-input";
@@ -416,6 +417,7 @@ const LEADING_EDGE_HINGES = {
   su27s: [3.19, -.238209, -2.754157],
   m2000c: [1.38, -.129191, -1.977954],
   jas39c: [1.798, .0136195, -1.798],
+  f5e: [1.455, .001595, -.675588],
 } as const;
 
 async function leadingEdgeRig(id: keyof typeof LEADING_EDGE_HINGES) {
@@ -549,6 +551,7 @@ it.each([
   ["su27s", FLANKER_LE.downRad, 0],
   ["m2000c", airframe("m2000c").aero.leadingEdge!.travelRad, 0],
   ["jas39c", LEADING_EDGE_FLAP.travelRad, 4],
+  ["f5e", TIGER_LE_MAX_RAD, 0],
 ] as const)("droops the %s leading edge through its simulated travel, live and across replay seeks", async (id, travel, settle) => {
   const { update, expectPose, done } = await leadingEdgeRig(id);
   for (const fraction of [0, .2, .5, 1]) {
