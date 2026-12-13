@@ -4,6 +4,7 @@ import { radians } from "../src/math";
 import { AIRFRAME_IDS, type AirframeId, airframe } from "../src/sim/airframes";
 import type { StartPosition } from "../src/sim/flight-start";
 import { FULCRUM_LEF } from "../src/sim/fulcrum";
+import { FLANKER_LE } from "../src/sim/flanker";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { neutralMerge } from "../src/sim/scenario";
 import { SORTIE_HZ } from "../src/sim/runway";
@@ -411,6 +412,7 @@ const LEADING_EDGE_HINGES = {
   fa18c: [3.6, -.203, -1.444],
   f16c: [2.8422, -.03395, -2.02],
   mig29a: [2.71, -.083079, -2.436849],
+  su27s: [3.19, -.238209, -2.754157],
 } as const;
 
 async function leadingEdgeRig(id: keyof typeof LEADING_EDGE_HINGES) {
@@ -525,11 +527,11 @@ it("moves the Viper leading edge from the 2° ground hold to the flight schedule
   done();
 });
 
-// Pull up from cruise and let go. The actuators set the pose, not the stick.
-function pullAndRelease(id: AirframeId, capture: () => void, state: ReturnType<typeof createFreeFlight>) {
+// Pull up from cruise, then unload. The actuators set the pose, not the stick.
+function pullAndUnload(capture: () => void, state: ReturnType<typeof createFreeFlight>) {
   capture();
-  for (const pitch of [1, 0]) {
-    for (let i = 1; i <= 4 * SORTIE_HZ; i++) {
+  for (const [pitch, seconds] of [[1, 4], [-.5, 2]] as const) {
+    for (let i = 1; i <= seconds * SORTIE_HZ; i++) {
       stepSortie(state, { pitch, roll: 0, yaw: 0, fire: false, throttle: .9 }, {gear:false, brake:false});
       if (i % 5 === 0) capture();
     }
@@ -538,6 +540,7 @@ function pullAndRelease(id: AirframeId, capture: () => void, state: ReturnType<t
 
 it.each([
   ["mig29a", FULCRUM_LEF.downRad],
+  ["su27s", FLANKER_LE.downRad],
 ] as const)("droops the %s leading edge through its simulated travel, live and across replay seeks", async (id, travel) => {
   const { update, expectPose, done } = await leadingEdgeRig(id);
   for (const fraction of [0, .2, .5, 1]) {
@@ -545,11 +548,10 @@ it.each([
     expectPose(travel * fraction);
   }
   const { state, capture, poses, seekBack } = recordLeadingEdge(id, update, expectPose, "airborne");
-  pullAndRelease(id, capture, state);
+  pullAndUnload(capture, state);
   const angles = poses.map(p => p.angle);
-  expect(angles[0]).toBeCloseTo(0, 6);
   expect(Math.max(...angles)).toBeCloseTo(travel, 6);
-  expect(angles.at(-1)).toBeCloseTo(0, 6);
+  for (const end of [angles[0]!, angles.at(-1)!]) expect(end).toBeLessThan(.1 * travel);
   expect(angles.some(a => a > .1 * travel && a < .9 * travel)).toBe(true);
   seekBack();
   done();

@@ -325,6 +325,14 @@ from `src/sim/viper.ts`. The exporter skips the shade bake on the part of
 each panel behind its hinge. That part sits inside the cove at rest and
 would otherwise bake dark.
 
+The Su-27S's leading-edge flaps follow the panel line of the
+[Su-27 plan view](https://commons.wikimedia.org/wiki/File:Sukhoi_Su-27_3-view_line_drawing.svg)
+from the wing break to just short of the launcher rail. The real flap
+starts at the root. The model keeps the leading edge across the break
+fixed, so the stub keeps its contact probes after a wing comes off. An
+extra vertex on the wing skin at x = ±3.61 keeps the break seam at the
+retained probe. The travel comes from `FLANKER_LE` in `src/sim/flanker.ts`.
+
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it
