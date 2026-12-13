@@ -184,6 +184,7 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
   const stores = equip(id, loadout);
   shareStores(jet, stores);
   jet.stores.flares = FLARE.carried;
+  jet.stores.chaff = CHAFF.carried;
   const flap = airframe(id).aero.highLift;
   const gear = createUndercarriage();
   if (flap) {

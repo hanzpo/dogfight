@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { CHAFF } from "../src/sim/countermeasures";
+import { FLARE } from "../src/sim/config";
+import { createFreeFlight, editFreeFlight } from "../src/sim/sortie";
 import { guidanceOf } from "../src/sim/missile";
 import { fox2Merge, neutralMerge } from "../src/sim/scenario";
 import { DogfightSimulation } from "../src/sim/simulation";
@@ -11,6 +13,16 @@ function run(sim: DogfightSimulation, seconds: number) {
 }
 
 describe("chaff", () => {
+  it("fills the dispenser at the start of a flight as a map reset does, whatever hangs on the pylons", () => {
+    const state = createFreeFlight("f16c", [], { preset: "clean" });
+    const jet = state.aircraft[0]!;
+    expect(jet.stores.flares).toBe(FLARE.carried);
+    expect(jet.stores.chaff).toBe(CHAFF.carried);
+    editFreeFlight(state, [], true, false);
+    expect(jet.stores.chaff).toBe(CHAFF.carried);
+  });
+
+
   it("is carried with combat stores and dispenses one salvo per press", () => {
     const clean = new DogfightSimulation({ ...neutralMerge, seed: 1 });
     expect(clean.state.aircraft[0]!.stores.chaff).toBe(0);
