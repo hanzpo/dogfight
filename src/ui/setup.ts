@@ -1,6 +1,6 @@
 import { decodeLoad, DEFAULT_MISSION, encodeLoad, readMissionLoadout, type MissionLoadout } from "../sim/loadout";
 import { liveryFor } from "../sim/liveries";
-import type { Loadout } from "../sim/types";
+import { LOADOUT_IDS, type Loadout } from "../sim/types";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../sim/airframes";
 import { defaultScheme, type ControlScheme } from "./input/pilot-input";
 import type { MatchSetup } from "./hooks/useLiveMatch";
@@ -71,12 +71,14 @@ export const OPPONENTS: readonly Choice<Opponent>[] = [
   { value: "basic", label: "Hard" },
 ];
 
-export const LOADOUTS: readonly Choice<Loadout>[] = [
-  { value: "guns", label: "Guns only" },
-  { value: "single", label: "Gun + 1 missile" },
-  { value: "fox2", label: "Gun + 2 missiles" },
-  { value: "full", label: "Full air-to-air" },
-];
+const LOADOUT_LABELS: Record<Loadout, string> = {
+  guns: "Guns only",
+  single: "Gun + 1 missile",
+  fox2: "Gun + 2 missiles",
+  full: "Full air-to-air",
+};
+
+export const LOADOUTS: readonly Choice<Loadout>[] = LOADOUT_IDS.map(value => ({ value, label: LOADOUT_LABELS[value] }));
 
 export const AIRCRAFT: readonly (Choice<AirframeId> & { role: string })[] = AIRFRAME_IDS.map((id) => ({
   value: id,

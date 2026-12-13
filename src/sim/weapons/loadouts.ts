@@ -1,4 +1,5 @@
 import type { AirframeId } from "../airframes";
+import type { Loadout } from "../types";
 import { STORES, type StoreId } from "./catalog";
 import { hardpoint, hardpoints } from "./hardpoints";
 
@@ -148,11 +149,20 @@ export function storeKind(id: StoreId) {
 }
 
 /** The load a duel starts with: none, one or two short-range missiles, or the full air-to-air preset. */
-export function duelLoad(id: AirframeId, weapons: "guns" | "single" | "fox2" | "full" | undefined): StationLoads {
-  if (weapons === "full") return preset(id, "air", "air").load;
-  if (weapons !== "fox2" && weapons !== "single") return {};
-  const pair = Object.entries(preset(id, "fox2", "air").load);
-  return Object.fromEntries(weapons === "single" ? pair.slice(0, 1) : pair);
+export function duelLoad(id: AirframeId, weapons: Loadout | undefined): StationLoads {
+  switch (weapons) {
+    case undefined:
+    case "guns":
+      return {};
+    case "single":
+      return Object.fromEntries(Object.entries(preset(id, "fox2", "air").load).slice(0, 1));
+    case "fox2":
+      return preset(id, "fox2", "air").load;
+    case "full":
+      return preset(id, "air", "air").load;
+    default:
+      return weapons satisfies never;
+  }
 }
 
 /** "6× Mk 82 · 2× AIM-9M", heaviest weapons first and tanks last. */
