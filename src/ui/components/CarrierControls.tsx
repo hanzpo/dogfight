@@ -1,4 +1,4 @@
-import { launchAction } from "../../sim/carrier-gear";
+import { launchAction, wireRelease } from "../../sim/carrier-gear";
 import { CarrierDeck, shipTrack } from "../../sim/carrier-motion";
 import { deckApproach } from "../../sim/carrier-start";
 import type { MatchState } from "../../sim/types";
@@ -32,8 +32,9 @@ export function CarrierControls({state,input}:{state?:MatchState; input:PilotInp
 
   if (op.cable) {
     const wire = "Wire "+(op.cable.wire+1);
-    if (s.log.recovered === undefined) return null;
-    if (throttle >= .15) return touch ? null :
+    const action = wireRelease(jet,new CarrierDeck(op.time));
+    if (!action) return null;
+    if (action === "Idle") return touch ? null :
       <div className="deck-keys">{hint("powerDown",wire+" · Idle")}</div>;
     return touch ? <TouchButton className="touch-deck" action={()=>input.queueHook()}>Release</TouchButton> :
       <div className="deck-keys">{hint("hook","Release wire "+(op.cable.wire+1))}</div>;

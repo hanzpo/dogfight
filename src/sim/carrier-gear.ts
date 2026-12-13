@@ -160,6 +160,13 @@ function arrest(jet: AircraftState, ops: CarrierState, deck: CarrierDeck, tip: T
     constrain(jet,axes,tensor,deck,arm,direction,0,0,tension,dt);
 }
 
+/** A slow taxi can snag a wire too. Base the release interlock on
+ * motion relative to the deck, independently of the landing log. */
+export function wireRelease(jet: AircraftState, deck: CarrierDeck) {
+  if (jet.velocity.distanceTo(deck.velocityAt(jet.position)) >= 1) return;
+  return jet.controls.throttle < .15 ? "Release" : "Idle";
+}
+
 export function launchAction(ops: CarrierState, throttle: number) {
   if (!ops.shuttle) return ops.track === undefined ? undefined : "Connect";
   if (ops.shuttle.release !== undefined || ops.bar < 1) return;
@@ -229,8 +236,9 @@ export function deckEnvironment(
   ops.track = undefined;
   if (ops.reset && ops.time - ops.reset.time > SHUTTLE_RETURN) ops.reset = undefined;
   if (ops.rewind && ops.time - ops.rewind.time > REWIND_TIME) ops.rewind = undefined;
-  if (commands.hook && !ops.shuttle && (!ops.cable || (deck && jet.controls.throttle < .15 &&
-      jet.velocity.distanceTo(deck.velocityAt(jet.position)) < 1))) ops.hookDown = !ops.hookDown;
+  if (commands.hook && !ops.shuttle && (!ops.cable || (deck && wireRelease(jet,deck) === "Release"))) {
+    ops.hookDown = !ops.hookDown;
+  }
   if (jet.damage.subsystems.tail <= 0) ops.hookDown = false;
   if (!ops.hookDown && ops.cable) {
     if (ops.previousTip) ops.rewind = {wire:ops.cable.wire, time, tip:ops.previousTip};

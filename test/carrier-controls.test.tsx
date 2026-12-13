@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { CARRIER_ID, landingX } from "../src/sim/carrier-layout";
 import { CarrierDeck } from "../src/sim/carrier-motion";
 import { AIM_Z } from "../src/sim/carrier-start";
-import { createFreeFlight, destination, chooseDestination } from "../src/sim/sortie";
+import { createFreeFlight, destination, chooseDestination, stepSortie } from "../src/sim/sortie";
 import { deckGeometry } from "../src/viewer/carrier-deck";
 import { CarrierControls } from "../src/ui/components/CarrierControls";
 import { LandingLog } from "../src/ui/components/FlightMenu";
@@ -88,6 +88,21 @@ it("keeps key prompts non-interactive and shows the eligible touch action", () =
   expect(summary).toContain("Wire 2");
   expect(summary).toContain("Kestrel");
   expect(summary).not.toContain("Off strip");
+});
+
+it("lets touch release a snagged wire at idle even without a logged landing", () => {
+  const state = createFreeFlight("fa18c",[],undefined,"ramp",CARRIER_ID);
+  const op = state.sortie.carrier!;
+  op.hookDown = true;
+  op.cable = {wire:2,payout:0};
+  const pilot = new PilotInput(DEFAULT_SETTINGS);
+  pilot.scheme = "touch";
+  const draw = () => render(<CarrierControls state={state} input={pilot}/>);
+  expect(draw()).toContain("Release");
+  pilot.queueHook();
+  stepSortie(state,{...state.aircraft[0]!.controls},pilot.groundControls());
+  expect(op.cable).toBeUndefined();
+  expect(draw()).toContain("Hook");
 });
 
 it("faces the deck upward and maps every deck vertex into the painted plan", () => {
