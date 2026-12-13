@@ -232,7 +232,7 @@ def check_speedbrake(group, parts):
     """Sweep each linkage through the same positions as viewer/speedbrake.ts."""
     assembly = next((o for o in group.all_objects if o.name.startswith("SpeedbrakeAssembly")), None)
     if not assembly:
-        if group.name in ("j10a",):
+        if group.name in ("f16c", "f5e", "fa18c", "jas39c", "m2000c", "j10a"):
             raise ValueError(f"Missing {group.name} brake assembly")
         return
     suffix = assembly.name.removeprefix("SpeedbrakeAssembly")
@@ -257,11 +257,12 @@ def check_speedbrake(group, parts):
                          ("SpeedbrakeL", upper), ("SpeedbrakeR", upper)):
         if name + suffix not in children:
             continue
-        panel, sleeve, rod = [children[name + part + suffix] for part in ("", "Sleeve", "Ram")]
+        panel = children[name + suffix]
+        sleeve, rod = [children.get(name + part + suffix) for part in ("Sleeve", "Ram")]
         if any(abs(panel.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
             raise ValueError(f"Apply rotation and scale to {panel.name} before export")
         axis = Vector(panel.get("hingeAxis", (1, 0, 0))).normalized()
-        origins = [o.matrix_world.translation for o in (panel, sleeve, rod)]
+        origins = [o.matrix_world.translation if o else None for o in (panel, sleeve, rod)]
         linkages.append((panel, sleeve, rod, origins, axis, radians(travel), members(sleeve), members(rod)))
     if not linkages:
         raise ValueError(f"{assembly.name} has no brake panel")
@@ -271,9 +272,11 @@ def check_speedbrake(group, parts):
         pose, opened = [], []
         for panel, sleeve, rod, (hinge, base, pin), axis, travel, barrels, pistons in linkages:
             tilt = Matrix.Rotation(travel * tick / ticks, 3, axis)
-            pickup = hinge + tilt @ (pin - hinge)
-            turn = (pin - base).rotation_difference(pickup - base).to_matrix()
-            transforms = {panel: (hinge, tilt, hinge), sleeve: (base, turn, base), rod: (pin, turn, pickup)}
+            transforms = {panel: (hinge, tilt, hinge)}
+            if sleeve:
+                pickup = hinge + tilt @ (pin - hinge)
+                turn = (pin - base).rotation_difference(pickup - base).to_matrix()
+                transforms |= {sleeve: (base, turn, base), rod: (pin, turn, pickup)}
             pieces = {p: p.moved(*transforms[p.obj]) for p in moving if p.obj in transforms}
             pose.extend(pieces.values())
             # Test each door skin independently of its pins and fittings.
@@ -293,7 +296,7 @@ def check_speedbrake(group, parts):
                 if any(door.tree.overlap(p.tree) for p in [*opened, *tubes, *rams]):
                     raise ValueError(f"{panel.name} brake collision on tick {tick}")
                 opened.append(door)
-            if (not tubes or len(tubes) != count or len(rams) != count or
+            if sleeve and (not tubes or len(tubes) != count or len(rams) != count or
                     any(sum(bool(t.tree.overlap(r.tree)) for r in rams) != 1 for t in tubes) or
                     any(sum(bool(t.tree.overlap(r.tree)) for t in tubes) != 1 for r in rams)):
                 raise ValueError(f"{panel.name} linkage disconnected on tick {tick}")

@@ -25,7 +25,7 @@ before export. Separate mesh parts such as the helmet and visor can overlap.
 In the neutral pose, the audit also checks that each shell connects to the
 largest shell through a chain of intersecting surfaces. The check uses world
 space so it includes separate control surfaces with their own pivots. For the
-F-15C, Su-27S, MiG-29A and J-10A the audit repeats that check at all 103 brake positions.
+nine jets the audit repeats that check at all 103 brake positions.
 It reads the travel of each panel from [`airbrake.ts`](../../src/sim/airbrake.ts),
 the same values the viewer uses.
 The main panel, sleeve and ram must clear the fuselage, the sleeve and ram
@@ -34,6 +34,21 @@ attachment fittings may intersect. The MiG has two panels, each with
 two parallel struts. Each rod must slide through exactly one sleeve. The
 two panels must clear one another. Check the remaining clearances in the
 viewer, especially around the canopy and exhausts.
+
+A panel without a `hingeAxis` turns about X. `SpeedbrakeLower` opens by the
+negative lower travel and `SpeedbrakeL` and `SpeedbrakeR` each carry their
+own axis. Every open brake shows a closed well and a panel with an inner
+face. The F-16C petals hang on hinge knuckles beside the nozzle and have no
+ram, after the four-element clamshell in T.O. 1F-16A-1, p. 1-8. The Hornet
+panel follows the painted outline between the fins (NATOPS A1-F18AC-NFM-000,
+2.8.4.8). Its inner face follows the skin because the spine falls away under
+the aft point. The F-5E pair sits under the centre fuselage ahead of the main
+gear doors (T.O. 1F-5E-1, fig. 1-2 and p. 1-66). The Mirage 2000C has one
+panel above and one below each wing root. The Gripen plates open outboard
+from a hinge at their front edge, between the narrow hinge fairing and the
+wing fillet (IPMS Stockholm, JAS 39 Gripen in detail, part 1). The real
+plate also continues above the fairing; the model keeps it below so that the
+fairing stays whole.
 
 ```sh
 BLENDER=/Applications/Blender.app/Contents/MacOS/Blender
