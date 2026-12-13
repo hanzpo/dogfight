@@ -69,12 +69,12 @@ describe("hangar",()=>{
     expect(html.match(/id="fly"/g)).toHaveLength(1);
     expect(html).toMatch(/class="plan-actions"[\s\S]*>Loadout[\s\S]*id="fly"/);
     expect(html).toContain('data-activity="'+activity(value)+'"');
-    expect(html.includes("Join room")).toBe(value==="quick" || value==="friend");
+    expect(html.includes("Join room")).toBe(value==="quick" || value==="friend" || value==="together");
     expect(html.includes("Opponent aircraft")).toBe(value==="airquake" || value==="training");
-    expect(html.includes("Flight map")).toBe(value==="free");
+    expect(html.includes("Flight map")).toBe(value==="free" || value==="together");
     expect(html.includes("Briefing")).toBe(value==="sortie");
-    expect(html.includes("On final")).toBe(value==="free" || value==="sortie");
-    expect(html.includes("Home base")).toBe(value==="free" || value==="sortie");
+    expect(html.includes("On final")).toBe(value==="free" || value==="sortie" || value==="together");
+    expect(html.includes("Home base")).toBe(value==="free" || value==="sortie" || value==="together");
     expect(html.includes("Take off")).toBe(value==="free");
   });
 
