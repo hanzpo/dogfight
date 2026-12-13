@@ -92,16 +92,17 @@ function* batchesFor(skin: T.Object3D, frame: Airframe) {
 
   // Work from local transforms. The same mesh can already be in flight,
   // several kilometres from the origin, when the first damage occurs.
-  function* visit(object: T.Object3D, parent: T.Matrix4): Generator<void> {
+  function* visit(object: T.Object3D, parent: T.Matrix4, owner?: Panel): Generator<void> {
     if (object.matrixAutoUpdate) object.updateMatrix();
     // A moving surface stays rigid on its parent section. Prepare at rest
     // regardless of the angle on the frame that happens to visit this node.
     const hinge = hingeFor(object, frame);
     const local = hinge ? new T.Matrix4().makeTranslation(object.position) : object.matrix;
     const transform = new T.Matrix4().multiplyMatrices(parent,local);
-    const panel = hinge && { name: object.name, hinge, rest: transform };
-    for (const child of object.children) yield* visit(child,transform);
+    const pivot = hinge ? { name: object.name, hinge, rest: transform } : owner;
+    for (const child of object.children) yield* visit(child,transform,pivot);
     if (!(object instanceof T.Mesh)) return;
+    const panel = pivot && { ...pivot };
     const geo: T.BufferGeometry = object.geometry;
     const pos = geo.getAttribute("position");
     const normal = geo.getAttribute("normal");
