@@ -79,7 +79,8 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
         const load = (1 + (climb - jet.velocity.y)*.7/g) / Math.max(.4, Math.cos(bank));
         // With an unaugmented elevator the pilot has to maintain back
         // pressure. Use observed acceleration to correct the held input.
-        const manual = flcs.pitchControl.type === "linkage" && !flcs.pitchControl.servoTravel;
+        const manual = flcs.pitchControl.type === "linkage"
+          && (!flcs.pitchControl.servoTravel || !!flcs.pitchControl.damperOnly);
         if (manual) backPressure = clamp(backPressure + .011*(load-jet.loadFactor),-.35,.35);
         const pitch = manual ? backPressure + .13*(load-1) - .16*jet.angularVelocity.y
           : (load - 1) / (load >= 1 ? flcs.maxLoadFactor - 1 : 1 - flcs.minLoadFactor);

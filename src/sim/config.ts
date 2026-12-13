@@ -302,6 +302,8 @@ export type HighLiftSpec = {
   };
 } & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | {
   readonly schedule?: undefined;
+  /** An automatic leading edge beside the selected trailing-edge flaps. */
+  readonly leadingEdge?: "fulcrum";
   readonly fullThroughPa: number;
   /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
   readonly cleanAtPa?: number;
@@ -369,7 +371,27 @@ export interface TakeoffLandingLaw {
   readonly rollFraction: number;
   readonly trimRad: readonly [low:number, high:number];
 }
-export type FlcsSpec = Numbers<typeof FLCS> & { readonly takeoffLanding?: TakeoffLandingLaw };
+/** A stick stop or kicker that the pilot can pull through. Forces are in
+ * kgf, with the stick force at full travel converting them to travel. */
+export interface StickLimiter {
+  readonly forceKgf: number;
+  readonly fullTravelForceKgf: number;
+}
+/** MiG-29 linkage: ARU-3V gearing, pitch trim and the СОС kicker. */
+export interface FulcrumPitch {
+  readonly limiter: StickLimiter & {
+    readonly kickTo: number;
+    readonly rate: number;
+    readonly pitchLeadS: number;
+    readonly releaseRad: number;
+  };
+  readonly trimPerS: number;
+  readonly trimAuthority: number;
+}
+export type FlcsSpec = Numbers<typeof FLCS> & {
+  readonly takeoffLanding?: TakeoffLandingLaw;
+  readonly fulcrum?: FulcrumPitch;
+};
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
 

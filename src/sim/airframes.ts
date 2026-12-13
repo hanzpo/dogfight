@@ -414,7 +414,7 @@ const MIG29A: Airframe = {
     clZero:.06, clAlpha:4.10, clMax:1.61, clMaxAlphaRad:radians(35), clSeparated:.5,
     ...fulcrumDrag(inducedK(11.36,38,.64)), gearCd:.030, alphaDepartureRad:radians(38),
     highLift:{
-      travelRad:radians(25), strokeS:3, fullThroughPa:10_000, hingeExponent:.9,
+      leadingEdge:"fulcrum", travelRad:radians(25), strokeS:3, fullThroughPa:10_000, hingeExponent:.9,
       clZero:.24, clAlpha:3.80, inducedK:.16,
       ground:{
         clIncrement:.15, inducedRelief:.60,
@@ -430,12 +430,20 @@ const MIG29A: Airframe = {
     aileronMaxRad:radians(20), aileronRateRadS:radians(54),
     aileronSchedule:[radians(18),radians(24),.25],
   },
-  flcs: flcs(9, 28, 170, {
-    pitchControl:linkage(.3,9600,.23), yawControl:linkage(.42,14000,.43),
+  flcs: flcs(9, 26, 170, {
+    // The fitted feel gearing stays. The pitch damper authority and gain are estimates.
+    pitchControl:{type:"linkage",damperOnly:true,servoTravel:.3,gearingPa:9600,damping:.23},
+    yawControl:linkage(.42,14000,.43),
     // Five degrees of damper authority. Gearing and gain are fitted.
     rollControl:{type:"linkage",damperOnly:true,servoTravel:.25,gearingPa:400_000,damping:.04},
     slowTrimAlphaRad:radians(13), loadedRollReduction:.36, coordinationGain:.78,
-    pitchRateGain:.32, pitchRateDamping:.09, yawDamperGain:.91,
+    pitchRateGain:.32, pitchRateDamping:.09, yawDamperGain:.91, rollAlphaFadeStartRad:radians(16.8),
+    // GAF T.O. 1F-MIG29-1, pp. 1-63 and 1-67: 80% trim authority and a
+    // 17 kp override. The stick force at full travel is an estimate.
+    fulcrum:{
+      limiter:{forceKgf:17, fullTravelForceKgf:25, kickTo:-.1, rate:4, pitchLeadS:.2, releaseRad:radians(2)},
+      trimPerS:.1, trimAuthority:.8,
+    },
   }),
   // The GSh-30-1 is in the root of the left wing-root extension.
   gun: { ...GUNS.gsh301, muzzleOffsetM: [-1.1, 0.12, 2.0] as const },

@@ -176,7 +176,13 @@ it.each([
   expect(trim.feasible).toBe(true);
   expect(trim.throttle).toBeCloseTo(1,5);
   const air = {groundHeightM:0,weightOnWheels:false,dragAreaM2:0};
-  for (let i=0; i<15/FLIGHT_DT; i++) stepAircraft(jet,FLIGHT_DT,air);
+  // The prediction is at the start mass. A mechanical linkage holds
+  // incidence, so the fuel burnt at full afterburner would climb the jet.
+  const fuel = jet.engine.fuelKg;
+  for (let i=0; i<15/FLIGHT_DT; i++) {
+    jet.engine.fuelKg = fuel;
+    stepAircraft(jet,FLIGHT_DT,air);
+  }
   expect(Math.abs(jet.velocity.length()-speed)).toBeLessThan(.5);
   expect(Math.abs(jet.position.y-altitude)).toBeLessThan(2);
 });

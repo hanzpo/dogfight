@@ -20,7 +20,8 @@ export interface Briefing {
 export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, settings }: Briefing) {
   const touch = scheme === "touch";
   const flaps = aircraft === "fa18c" ? "Flaps · AUTO / HALF / FULL"
-    : aircraft === "f16c" ? "ALT FLAPS · extend / normal" : "Extend / retract flaps";
+    : aircraft === "f16c" ? "ALT FLAPS · extend / normal"
+    : aircraft === "mig29a" ? "Flaps · down / up" : "Extend / retract flaps";
   const pad = scheme === "gamepad";
   const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
   const rows: Array<{ keys: string[]; action: string; essential: boolean }> = [];
@@ -48,6 +49,7 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     }
     if (aircraft === "fa18c") add("Approach trim, nose down / up", key("trimDown"), key("trimUp"));
     if (aircraft === "f16c") add("Gear-down trim, nose down / up", key("trimDown"), key("trimUp"));
+    if (aircraft === "mig29a") add("Pitch trim, nose down / up", key("trimDown"), key("trimUp"));
     add("Fine stick and rudder", "Shift");
     add("Zoom", "Wheel");
   }

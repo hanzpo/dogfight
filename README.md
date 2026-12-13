@@ -263,7 +263,7 @@ describes the tradeoff between roll response and lateral stability.
 | F-16C | Electronic pitch and roll commands with a low-speed incidence schedule, and takeoff and landing gains with the gear handle down | [NASA simulation study](https://ntrs.nasa.gov/citations/19800005879), [flight manual, p. 1-127](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=142) |
 | F/A-18C | Electronic commands with a wider incidence range and stronger yaw feedback | [NASA flight-control research](https://ntrs.nasa.gov/citations/19970001360) |
 | F-15C | Pressure-dependent linkages and limited assistance | [NASA control system description, appendix](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14) |
-| MiG-29A | Mechanical paths with limited correction on three axes | [Flight controls, AFCS section](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
+| MiG-29A | Hydromechanical pitch through the ARU, series dampers, an incidence kicker and no g limiter | [Flight controls, pp. 1-61 to 1-63](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84), [COC, p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90), [AFCS, p. 1-68](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
 | F-5E | Direct linkages with damping and a fixed initial trim datum | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81) |
 | Su-27S | Electronic pitch with assisted lateral channels | [Published simulator description of the mixed system](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
 | Mirage 2000C | Electronic commands and relaxed pitch stability | [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
@@ -349,12 +349,49 @@ The **F-16C** has no flap lever. The gear handle lowers the flaperons, and
   the final start trims for 11°. The gains, the stick rate, the trim range
   and the 0.5 s fade between the two laws are estimates.
 
+The **MiG-29A** has a two-position flap selector with the gear-handle
+assist. **FLP 25** shows the trailing-edge flaps. The leading-edge flaps
+(LEF) are automatic and have no HUD label.
+
+- Documented: the LEF go 20° down at 8.7° of incidence below Mach 0.8 and
+  come up at 7° or at Mach 0.8
+  ([GAF T.O. 1F-MIG29-1, p. 1-59](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=82),
+  [Practical Aerodynamics, pp. 10, 16 and 32](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/016.webp)). Gear or
+  flaps down hold them out. The incidence limit is 15° with the LEF up and
+  26° with them down ([p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90)). The trailing-edge flaps
+  go 25° down.
+- Estimated: the 1 s LEF stroke, a 0.1 s pitch-rate lead on the switch
+  point, and the lift, drag and pitch increments. These use the F-16
+  TP-1538 table III per degree, and only for the departure from the
+  fitted polar, as on the F-16. The fitted polar assumes the LEF are
+  spread over 7–8.7° and Mach 0.78–0.8.
+- Documented: pitch is a hydromechanical linkage with no fly-by-wire and
+  no g limiter. The COC only measures load
+  ([p. 1-67A](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=91)). The ARU cuts taileron travel from 35° up
+  and 15° down to 17°45′ and 5°45′ between 215 and 470 knots true, less
+  so above 2,000 m, and restores it supersonic
+  ([fig. 1-28, p. 1-62](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=85)). Trim covers 80% of the travel
+  ([p. 1-63](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=86)). The series dampers cancel the LEF pitching
+  moment when the LEF are out with the flaps up
+  ([p. 1-68](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93)). The incidence kicker pushes the stick
+  forward at the limit; 17 kp more pulls through it
+  ([p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90)). The differential tail is off with the LEF
+  out ([p. 1-61](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84)).
+- Estimated: the 25 kp full-travel stick force, so the stop costs 68% of
+  the stick, the kick position, rate, lead and release margin, the linear
+  ARU blend, the damper authority and the stick gearing. The gearing keeps
+  the earlier fitted schedule, and the ARU stops cap it. The simulator's
+  pitch aerodynamics do not change with Mach, so a full pull at Mach 1.2
+  near the ground reaches about 13.6 g.
+- **Q** and **E** trim in all phases, at 10% of the travel per second.
+
 | Aircraft | Basis of the model |
 | --- | --- |
 | F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift, and its [leading-edge schedule](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=40) and [table III increments](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=53). [Flaperon and ALT FLAPS logic, p. 1-120](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=135). The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
 | F/A-18C | [Flap settings](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=124), [actuator rate](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87) and [landing speeds, p. 58](https://www.docdroid.net/file/download/uQCJuVs/f-18abcd-hornet-pocket-checklist-pdf.pdf#page=77). The full and half curves are fitted to the 8.1° chart. |
 | F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27) and [flap travel](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). |
 | F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
+| MiG-29A | [LEF and flap travel](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/010.webp), [LEF logic](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=82) and [its choice of 9°](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/032.webp). [Clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp) and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves. |
 | Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1) and [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) inform the lift and ground effect changes. |
 
 For the remaining aircraft, actuator
@@ -501,7 +538,7 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Throttle up / down | W / S |
 | Rudder left / right | A / D |
 | Extend / retract flaps, where fitted | F / R |
-| Approach trim nose down / up, F/A-18C and gear-down F-16C | Q / E |
+| Pitch trim nose down / up: MiG-29A, F/A-18C on approach and F-16C with the gear down | Q / E |
 | Fine keyboard input | Hold Shift |
 | Change camera / zoom | V / wheel |
 | Cockpit / Chase | F1 / F2 |
