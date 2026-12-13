@@ -77,9 +77,20 @@ export function hullContact(
   }
 }
 
-export function groundEnvironment(jet: AircraftState, gear: Undercarriage, brake: boolean): FlightEnvironment {
+/** Finite, paved surfaces can move independently of the terrain.
+ * Sampling at the centre of mass alone misses both deck edges and pitch. */
+export interface MovingSurface {
+  readonly normal: Vector3;
+  heightAt(x: number, z: number): number | undefined;
+  velocityAt(point: Vector3): Vector3;
+}
+
+export function groundEnvironment(
+  jet: AircraftState, gear: Undercarriage, brake: boolean, surface?: MovingSurface,
+): FlightEnvironment {
   const {x, y, z} = jet.position;
-  const groundHeightM = groundAt(x, z);
+  const surfaceHeight = surface?.heightAt(x,z);
+  const groundHeightM = surfaceHeight ?? groundAt(x,z);
   const extension = gearExtension(gear);
   const frame = airframe(jet.airframe);
   const {geometry, mass} = frame;
@@ -90,10 +101,15 @@ export function groundEnvironment(jet: AircraftState, gear: Undercarriage, brake
   gear.compression.fill(0);
   gear.weightOnWheels = false;
   gear.steering = 0;
-  if (y - groundHeightM > geometry.lengthM) return env;
+  if (!surface && y - groundHeightM > geometry.lengthM) return env;
+  if (surface && surfaceHeight !== undefined) {
+    env.groundSinkMps = surface.velocityAt(jet.position).sub(jet.velocity).dot(surface.normal);
+  }
 
   const axes = bodyAxes(jet.orientation);
-  const collision = hullContact(jet,axes,groundAt);
+  const collision = hullContact(jet, axes, surface
+    ? (x,z) => surface.heightAt(x,z) ?? groundAt(x,z)
+    : groundAt);
   if (collision) {
     // A wing or tail can strike even with the wheels still retracting.
     const {probe,ground} = collision;
@@ -113,8 +129,10 @@ export function groundEnvironment(jet: AircraftState, gear: Undercarriage, brake
     const {right, forward, down} = wheelCentre(wheel, extension, 0);
     point.copy(jet.position).addScaledVector(axes.right,right)
       .addScaledVector(axes.up,-down).addScaledVector(axes.nose,forward);
-    const ground = groundAt(point.x, point.z, slope);
-    const normal = new Vector3(-slope.dx, 1, -slope.dz).normalize();
+    const height = surface?.heightAt(point.x,point.z);
+    const moving = height !== undefined ? surface : undefined;
+    const ground = height ?? groundAt(point.x, point.z, slope);
+    const normal = moving?.normal ?? new Vector3(-slope.dx, 1, -slope.dz).normalize();
     const penetration = radius - (point.y - ground) * normal.y;
     if (penetration <= 0) continue;
 
@@ -134,9 +152,13 @@ export function groundEnvironment(jet: AircraftState, gear: Undercarriage, brake
     }
     const n = body(normal, axes);
     const arm = new Vector3(forward, right, down - compression).addScaledVector(n, -radius);
-    const speed = jet.velocity.dot(normal) + jet.angularVelocity.dot(arm.clone().cross(n));
+    const groundVelocity = moving?.velocityAt(point.addScaledVector(axes.up,compression).addScaledVector(normal,-radius));
+    const speed = jet.velocity.dot(normal) + jet.angularVelocity.dot(arm.clone().cross(n))
+      - (groundVelocity?.dot(normal) ?? 0);
     const load = strutForce(compression, speed / projection, designMass * share) / projection;
-    if (load > 0) contacts.push({ ...wheel, index, arm, normal, load, paved: paved(point.x, point.z) });
+    if (load > 0) contacts.push({
+      ...wheel, index, arm, normal, load, groundVelocity, paved: !!moving || paved(point.x, point.z),
+    });
   }
   if (contacts.length) {
     env.contact = (dt, tensor) => resolveContacts(

@@ -68,6 +68,8 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
 
 export interface FlightEnvironment {
   groundHeightM: number;
+  /** Closing speed normal to a moving surface, for unsteady ground effect. */
+  groundSinkMps?: number;
   windMps?: Vector3;
   gearFraction?: number;
   flapCommand?: number;
@@ -164,7 +166,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const pHat = p * geometry.referenceSpanM * rateScale;
   const qHat = q * geometry.meanChordM * rateScale;
   const rHat = r * geometry.referenceSpanM * rateScale;
-  const aero = coefficients(alpha,beta,mach,agl,model,geometry.wingSpanM,-aircraft.velocity.y);
+  const aero = coefficients(alpha,beta,mach,agl,model,geometry.wingSpanM,environment?.groundSinkMps ?? -aircraft.velocity.y);
   const cl = aero.cl * damage.lift;
   const cd = aero.cd + damage.drag;
   const scale = qbar * geometry.wingAreaM2;

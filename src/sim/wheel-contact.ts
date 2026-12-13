@@ -8,6 +8,8 @@ export interface Contact {
   index: number;
   arm: Vector3;     // CG to tyre patch, in body axes
   normal: Vector3;  // local ground normal, in world axes
+  /** World velocity of the surface at this tyre, absent on fixed ground. */
+  groundVelocity?: Vector3;
   load: number;
   paved: boolean;
   radius: number;
@@ -32,12 +34,13 @@ function row(
   const linear = force.clone().divideScalar(jet.massKg);
   const angular = inverseInertia(tensor, moment);
   const rotation = coefficient / wheel.rimMass;
+  const surfaceSpeed = wheel.groundVelocity?.dot(force) ?? 0;
   const inverseMass = force.dot(linear) + moment.dot(angular) + coefficient * rotation;
   return {
     total: 0,
     delta(lo: number, hi: number) {
       const speed = jet.velocity.dot(force) + jet.angularVelocity.dot(moment) + coefficient * rim[wheel.index]!;
-      return projectImpulse(this.total, speed, inverseMass, lo, hi);
+      return projectImpulse(this.total, speed - surfaceSpeed, inverseMass, lo, hi);
     },
     apply(impulse: number) {
       jet.velocity.addScaledVector(linear, impulse);
