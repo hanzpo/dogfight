@@ -25,7 +25,7 @@ function box(name: string, c: [number, number, number], half: [number, number, n
 }
 
 /** An upright box turned about the vertical as three.js turns it: width on local x, depth on local z. */
-function upright(name: string, x: number, y0: number, y1: number, z: number, w: number, d: number, yaw = 0): Solid {
+export function upright(name: string, x: number, y0: number, y1: number, z: number, w: number, d: number, yaw = 0): Solid {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   return box(name, [x, (y0 + y1) / 2, z], [w / 2, (y1 - y0) / 2, d / 2], [[c, 0, -s], [0, 1, 0], [s, 0, c]]);
 }
@@ -284,8 +284,15 @@ export function structureStrike(jet: AircraftState, position: Vector3, orientati
     Math.max(a.x, b.x) + reach, Math.max(a.y, b.y) + reach, Math.max(a.z, b.z) + reach, nearby,
   );
   if (!solids.length) return;
-  const before = bodyAxes(orientation), after = bodyAxes(jet.orientation);
-  const probes = contactProbes(frame, jet.damage);
+  return sweepAirframe(jet, a, orientation, b, jet.orientation, solids);
+}
+
+/** The endpoints can also be expressed in the moving frame of a structure. */
+export function sweepAirframe(
+  jet: AircraftState, a: Vector3, start: Quaternion, b: Vector3, end: Quaternion, solids: readonly Solid[],
+) {
+  const before = bodyAxes(start), after = bodyAxes(end);
+  const probes = contactProbes(airframe(jet.airframe), jet.damage);
   let best = Infinity, hit: Solid | undefined;
   const test = (right: number, up: number, forward: number) => {
     from.copy(a).addScaledVector(before.right, right).addScaledVector(before.up, up).addScaledVector(before.nose, forward);

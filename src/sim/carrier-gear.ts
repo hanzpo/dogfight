@@ -1,0 +1,262 @@
+import { type Quaternion, Vector3 } from "three";
+import { clamp, moveToward, smooth } from "../math";
+import { GRAVITY_MPS2 } from "./atmosphere";
+import { BAR_REACH, HOOK, ISLAND, LANDING_ANGLE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START,
+  WIRE_HALF_SPAN, WIRE_Z, hookTip, landingX, wireEnds } from "./carrier-layout";
+import { CarrierDeck, shipTrack } from "./carrier-motion";
+import { FLIGHT_DT as DT } from "./config";
+import type { FlightEnvironment } from "./flight-model";
+import { GEAR_LAYOUT } from "./gear-geometry";
+import { groundEnvironment, type Undercarriage } from "./landing-gear";
+import { sweepAirframe, upright } from "./obstacles";
+import { body, bodyAxes, inverseInertia, type BodyAxes, type InertiaTensor } from "./rigid-body";
+import type { AircraftState } from "./types";
+
+interface Tip { x:number; y:number; z:number }
+interface Shuttle {
+  track: number;
+  travel: number;
+  /** Starts only on an explicit launch input. */
+  release?: number;
+}
+export interface CarrierState {
+  time: number;
+  onDeck: boolean;
+  hookDown: boolean;
+  hookAngle: number;
+  bar: number;
+  /** The available track when taxiing through a pickup point. */
+  track?: number;
+  shuttle?: Shuttle;
+  cable?: {wire:number; payout:number};
+  previousTip?: Tip;
+  /** End of the most recent stroke, for the shuttle's return. */
+  reset?: {track:number; time:number};
+  bolterAt?: number;
+}
+
+export function carrierState(): CarrierState {
+  return {time:0, onDeck:false, hookDown:false, hookAngle:HOOK.up, bar:0};
+}
+
+export function deckNear(jet: AircraftState, time: number) {
+  if (jet.position.y > 100) return;
+  const track = shipTrack(time);
+  if (Math.hypot(jet.position.x-track.x,jet.position.z-track.z) > 210) return;
+  return new CarrierDeck(time,track);
+}
+
+const island = [
+  upright("island", (ISLAND.minX+ISLAND.maxX)/2, 0, 23, (ISLAND.minZ+ISLAND.maxZ)/2,
+    ISLAND.maxX-ISLAND.minX, ISLAND.maxZ-ISLAND.minZ),
+  upright("mast", -27, 23, 44.45, -54.5, 11.5, 25),
+];
+
+export function islandStrike(jet: AircraftState, position: Vector3, orientation: Quaternion, time: number) {
+  const end = deckNear(jet, time);
+  if (!end) return;
+  const b = end.local(jet.position);
+  if (b.x > 3 || b.z < -100 || b.z > -12 || b.y > 70) return;
+  const start = new CarrierDeck(time - DT);
+  return sweepAirframe(jet, start.local(position), start.inverse.multiply(orientation),
+    b, end.inverse.multiply(jet.orientation), island);
+}
+
+const cos = Math.cos(LANDING_ANGLE), sin = Math.sin(LANDING_ANGLE);
+const TIP_RADIUS = .035;
+export const CABLE_HEIGHT = .11;
+const MAX_PAYOUT = 190;
+
+/** Sweep in deck space. A capture is a forward crossing, between the
+ * two anchor points and low enough for the shoe to pass under the line. */
+export function sweptWire(a: Tip, b: Tip) {
+  const advance = (b.x-a.x)*sin + (b.z-a.z)*cos;
+  if (advance <= 0) return;
+  for (const [wire,z] of WIRE_Z.entries()) {
+    const x = landingX(z);
+    const u = ((x-a.x)*sin + (z-a.z)*cos) / advance;
+    if (u <= 0 || u > 1) continue;
+    const gap = a.y + (b.y-a.y)*u;
+    const offset = (a.x+(b.x-a.x)*u-x)*cos - (a.z+(b.z-a.z)*u-z)*sin;
+    if (Math.abs(offset) < WIRE_HALF_SPAN && gap >= 0 && gap <= CABLE_HEIGHT) return wire;
+  }
+}
+
+/** The pivot swings freely until the tip bears on the deck. Solve the
+ * circle-plane intersection, including the aircraft's pitch and bank. */
+function contactTip(jet: AircraftState, ops: CarrierState, deck: CarrierDeck, axes: BodyAxes) {
+  const hinge = jet.position.clone().addScaledVector(axes.nose,HOOK.z).addScaledVector(axes.up,HOOK.y);
+  const raised = deck.normal.dot(axes.up);
+  const fore = deck.normal.dot(axes.nose);
+  const tip = () => {
+    const {y,z} = hookTip(ops.hookAngle);
+    return jet.position.clone().addScaledVector(axes.nose,z).addScaledVector(axes.up,y);
+  };
+  let point = tip();
+  if (raised > .5 && deck.heightAt(point.x,point.z) !== undefined) {
+    const reach = (deck.local(hinge).y - TIP_RADIUS) / (HOOK.length*Math.hypot(raised,fore));
+    const limit = Math.asin(clamp(reach,-1,1)) - Math.atan2(fore,raised);
+    if (limit < ops.hookAngle) {
+      ops.hookAngle = Math.max(HOOK.up,limit);
+      point = tip();
+    }
+  }
+  const {x,y,z} = deck.local(point);
+  return {x,y,z};
+}
+
+/** A bounded impulse through an attachment on the rigid body. The
+ * free velocity includes gravity, thrust and aerodynamic moments.
+ * Solve in the deck frame, then apply both parts of M^-1 J^T. */
+function constrain(
+  jet: AircraftState, axes: BodyAxes, tensor: InertiaTensor, deck: CarrierDeck,
+  arm: Vector3, direction: Vector3, target: number, minimum: number, maximum: number, dt: number,
+) {
+  const point = jet.position.clone().addScaledVector(axes.nose,arm.x)
+    .addScaledVector(axes.right,arm.y).addScaledVector(axes.down,arm.z);
+  const moment = arm.clone().cross(body(direction,axes));
+  const angular = inverseInertia(tensor,moment);
+  const speed = direction.dot(jet.velocity) - direction.dot(deck.velocityAt(point)) + moment.dot(jet.angularVelocity);
+  const inverseMass = direction.lengthSq()/jet.massKg + moment.dot(angular);
+  if (inverseMass <= 1e-14) return;
+  const impulse = clamp((target - speed)/inverseMass, minimum*dt, maximum*dt);
+  jet.angularVelocity.addScaledVector(angular,impulse);
+  jet.velocity.addScaledVector(direction,impulse / jet.massKg);
+  const accel = impulse / (jet.massKg*dt);
+  jet.acceleration.addScaledVector(direction,accel);
+  jet.loadFactor += direction.dot(axes.up)*accel/GRAVITY_MPS2;
+}
+
+/** A passive, finite-stroke absorber. The vector sum of the two legs
+ * gives the gradient of their combined length. It cannot push, rewind
+ * under load or impart a reversing impulse after the roll stops. */
+function arrest(jet: AircraftState, ops: CarrierState, deck: CarrierDeck, tip: Tip, axes: BodyAxes) {
+  const cable = ops.cable!;
+  const direction = new Vector3();
+  let payout = -2*WIRE_HALF_SPAN;
+  for (const end of wireEnds(WIRE_Z[cable.wire]!)) {
+    const leg = new Vector3(end.x-tip.x, CABLE_HEIGHT-tip.y, end.z-tip.z);
+    payout += leg.length();
+    direction.add(leg.normalize());
+  }
+  if (payout > MAX_PAYOUT) {
+    ops.cable = undefined;
+    ops.bolterAt = ops.time;
+    return;
+  }
+  if (payout < cable.payout - .03) return;
+  cable.payout = Math.max(payout,cable.payout);
+  direction.applyQuaternion(deck.orientation);
+  const arm = new Vector3(HOOK.z,0,-HOOK.y);
+  // The viscous term resists high payout rates. Static resistance
+  // remains when the aircraft comes to rest with the hook still loaded.
+  const rate = Math.max(0,deck.velocityAt(jet.position).sub(jet.velocity).dot(direction));
+  const tension = 162_000 + Math.min(78_000,4.8*rate*rate);
+  return (dt: number, tensor: InertiaTensor) =>
+    constrain(jet,axes,tensor,deck,arm,direction,0,0,tension,dt);
+}
+
+export function launchAction(ops: CarrierState, throttle: number) {
+  if (!ops.shuttle) return ops.track === undefined ? undefined : "Connect";
+  if (ops.shuttle.release !== undefined || ops.bar < 1) return;
+  if (throttle < .15) return "Disconnect";
+  if (throttle >= .8) return "Launch";
+}
+
+function catapult(
+  jet: AircraftState, ops: CarrierState, deck: CarrierDeck, axes: BodyAxes, command: boolean, noseDown: boolean,
+) {
+  const gear = GEAR_LAYOUT.fa18c;
+  const forward = new Vector3(0,0,1).applyQuaternion(deck.orientation);
+  const lateral = new Vector3(1,0,0).applyQuaternion(deck.orientation);
+  const bar = jet.position.clone().addScaledVector(axes.nose,gear.nose + BAR_REACH).addScaledVector(axes.up,-gear.height);
+  const {x,z} = deck.local(bar);
+  const offset = z - SHUTTLE_START;
+  if (noseDown && !ops.hookDown && !ops.shuttle && Math.abs(offset) < 2.4 && axes.nose.dot(forward) > .99 &&
+      jet.velocity.distanceTo(deck.velocityAt(jet.position)) < 3) {
+    ops.track = LAUNCH_TRACKS.findIndex(tx => Math.abs(tx-x) < 1.2);
+    if (ops.track < 0 || ops.track === ops.reset?.track) ops.track = undefined;
+  }
+  if (command) {
+    switch (launchAction(ops,jet.controls.throttle)) {
+      case "Connect": ops.shuttle = {track:ops.track!, travel:0}; break;
+      case "Disconnect": ops.shuttle = undefined; break;
+      case "Launch": ops.shuttle!.release = ops.time; break;
+    }
+  }
+  const shuttle = ops.shuttle;
+  if (!shuttle) return;
+  const track = LAUNCH_TRACKS[shuttle.track]!;
+  const stroke = SHUTTLE_END - SHUTTLE_START;
+  const fired = shuttle.release !== undefined;
+  if (fired) shuttle.travel = clamp(offset,0,stroke);
+  if (offset >= stroke || Math.abs(x-track) > 3 || Math.abs(deck.local(bar).y) > 1.5) {
+    if (fired) ops.reset = { track:shuttle.track, time:ops.time };
+    ops.shuttle = undefined;
+    return;
+  }
+  const arm = new Vector3(gear.nose,0,-gear.noseMountUp);
+  const elapsed = ops.time - (shuttle.release ?? ops.time);
+  // Finite pressure rise and expansion over the useful stroke. The
+  // launch provides work, never a target speed or a rotation command.
+  const pull = 275_000 * smooth(elapsed/.18) / (1 + .38*shuttle.travel/stroke)
+    * smooth((stroke-shuttle.travel)/5);
+  return (dt: number, tensor: InertiaTensor) => {
+    constrain(jet,axes,tensor,deck,arm,lateral,(track-x)*6,-95_000,95_000,dt);
+    if (fired) {
+      forward.addScaledVector(deck.normal,-.065);
+      constrain(jet,axes,tensor,deck,arm,forward,0,pull,pull,dt);
+    } else {
+      constrain(jet,axes,tensor,deck,arm,forward,-offset*5,-230_000,230_000,dt);
+    }
+  };
+}
+
+/** Resolve hardware at the same instant as ordinary wheel contact. */
+export function deckEnvironment(
+  jet: AircraftState, gear: Undercarriage, brake: boolean, ops: CarrierState, time: number,
+  commands: {hook?:boolean; catapult?:boolean},
+): FlightEnvironment {
+  const deck = deckNear(jet,time - DT);
+  const env = groundEnvironment(jet,gear,brake,deck);
+  ops.time = time;
+  ops.onDeck = !!deck && gear.weightOnWheels;
+  if (jet.airframe !== "fa18c") return env;
+  ops.track = undefined;
+  if (ops.reset && ops.time - ops.reset.time > 6) ops.reset = undefined;
+  if (commands.hook && !ops.shuttle && (!ops.cable || (deck && jet.controls.throttle < .15 &&
+      jet.velocity.distanceTo(deck.velocityAt(jet.position)) < 1))) ops.hookDown = !ops.hookDown;
+  if (jet.damage.subsystems.tail <= 0) ops.hookDown = false;
+  if (!ops.hookDown) ops.cable = undefined;
+  ops.hookAngle = moveToward(ops.hookAngle,ops.hookDown ? HOOK.down : HOOK.up,(HOOK.down-HOOK.up)*DT/1.25);
+  ops.bar = moveToward(ops.bar,ops.shuttle ? 1 : 0,DT/.65);
+  if (!deck || gear.contactFailure) {
+    ops.shuttle = ops.cable = ops.previousTip = undefined;
+    return env;
+  }
+
+  const axes = bodyAxes(jet.orientation);
+  const tip = contactTip(jet,ops,deck,axes);
+  if (ops.hookDown && ops.previousTip && !ops.cable) {
+    const wire = sweptWire(ops.previousTip,tip);
+    if (wire !== undefined) {
+      ops.cable = {wire,payout:0};
+      ops.bolterAt = undefined;
+    }
+  }
+  if (ops.previousTip && !ops.cable && !ops.shuttle && ops.previousTip.z < -76 && tip.z >= -76 &&
+      tip.y < 3 && Math.abs(tip.x - landingX(tip.z)) < WIRE_HALF_SPAN &&
+      jet.velocity.distanceTo(deck.velocityAt(jet.position)) > 20) ops.bolterAt = ops.time;
+  ops.previousTip = tip;
+  const rig = ops.cable
+    ? arrest(jet,ops,deck,tip,axes)
+    : catapult(jet,ops,deck,axes,!!commands.catapult,!!env.noseCompressed);
+  if (rig) {
+    const wheels = env.contact;
+    env.contact = (dt,tensor) => {
+      rig(dt,tensor);
+      wheels?.(dt,tensor);
+    };
+  }
+  return env;
+}

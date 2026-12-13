@@ -1,5 +1,8 @@
 import { Quaternion, Vector3 } from "three";
 import { airStart, type StartPosition } from "./flight-start";
+import { deckEnvironment, islandStrike, type CarrierState } from "./carrier-gear";
+import { CARRIER_ID, CARRIER_NAME } from "./carrier-layout";
+import { startOnCarrier } from "./carrier-start";
 import { logContact, type FlightLog } from "./flight-log";
 import { groundLoss, resolveLoss } from "./damage";
 import { pollJettison } from "./external-stores";
@@ -55,6 +58,7 @@ export interface RoadVehicle {
 export type Vehicle = RoadVehicle | PracticeObject;
 
 export interface Sortie extends Undercarriage {
+  carrier?: CarrierState;
   log: FlightLog;
   shotSequence: number;
   randomState: number;
@@ -92,6 +96,8 @@ export interface Sortie extends Undercarriage {
 }
 
 export interface SortieSwitches {
+  hook?: boolean;
+  catapult?: boolean;
   gear: boolean;
   brake: boolean;
   selection?: StoreChoice;
@@ -117,7 +123,7 @@ export function createSortie(
     return { kind, startZ: z, x, z, y: groundAt(x, z) };
   });
   const state = runwayStart(id, loadout, vehicles, home);
-  placeStart(state, start);
+  placeStart(state, start, home);
   for (const spec of MISSION_PATROL) addOpponent(state, spec);
   return state;
 }
@@ -143,13 +149,15 @@ export function createFreeFlight(
   const state = runwayStart(id, loadout, placeObjects(layout), home);
   for (const point of opponents) addOpponent(state, opponentSpec(point));
   state.sortie.freeFlight = {home:start === "final", hits:0, rings:0};
-  placeStart(state, start);
+  placeStart(state, start, home);
   refreshObjectives(state.sortie, state.aircraft[0]!);
   return state;
 }
 
-function placeStart(state: SortieState, start: StartPosition) {
-  if (start === "ramp") {
+function placeStart(state: SortieState, start: StartPosition, home?: string) {
+  if (home === CARRIER_ID && state.aircraft[0]!.airframe === "fa18c") {
+    startOnCarrier(state,start);
+  } else if (start === "ramp") {
     const jet = state.aircraft[0]!;
     const base = baseById(state.sortie.homeBase);
     const stand = toWorld(base, base.ramp.u, base.ramp.v);
@@ -411,8 +419,10 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   if (pickle && !input.missile) commanded = { ...commanded, missile:true };
   jet.commandedControls = commanded;
   commandOpponents(state);
-  const environment = groundEnvironment(jet, s, s.brake);
-  const sink = -jet.velocity.y;
+  const environment = s.carrier
+    ? deckEnvironment(jet,s,s.brake,s.carrier,state.time,switches)
+    : groundEnvironment(jet,s,s.brake);
+  const sink = environment.groundSinkMps ?? -jet.velocity.y;
   startPosition.copy(jet.position);
   startOrientation.copy(jet.orientation);
   flyAirframe(jet, DT, s.stores.inventory, environment);
@@ -427,22 +437,25 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   const { x, z } = jet.position;
   if (Math.hypot(WORLD.x - x, WORLD.z - z) > (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS)) return fail(state, "boundary");
   if (s.contactFailure) return fail(state, s.contactFailure);
-  if (structureStrike(jet, startPosition, startOrientation)) return fail(state, "structure");
+  if (structureStrike(jet, startPosition, startOrientation) ||
+      (s.carrier && islandStrike(jet, startPosition, startOrientation, state.time))) return fail(state, "structure");
   // Arrival completes the return leg. A touch-and-go can now lead back
   // to the course without a marker pointing at the strip behind the pilot.
-  if (s.freeFlight?.home && s.phase === "flight" && s.weightOnWheels && onRunway(x,z)) {
+  if (s.freeFlight?.home && s.phase === "flight" && s.weightOnWheels && (s.carrier?.onDeck || onRunway(x,z))) {
     s.freeFlight.home = false;
   }
   s.phase = contactPhase(s.phase, s.weightOnWheels);
-  if (s.destination && s.weightOnWheels && runwayAt(x, z)?.id === s.destination) s.destination = undefined;
+  if (s.destination && s.weightOnWheels && (s.carrier?.onDeck ? CARRIER_ID : runwayAt(x, z)?.id) === s.destination) s.destination = undefined;
   logContact(state, sink);
   serviceOnApron(state, DT);
   updateCourse(state, jet, startPosition);
   if (!jet.alive || resolveLoss(state,jet)) return fail(state,"damage");
   if (s.freeFlight) stepScenario(state, startPosition);
-  if (!s.freeFlight && !state.finished && recovered(s.phase, onRunway(x, z), jet.velocity.length(), s.focus < 0)) {
+  if (s.freeFlight || state.finished) return;
+  const aboard = s.carrier?.onDeck && s.log.recovered === CARRIER_ID;
+  if (aboard ? s.focus < 0 : recovered(s.phase, onRunway(x, z), jet.velocity.length(), s.focus < 0)) {
     state.finished = true;
     state.winnerId = jet.id;
-    state.finishReason = "Road cleared. Landed at " + (runwayAt(x, z) ?? baseById(s.homeBase)).name + ".";
+    state.finishReason = "Road cleared. Landed at " + (aboard ? CARRIER_NAME : (runwayAt(x, z) ?? baseById(s.homeBase)).name) + ".";
   }
 }

@@ -1,3 +1,6 @@
+import { CARRIER_ID, DECK_BOUNDS, LANDING_ANGLE, landingX } from "./carrier-layout";
+import { CarrierDeck } from "./carrier-motion";
+import type { AircraftState } from "./types";
 import { copyItem } from "./flight-items";
 import { nearestBase, padEdge, runwayAt } from "./airfield";
 import { designators, toLocal } from "./world";
@@ -10,6 +13,8 @@ export interface Touchdown {
   /** The base nearest the touchdown. */
   base?: string;
   runway?: string;
+  /** Cable number in landing order, starting at one. */
+  wire?: number;
   fromThresholdM: number;
   rightOfCentreM: number;
 }
@@ -22,6 +27,11 @@ export interface FlightLog {
   recovered?: string;
 }
 
+export function deckSpeed(jet: AircraftState, deck: CarrierDeck) {
+  const v = deck.velocityAt(jet.position).sub(jet.velocity).applyQuaternion(deck.inverse);
+  return Math.hypot(v.x, v.z);
+}
+
 /** Observe the transition into contact. Use velocity from before the tyre
  * impulse, and require positive clearance before counting a second circuit.
  * Wheel chatter or a short bounce must not overwrite a hard touchdown. */
@@ -30,6 +40,26 @@ export function logContact(state: SortieState, sink: number) {
   const jet = state.aircraft[0]!;
   if (!s.weightOnWheels) {
     if (!s.log.airborne && jet.heightAboveGroundM > 8) s.log = { ...s.log, airborne:true, recovered:undefined };
+    return;
+  }
+  if (s.carrier?.onDeck) {
+    const wire = s.carrier.cable && s.carrier.cable.wire + 1;
+    if (!s.log.airborne && (s.log.last?.base !== CARRIER_ID || s.log.recovered)) return;
+    const deck = new CarrierDeck(state.time);
+    const speedMps = deckSpeed(jet, deck);
+    if (s.log.airborne) {
+      const {x,z} = deck.local(jet.position);
+      const cos = Math.cos(LANDING_ANGLE), sin = Math.sin(LANDING_ANGLE);
+      s.log = {landings:s.log.landings+1, airborne:false, last:{
+        time:state.time, base:CARRIER_ID, sinkMps:Math.max(0,sink), speedMps, wire,
+        fromThresholdM:(z-DECK_BOUNDS.stern)*cos + (x-landingX(DECK_BOUNDS.stern))*sin,
+        rightOfCentreM:(landingX(z)-x)*cos,
+      }};
+    } else if (wire && s.log.last && !s.log.last.wire) {
+      // The mains can arrive before the hook crosses the cable.
+      s.log = {...s.log, last:{...s.log.last, wire}};
+    }
+    if (s.phase === "rollout" && speedMps < .1) s.log = {...s.log, recovered:CARRIER_ID};
     return;
   }
   const {x,z} = jet.position;
