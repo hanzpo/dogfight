@@ -250,6 +250,7 @@ export function FlightDisplay({
         renderTape(speedTicks.current, rendered.current, "speed", indicated, 10, 100, box.halfHeight * 0.8, -1, style.readout === "rail");
         renderTape(altTicks.current, rendered.current, "alt", own.position.y * altitudeScale, 100, 1_000, box.halfHeight * 0.8, 1, style.readout === "rail");
       }
+      const field = sizeHudField(hudField.current, viewer, width, height);
       if (style.readout === "stack") {
         su27.current?.update(own, axes, heading, indicated, trueAirspeedMps, box.field);
         conformal.current?.setAttribute("visibility", "visible");
@@ -258,7 +259,6 @@ export function FlightDisplay({
       renderHeadingTape(headingTicks.current, rendered.current, heading, box.halfWidth, style);
 
       conformal.current?.setAttribute("visibility", "visible");
-      const field = sizeHudField(hudField.current, viewer, width, height);
       drawLadder(ladder.current, rendered.current, own.position, axes.nose, viewer, width, height, style.ladder, field);
 
       if (speed > 1) {

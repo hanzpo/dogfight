@@ -233,6 +233,24 @@ describe("HUD weapon cues", () => {
     expect(rockets.markup).not.toContain("fall-line");
   });
 
+  it("draws each aircraft's own bomb sight", () => {
+    const sight = (id: "f16c" | "fa18c" | "su27s" | "m2000c") => {
+      const state = createFreeFlight(id, [], { preset: "strike" }, "airborne");
+      const jet = state.aircraft[0]!;
+      jet.position.set(0, 1_500, 0);
+      jet.orientation.setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
+      jet.velocity.set(0, -60, -220);
+      state.sortie.stores.selected = 1;
+      return weaponCueMarkup({ state, own: jet, project: project(jet), width: 800, height: 600 }).markup;
+    };
+    expect(sight("f16c")).toMatch(/<circle class="ccip-pipper"[^>]* r="5.5"/);
+    expect(sight("fa18c")).toMatch(/<path class="ccip-pipper"/);
+    expect(sight("fa18c")).toContain("fall-line");
+    expect(sight("m2000c")).toMatch(/<path class="ccip-pipper"/);
+    expect(sight("su27s")).toMatch(/<circle class="ccip-pipper"[^>]* r="12"/);
+    expect(sight("su27s")).not.toContain("fall-line");
+  });
+
   it("asks for a designation in CCRP, then shows the steering line and release cue", () => {
     const { state, jet } = diving();
     const stores = state.sortie.stores;

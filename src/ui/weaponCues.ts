@@ -7,6 +7,7 @@ import { predictImpact, solveRelease, surfaceHeight, type Falling } from "../sim
 import { projectileDeceleration } from "../sim/ballistics";
 import { atmosphere, GRAVITY_MPS2 } from "../sim/atmosphere";
 import { airframe } from "../sim/airframes";
+import type { AirframeId } from "../sim/airframes";
 import type { AircraftState, MatchState } from "../sim/types";
 
 export interface Screen {
@@ -35,9 +36,39 @@ function px(point: Screen, width: number, height: number) {
   return { x: point.x * width, y: point.y * height };
 }
 
-function pipper(x: number, y: number, radius: number) {
-  return `<circle class="ccip-pipper" cx="${fixed(x)}" cy="${fixed(y)}" r="${radius}"/>` +
-    `<circle class="ccip-dot" cx="${fixed(x)}" cy="${fixed(y)}" r="1.2"/>`;
+type Sight = "ring" | "cross" | "winged" | "reticle";
+/**
+ * Impact symbol for free-fall bombs and whether a fall line joins it to the velocity vector.
+ * F-16: pipper circle with a centre dot on the bomb fall line. F/A-18: impact cross on the
+ * displayed impact line. The others are estimates: the Soviet sights and the F-5E's
+ * depressible reticle show a ring and dot with no fall line.
+ */
+const BOMB_SIGHT: Record<AirframeId, { sight: Sight; line: boolean }> = {
+  f16c: { sight: "ring", line: true },
+  fa18c: { sight: "cross", line: true },
+  f15c: { sight: "ring", line: true },
+  jas39c: { sight: "ring", line: true },
+  j10a: { sight: "ring", line: true },
+  m2000c: { sight: "winged", line: true },
+  mig29a: { sight: "reticle", line: false },
+  su27s: { sight: "reticle", line: false },
+  f5e: { sight: "reticle", line: false },
+};
+
+function pipper(x: number, y: number, sight: Sight = "ring") {
+  const dot = `<circle class="ccip-dot" cx="${fixed(x)}" cy="${fixed(y)}" r="1.2"/>`;
+  if (sight === "cross") {
+    return `<path class="ccip-pipper" d="M${fixed(x - 8)} ${fixed(y)}h16M${fixed(x)} ${fixed(y - 8)}v16"/>`;
+  }
+  if (sight === "winged") {
+    return `<path class="ccip-pipper" d="M${fixed(x - 5)} ${fixed(y)}h10M${fixed(x)} ${fixed(y - 5)}v10` +
+      `M${fixed(x - 20)} ${fixed(y)}h9M${fixed(x + 11)} ${fixed(y)}h9"/>`;
+  }
+  if (sight === "reticle") {
+    return `<circle class="ccip-pipper" cx="${fixed(x)}" cy="${fixed(y)}" r="12"/>` +
+      `<path d="M${fixed(x - 17)} ${fixed(y)}h5M${fixed(x + 12)} ${fixed(y)}h5M${fixed(x)} ${fixed(y - 17)}v5M${fixed(x)} ${fixed(y + 12)}v5"/>` + dot;
+  }
+  return `<circle class="ccip-pipper" cx="${fixed(x)}" cy="${fixed(y)}" r="5.5"/>` + dot;
 }
 
 /** Where the flight path marker sits on screen, a long way down the velocity. */
@@ -127,7 +158,7 @@ export function weaponCueMarkup({ state, own, project, width, height }: WeaponCu
     if (impact && at && !at.behind) {
       const p = px(at, width, height);
       const range = impact.distanceTo(own.position);
-      parts.push(pipper(p.x, p.y, 5));
+      parts.push(pipper(p.x, p.y));
       if (range <= GUN_STRAFE_RANGE_M) {
         parts.push(`<line class="release-cue" x1="${fixed(p.x - 9)}" y1="${fixed(p.y - 9)}" x2="${fixed(p.x + 9)}" y2="${fixed(p.y - 9)}"/>`);
       }
@@ -171,10 +202,11 @@ export function weaponCueMarkup({ state, own, project, width, height }: WeaponCu
   const at = project(impact.point);
   if (at.behind) return { markup: parts.join(""), readout };
   const p = px(at, width, height);
-  if (fall.kind === "bomb" && !fpmScreen.behind) {
+  const bombSight = BOMB_SIGHT[own.airframe];
+  if (fall.kind === "bomb" && bombSight.line && !fpmScreen.behind) {
     parts.push(`<line class="fall-line" x1="${fixed(fpm.x)}" y1="${fixed(fpm.y)}" x2="${fixed(p.x)}" y2="${fixed(p.y)}"/>`);
   }
-  parts.push(pipper(p.x, p.y, fall.kind === "bomb" ? 9 : 6));
+  parts.push(pipper(p.x, p.y, fall.kind === "bomb" ? bombSight.sight : bombSight.sight === "reticle" ? "reticle" : "ring"));
   readout = `CCIP ${(impact.point.distanceTo(own.position) / 1_000).toFixed(1)}`;
   return { markup: parts.join(""), readout };
 }
