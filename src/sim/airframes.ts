@@ -16,6 +16,7 @@ import {
   AL31_DRY, AL31_MAX, EAGLE_MAX, F404_DRY, F404_MAX, FULCRUM_MAX, MIRAGE_DRY, MIRAGE_MAX, TIGER_MAX,
 } from "./thrust-curves";
 import { J10_FLIGHT } from "./j10-flight";
+import { SLATS } from "./mirage";
 import { massProperties } from "./mass-properties";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
 import { GRAVITY_MPS2, pressureAtKeas } from "./atmosphere";
@@ -706,11 +707,19 @@ const M2000C: Airframe = {
     ...deltaLift(2.45,3.24), clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
     ...mirageDrag(inducedK(9.13, 41, .66)),
     alphaDepartureRad: radians(38),
+    // Manuel Pilote §2.1.3–2.1.4: two pairs of automatic slats, full stroke
+    // in 2.6 s. Their 30° travel, suction share and moment are estimates.
+    leadingEdge:{schedule:"mirage", travelRad:radians(30), strokeS:SLATS.strokeS, suction:.5, cmPerCl:.02},
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 29, 270, {
+  // Manuel Pilote §2.1.4, pp. 48 and 51: load command, elastic stop at 43.2
+  // of 54 mm aft, about 8.5 g there in AIR/AIR, 290°/s. The 9 g at the
+  // mechanical stop is an estimate.
+  // https://letsflyvfr.com/wp-content/uploads/2024/11/mirage-2000c-flight-manual-2-pdf-free.pdf#page=48
+  flcs: flcs(9, 29, 290, {
     slowTrimAlphaRad:radians(15), approachRollFraction:.45, approachPitchGain:.72, loadedRollReduction:.5,
     alphaTrackingGain:3.35, pitchRateGain:.26, rollRateGain:.15,
+    elasticStop:{stick:43.2/54, loadFactor:8.5},
   }),
   // Two DEFA 554s under the intakes; the left one stands for both.
   gun: { ...GUNS.defa554, muzzleOffsetM: [-0.45, -0.18, 1.2] as const },

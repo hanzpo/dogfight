@@ -308,6 +308,26 @@ export type HighLiftSpec = {
   readonly hingeExponent?: number;
 });
 
+/** Automatic leading-edge devices of a delta. The steady polar already
+ * holds them on their schedule. Only a departure from it adds increments. */
+export interface LeadingEdgeSpec {
+  readonly schedule: "mirage" | "gripen";
+  readonly travelRad: number;
+  readonly strokeS: number;
+  /** Share of the lost leading-edge suction the device recovers. */
+  readonly suction: number;
+  /** Nose-up moment per unit lift with the device fully out. */
+  readonly cmPerCl: number;
+}
+/** Foreplanes driven nose down on the runway to brake. */
+export interface CanardBrakeSpec {
+  readonly angleRad: number;
+  readonly rateRadS: number;
+  readonly areaM2: number;
+  /** Pivot from the centre of gravity, body axes forward and up. */
+  readonly armM: readonly [forward:number, up:number];
+}
+
 /** Rolling moment per full aileron deflection. Static pressure selects
  * between the altitude curves. Mach interpolates along each curve. */
 export interface RollResponse {
@@ -342,6 +362,8 @@ export type AeroSpec = Numbers<typeof BASE_AERO> & {
   readonly rollResponse?: RollResponse;
   readonly rateTable?: RateTable;
   readonly highLift?: HighLiftSpec;
+  readonly leadingEdge?: LeadingEdgeSpec;
+  readonly canardBrake?: CanardBrakeSpec;
   readonly flapFraction?: number;
   /** Lift and drag from a leading edge away from its steady schedule. */
   readonly leadingEdgeIncrement?: { readonly cl: number; readonly cd: number };
@@ -369,7 +391,17 @@ export interface TakeoffLandingLaw {
   readonly rollFraction: number;
   readonly trimRad: readonly [low:number, high:number];
 }
-export type FlcsSpec = Numbers<typeof FLCS> & { readonly takeoffLanding?: TakeoffLandingLaw };
+/** A stick detent the pilot can pull through. Inside it the stick asks for
+ * load in proportion to travel, up to the detent load. Beyond it the
+ * demand rises to the maximum load factor at the mechanical stop. */
+export interface ElasticStop {
+  readonly stick: number;
+  readonly loadFactor: number;
+}
+export type FlcsSpec = Numbers<typeof FLCS> & {
+  readonly takeoffLanding?: TakeoffLandingLaw;
+  readonly elasticStop?: ElasticStop;
+};
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
 

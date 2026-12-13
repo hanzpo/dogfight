@@ -3,6 +3,7 @@ import { configuredAero } from "./aero";
 import type { airData } from "./air-data";
 import { calibratedAirspeedFromMach } from "./atmosphere";
 import type { AeroSpec, FlightSpec } from "./config";
+import { deltaWing } from "./delta-edge";
 import { actuate, type FlcsState } from "./flcs";
 import { hornetAero, hornetFlaps } from "./hornet";
 import {
@@ -12,12 +13,13 @@ import {
 type Air = ReturnType<typeof airData>;
 export type WingState = Pick<FlcsState,
   "flapFraction"|"flapSetting"|"flapMode"|"leadingEdgeRad"|"aileronDroopRad"|"approachBlend"|"approachTrimRad"
-  |"leadingEdgeLagRad"|"altFlaps"
->;
+  |"leadingEdgeLagRad"|"altFlaps"|"canardBrake"
+> & Partial<Pick<FlcsState,"commandedAlphaRad">>;
 export interface WheelSignals {
   mainLegs: number;
   mainWheelSpeedMps: number;
   idle: boolean;
+  noseLeg?: boolean;
 }
 
 /** A passive actuator can be limited by either its speed schedule or the hinge load. */
@@ -43,7 +45,7 @@ export function wingAt(
 ): AeroSpec {
   const {aero,surfaces} = flight;
   const flap = aero.highLift;
-  if (!flap) return configuredAero(aero,gear);
+  if (!flap) return aero.leadingEdge ? deltaWing(flight,air,alpha,gear,state,dt,ground) : configuredAero(aero,gear);
   if (flap.schedule === "hornet") {
     const program = hornetFlaps(selector,alpha,air.mach,air.pressurePa,wheels);
     state.flapSetting = selector;
