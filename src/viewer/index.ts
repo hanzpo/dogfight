@@ -323,11 +323,14 @@ export class DogfightViewer {
   private readonly cameraTargets = new WeakMap<THREE.Object3D, ReturnType<typeof mountCameraTarget>>();
   private readonly wingDetails = new WeakMap<THREE.Object3D, ReturnType<typeof mountWingDetails>>();
   private readonly stationMounts = new WeakMap<THREE.Object3D, ReturnType<typeof mountStations>>();
-  private readonly storeModels = new StoreModels((model) => model.traverse((object) => {
-    if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
-      finishAircraft(object.material, this.clouds, this.ground.shadow);
-    }
-  }));
+  private readonly storeModels = new StoreModels((model) => {
+    model.traverse((object) => {
+      if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
+        finishAircraft(object.material, this.clouds, this.ground.shadow);
+      }
+    });
+    this.warm(model);
+  });
   private storeModelVersion = 0;
   private readonly itemMeshes = new Map<number, THREE.Object3D>();
   private readonly surfaces = new WeakMap<THREE.Object3D, SurfacePose>();
@@ -467,6 +470,8 @@ export class DogfightViewer {
     this.createSky();
     this.createTerrain();
     this.resize();
+    this.primeEffects();
+    this.warm(this.scene);
     addEventListener("resize", this.onResize);
 
     if (typeof ResizeObserver !== "undefined") {
@@ -505,6 +510,7 @@ export class DogfightViewer {
         finishAircraft(material, this.clouds, this.ground.shadow);
       });
       model.rotation.y = ((frame.modelYawDeg ?? 0) * Math.PI) / 180;
+      this.warm(model);
       this.models.set(frame.id, aboutCentreOfGravity(frame, model));
     } catch {
       this.models.set(frame.id, aboutCentreOfGravity(frame, buildPlaceholder(frame)));
@@ -512,6 +518,24 @@ export class DogfightViewer {
       this.loading.delete(frame.id);
       this.lastStill = undefined;
     }
+  }
+
+  private warm(object: THREE.Object3D): void {
+    this.clouds.warm(object, this.camera, this.scene);
+  }
+
+  /** One hidden copy of everything that first appears in the middle of a flight. */
+  private primeEffects(): void {
+    const primer = new THREE.Group();
+    primer.visible = false;
+    for (const material of [
+      this.missileFlameMaterial, this.flareMaterial, this.missileSmokeMaterial, this.sparkMaterial, this.smokeMaterial,
+    ]) primer.add(new THREE.Sprite(material));
+    primer.add(this.aim9Template.clone(true));
+    const rocket = rocketModel("lau68");
+    if (rocket) primer.add(rocket);
+    primer.add(new DamageTrail(this.clouds.noise));
+    this.scene.add(primer);
   }
 
   setFollow(id: string): void {

@@ -410,6 +410,18 @@ export class CloudRenderer {
     }
   }
 
+  /**
+   * Builds the programs an object will need before it is first drawn. A
+   * program built on first use blocks that frame for up to half a second.
+   * The scene is drawn into this renderer's target, so build them for it.
+   */
+  warm(object: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene): void {
+    const previous = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.target);
+    this.renderer.compile(object, camera, scene);
+    this.renderer.setRenderTarget(previous);
+  }
+
   render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, time: number, quality: number, scenery?: THREE.Vector2): void {
     this.renderer.getDrawingBufferSize(this.size);
     // The same logarithmic depth as the scene. Restrict edge filtering to
