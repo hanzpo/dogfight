@@ -294,6 +294,13 @@ The Hornet's leading-edge flaps hinge ahead of the front spar and follow
 the simulated `leadingEdgeRad`, 0° to 34° down. The audit sweeps that
 range with the panel ahead of its hinge.
 
+The F-16C's leading-edge flaps run full span from the strake to the
+launcher rail. Their hinge follows the panel line of the
+[F-16A planform](https://www.aahs-online.org/resources/e-library/fm/USAF-F16A_B-Flight-Manual.pdf#page=37)
+at mid-thickness. They follow the same `leadingEdgeRad`, from the 2° up
+ground hold to 25° down. A round nose on the panel turns inside a matching
+cove in the wing, so no gap opens through that range.
+
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it

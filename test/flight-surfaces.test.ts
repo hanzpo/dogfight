@@ -1,7 +1,7 @@
 import { Group, Mesh, Object3D, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { radians } from "../src/math";
-import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
+import { AIRFRAME_IDS, type AirframeId, airframe } from "../src/sim/airframes";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { neutralMerge } from "../src/sim/scenario";
 import { SORTIE_HZ } from "../src/sim/runway";
@@ -10,7 +10,7 @@ import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
 import { PilotInput } from "../src/ui/input/pilot-input";
 import { snapshotFromMatch } from "../src/viewer";
 import { AirframeDamage } from "../src/viewer/airframe-damage";
-import { mountFlightSurfaces } from "../src/viewer/flight-surfaces";
+import { type SurfacePosition, mountFlightSurfaces } from "../src/viewer/flight-surfaces";
 import { AirframeSections } from "../src/viewer/fracture";
 import { aircraftModel } from "./aircraftModel";
 
@@ -400,17 +400,23 @@ it("shows actuator travel between key presses and across replay seeks, including
   expect(flap(time / 2)).toBe(0);
 });
 
-it("droops the Hornet leading edge by the actuator angle, live and across replay seeks", async () => {
-  const frame = airframe("fa18c");
-  const model = await aircraftModel("fa18c");
+// From the inboard and outboard ends of each hinge in the Blender file.
+const LEADING_EDGE_HINGES = {
+  fa18c: [3.6, -.203, -1.444],
+  f16c: [2.8422, -.03395, -2.02],
+} as const;
+
+async function leadingEdgeRig(id: keyof typeof LEADING_EDGE_HINGES) {
+  const frame = airframe(id);
+  const model = await aircraftModel(id);
   const update = mountFlightSurfaces(model, frame)!;
   model.updateMatrixWorld(true);
+  const [x, y, z] = LEADING_EDGE_HINGES[id];
   const panels = ["LeadingEdge_L", "LeadingEdge_R"].map(name => {
     const part = model.getObjectByName(name) as Mesh;
     const pivot = part.getWorldPosition(new Vector3());
     const side = Math.sign(pivot.x);
-    // From the inboard and outboard ends of the hinge in the Blender file.
-    const axis = new Vector3(3.6, -.203 * side, -1.444 * side).normalize();
+    const axis = new Vector3(x, y * side, z * side).normalize();
     const vertices = verticesOf(part);
     const nose = vertices.reduce((a, b) => a.rest.z > b.rest.z ? a : b);
     return { part, pivot, side, axis, vertices, nose };
@@ -428,17 +434,19 @@ it("droops the Hornet leading edge by the actuator angle, live and across replay
       expect(worst).toBeLessThan(1e-6);
       const moved = nose.point.clone().applyMatrix4(part.matrixWorld);
       if (angle > 1e-3) expect(moved.y).toBeLessThan(nose.rest.y);
+      if (angle < -1e-3) expect(moved.y).toBeGreaterThan(nose.rest.y);
     }
   };
-  for (const degrees of [0, 3, 12, 34]) {
-    update({ pitch: 1, roll: -1, yaw: 1, flapFraction: .5, leadingEdgeRad: radians(degrees) });
-    expectPose(radians(degrees));
-  }
+  const done = () => {
+    update();
+    for (const { part } of panels) expect(part.quaternion.w).toBe(1);
+  };
+  return { update, expectPose, done };
+}
 
-  const state = createFreeFlight("fa18c");
-  const recorder = new ReplayRecorder({ ...neutralMerge, airframes: { "blue-1": "fa18c" } }, {});
-  const pilot = new PilotInput();
-  pilot.reset(0);
+function recordLeadingEdge(id: AirframeId, update: (surfaces?: SurfacePosition) => void, expectPose: (angle: number) => void) {
+  const state = createFreeFlight(id);
+  const recorder = new ReplayRecorder({ ...neutralMerge, airframes: { "blue-1": id } }, {});
   const poses: { time: number, angle: number }[] = [];
   const capture = () => {
     const angle = state.aircraft[0]!.flcs.leadingEdgeRad!;
@@ -449,6 +457,27 @@ it("droops the Hornet leading edge by the actuator angle, live and across replay
     recorder.captureNow(state);
     poses.push({ time: recorder.replay.frames.at(-1)!.t, angle });
   };
+  const seekBack = () => {
+    const replay = parseReplay(recorder.toJSON());
+    for (const { time, angle } of [...poses].reverse()) {
+      const surfaces = sampleAt(replay, time)!.aircraft[0]!.surfaces!;
+      expect(surfaces.leadingEdgeRad).toBeCloseTo(angle, 4);
+      update(surfaces);
+      expectPose(surfaces.leadingEdgeRad!);
+    }
+  };
+  return { state, capture, poses, seekBack };
+}
+
+it("droops the Hornet leading edge by the actuator angle, live and across replay seeks", async () => {
+  const { update, expectPose, done } = await leadingEdgeRig("fa18c");
+  for (const degrees of [0, 3, 12, 34]) {
+    update({ pitch: 1, roll: -1, yaw: 1, flapFraction: .5, leadingEdgeRad: radians(degrees) });
+    expectPose(radians(degrees));
+  }
+  const { state, capture, poses, seekBack } = recordLeadingEdge("fa18c", update, expectPose);
+  const pilot = new PilotInput();
+  pilot.reset(0);
   capture();
   pilot.setKey("KeyR", true);
   for (let i = 1; i <= SORTIE_HZ; i++) {
@@ -458,15 +487,32 @@ it("droops the Hornet leading edge by the actuator angle, live and across replay
   expect(poses[0]!.angle).toBeCloseTo(radians(12), 6);
   expect(poses.at(-1)!.angle).toBeCloseTo(0, 4);
   expect(poses.some(p => p.angle > .01 && p.angle < radians(11))).toBe(true);
-  const replay = parseReplay(recorder.toJSON());
-  for (const { time, angle } of poses.reverse()) {
-    const surfaces = sampleAt(replay, time)!.aircraft[0]!.surfaces!;
-    expect(surfaces.leadingEdgeRad).toBeCloseTo(angle, 4);
-    update(surfaces);
-    expectPose(surfaces.leadingEdgeRad!);
+  seekBack();
+  done();
+});
+
+it("moves the Viper leading edge from the 2° ground hold to the flight schedule, live and across replay seeks", async () => {
+  const { update, expectPose, done } = await leadingEdgeRig("f16c");
+  for (const degrees of [-2, 0, 8, 25]) {
+    update({ pitch: -1, roll: 1, yaw: -1, flapFraction: 1, leadingEdgeRad: radians(degrees) });
+    expectPose(radians(degrees));
   }
-  update();
-  for (const { part } of panels) expect(part.quaternion.w).toBe(1);
+  const { state, capture, poses, seekBack } = recordLeadingEdge("f16c", update, expectPose);
+  const jet = state.aircraft[0]!;
+  capture();
+  let airborne = 0;
+  for (let i = 1; i <= 60 * SORTIE_HZ && airborne < 2 * SORTIE_HZ; i++) {
+    const rotate = jet.velocity.length() > 140 * 1852 / 3600 ? .5 : 0;
+    stepSortie(state, { pitch: rotate, roll: 0, yaw: 0, fire: false, throttle: 1 }, {gear:false, brake:false});
+    if (state.sortie.log.airborne) airborne++;
+    if (i % (SORTIE_HZ / 4) === 0) capture();
+  }
+  capture();
+  expect(poses[0]!.angle).toBeCloseTo(radians(-2), 9);
+  expect(poses.at(-1)!.angle).toBeGreaterThan(0);
+  expect(poses.some(p => p.angle > radians(-1.9) && p.angle < poses.at(-1)!.angle - 1e-3)).toBe(true);
+  seekBack();
+  done();
 });
 
 // Measured from the two ends of each hinge in the Blender file,

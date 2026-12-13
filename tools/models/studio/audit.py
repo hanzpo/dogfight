@@ -65,7 +65,8 @@ def check_wing_panels(group, parts):
         "m2000c": [("Elevon", 2, -25, 25)],
         "j10a": [("Elevon", 2, -25, 25)],
         "jas39c": [("Elevon", 2, -25, 25)],
-        "f16c": [("Flaperon", 1, -20, 23)],
+        # Leading edges from LEADING_EDGE in src/sim/viper.ts.
+        "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, -2, 25)],
         "su27s": [("Flaperon", 1, -34, 22)],
         "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25)],
         "f15c": [("Flap", 1, -30, 0), ("Aileron", 1, -20, 20)],
@@ -98,7 +99,7 @@ def check_wing_panels(group, parts):
                 raise ValueError(f"Apply rotation and scale to {obj.name} before export")
             origin = obj.matrix_world.translation
             axis = Vector(obj["hingeAxis"]).normalized()
-            if axis.x * facing < .9:
+            if axis.x * facing < .8:
                 raise ValueError(f"Invalid hinge on {obj.name}")
             chord = Vector((-axis.y, axis.x, 0)).normalized() * (-1 if name == "LeadingEdge" else 1)
             skins = panels[:1] if linked else panels
