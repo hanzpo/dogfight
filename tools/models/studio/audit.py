@@ -79,7 +79,7 @@ def check_wing_panels(group, parts):
     """Sweep each panel and its neighbours about their exported hinge axes."""
     # Name, shell count per wing, signed mechanical stops in degrees.
     layout = {
-        "m2000c": [("Elevon", 2, -25, 25)],
+        "m2000c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("m2000c"))],
         "j10a": [("Elevon", 2, -25, 25)],
         "jas39c": [("Elevon", 2, -25, 25)],
         "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, *leading_edge_travel("f16c"))],
@@ -106,7 +106,7 @@ def check_wing_panels(group, parts):
             panels = panels if linked else panels[:count]
             if len({p.obj for p in panels}) != 1 or len(panels) != count:
                 raise ValueError(f"{group.name} needs {count} shell(s) on {name}_{side}")
-            if name == "Elevon" and panels[0].tree.overlap(panels[1].tree):
+            if count == 2 and panels[0].tree.overlap(panels[1].tree):
                 raise ValueError(f"Separate the two panels on {name}_{side}")
             if any(not any(pod.tree.overlap(p.tree) for p in panels) for pod in pods):
                 raise ValueError(f"{name}_{side} has a loose fitting")

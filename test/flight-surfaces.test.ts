@@ -413,6 +413,7 @@ const LEADING_EDGE_HINGES = {
   f16c: [2.8422, -.03395, -2.02],
   mig29a: [2.71, -.083079, -2.436849],
   su27s: [3.19, -.238209, -2.754157],
+  m2000c: [1.38, -.129191, -1.977954],
 } as const;
 
 async function leadingEdgeRig(id: keyof typeof LEADING_EDGE_HINGES) {
@@ -530,7 +531,7 @@ it("moves the Viper leading edge from the 2° ground hold to the flight schedule
 // Pull up from cruise, then unload. The actuators set the pose, not the stick.
 function pullAndUnload(capture: () => void, state: ReturnType<typeof createFreeFlight>) {
   capture();
-  for (const [pitch, seconds] of [[1, 4], [-.5, 2]] as const) {
+  for (const [pitch, seconds] of [[1, 4], [-.5, 4]] as const) {
     for (let i = 1; i <= seconds * SORTIE_HZ; i++) {
       stepSortie(state, { pitch, roll: 0, yaw: 0, fire: false, throttle: .9 }, {gear:false, brake:false});
       if (i % 5 === 0) capture();
@@ -541,6 +542,7 @@ function pullAndUnload(capture: () => void, state: ReturnType<typeof createFreeF
 it.each([
   ["mig29a", FULCRUM_LEF.downRad],
   ["su27s", FLANKER_LE.downRad],
+  ["m2000c", airframe("m2000c").aero.leadingEdge!.travelRad],
 ] as const)("droops the %s leading edge through its simulated travel, live and across replay seeks", async (id, travel) => {
   const { update, expectPose, done } = await leadingEdgeRig(id);
   for (const fraction of [0, .2, .5, 1]) {

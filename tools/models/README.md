@@ -333,6 +333,16 @@ fixed, so the stub keeps its contact probes after a wing comes off. An
 extra vertex on the wing skin at x = ±3.61 keeps the break seam at the
 retained probe. The travel comes from `FLANKER_LE` in `src/sim/flanker.ts`.
 
+The Mirage 2000C has an inboard and an outboard slat on each wing, with a
+gap between them as in the
+[view from above](https://commons.wikimedia.org/wiki/File:Mirage_2000C_in-flight.jpg).
+They hinge on the slat line already grooved in the wing, a third of the
+way up from the lower skin so the lower edge clears the wing at 30°. Both
+slats on a wing are one object with one hinge, like the elevons. The inboard
+slat starts outboard of the wing break, and two extra skin vertices keep the
+break seam at the retained probes. The travel comes from the Mirage
+`leadingEdge` entry in `src/sim/airframes.ts`.
+
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it
