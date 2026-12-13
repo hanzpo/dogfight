@@ -12,6 +12,7 @@ import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 import { PilotInput } from "../src/ui/input/pilot-input";
 import { flapLabel } from "../src/ui/flightInstruments";
 import { approachSpeed, startInFlight } from "../src/sim/trim";
+import { flaperonFraction } from "../src/sim/viper";
 
 const mig = airframe("mig29a");
 
@@ -89,9 +90,7 @@ it("follows the F-16 scheduled lift data and estimated approach speeds at four w
     const v = approachSpeed(0,lb*.45359237,frame,radians(13),config);
     expect(Math.abs(v*3600/1852-knots)).toBeLessThan(1);
   }
-  const flap = frame.aero.highLift!;
-  if (flap.schedule) throw new Error("Expected passive actuator");
-  expect(flapTarget(flap,1,pressureAtKeas(305))).toBeCloseTo(.5,8);
+  expect(flaperonFraction(true,305)).toBeCloseTo(.5,8);
 });
 
 it("matches the Hornet flight-test approach chart at 8.1 degrees with HALF and FULL selected", () => {
@@ -109,6 +108,7 @@ it("matches the Hornet flight-test approach chart at 8.1 degrees with HALF and F
 it.each(AIRFRAME_IDS)("%s keeps keyboard flap selection independent of gear and respects travel time", id => {
   const frame = airframe(id);
   const flap = frame.aero.highLift;
+  if (flap?.schedule === "viper") return;
   const f = createFreeFlight(id);
   const jet = f.aircraft[0]!;
   const input = new PilotInput();

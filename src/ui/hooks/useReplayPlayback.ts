@@ -263,9 +263,9 @@ function missileCount(inventory: ReturnType<typeof replayInventory>) {
   return inventory.reduce((sum, entry) => sum + (isMissile(entry.store) ? entry.count : 0), 0);
 }
 
-function travelAt(from: number | undefined, to: number | undefined, blend: number, limit: number) {
+function travelAt(from: number | undefined, to: number | undefined, blend: number, limit: number, lower = 0) {
   const travel = (value: unknown) =>
-    typeof value === "number" && Number.isFinite(value) ? clamp(value, 0, limit) : 0;
+    typeof value === "number" && Number.isFinite(value) ? clamp(value, lower, limit) : 0;
   return lerp(travel(from), travel(to), blend);
 }
 
@@ -277,7 +277,7 @@ function surfacesAt(current: ReplayAircraftFrame, next: ReplayAircraftFrame, ble
   return {
     pitch, roll, yaw, flapFraction: travelAt(current.flap,next.flap,blend,1),
     ...(current.wing ? {
-      leadingEdgeRad: travelAt(current.wing[0],next.wing?.[0],blend,radians(34)),
+      leadingEdgeRad: travelAt(current.wing[0],next.wing?.[0],blend,radians(34),-radians(2)),
       aileronDroopRad: travelAt(current.wing[1],next.wing?.[1],blend,radians(42)),
     } : {}),
     ...(program ? {flapSetting:program[0],flapMode:program[1],

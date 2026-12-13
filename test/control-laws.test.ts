@@ -300,7 +300,7 @@ it("separates flight control memory from physical travel and schedules approach 
   const input = Object.freeze({...sensors,rollStick:.3});
   let previous = Infinity;
   for (let i=0; i<=100; i++) {
-    const state = createFlcsState();
+    const state = {...createFlcsState(), approachBlend:i/100};
     const command = controlLaws(state,{...input,gearFraction:i/100},FLIGHT_DT);
     expect(state).toMatchObject({pitch:0,roll:0,yaw:0});
     expect(command.roll).toBeLessThan(previous);

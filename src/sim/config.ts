@@ -1,6 +1,5 @@
 import { F16_REFERENCE, massProperties } from "./mass-properties";
 import { radians } from "../math";
-import { pressureAtKeas } from "./atmosphere";
 import { F16_LOW_SPEED_RATES } from "./f16-rates";
 import { VIPER_DRAG } from "./mach-drag";
 import { VIPER_DRY, VIPER_MAX } from "./thrust-curves";
@@ -301,7 +300,7 @@ export type HighLiftSpec = {
       readonly referenceProximity: number;
     };
   };
-} & ({ readonly schedule: "hornet" } | {
+} & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | {
   readonly schedule?: undefined;
   readonly fullThroughPa: number;
   /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
@@ -344,6 +343,8 @@ export type AeroSpec = Numbers<typeof BASE_AERO> & {
   readonly rateTable?: RateTable;
   readonly highLift?: HighLiftSpec;
   readonly flapFraction?: number;
+  /** Lift and drag from a leading edge away from its steady schedule. */
+  readonly leadingEdgeIncrement?: { readonly cl: number; readonly cd: number };
 };
 export type SurfaceSpec = Numbers<typeof SURFACES> & {
   /** Small-signal time constants in seconds, before reaching the slew limit. */
@@ -357,7 +358,18 @@ export type SurfaceSpec = Numbers<typeof SURFACES> & {
   /** Starting neutral position of the linkage. Air starts solve their own trim. */
   readonly initialElevatorRad?: number;
 };
-export type FlcsSpec = Numbers<typeof FLCS>;
+/** Takeoff and landing gains of a pitch-rate command system. Above the
+ * break the incidence feeds back, so trim sets a hands-off incidence. */
+export interface TakeoffLandingLaw {
+  readonly breakRad: number;
+  readonly alphaGain: number;
+  readonly limitRad: number;
+  readonly limitGain: number;
+  readonly stickRateRadS: number;
+  readonly rollFraction: number;
+  readonly trimRad: readonly [low:number, high:number];
+}
+export type FlcsSpec = Numbers<typeof FLCS> & { readonly takeoffLanding?: TakeoffLandingLaw };
 export type GunSpec = Numbers<typeof GUN>;
 export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
 
@@ -386,7 +398,7 @@ export const F16_FLIGHT: FlightSpec = {
   aero: {
     ...AERO, rateTable:F16_LOW_SPEED_RATES,
     highLift: {
-      travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(370),
+      schedule:"viper", travelRad:radians(20), strokeS:3,
       clZero:.205, clAlpha:3.54, profileCd:.0031,
       // Dynamic lift increment estimated from similar aspect ratios
       // in NASA TM-4799, figure 8. At h/b=.30 this adds 7.84% lift.
@@ -394,5 +406,15 @@ export const F16_FLIGHT: FlightSpec = {
     },
   },
   surfaces: { ...SURFACES, differentialTailRad:radians(5.375) },
-  flcs: FLCS,
+  flcs: {
+    ...FLCS,
+    // GR1F-16CJ-1 §1, figs. 1-44 and 1-45 and §6, p. 6-2: pitch rate
+    // command, incidence feedback from 10°, about 21° for 1 g, half the
+    // cruise roll rate. Gains, stick rate and trim range are estimates.
+    // https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=140
+    takeoffLanding: {
+      breakRad:radians(10), alphaGain:2, limitRad:radians(15), limitGain:2,
+      stickRateRadS:radians(34), rollFraction:.5, trimRad:[radians(6),radians(14)],
+    },
+  },
 };

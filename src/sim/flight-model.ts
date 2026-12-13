@@ -84,6 +84,8 @@ export interface FlightEnvironment {
   weightOnWheels: boolean;
   noseCompressed?: boolean;
   compressedLegs?: number;
+  mainLegs?: number;
+  mainWheelSpeedMps?: number;
   // Resolve tyre impulses after unconstrained acceleration and before the
   // common rigid-body integrator advances the attitude and position.
   contact?: ContactStep;
@@ -128,10 +130,17 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const thrustN = engine.thrustN;
   const tensor = inertia(aircraft.engine.fuelKg, frame.mass);
   const flap = frame.aero.highLift;
-  let selected = aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
+  const viper = flap?.schedule === "viper";
+  // GR1F-16CJ-1 §1, p. 1-120. The F-16 has no flap lever. The gear handle
+  // lowers the flaperons, and the key works the ALT FLAPS switch.
+  // https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=135
+  if (viper && controls.flapStep && controls.flapStep !== previousStep) {
+    aircraft.flcs.altFlaps = controls.flapStep === "cycle" ? !aircraft.flcs.altFlaps : controls.flapStep === 1;
+  }
+  let selected = viper ? environment?.flapCommand ?? 0 : aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
   // An online input can span several physics ticks. Move the selector
   // once on the leading edge, even when the actuator is still moving.
-  if (flap && controls.flapStep && controls.flapStep !== previousStep) {
+  if (flap && !viper && controls.flapStep && controls.flapStep !== previousStep) {
     const half = flap.intermediate;
     // A network snapshot rounds the intermediate detent to nine digits.
     // Test the two exact endpoints, never compare it to a rounded HALF.
@@ -144,7 +153,11 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   // compressed gear legs. Tyre loads and touchdown still act individually.
   const wheels = flap?.schedule === "hornet" && environment?.compressedLegs !== undefined
     ? environment.compressedLegs >= 2 : !!environment?.weightOnWheels;
-  const wing = wingAt(frame,air,aircraft.aoaRad,environment?.gearFraction ?? 0,selected,wheels,aircraft.flcs,dt);
+  const wing = wingAt(frame,air,aircraft.aoaRad,environment?.gearFraction ?? 0,selected,wheels,aircraft.flcs,dt,
+    viper ? {
+      mainLegs:environment?.mainLegs ?? 0, mainWheelSpeedMps:environment?.mainWheelSpeedMps ?? 0,
+      idle:controls.throttle <= 0,
+    } : undefined);
   const model = rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa);
   stepFlcs(
     aircraft.flcs,

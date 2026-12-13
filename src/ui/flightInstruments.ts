@@ -26,11 +26,12 @@ export function alphaLabel(jet: Pick<AircraftState, "velocity" | "aoaRad">, pref
  * the AUTO override when a landing detent is still selected at speed. */
 /** The reference incidence the landing law holds, while the pilot can trim it. */
 export function trimLabel({approachTrimRad,flapMode}: Pick<AircraftState["flcs"],"approachTrimRad"|"flapMode">) {
-  return approachTrimRad === undefined || !flapMode || flapMode === "AUTO" ? "" : "TRIM " + degrees(approachTrimRad).toFixed(1);
+  return approachTrimRad === undefined || flapMode === "AUTO" ? "" : "TRIM " + degrees(approachTrimRad).toFixed(1);
 }
 
 export function flapLabel(
-  {flapFraction = 0,flapSetting,flapMode}: Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode">,
+  {flapFraction = 0,flapSetting,flapMode,altFlaps,leadingEdgeRad}:
+    Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode"|"altFlaps"|"leadingEdgeRad">,
   travelRad = 0,
 ) {
   if (flapMode) {
@@ -38,6 +39,7 @@ export function flapLabel(
     return selected === flapMode ? "FLP " + selected : selected + "/" + flapMode;
   }
   const angle = Math.round(degrees(travelRad*flapFraction));
+  if (leadingEdgeRad !== undefined) return (altFlaps ? "ALT " : "") + (angle || altFlaps ? "FLP " + angle : "");
   const selected = Math.round(degrees(travelRad*(flapSetting ?? flapFraction)));
   if (angle !== selected) return "FLP " + angle + "/" + selected;
   return angle ? "FLP " + angle : "";

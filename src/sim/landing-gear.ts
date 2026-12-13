@@ -100,6 +100,8 @@ export function groundEnvironment(
   const env: FlightEnvironment = {
     groundHeightM, weightOnWheels: false, gearFraction:extension,
     flapCommand: gear.flapCommand ?? (gear.gearDown ? 1 : 0),
+    mainWheelSpeedMps: Math.min(...wheelStations(jet.airframe).flatMap((wheel,i) =>
+      wheel.steerable ? [] : [Math.abs(gear.rimSpeed[i] ?? 0)])),
   };
   gear.compression.fill(0);
   gear.weightOnWheels = false;
@@ -150,6 +152,7 @@ export function groundEnvironment(
     // The gear interlock follows actual travel until the tyre separates.
     env.weightOnWheels = gear.weightOnWheels = true;
     env.compressedLegs = (env.compressedLegs ?? 0) + 1;
+    if (!wheel.steerable) env.mainLegs = (env.mainLegs ?? 0) + 1;
     gear.compression[index] = compression;
     if (wheel.steerable) {
       env.noseCompressed = true;

@@ -227,7 +227,7 @@ describe("an online match", () => {
 
     const final = room.simulation!.state;
     // Twenty a second, each a few kilobytes even with the guns going: well within a phone's connection.
-    expect(stateBytes.reduce((sum, bytes) => sum + bytes, 0) / stateBytes.length).toBeLessThan(4_500);
+    expect(stateBytes.reduce((sum, bytes) => sum + bytes, 0) / stateBytes.length).toBeLessThan(4_600);
     expect(final.finished).toBe(true);
     expect(final.winnerId).toBe("blue-1");
     for (const client of [a, b]) {

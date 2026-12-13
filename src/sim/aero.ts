@@ -202,6 +202,11 @@ export function coefficients(
     polar = lerp(polar,dragFromLiftCoefficient(baseline,mach,aero) + effect*drag,fade);
     groundCm = lerp(groundCm,effect*pitch,fade);
   }
+  const lead = aero.leadingEdgeIncrement;
+  if (lead) {
+    cl += lead.cl * longitudinal;
+    polar += lead.cd * longitudinal;
+  }
   const cd = polar + pressureDrag + sideslipDrag;
   const cy = aero.cyBeta * Math.sin(betaRad) * Math.cos(betaRad);
   return { cl, cd, cy, groundCm, stalled: Math.abs(alphaRad) > aero.clMaxAlphaRad };
