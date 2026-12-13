@@ -1,4 +1,4 @@
-import { airframe, isCombatAirframeId, type AirframeId } from "../../sim/airframes";
+import { airframe, type AirframeId } from "../../sim/airframes";
 import type { Loadout } from "../../sim/types";
 import { airStores } from "../../sim/loadout";
 import { keyLabel, type FlightAction } from "../input/bindings";
@@ -15,7 +15,6 @@ export interface Briefing {
 }
 
 export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, settings }: Briefing) {
-  const combat = !aircraft || isCombatAirframeId(aircraft);
   const touch = scheme === "touch";
   const pad = scheme === "gamepad";
   const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
@@ -42,22 +41,22 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
   }
 
   if (sortie) {
-    essential(!combat ? "Flight map" : freeFlight ? "Flight map · place targets" : "Mission map", touch ? "Map" : pad ? "D-pad ←" : key("map"));
+    essential(freeFlight ? "Flight map · place targets" : "Mission map", touch ? "Map" : pad ? "D-pad ←" : key("map"));
     essential("Landing gear", touch ? "Gear" : pad ? "Y" : key("gear"));
   } else if (airStores(weapons)) {
     add(touch ? "Missile" : "Next weapon", touch ? "Missile" : pad ? "D-pad →" : key("cycle"));
     add("Flares", touch ? "Flares" : pad ? "B" : key("flare"));
   }
-  if (combat && !touch && (sortie || weapons === "full")) add("Jettison tanks, then bombs", pad ? "D-pad ↓" : key("jettison"));
+  if (!touch && (sortie || weapons === "full")) add("Jettison tanks, then bombs", pad ? "D-pad ↓" : key("jettison"));
   add(sortie ? "Hold air / wheel brake" : "Hold airbrake", touch ? "Brake" : pad ? "X" : key("brake"));
-  if (combat && (sortie || (airStores(weapons) && !touch))) {
+  if (sortie || (airStores(weapons) && !touch)) {
     essential("Next weapon", touch ? "↻" : pad ? "D-pad →" : key("cycle"));
     if (!touch && !pad) {
       if (sortie) essential("Gun / left / right", key("gun"), key("first"), key("second"));
       else add("Gun / missile", key("gun"), key("first"));
     }
   }
-  if (combat) essential(touch && !sortie ? "Gun" : "Fire selected weapon", ...(touch ? ["Fire"] : pad ? ["RB"] : ["LMB", key("primary")]));
+  essential(touch && !sortie ? "Gun" : "Fire selected weapon", ...(touch ? ["Fire"] : pad ? ["RB"] : ["LMB", key("primary")]));
   add("Change camera", touch ? "Camera" : pad ? "D-pad ↑" : "V");
   if (touch) {
     add("Look around", "Drag sky");

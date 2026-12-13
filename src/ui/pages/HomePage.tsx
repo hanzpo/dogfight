@@ -5,7 +5,6 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CaretDown, CaretLeft, CaretRight, Info } from "@phosphor-icons/react";
 import { FlightPlan } from "../components/FlightPlan";
-import { loadoutTitle } from "../loadoutSummary";
 import { AircraftPicker, AircraftDetails } from "../components/AircraftPicker";
 import { unavailable } from "../ScreenUnavailable";
 import { LoadoutEditor } from "../components/LoadoutEditor";
@@ -14,7 +13,7 @@ import { savePracticeLayout } from "../practiceLayout";
 import { useAccount } from "../hooks/useAccount";
 import { loadCallsign, saveCallsign } from "../callsign";
 import { LIVERIES, liveryFor } from "../../sim/liveries";
-import { AIRFRAMES, AIRFRAME_IDS, COMBAT_AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
+import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { decodeLoad, encodeLoad, missionLoad } from "../../sim/loadout";
 import { NAME_MAX, isRoomCode } from "../../net/lobby";
 import {
@@ -90,9 +89,8 @@ export function HomePage() {
   },[setup.scheme,inputSettings]);
   const [dialog, setDialog] = useState<"aircraft" | "settings" | "join" | "loadout" | "map">();
   const close = () => setDialog(undefined);
-  const roster: readonly AirframeId[] = setup.mode === "free" ? AIRFRAME_IDS : COMBAT_AIRFRAME_IDS;
-  const index = roster.indexOf(setup.aircraft);
-  const cycle = (step: number) => update("aircraft")(roster[(index + step + roster.length) % roster.length]!);
+  const index = AIRFRAME_IDS.indexOf(setup.aircraft);
+  const cycle = (step: number) => update("aircraft")(AIRFRAME_IDS[(index + step + AIRFRAME_IDS.length) % AIRFRAME_IDS.length]!);
   const [designation, nickname] = ROSTER[setup.aircraft];
   const choices = LIVERIES[setup.aircraft];
   const paint = liveryFor(setup.aircraft, setup.liveries?.[setup.aircraft]);
@@ -125,7 +123,7 @@ export function HomePage() {
               <span className="nickname">{nickname}</span>
               <select className="plane-select" aria-label="Aircraft" value={setup.aircraft}
                 onChange={event => update("aircraft")(event.target.value as AirframeId)}>
-                {roster.map(id => <option value={id} key={id}>{AIRFRAMES[id].name}</option>)}
+                {AIRFRAME_IDS.map(id => <option value={id} key={id}>{AIRFRAMES[id].name}</option>)}
               </select>
             </h1>
             <button className="plane-step" aria-label="Next aircraft" aria-keyshortcuts="ArrowRight"
@@ -150,7 +148,7 @@ export function HomePage() {
             title="Drag to rotate · Pinch or scroll to zoom · Shift-drag to pan · Double-click to reset" />
         </section>
         <section className="fleet" aria-label="Choose aircraft">
-          <AircraftPicker strip roster={roster} value={setup.aircraft} onChange={update("aircraft")} />
+          <AircraftPicker strip value={setup.aircraft} onChange={update("aircraft")} />
         </section>
         <FlightPlan setup={setup} update={setSetup} waiting={someoneWaiting} open={setDialog} go={go} />
         <Dialog open={dialog === "settings"} onClose={close} title="Controls" className="flight-controls">
@@ -179,7 +177,7 @@ export function HomePage() {
             <FlightMap brief={setup} input={menuInput} save={layout=>{ if (!mission) savePracticeLayout(layout); close(); }} cancel={close} />
           </Suspense>}
         </Dialog>
-        <Dialog open={dialog === "loadout"} onClose={close} title={loadoutTitle(setup)} className="loadout-editor">
+        <Dialog open={dialog === "loadout"} onClose={close} title="Loadout" className="loadout-editor">
           {dialog === "loadout" && <LoadoutEditor initial={setup} apply={next => { setSetup(next); close(); }} cancel={close} />}
         </Dialog>
         <Dialog open={dialog === "aircraft"} onClose={close} title={aircraftName}>

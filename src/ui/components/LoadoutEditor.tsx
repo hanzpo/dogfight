@@ -1,6 +1,6 @@
 import { Check } from "@phosphor-icons/react";
 import { useState } from "react";
-import { airframe, isCombatAirframeId, type AirframeId } from "../../sim/airframes";
+import { airframe, type AirframeId } from "../../sim/airframes";
 import { DEFAULT_MISSION, missionLoad, type MissionLoadout } from "../../sim/loadout";
 import { STORES, type StoreId } from "../../sim/weapons/catalog";
 import { hardpoint, hardpointPosition, hardpoints } from "../../sim/weapons/hardpoints";
@@ -18,7 +18,6 @@ export function LoadoutEditor({initial, apply, cancel, actionText}: {
   const {mode, aircraft, mission} = setup;
   const frame = airframe(aircraft);
   const solo = runwayMode(mode);
-  const combat = isCombatAirframeId(aircraft);
   const fuel = fuelPercent(setup);
   const update = (patch: Partial<MissionLoadout>) => setSetup({ ...setup, mission: {...mission, ...patch} });
   const groundPresets = presets(aircraft, "ground");
@@ -33,19 +32,17 @@ export function LoadoutEditor({initial, apply, cancel, actionText}: {
   return <>
     <div className="loadout-heading">
       <b>{frame.name}</b>
-      {combat && <span>Gun · {frame.gun.ammunition}</span>}
+      <span>Gun · {frame.gun.ammunition}</span>
     </div>
     {solo ? <>
-      {combat && <>
-        <label className="flight-setting preset-setting">
-          Start from
-          <select value={custom ? "custom" : chosen.id} onChange={event => choosePreset(event.currentTarget.value)}>
-            {custom && <option value="custom">Custom</option>}
-            {groundPresets.map(choice => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
-          </select>
-        </label>
-        <StationPicker aircraft={aircraft} load={load} change={setLoad} />
-      </>}
+      <label className="flight-setting preset-setting">
+        Start from
+        <select value={custom ? "custom" : chosen.id} onChange={event => choosePreset(event.currentTarget.value)}>
+          {custom && <option value="custom">Custom</option>}
+          {groundPresets.map(choice => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
+        </select>
+      </label>
+      <StationPicker aircraft={aircraft} load={load} change={setLoad} />
       <div className="station-editor">
         <label className="flight-setting fuel-setting">
           Fuel
@@ -54,7 +51,7 @@ export function LoadoutEditor({initial, apply, cancel, actionText}: {
           <output>{fuel}% · {Math.round(frame.mass.internalFuelKg * fuel / 100)} kg</output>
         </label>
       </div>
-      <button className="quiet reset-stores" type="button" onClick={() => setSetup({...setup, mission: combat ? DEFAULT_MISSION : {...mission, fuel: undefined}})}>
+      <button className="quiet reset-stores" type="button" onClick={() => setSetup({...setup, mission: DEFAULT_MISSION})}>
         Reset to standard
       </button>
     </> : mode === "quick" ? <div className="fixed-rules">
@@ -77,7 +74,7 @@ export function LoadoutEditor({initial, apply, cancel, actionText}: {
     </>}
     <div className="dialog-actions">
       <button type="button" className="primary large" onClick={() => apply(setup)}>
-        {mode !== initial.mode ? "Switch to " + MODES.find(m => m.value === mode)?.label : mode === "quick" ? "Done" : actionText ?? (combat ? "Apply loadout" : "Apply fuel")}
+        {mode !== initial.mode ? "Switch to " + MODES.find(m => m.value === mode)?.label : mode === "quick" ? "Done" : actionText ?? "Apply loadout"}
       </button>
       {mode !== "quick" && <button type="button" className="quiet" onClick={cancel}>Cancel</button>}
     </div>

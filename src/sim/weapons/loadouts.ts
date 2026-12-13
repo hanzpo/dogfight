@@ -31,7 +31,6 @@ function sym(...entries: Array<[string, string, StationLoad]>): Record<string, S
 const CLEAN: Preset = { id: "clean", name: "Clean", role: "ground", load: {} };
 
 const LISTED: Record<AirframeId, readonly Preset[]> = {
-  j10a: [],
   f16c: [
     { id: "air", name: "Air superiority", role: "air", load: sym(["l1", "r9", one("aim120c")], ["l2", "r8", one("aim9m")], ["l3", "r7", one("aim120c")], ["l4", "r6", one("tank370")]) },
     { id: "fox2", name: "Sidewinders", role: "air", load: sym(["l1", "r9", one("aim9m")]) },
@@ -78,6 +77,13 @@ const LISTED: Record<AirframeId, readonly Preset[]> = {
     { id: "fox2", name: "Sidewinders", role: "air", load: sym(["l1", "r8", one("aim9m")]) },
     { id: "strike", name: "Mk 82 strike", role: "ground", load: { ...sym(["l1", "r8", one("irist")], ["l2", "r7", one("aim120c")], ["l3", "r6", one("mk82")]), c4: one("tank1100") } },
     { id: "cas", name: "Close support", role: "ground", load: { ...sym(["l1", "r8", one("irist")], ["l2", "r7", one("lau68")], ["l3", "r6", one("mk82")]), c4: one("tank1100") } },
+  ],
+  j10a: [
+    { id: "air", name: "Air superiority", role: "air", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("pl12")], ["l3", "r9", one("pl12")]), c6: one("tank800") } },
+    { id: "classic", name: "PL-11", role: "air", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("pl11")], ["l3", "r9", one("tank1600")]), c6: one("tank800") } },
+    { id: "fox2", name: "PL-8 pair", role: "air", load: sym(["l1", "r11", one("pl8")]) },
+    { id: "strike", name: "250-3 strike", role: "ground", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("b250_3")], ["l3", "r9", one("tank1600")], ["l4", "r8", one("b250_3")], ["l5", "r7", one("b250_3")]), c6: one("tank800") } },
+    { id: "heavy", name: "250-3 heavy", role: "ground", load: { ...sym(["l1", "r11", one("pl8")], ["l2", "r10", one("b250_3")], ["l3", "r9", one("b250_3")], ["l4", "r8", one("b250_3")], ["l5", "r7", one("b250_3")]), c6: one("b250_3") } },
   ],
 };
 

@@ -33,7 +33,7 @@ describe("free flight", () => {
     const setup = readSetup({mode:"free",jet:id,mission,controls:"touch",weapons:"single"});
     const parsed = setupFromSearch(setupToSearch(setup));
     expect(parsed).toEqual(setup);
-    expect(loadoutLabels(parsed)).toEqual(id === "j10a" ? [] : ["Gun only"]);
+    expect(loadoutLabels(parsed)).toEqual(["Gun only"]);
     const match=toMatchSetup(parsed);
     expect(match).toMatchObject({sortie:true,freeFlight:true,mission,weapons:"guns",scheme:"touch"});
     const state=createFreeFlight(id,[],match.mission);

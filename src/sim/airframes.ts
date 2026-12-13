@@ -22,9 +22,8 @@ import {
 import { HIT_VOLUMES, type HitVolume } from "./damage";
 import { radians } from "../math";
 
-// Free flight also includes aircraft with a clean flight configuration only.
-export const COMBAT_AIRFRAME_IDS = ["f16c", "mig29a", "fa18c", "f15c", "su27s", "m2000c", "f5e", "jas39c"] as const;
-export const AIRFRAME_IDS = [...COMBAT_AIRFRAME_IDS, "j10a"] as const;
+export const COMBAT_AIRFRAME_IDS = ["f16c", "mig29a", "fa18c", "f15c", "su27s", "m2000c", "f5e", "jas39c", "j10a"] as const;
+export const AIRFRAME_IDS = COMBAT_AIRFRAME_IDS;
 export type AirframeId = (typeof AIRFRAME_IDS)[number];
 
 /** Body axes, metres: right, up, nose. The model's origin is the middle of its length. */
@@ -82,6 +81,23 @@ export interface Airframe extends FlightSpec {
 
 // ---------------------------------------------------------------- guns
 
+const BK27 = {
+  ...GUN,
+  name: "BK-27",
+  damageScale: 1.7,
+  ammunition: 120,
+  ratePerSecond: 28,
+  tracerEvery: 4,
+  muzzleVelocityMps: 1_025,
+  projectileMassKg: 0.26,
+  projectileDiameterM: 0.027,
+  ballisticCoefficientG1: 0.55,
+  dispersionRad1Sigma: 0.0021,
+  spinUpSeconds: 0.03,
+  initialRateFraction: 1,
+  muzzleOffsetM: [-0.6, -0.2, 2.8] as const,
+} satisfies GunSpec;
+
 export const GUNS = {
   m61: GUN,
   gsh301: {
@@ -130,21 +146,13 @@ export const GUNS = {
     initialRateFraction: 1,
     muzzleOffsetM: [0, 0.3, 5.5] as const,
   },
-  bk27: {
-    ...GUN,
-    name: "BK-27",
-    damageScale: 1.7,
-    ammunition: 120,
-    ratePerSecond: 28,
-    tracerEvery: 4,
-    muzzleVelocityMps: 1_025,
-    projectileMassKg: 0.26,
-    projectileDiameterM: 0.027,
-    ballisticCoefficientG1: 0.55,
-    dispersionRad1Sigma: 0.0021,
-    spinUpSeconds: 0.03,
-    initialRateFraction: 1,
-    muzzleOffsetM: [-0.6, -0.2, 2.8] as const,
+  bk27: BK27,
+  type233: {
+    ...BK27,
+    name: "Type 23-3",
+    ammunition: 200,
+    ratePerSecond: 57,
+    projectileDiameterM: 0.023,
   },
 } satisfies Record<string, GunSpec>;
 
@@ -847,13 +855,16 @@ const J10A: Airframe = {
   id: "j10a",
   name: "J-10A",
   role: "Canard delta",
-  // Clean flight configuration. No stations or ammunition.
-  gun: { ...F16C.gun, ammunition: 0 },
-  missile: F16C.missile,
+  gun: { ...GUNS.type233, muzzleOffsetM: [-0.45, -0.92, 2.4] as const },
+  missile: "magic2",
   infrared: 1,
   nozzles: [[0, 0, -8.215]],
   nozzleRadiusM: .477,
-  rails: [],
+  rails: [
+    [-4.05, -1.153, -4.19],
+    [4.05, -1.153, -4.19],
+  ],
+  pylonHeightM: 0.4,
   cockpitEye: [0, .965, 3.795],
   cg: [0, 0, -1.33],
   hitVolumes: onModel({

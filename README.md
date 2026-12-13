@@ -149,9 +149,7 @@ pilots and people use them.
 
 ## Aircraft
 
-Free Flight has all nine aircraft. The clean single-seat J-10A is available
-there with a fuel slider and two liveries. The other eight aircraft are also
-available in missions, Air Quake and multiplayer.
+All nine aircraft fly in Free Flight, missions, Air Quake and multiplayer.
 
 | Jet | Role | Gun | IR missile |
 |---|---|---|---|
@@ -163,7 +161,7 @@ available in missions, Air Quake and multiplayer.
 | Mirage 2000C | First-turn delta: brutal first turn, bleeds speed | 2× DEFA 554, 250 | Magic II |
 | F-5E | Underdog: small, cool, hard to lock | 2× M39A2, 560 | AIM-9P |
 | Gripen C | Precision dogfighter: quick roll, small | BK-27, 120 | AIM-9M |
-| J-10A | Canard delta for Free Flight | — | — |
+| J-10A | Canard delta | Type 23-3, 200 | PL-8 |
 
 All nine share the same flight solver. The [aircraft roster](src/sim/airframes.ts)
 specifies geometry, mass, thrust, aerodynamic coefficients, control response,
@@ -395,7 +393,7 @@ rotate it or double-click to reset the view.
 
 **Loadout** is next to the launch button. Air Quake, Training and private
 rooms share a loadout between the two aircraft. Quick match uses guns only.
-Free flight and Coastal run have a starting fuel slider. The J-10A shows **Fuel** in place of **Loadout**.
+Free flight and Coastal run have a starting fuel slider.
 Applying a loadout in the pause menu starts a new flight.
 
 The instrument layout and units follow the aircraft in view. The MiG-29A,
@@ -449,10 +447,8 @@ adjust stick travel in pixels and invert mouse pitch.
 
 ## Free flight
 
-Select **J-10A** here to practise taxiing, approaches, aerobatics and circuits
-in a clean aircraft. Choose a fuel level with **Fuel**. Its canards and
-elevons move under automatic control. The equipment controls below apply
-to the other eight jets.
+Practise taxiing, approaches, aerobatics and circuits here, or place
+targets for the gun and stores. Choose a fuel level under **Loadout**.
 
 The gun is selected at the start. Press **Space**, left-click or tap **Fire**
 even on an empty map. Hold for continuous fire. Press **1** to return to the

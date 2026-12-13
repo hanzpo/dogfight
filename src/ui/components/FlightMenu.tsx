@@ -7,7 +7,6 @@ import { VIEWS } from "../hooks/useFlightView";
 import { clockTime, progress, type Series } from "../flightSession";
 import { keyLabel } from "../input/bindings";
 import { MODES, STARTS, type Setup } from "../setup";
-import { loadoutTitle } from "../loadoutSummary";
 import { Volume } from "./Volume";
 import { baseById } from "../../sim/world";
 
@@ -102,7 +101,7 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
         </button>
         {match.track && <button onClick={review}>Flight log</button>}
       </> : <button onClick={replay} disabled={(match.state?.time ?? 0) < 1}>Instant replay</button>}
-      <button onClick={loadout}>{loadoutTitle(setup)}</button>
+      <button onClick={loadout}>Loadout</button>
       {s?.freeFlight && <>
         <button onClick={save} disabled={saved === match.state?.time}>
           {saved === undefined ? "Save checkpoint" : saved === match.state?.time ? "Saved" : "Replace save"}
