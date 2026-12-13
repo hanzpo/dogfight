@@ -131,6 +131,7 @@ export class PilotInput {
   private pendingJettison = false;
   private jettisonPadHeld = false;
   private chaffPadHeld = false;
+  private chaffArmed = false;
   private radarModeQueued = false;
   private radarPadHeld = false;
   private readonly command = { x: 0, y: 0, rudder: 0 };
@@ -181,6 +182,7 @@ export class PilotInput {
       this.brakeHeld = !!buttons?.[2]?.pressed;
       this.jettisonPadHeld = !!buttons?.[13]?.pressed;
       this.chaffPadHeld = !!buttons?.[4]?.pressed;
+      this.chaffArmed = false;
       this.radarPadHeld = !!buttons?.[11]?.pressed;
     }
   }
@@ -433,8 +435,9 @@ export class PilotInput {
 
   cameraButton(): boolean {
     if (this.scheme !== "gamepad") return false;
-    const pressed = !!this.gamepad()?.buttons[12]?.pressed;
-    const change = pressed && !this.cameraPressed;
+    const buttons = this.gamepad()?.buttons;
+    const pressed = !!buttons?.[12]?.pressed;
+    const change = pressed && !this.cameraPressed && !buttons?.[4]?.pressed;
     this.cameraPressed = pressed;
     return change;
   }
@@ -539,7 +542,7 @@ export class PilotInput {
     this.flapStep = undefined;
     this.gearQueued = this.hookQueued = this.catapultQueued = false;
     this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingChaff = this.pendingJettison = false;
-    this.primaryHeld = this.waitForRelease = false;
+    this.primaryHeld = this.waitForRelease = this.chaffArmed = false;
     this.selection = undefined;
     this.radarModeQueued = false;
     this.command.x = this.command.y = this.command.rudder = 0;
@@ -608,6 +611,7 @@ export class PilotInput {
     let flare = this.pendingFlare || this.keys.has(key.flare);
     let chaff = this.pendingChaff || this.keys.has(key.chaff);
     let jettison = this.pendingJettison || this.keys.has(key.jettison);
+    let padTrim = 0;
     this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingChaff = this.pendingJettison = false;
 
     if (this.scheme === "desktop") {
@@ -646,10 +650,19 @@ export class PilotInput {
       if (!pad.buttons[1]?.pressed) this.backHeld = false;
       fire ||= !!pad.buttons[5]?.pressed || (!this.acceptHeld && !this.offering && !!pad.buttons[0]?.pressed);
       flare ||= !this.backHeld && !!pad.buttons[1]?.pressed;
-      chaff ||= !this.chaffPadHeld && !!pad.buttons[4]?.pressed;
-      this.chaffPadHeld = !!pad.buttons[4]?.pressed;
-      if (!pad.buttons[13]?.pressed) this.jettisonPadHeld = false;
-      jettison ||= !this.jettisonPadHeld && !!pad.buttons[13]?.pressed;
+      const shift = !!pad.buttons[4]?.pressed;
+      const hatUp = !!pad.buttons[12]?.pressed, hatDown = !!pad.buttons[13]?.pressed;
+      if (shift && !this.chaffPadHeld) this.chaffArmed = true;
+      if (shift && (hatUp || hatDown)) {
+        padTrim = Number(hatDown) - Number(hatUp);
+        this.chaffArmed = false;
+      }
+      chaff ||= !shift && this.chaffArmed;
+      if (!shift) this.chaffArmed = false;
+      this.chaffPadHeld = shift;
+      if (!hatDown) this.jettisonPadHeld = false;
+      else if (shift) this.jettisonPadHeld = true;
+      jettison ||= !this.jettisonPadHeld && hatDown;
       this.stick.x = clamp(axis(2), -1, 1);
       this.stick.y = clamp(axis(3), -1, 1);
     }
@@ -693,7 +706,7 @@ export class PilotInput {
 
     const radarMode = missiles !== undefined ? this.takeRadarMode(pad) : false;
     const trim = this.keyAxis([key.trimUp, key.trimDown])
-      + Number(this.held.has("trimUp")) - Number(this.held.has("trimDown")) || this.trimTap;
+      + Number(this.held.has("trimUp")) - Number(this.held.has("trimDown")) + padTrim || this.trimTap;
     this.trimTap = 0;
     const controls: ControlInput = {
       pitch: clamp(pitch, -1, 1),

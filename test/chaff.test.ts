@@ -75,6 +75,8 @@ describe("chaff", () => {
     try {
       const gamepad = new PilotInput(DEFAULT_SETTINGS);
       gamepad.scheme = "gamepad";
+      expect(gamepad.sample(1 / 120).chaff).toBe(false);
+      buttons[4] = { pressed: false, value: 0 };
       expect(gamepad.sample(1 / 120).chaff).toBe(true);
     } finally {
       vi.unstubAllGlobals();

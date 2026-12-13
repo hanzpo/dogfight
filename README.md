@@ -909,6 +909,7 @@ objective stops producing new particles. Existing ones finish their paths.
 | Increase / decrease power | W / S | Slider | RT / LT |
 | Yaw left / right | A / D | ‹ / › | Left stick |
 | Flap selector, ALT FLAPS on the F-16C | F / R | Flaps on the Hornet, gear assist otherwise | Left stick flick ↓ / ↑ |
+| Pitch trim, nose down / up | Q / E | Trim arrows | Hold LB, D-pad ↑ / ↓ |
 | Pitch up | Mouse back or ↓ | Pull back | Right stick down |
 | Fine stick and rudder | Hold Shift | — | — |
 | Toggle gear | G | Gear | Y |
@@ -955,7 +956,9 @@ on-screen controls leave room for the stick and throttle.
 Choose **Gamepad** in **Controls**. In the hangar or menu, use D-pad up
 and down to move between controls, left and right to change a value,
 A to select and B to go back. Press Start to fly from the hangar or to
-open the menu during flight. In flight D-pad up cycles views.
+open the menu during flight. In flight D-pad up cycles views. Hold LB
+and use D-pad up and down as the trim hat: up trims the nose down, down
+trims it up. LB alone dispenses chaff when you let it go.
 
 ## Cameras
 

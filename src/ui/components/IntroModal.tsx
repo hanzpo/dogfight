@@ -25,6 +25,9 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     : aircraft === "su27s" ? "Flaperons · down / up"
     : aircraft === "f5e" ? "Flaps · UP / FXD / AUTO / FULL" : "Extend / retract flaps";
   const pad = scheme === "gamepad";
+  const trim = aircraft === "fa18c" ? "Approach trim"
+    : aircraft === "f16c" || aircraft === "su27s" ? "Gear-down trim"
+    : aircraft === "mig29a" || aircraft === "f15c" ? "Pitch trim" : undefined;
   const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
   const rows: Array<{ keys: string[]; action: string; essential: boolean }> = [];
   const add = (action: string, ...keys: string[]) => rows.push({ action, keys, essential:false });
@@ -38,6 +41,7 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     if (pad && (!aircraft || airframe(aircraft).aero.highLift)) {
       add(flaps, "Flick left stick ↓ / ↑");
     }
+    if (pad && trim) add(trim + ", nose down / up", "LB + D-pad ↑", "LB + D-pad ↓");
   } else {
     essential(settings.invertMousePitch ? "Centre is neutral · move up to climb" : "Centre is neutral · move down to climb", "Mouse");
     essential("Hold to look around", "RMB", key("look"));
@@ -49,9 +53,7 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     if (!aircraft || airframe(aircraft).aero.highLift) {
       add(flaps, key("flapDown"), key("flapUp"));
     }
-    if (aircraft === "fa18c") add("Approach trim, nose down / up", key("trimDown"), key("trimUp"));
-    if (aircraft === "f16c" || aircraft === "su27s") add("Gear-down trim, nose down / up", key("trimDown"), key("trimUp"));
-    if (aircraft === "mig29a") add("Pitch trim, nose down / up", key("trimDown"), key("trimUp"));
+    if (trim) add(trim + ", nose down / up", key("trimDown"), key("trimUp"));
     add("Fine stick and rudder", "Shift");
     add("Zoom", "Wheel");
   }

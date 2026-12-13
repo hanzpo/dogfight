@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { degrees, radians } from "../src/math";
 import { airData } from "../src/sim/air-data";
 import { calibratedAirspeedFromMach } from "../src/sim/atmosphere";
@@ -68,6 +68,45 @@ it("reads trim from the keys and the touch buttons as a momentary switch", () =>
   expect(read()).toBe(1);
   input.setTouchAction("trimUp", false);
   expect(read()).toBeUndefined();
+});
+
+it("reads trim from LB and the D-pad as a trim hat and keeps the D-pad and LB functions apart", () => {
+  const buttons = Array.from({ length: 16 }, () => ({ pressed: false, value: 0 }));
+  const press = (index: number, pressed: boolean) => { buttons[index] = { pressed, value: Number(pressed) }; };
+  vi.stubGlobal("navigator", { getGamepads: () => [{ connected: true, index: 0, id: "pad", axes: [0, 0, 0, 0], buttons }] });
+  try {
+    const input = new PilotInput(DEFAULT_SETTINGS);
+    input.scheme = "gamepad";
+    const frame = () => ({ ...input.sample(1 / 60), camera: input.cameraButton() });
+    press(4, true);
+    press(12, true);
+    expect(frame()).toMatchObject({ pitchTrim: -1, chaff: false, camera: false });
+    expect(frame()).toMatchObject({ pitchTrim: -1, camera: false });
+    press(12, false);
+    press(13, true);
+    expect(frame()).toMatchObject({ pitchTrim: 1, chaff: false });
+    expect(frame().jettison).toBeUndefined();
+    press(4, false);
+    const released = frame();
+    expect(released.chaff).toBe(false);
+    expect(released.pitchTrim).toBeUndefined();
+    expect(released.jettison).toBeUndefined();
+    press(13, false);
+    frame();
+    press(12, true);
+    const camera = frame();
+    expect(camera.camera).toBe(true);
+    expect(camera.pitchTrim).toBeUndefined();
+    expect(frame().camera).toBe(false);
+    press(12, false);
+    press(4, true);
+    expect(frame().chaff).toBe(false);
+    press(4, false);
+    expect(frame().chaff).toBe(true);
+    expect(frame().chaff).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 it("holds the trimmed incidence on final and follows a trim change without a step in the tail", () => {
