@@ -6,7 +6,7 @@ import { createAircraft } from "../src/sim/aircraft";
 import { airframe } from "../src/sim/airframes";
 import { coefficients, configuredAero } from "../src/sim/aero";
 import { calibratedAirspeedFromMach, GRAVITY_MPS2 } from "../src/sim/atmosphere";
-import { FLIGHT_DT } from "../src/sim/config";
+import { FLIGHT_DT, FLIGHT_HZ } from "../src/sim/config";
 import {
   FLANKER_LE, flankerAlphaLimit, flankerReference, flankerRetracted, flankerSchedule,
 } from "../src/sim/flanker";
@@ -15,7 +15,7 @@ import { wingAt, type WingState } from "../src/sim/high-lift";
 import { combatMass } from "../src/sim/performance";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { GEAR_TICKS, SORTIE_HZ } from "../src/sim/runway";
-import { neutralMerge } from "../src/sim/scenario";
+import { createNeutralMerge, neutralMerge } from "../src/sim/scenario";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 import { startInFlight } from "../src/sim/trim";
 import { leadingEdgeIncrement } from "../src/sim/viper";
@@ -218,4 +218,20 @@ it("passes the leading edge to views and replays through the wing field", () => 
   const at = (t: number) => sampleAt(replay, t)!.aircraft[0]!.surfaces!;
   expect(at(0).leadingEdgeRad).toBeCloseTo(start, 3);
   expect(at(replay.frames.at(-1)!.t).leadingEdgeRad).toBeCloseTo(end, 3);
+});
+
+it("stops a full pull at the ОПР load limit across the envelope", () => {
+  let worst = 0;
+  for (const h of [500,1500,3000,8000]) for (const v of [200,250,290,330,400,450]) {
+    if (airData(h,v).qbar > 107_000) continue;
+    const jet = createNeutralMerge({...neutralMerge, airframes:{"blue-1":"su27s"}, startSpeedMps:v, startAltitudeM:h})
+      .aircraft[0]!;
+    jet.commandedControls = { pitch: 1, roll: 0, yaw: 0, throttle: 1, fire: false };
+    for (let i = 0; i < 3 * FLIGHT_HZ; i++) {
+      stepAircraft(jet, FLIGHT_DT);
+      worst = Math.max(worst, jet.loadFactor);
+    }
+  }
+  expect(worst).toBeGreaterThan(8.8);
+  expect(worst).toBeLessThan(9.3);
 });

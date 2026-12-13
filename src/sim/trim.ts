@@ -1,6 +1,6 @@
 import { Euler } from "three";
 import { solveIncreasing } from "../math";
-import { aeroAtFlow, coefficients, momentCoefficients } from "./aero";
+import { aeroAtFlow, coefficients, momentCoefficients, pitchAtFlow } from "./aero";
 import { airData } from "./air-data";
 import { airframe } from "./airframes";
 import { GRAVITY_MPS2 } from "./atmosphere";
@@ -47,7 +47,7 @@ export function steadyFlight(
     };
   }
   return {
-    mach, qbar, alphaMin, alphaMax, forces, wing,
+    mach, qbar, pressurePa: air.pressurePa, alphaMin, alphaMax, forces, wing,
     thrust: (power: number) => thrustAtPower(power,altitudeM,mach,engine),
   };
 }
@@ -79,7 +79,7 @@ export function trimFlight(
   config: InitialFlight = {},
 ) {
   const path = config.pathRad ?? 0;
-  const { mach, qbar, alphaMin, alphaMax, forces, thrust, wing } = steadyFlight(altitudeM,speedMps,flight,config);
+  const { mach, qbar, pressurePa, alphaMin, alphaMax, forces, thrust, wing } = steadyFlight(altitudeM,speedMps,flight,config);
   const weight = massKg * GRAVITY_MPS2;
   const along = weight * Math.sin(path);
   const normal = weight * Math.cos(path);
@@ -91,7 +91,7 @@ export function trimFlight(
   const forceErrorN = Math.hypot(actual.normal-normal,actual.along-along);
   const bodyLoad = Math.cos(path+alphaRad);
   const settled:WingState = {};
-  const aero = aeroAtFlow(wing(alphaRad,settled),alphaRad,0,mach);
+  const aero = pitchAtFlow(aeroAtFlow(wing(alphaRad,settled),alphaRad,0,mach),mach,pressurePa);
   const surfaces = trimFlcs(alphaRad,qbar,massKg,{...flight,aero},output.thrustN,actual.groundCm);
   Object.assign(surfaces,settled);
   const pitchErrorNm = (momentCoefficients(alphaRad,0,0,0,0,surfaces.pitch,0,0,aero).pitch + actual.groundCm)

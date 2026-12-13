@@ -377,12 +377,28 @@ assist. **FLP 25** shows the trailing-edge flaps. The leading-edge flaps
   forward at the limit; 17 kp more pulls through it
   ([p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90)). The differential tail is off with the LEF
   out ([p. 1-61](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84)).
-- Estimated: the 25 kp full-travel stick force, so the stop costs 68% of
-  the stick, the kick position, rate, lead and release margin, the linear
-  ARU blend, the damper authority and the stick gearing. The gearing keeps
-  the earlier fitted schedule, and the ARU stops cap it. The simulator's
-  pitch aerodynamics do not change with Mach, so a full pull at Mach 1.2
-  near the ground reaches about 13.6 g.
+- Documented: the operating limit is 9 g up to Mach 0.85 and 7 g above,
+  at 14,200 kg
+  ([Practical Aerodynamics §6.2, p. 182](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/178.webp)). From Mach 0.85
+  the static margin grows and the taileron loses effect. Near Mach 1 a full
+  pull is held to about 3° of incidence near the ground. Near the ground
+  at high subsonic speed, and above Mach 1.1 to 1.7, a full pull can pass
+  the limit, so the pilot has to watch the load
+  ([figs. 6.1 and 6.2, pp. 184–185](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/180.webp)). The ARU also makes
+  the stick heavier, but a full pull still takes only 5.7 to 9.6 kgf
+  ([fig. 4.7 and p. 110](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/103.webp)). So stick force does not stop a
+  pilot from reaching the stop.
+- Estimated: the pitch-power table against Mach and pressure fitted to
+  figs. 6.1 and 6.2. The model keeps one stability derivative, so the
+  table scales control power only. Also estimated: how much the ARU adds
+  to the earlier fitted stick gearing. That share is set so that a full
+  pull near the ground at high subsonic speed reaches about 9 g. Below 215
+  knots true, and above 30,000 ft, the gearing is unchanged. Also
+  estimated: the 25 kp full-travel stick force, so the stop costs 68% of
+  the stick, and the kick position, rate, lead and release margin, the
+  linear ARU blend and the damper authority. A full pull now peaks at 9.0 g
+  at 250 m/s and 500 m, 8.5 g at Mach 1.2 near the ground and 7.1 g at
+  450 m/s and 8,000 m. A rolling full pull reaches 9.8 g.
 - **Q** and **E** trim in all phases, at 10% of the travel per second.
 
 The **Su-27S** flaperons have their own button. The leading edge and the

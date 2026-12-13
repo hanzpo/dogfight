@@ -317,6 +317,12 @@ export interface RollResponse {
   readonly rows: readonly (readonly [mach:number, lowAltitude:number, highAltitude:number])[];
   readonly fadeRad: readonly [start:number, end:number, retention:number];
 }
+/** Pitch control power against Mach, as a fraction of the low-speed
+ * value, at a low and a high reference pressure. */
+export interface PitchResponse {
+  readonly pressuresPa: readonly [number, number];
+  readonly rows: readonly (readonly [mach:number, lowAltitude:number, highAltitude:number])[];
+}
 /** Fitted landing increments relative to free flight. The independent
  * variable in the flight-test curves is sink rate in feet per second. */
 export interface DynamicGround {
@@ -342,6 +348,7 @@ export type AeroSpec = Numbers<typeof BASE_AERO> & {
    * CL mirrors about clZero, with the same per-radian slope on both sides. */
   readonly liftKnot?: { readonly alphaRad: number; readonly deltaCl: number; readonly slope: number };
   readonly rollResponse?: RollResponse;
+  readonly pitchResponse?: PitchResponse;
   readonly rateTable?: RateTable;
   readonly highLift?: HighLiftSpec;
   readonly flapFraction?: number;
@@ -393,6 +400,8 @@ export interface FulcrumPitch {
   };
   readonly trimPerS: number;
   readonly trimAuthority: number;
+  /** Extra gearing pressure per unit of ARU rod retraction. */
+  readonly aruGearing: number;
 }
 export type FlcsSpec = Numbers<typeof FLCS> & {
   readonly takeoffLanding?: TakeoffLandingLaw;

@@ -243,8 +243,11 @@ function trimStep(state: FlcsState, direction: number, perS: number, dt: number)
 // that also cancel the LEF pitching moment while the LEF are out, the
 // flaps up and the dampers on. The kicker pushes the stick forward of
 // neutral at the incidence limit, or earlier with pitch rate, until 17 kp
-// more is applied. The stick gearing stays the fitted feel schedule. The
-// kick position, its rate, lead and release margin are estimates.
+// more is applied. Practical Aerodynamics §4.3, figs. 4.8–4.9: the ARU
+// also raises the stick-to-taileron ratio as its rod retracts. Its share
+// on top of the fitted feel schedule, the kick position, its rate, lead
+// and release margin are estimates.
+// https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/105.webp
 // https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84
 function fulcrumPitch(state: FlcsState, input: FlcsInputs, flight: FlightSpec, rate: number, dt: number) {
   const { flcs, aero, surfaces } = flight;
@@ -272,11 +275,13 @@ function fulcrumPitch(state: FlcsState, input: FlcsInputs, flight: FlightSpec, r
   state.commandedG = input.loadFactor;
   state.commandedAlphaRad = input.alphaRad;
   const speedOfSound = input.mach ? input.trueAirspeedMps/input.mach : 340.294;
-  const travel = aruTravel(aruExtension(input.trueAirspeedMps,input.altitudeM ?? 0,speedOfSound));
+  const extension = aruExtension(input.trueAirspeedMps,input.altitudeM ?? 0,speedOfSound);
+  const travel = aruTravel(extension);
   const lever = position * (position < 0 ? datum-lower : 1-datum);
   const out = (state.leadingEdgeRad ?? 0) / FULCRUM_LEF.downRad * (state.flapFraction ? 0 : 1);
   const bias = -(state.leadingEdgeCm ?? 0) / aero.cmPitchCommand * out;
-  const tail = driveAxis(flcs.pitchControl,0,lever,rate,input.dynamicPressurePa,datum,bias);
+  const gearing = input.dynamicPressurePa * (1 + spec.aruGearing*(1-extension));
+  const tail = driveAxis(flcs.pitchControl,0,lever,rate,gearing,datum,bias);
   return clamp(tail,lower*travel.down,travel.up);
 }
 

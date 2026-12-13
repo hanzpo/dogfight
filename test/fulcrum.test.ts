@@ -5,14 +5,14 @@ import { airData } from "../src/sim/air-data";
 import { createAircraft } from "../src/sim/aircraft";
 import { airframe } from "../src/sim/airframes";
 import { coefficients, configuredAero } from "../src/sim/aero";
-import { FLIGHT_DT } from "../src/sim/config";
+import { FLIGHT_DT, FLIGHT_HZ } from "../src/sim/config";
 import { stickThroughStop } from "../src/sim/flcs";
 import { stepAircraft } from "../src/sim/flight-model";
 import { aruExtension, aruTravel, FULCRUM_LEF, fulcrumAlphaLimit, fulcrumExtended, fulcrumReference } from "../src/sim/fulcrum";
 import { wingAt, type WingState } from "../src/sim/high-lift";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { SORTIE_HZ } from "../src/sim/runway";
-import { neutralMerge } from "../src/sim/scenario";
+import { createNeutralMerge, neutralMerge } from "../src/sim/scenario";
 import { createFreeFlight, stepSortie } from "../src/sim/sortie";
 import { startInFlight, trimFlight } from "../src/sim/trim";
 import { pitchTrim } from "../src/ui/flightInstruments";
@@ -231,4 +231,28 @@ it("passes the LEF to views and replays through the wing field", () => {
   const at = (t: number) => sampleAt(replay, t)!.aircraft[0]!.surfaces!;
   expect(at(0).leadingEdgeRad).toBeCloseTo(start, 3);
   expect(at(replay.frames.at(-1)!.t).leadingEdgeRad).toBeCloseTo(end, 3);
+});
+
+// Practical Aerodynamics §6.2: 9 g below M .85 and 7 g above. A full pull
+// may pass the limit near the ground at high subsonic and above M 1.1, but
+// the ARU and the transonic loss of taileron effect keep it near.
+it("keeps a full pull near the operating load limit across the envelope", () => {
+  const peaks = new Map<string, number>();
+  for (const h of [500,1500,3000,8000]) for (const v of [200,250,290,330,400,450]) {
+    if (airData(h,v).qbar > 107_000) continue;
+    const jet = createNeutralMerge({...neutralMerge, airframes:{"blue-1":"mig29a"}, startSpeedMps:v, startAltitudeM:h})
+      .aircraft[0]!;
+    jet.commandedControls = { ...hands, throttle: 1, pitch: 1 };
+    let peak = 0;
+    for (let i = 0; i < 3 * FLIGHT_HZ; i++) {
+      stepAircraft(jet, FLIGHT_DT);
+      peak = Math.max(peak, jet.loadFactor);
+    }
+    peaks.set(v + "/" + h, peak);
+  }
+  expect(Math.max(...peaks.values())).toBeLessThan(9.5);
+  expect(peaks.get("250/1500")).toBeGreaterThan(8);
+  expect(peaks.get("330/1500")).toBeLessThan(7);
+  expect(peaks.get("400/3000")).toBeGreaterThan(7);
+  expect(peaks.get("450/8000")).toBeGreaterThan(6.5);
 });

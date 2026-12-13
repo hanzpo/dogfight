@@ -398,6 +398,18 @@ const F16C: Airframe = {
   },
 };
 
+// Practical Aerodynamics §6.2.2, figs. 6.1 and 6.2: from M .85 static
+// stability rises and the taileron loses effect, so a full pull reaches
+// the incidence of fig. 6.2 near the ground and the load of fig. 6.1 at
+// 12 km. The model keeps one pitch derivative set, so the table scales
+// control power only; it is fitted to those figures.
+// https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/180.webp
+const MIG29_PITCH = {
+  pressuresPa:[89_875,19_330],
+  rows:[[.8,1,1],[.85,1,1],[.9,.742,.911],[.95,.476,.801],[1,.506,.5],[1.1,.597,.35],[1.2,.568,.26],[1.4,.568,.319],
+    [1.7,.568,.386],[2,.568,.412],[2.35,.568,.412]],
+} as const;
+
 /** The F-16's rival: more thrust, a harder first turn, higher angle of attack; fewer, heavier rounds and a thirsty pair of engines. */
 const MIG29A: Airframe = {
   id: "mig29a",
@@ -407,7 +419,7 @@ const MIG29A: Airframe = {
   mass: scaledMass(11_000, 3_380, 0.6, 11.36, 17.32),
   engine: engine(98_800, 162_600, 2.2e-5, 5.9e-5, { maximum: FULCRUM_MAX, spoolUpTau: 0.8 }),
   aero: aero({
-    rateTable:MIG29_LOW_SPEED_RATES, rollResponse:MIG29_ROLL,
+    rateTable:MIG29_LOW_SPEED_RATES, rollResponse:MIG29_ROLL, pitchResponse:MIG29_PITCH,
     cmAlpha:-.60, cmQ:-9.8, cmPitchCommand:1.02,
     // Practical Aerodynamics, figs. 2.2, 8.2–8.4. Fit the attached-flow
     // branch through 24°. The peak and stroke time are estimates.
@@ -439,10 +451,12 @@ const MIG29A: Airframe = {
     slowTrimAlphaRad:radians(13), loadedRollReduction:.36, coordinationGain:.78,
     pitchRateGain:.32, pitchRateDamping:.09, yawDamperGain:.91, rollAlphaFadeStartRad:radians(16.8),
     // GAF T.O. 1F-MIG29-1, pp. 1-63 and 1-67: 80% trim authority and a
-    // 17 kp override. The stick force at full travel is an estimate.
+    // 17 kp override. The stick force at full travel is an estimate. The
+    // ARU gearing share brings a full pull near the ground at high
+    // subsonic speed to about the 9 g limit; it is an estimate.
     fulcrum:{
       limiter:{forceKgf:17, fullTravelForceKgf:25, kickTo:-.1, rate:4, pitchLeadS:.2, releaseRad:radians(2)},
-      trimPerS:.1, trimAuthority:.8,
+      trimPerS:.1, trimAuthority:.8, aruGearing:.6,
     },
   }),
   // The GSh-30-1 is in the root of the left wing-root extension.
