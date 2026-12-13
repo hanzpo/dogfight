@@ -1,5 +1,8 @@
 import { GearSix } from "@phosphor-icons/react";
 import { loadoutSummary, loadoutTitle } from "../loadoutSummary";
+import { SCENARIOS, scenarioById } from "../../sim/scenarios";
+import { AIRFRAMES } from "../../sim/airframes";
+import { preset } from "../../sim/weapons/loadouts";
 import { aircraftForMode, BASES, ENEMY_AIRCRAFT, OPPONENTS, STARTS, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
 
 const ACTIVITIES = [
@@ -13,10 +16,10 @@ export function activity(mode:Mode) {
   return mode === "friend" ? "quick" : mode === "training" ? "airquake" : mode;
 }
 
-export function launchLabel({mode,start}: Pick<Setup,"mode"|"start">) {
+export function launchLabel({mode,start,scenario}: Pick<Setup,"mode"|"start"|"scenario">) {
   switch (mode) {
     case "free":
-      return {ramp:"Taxi out", runway:"Take off", airborne:"Fly now", final:"Fly approach"}[start];
+      return scenario ? "Fly scenario" : {ramp:"Taxi out", runway:"Take off", airborne:"Fly now", final:"Fly approach"}[start];
     case "sortie": return "Fly mission";
     case "training": return "Train";
     case "airquake": return "Fight AI";
@@ -54,6 +57,10 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
   const current = activity(setup.mode);
   const select = (mode:Mode) => update({...setup, mode, aircraft: aircraftForMode(mode, setup.aircraft)});
   const quick = setup.mode === "quick";
+  const scenario = current === "free" ? scenarioById(setup.scenario) : undefined;
+  const suggested = scenario?.suggested;
+  const asSuggested = !suggested || (setup.aircraft === suggested.aircraft &&
+    setup.mission.preset === suggested.preset && !setup.mission.loads?.[suggested.aircraft]);
   return <section className="flight-plan" data-activity={current} aria-label="Flight setup">
     <div className="plan-head">
       <fieldset className="plan-modes">
@@ -75,13 +82,24 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
     </div>
     <div className="plan-row">
       <div className="plan-options">
-        {(current === "free" || current === "sortie") && <>
+        {current === "free" && <select aria-label="Scenario" value={setup.scenario ?? ""}
+          onChange={e => update({...setup, scenario:e.target.value || undefined})}>
+          <option value="">Free roam</option>
+          {SCENARIOS.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>}
+        {(current === "free" && !scenario || current === "sortie") && <>
           <FlightSelector name="start" legend="Starting position" choices={STARTS}
             value={setup.start} change={start => update({...setup,start})}/>
           <select aria-label="Home base" value={setup.base} onChange={e => update({...setup, base:e.target.value})}>
             {BASES.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
           </select>
         </>}
+        {scenario && suggested && <p className="plan-task">{scenario.summary}
+          {!asSuggested && <> <button type="button" className="plan-link plan-suggest" onClick={() => update({
+            ...setup, aircraft:suggested.aircraft,
+            mission:{...setup.mission, preset:suggested.preset, loads:{...setup.mission.loads, [suggested.aircraft]:undefined}},
+          })}>Use {AIRFRAMES[suggested.aircraft].name}, {preset(suggested.aircraft, suggested.preset, "ground").name}</button></>}
+        </p>}
         {current === "sortie" && <p className="plan-task">Clear five objectives along the coast road and land at any base.</p>}
         {current === "airquake" && <>
           <FlightSelector name="format" legend="AI duel format"
