@@ -110,6 +110,13 @@ export function sideOf(sides: BaseSides | undefined, base: Airbase): Side {
   return sides?.[base.id] ?? "neutral";
 }
 
+/** Sides as the pilot sees them: their own side drawn as blue. */
+export function ownSides(sides: BaseSides | undefined, own: Side | undefined): BaseSides | undefined {
+  if (!sides || own !== "red") return sides;
+  const swap: Record<Side, Side> = { blue: "red", red: "blue", neutral: "neutral" };
+  return Object.fromEntries(Object.entries(sides).map(([id, side]) => [id, swap[side]]));
+}
+
 /** Two-digit runway numbers, landing direction first. */
 export function designators(base: Airbase): [string, string] {
   const number = (deg: number) => {

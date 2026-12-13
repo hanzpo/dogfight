@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
-import { AirplaneTilt, ArrowUUpLeft, Balloon, Check, CircleDashed, Target, Trash, X } from "@phosphor-icons/react";
+import { AirplaneTilt, ArrowUUpLeft, Balloon, Check, CircleDashed, Flag, Target, Trash, X } from "@phosphor-icons/react";
 import { bodyAxes } from "../../sim/flight-model";
 import type { Setup } from "../setup";
 import type { TrackPoint } from "../../sim/flight-track";
@@ -11,11 +11,16 @@ import {
   MAX_HEIGHT, MAX_MARKERS, MIN_HEIGHT, PRACTICE_KINDS, samePlacement, type Placement, type PracticeKind,
 } from "../../sim/practice";
 import { apronAt, BASE, runwayAt } from "../../sim/airfield";
-import { MAIN_BASE } from "../../sim/world";
+import { baseById, MAIN_BASE, ownSides } from "../../sim/world";
+import { SCENARIOS } from "../../sim/scenarios";
+import { objectiveProgress, offerPoint, type ActiveScenario } from "../../sim/scenarios/runner";
+import { opponentAircraft } from "../../sim/opponents";
+import type { SortieState } from "../../sim/sortie";
 import { AIRPORT_VIEW, frameAll, frameChart } from "../flightChart";
 import { mapEdit, startDraft } from "../mapDraft";
 import { loadPracticeLayout } from "../practiceLayout";
-import { FlightChart } from "./FlightChart";
+import { FlightChart, type RoutePoint } from "./FlightChart";
+import { loadRecords } from "../scenarioRecords";
 import type { PilotInput } from "../input/pilot-input";
 
 const ICONS = {Bullseye:Target, Balloon, Ring:CircleDashed, Opponent:AirplaneTilt};
@@ -30,16 +35,47 @@ interface Props {
   input?: PilotInput;
   save: (layout:Placement[],reset:boolean,home:boolean)=>void;
   cancel: ()=>void;
+  /** The live flight, for a running scenario's units. */
+  state?: SortieState;
+  scenarios?: ()=>void;
+  abandon?: ()=>void;
 }
 
-export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Props) {
+/** What is left to do in a scenario, as points on the chart. */
+function scenarioRoute(state: SortieState, active: ActiveScenario): RoutePoint[] {
+  const s = state.sortie;
+  return active.def.objectives.slice(active.stage).flatMap((objective, i): RoutePoint[] => {
+    const stage = active.stage + i;
+    switch (objective.kind) {
+      case "destroy": return [
+        ...s.vehicles.filter(v => !("id" in v) && v.unit && objective.units.includes(v.unit)),
+        ...s.opponents.filter(o => objective.units.includes(o.id)).flatMap(o => {
+          const jet = opponentAircraft(state, o);
+          return jet ? [{x:jet.position.x, z:jet.position.z, ...(jet.alive ? {} : {cleared:0})}] : [];
+        }),
+      ];
+      case "gates": return s.vehicles.filter(v => "id" in v && (active.gates[stage] ?? []).includes(v.id));
+      case "reach": return [{x:objective.x, z:objective.z}];
+      case "land": return [baseById(objective.base)];
+      default: return [];
+    }
+  });
+}
+
+export function FlightMap({flight,placed,jet,save,cancel,input,brief,track,state,scenarios,abandon}:Props) {
   // Use the launch state itself so the aircraft marker and its heading match
   // the selected start. A planning map never writes to the active simulation.
   const [planned] = useState(()=>brief && (brief.mode === "free" ?
     createFreeFlight(brief.aircraft,[],brief.mission,brief.start,brief.base) :
     createSortie(brief.aircraft,brief.mission,brief.start,brief.base)));
   const mission = flight ?? planned?.sortie;
-  const route = mission && !mission.freeFlight ? mission.vehicles : undefined;
+  const active = mission?.scenario;
+  const route = state && active ? scenarioRoute(state, active) : mission && !mission.freeFlight ? mission.vehicles : undefined;
+  const [offers] = useState(()=>{
+    const records = loadRecords();
+    return SCENARIOS.map(scenario => ({...offerPoint(scenario), done:!!records[scenario.id]}));
+  });
+  const sides = ownSides(mission?.sides, mission?.side);
   const [original] = useState(()=>placed ?? (flight ? placedObjects(flight) : []));
   const [draft,dispatch] = useReducer(mapEdit,undefined,()=>startDraft(flight || route ? original : loadPracticeLayout()));
   const [brush,setTool] = useState<PracticeKind>("Bullseye");
@@ -131,11 +167,34 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
     frame=requestAnimationFrame(read);
     return ()=>cancelAnimationFrame(frame);
   },[pad]);
+  if (route && active && state) {
+    const scenario = active.def;
+    const objective = scenario.objectives[active.stage];
+    const {done,total} = objectiveProgress(state,scenario,active);
+    return <div className="map-workspace mission-chart">
+      <div className="map-sheet">
+        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides}/>
+      </div>
+      <div className="map-sidebar">
+        <h3>{scenario.name}</h3>
+        <p className="map-instruction">{objective?.label ?? scenario.end}</p>
+        {total > 1 && <div className="mission-count">{done} / {total}</div>}
+        {scenario.objectives.length > 1 && <div className="mission-legs" aria-hidden
+          style={{gridTemplateColumns:`repeat(${scenario.objectives.length},1fr)`}}>
+          {scenario.objectives.map((_,i)=><i data-done={i < active.stage} key={i} />)}
+        </div>}
+      </div>
+      <div className="map-actions">
+        {abandon && <button type="button" className="quiet" onClick={abandon}><X/>Abandon</button>}
+        <button type="button" className="primary" onClick={accept}>Resume flight</button>
+      </div>
+    </div>;
+  }
   if (route) {
     const complete = route.filter(v => v.cleared !== undefined).length;
     return <div className="map-workspace mission-chart">
       <div className="map-sheet">
-        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={mission?.sides}/>
+        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track} sides={sides}/>
       </div>
       <div className="map-sidebar">
         <h3>Coastal run</h3>
@@ -158,7 +217,8 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
     }
   }}>
     <div className="map-sheet">
-      <FlightChart view={view} changeView={setView} plane={plane} points={draft.points} spent={spent} track={track} sides={mission?.sides}
+      <FlightChart view={view} changeView={setView} plane={plane} points={draft.points} spent={spent} track={track} sides={sides}
+        offers={mission?.freeFlight ? offers : undefined}
         gamepad={!!pad} selected={draft.selected} select={select}
         add={add}
         move={(id,point)=>{ select(id); dispatch({type:"move",id,point}); }}
@@ -222,6 +282,7 @@ export function FlightMap({flight,placed,jet,save,cancel,input,brief,track}:Prop
         <label><input type="checkbox" checked={home} onChange={e=>setHome(e.target.checked)}/>Guide to runway</label>
         <label><input type="checkbox" checked={reset} onChange={e=>setReset(e.target.checked)}/>Reset targets &amp; refill</label>
       </div>}
+      {scenarios && <button type="button" className="map-scenarios" onClick={scenarios}><Flag aria-hidden/>Scenarios</button>}
     </div>
     <div className="map-actions">
       <button className="quiet" type="button" onClick={cancel}><X/>Cancel</button>

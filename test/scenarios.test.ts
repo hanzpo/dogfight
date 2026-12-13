@@ -226,6 +226,19 @@ describe("scenarios", () => {
     expect(state.aircraft).toHaveLength(2);
   });
 
+  it("completes Tarn short field in a real, hands-off approach with brakes after touchdown", () => {
+    const state = createFreeFlight("f16c", [], { preset: "clean" }, "final", "tarn");
+    loadScenario(state, scenarioById("tarn-short-field")!);
+    const trim = state.aircraft[0]!.controls.throttle;
+    for (let i = 0; i < 150 * SORTIE_HZ && !state.finished && !state.sortie.scenarioResult; i++) {
+      const ground = state.sortie.weightOnWheels;
+      stepSortie(state, { ...level, throttle: ground ? 0 : trim }, { gear: false, brake: ground });
+    }
+    expect(state.finished).toBe(false);
+    expect(state.sortie.scenarioResult).toMatchObject({ success: true });
+    expect(state.sortie.scenarioResult!.score).toBeGreaterThan(30);
+  });
+
   it("fails on the time limit and returns to free roam", () => {
     const scenario = scenarioById("redwall-run")!;
     const state = start(scenario);
