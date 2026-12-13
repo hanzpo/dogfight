@@ -516,7 +516,8 @@ and select the moving ship on the chart.
   starts connected. Hold **W** for power. Press **I** when **READY**
   appears and use the stick to fly off the bow. At idle, **I** disconnects.
 - **Deck** starts parked. With the hook up, taxi slowly along either
-  launch track. Press **I** when **Connect** appears.
+  launch track. **DECK** shows speed relative to the ship alongside
+  airspeed. Press **I** when **Connect** appears.
 - **Downwind** starts alongside the ship with the gear up. Use **G**
   for the gear and **K** for the hook.
 - [**On final**](https://dogfight.hanzpo.com/fly?mode=free&base=kestrel&jet=fa18c&start=final)

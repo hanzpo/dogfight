@@ -174,18 +174,27 @@ export function launchAction(ops: CarrierState, throttle: number) {
   if (throttle >= .8) return "Launch";
 }
 
+/** Toe position in deck coordinates if the launch bar were lowered.
+ * Also used by the alignment cue and the interpolated shuttle mesh. */
+export function launchToe(deck:CarrierDeck, position:Vector3, orientation:Quaternion) {
+  const gear = GEAR_LAYOUT.fa18c;
+  const point = new Vector3(0,-gear.height,gear.nose + BAR_REACH);
+  return deck.local(point.applyQuaternion(orientation).add(position));
+}
+
+export const PICKUP = {along:2.4, across:1.2, speedMps:3} as const;
+
 function catapult(
   jet: AircraftState, ops: CarrierState, deck: CarrierDeck, axes: BodyAxes, command: boolean, noseDown: boolean,
 ) {
   const gear = GEAR_LAYOUT.fa18c;
   const forward = new Vector3(0,0,1).applyQuaternion(deck.orientation);
   const lateral = new Vector3(1,0,0).applyQuaternion(deck.orientation);
-  const bar = jet.position.clone().addScaledVector(axes.nose,gear.nose + BAR_REACH).addScaledVector(axes.up,-gear.height);
-  const {x,z} = deck.local(bar);
+  const {x,y,z} = launchToe(deck,jet.position,jet.orientation);
   const offset = z - SHUTTLE_START;
-  if (noseDown && !ops.hookDown && !ops.shuttle && Math.abs(offset) < 2.4 && axes.nose.dot(forward) > .99 &&
-      jet.velocity.distanceTo(deck.velocityAt(jet.position)) < 3) {
-    ops.track = LAUNCH_TRACKS.findIndex(tx => Math.abs(tx-x) < 1.2);
+  if (noseDown && !ops.hookDown && !ops.shuttle && Math.abs(offset) < PICKUP.along && axes.nose.dot(forward) > .99 &&
+      jet.velocity.distanceTo(deck.velocityAt(jet.position)) < PICKUP.speedMps) {
+    ops.track = LAUNCH_TRACKS.findIndex(tx => Math.abs(tx-x) < PICKUP.across);
     if (ops.track < 0 || ops.track === ops.reset?.track) ops.track = undefined;
   }
   if (command) {
@@ -201,7 +210,7 @@ function catapult(
   const stroke = SHUTTLE_END - SHUTTLE_START;
   const fired = shuttle.release !== undefined;
   if (fired) shuttle.travel = clamp(offset,0,stroke);
-  if (offset >= stroke || Math.abs(x-track) > 3 || Math.abs(deck.local(bar).y) > 1.5) {
+  if (offset >= stroke || Math.abs(x-track) > 3 || Math.abs(y) > 1.5) {
     if (fired) ops.reset = { track:shuttle.track, time:ops.time };
     ops.shuttle = undefined;
     return;

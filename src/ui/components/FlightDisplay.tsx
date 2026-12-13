@@ -2,7 +2,7 @@ import { airPrimary, hudNotice, leaking, missionStation } from "../flightCues";
 import { airStore } from "../../sim/loadout";
 import { failedOf, missileStore } from "../../sim/weapons/inventory";
 import { thumbZones } from "../input/touch";
-import { alphaLabel, configuration, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
+import { alphaLabel, configuration, deckReadout, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
 import type { PilotInput } from "../input/pilot-input";
 import { Su27Instruments, type Su27Display } from "./Su27Instruments";
 import { applyHudStyle, type HudStyle } from "../hudStyles";
@@ -105,7 +105,9 @@ export function FlightDisplay({
         if (key.startsWith("sum")) summaryChanged = true;
       };
 
-      const indicated = cas * (style.metric ? 3.6 : KNOTS);
+      const speedScale = style.metric ? 3.6 : KNOTS;
+      const indicated = cas * speedScale;
+      const deck = deckReadout(state.sortie,own,speedScale);
       const altitudeScale = style.metric ? 1 : FEET;
       const speedUnit = style.metric ? "KM/H" : "KT";
       const altUnit = style.metric ? "M" : "FT";
@@ -113,7 +115,7 @@ export function FlightDisplay({
       set("speedUnit", speedUnit);
       set("altUnit", altUnit);
       set("cas", airspeed);
-      set("mach", `M ${own.mach.toFixed(2)}`);
+      set("mach", deck || `M ${own.mach.toFixed(2)}`);
       set("g", `G ${tenths(own.loadFactor)}`);
       set("aoa", alphaLabel(own,"AOA"));
       const altitude = String(Math.round(own.position.y * altitudeScale));
@@ -196,7 +198,7 @@ export function FlightDisplay({
 
       if (!cockpit) {
         set("sumSpeed", airspeed + " " + speedUnit);
-        set("sumAlt", altitude + " " + altUnit);
+        set("sumAlt", deck ? deck + " " + speedUnit : altitude + " " + altUnit);
         set("sumHeading", "HDG " + String(Math.round(heading) % 360).padStart(3, "0"));
         set("sumG", `G ${tenths(own.loadFactor)}`);
         set("sumThrottle", throttle);
