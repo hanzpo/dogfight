@@ -3,13 +3,13 @@ import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { fieldElevation } from "../src/sim/airfield";
 import { CarrierDeck, CIRCUIT_SECONDS, onDeck, SHIP_SPEED, shipTrack } from "../src/sim/carrier-motion";
-import { DECK_OUTLINE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START, WIRE_Z, wireEnds } from "../src/sim/carrier-layout";
+import { DECK_BOUNDS, DECK_OUTLINE, LAUNCH_TRACKS, SHUTTLE_END, SHUTTLE_START, WIRE_Z, wireEnds } from "../src/sim/carrier-layout";
 import { TERRAIN_GRID_STEP_M } from "../src/sim/terrain";
 import { LANDMARKS, WORLD } from "../src/sim/world";
-import { bodyAxes } from "../src/sim/flight-model";
+import { bodyAxes, stepAircraft } from "../src/sim/flight-model";
 import { GEAR_LAYOUT, wheelStations } from "../src/sim/gear-geometry";
 import { groundEnvironment } from "../src/sim/landing-gear";
-import { createSortie } from "../src/sim/sortie";
+import { createFreeFlight, createSortie } from "../src/sim/sortie";
 import { inertia } from "../src/sim/rigid-body";
 import { airframe } from "../src/sim/airframes";
 import { FLIGHT_DT } from "../src/sim/config";
@@ -58,6 +58,47 @@ describe("moving deck", () => {
     for (const x of LAUNCH_TRACKS) for (const z of [SHUTTLE_START, SHUTTLE_END]) expect(onDeck(x,z)).toBe(true);
     for (const z of WIRE_Z) for (const p of wireEnds(z)) expect(onDeck(p.x,p.z)).toBe(true);
     for (const [x,z] of [[22,92],[-32,-113],[39,20],[0,165],[12,-162]] as const) expect(onDeck(x,z)).toBe(false);
+  });
+
+  it("integrates the area and centre of the wing above a turning deck edge", () => {
+    const geometry = airframe("fa18c").geometry;
+    const {wingSpanM:span,wingAreaM2:area} = geometry;
+    const chord = area/span;
+    for (const t of [0,834,1728]) {
+      const deck = new CarrierDeck(t), axes = bodyAxes(deck.orientation);
+      const overlap = (x:number,z:number) => deck.wingOverlap(deck.world(x,4,z),axes,geometry);
+      expect(overlap(0,100)).toBeUndefined();
+      expect(overlap(0,DECK_BOUNDS.bow+chord)).toBeUndefined();
+      for (const f of [.1,.5,.9]) {
+        const end = overlap(0,DECK_BOUNDS.bow + chord*(.5-f))!;
+        expect(end.fraction).toBeCloseTo(f,9);
+        expect(end.centroid.x).toBeCloseTo(-chord*(1-f)/2,9);
+        expect(end.centroid.y).toBeCloseTo(0,9);
+        const side = overlap(40 + span*(.5-f),-20)!;
+        expect(side.fraction).toBeCloseTo(f,9);
+        expect(side.centroid.y).toBeCloseTo(span*(1-f)/2,9);
+        expect(side.centroid.x).toBeCloseTo(0,9);
+      }
+    }
+  });
+
+  it("keeps lift continuous over the stern and rolls away from the supported wing", () => {
+    const deck = new CarrierDeck(0);
+    const fly = (x:number,z:number) => {
+      const state = createFreeFlight("fa18c",[],{preset:"clean",fuel:55},"final","kestrel");
+      const jet = state.aircraft[0]!;
+      jet.position.copy(deck.world(x,4,z));
+      const env = groundEnvironment(jet,state.sortie,false,deck);
+      expect(env.weightOnWheels).toBe(false);
+      stepAircraft(jet,FLIGHT_DT,env);
+      return jet;
+    };
+    const a = fly(0,DECK_BOUNDS.stern-.001), b = fly(0,DECK_BOUNDS.stern+.001);
+    expect(a.heightAboveGroundM-b.heightAboveGroundM).toBeGreaterThan(15);
+    expect(a.acceleration.distanceTo(b.acceleration)).toBeLessThan(.001);
+    const port = fly(40,-20), starboard = fly(-34,-20);
+    expect(port.angularVelocity.x).toBeLessThan(-1e-4);
+    expect(starboard.angularVelocity.x).toBeCloseTo(-port.angularVelocity.x,8);
   });
 
   it("computes suspension and tyre impulses in the moving surface frame", () => {

@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep } from "./rigid-body";
+import { advanceBody, body, bodyAxes, inertia, pitchCouplingMoment, type ContactStep } from "./rigid-body";
 export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
 import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients, rollAtFlow } from "./aero";
 import { GRAVITY_MPS2 } from "./atmosphere";
@@ -70,6 +70,9 @@ export interface FlightEnvironment {
   groundHeightM: number;
   /** Closing speed normal to a moving surface, for unsteady ground effect. */
   groundSinkMps?: number;
+  /** Portion of the reference wing over the moving surface, with its
+   * centroid expressed in body axes in metres from the mass centre. */
+  partialGround?: { fraction:number; centroid:Vector3; clearanceM:number; terrainClearanceM:number };
   windMps?: Vector3;
   gearFraction?: number;
   flapCommand?: number;
@@ -166,7 +169,23 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const pHat = p * geometry.referenceSpanM * rateScale;
   const qHat = q * geometry.meanChordM * rateScale;
   const rHat = r * geometry.referenceSpanM * rateScale;
-  const aero = coefficients(alpha,beta,mach,agl,model,geometry.wingSpanM,environment?.groundSinkMps ?? -aircraft.velocity.y);
+  const patch = environment?.partialGround;
+  const sink = environment?.groundSinkMps ?? -aircraft.velocity.y;
+  const aero = coefficients(alpha,beta,mach,patch?.terrainClearanceM ?? agl,model,geometry.wingSpanM,
+    patch ? -aircraft.velocity.y : sink);
+  let edgeMoment: Vector3 | undefined;
+  if (patch) {
+    // Apply the difference between the two polars to the covered area
+    // only. An off-centre increment also contributes a moment r × F.
+    const local = coefficients(alpha,beta,mach,patch.clearanceM,model,geometry.wingSpanM,sink);
+    const dLift = (local.cl-aero.cl)*patch.fraction;
+    const dDrag = (local.cd-aero.cd)*patch.fraction;
+    aero.cl += dLift;
+    aero.cd += dDrag;
+    aero.groundCm += (local.groundCm-aero.groundCm)*patch.fraction;
+    const force = windForce(axes,alpha,beta,dLift*damage.lift,dDrag,0);
+    edgeMoment = patch.centroid.clone().cross(body(force,axes));
+  }
   const cl = aero.cl * damage.lift;
   const cd = aero.cd + damage.drag;
   const scale = qbar * geometry.wingAreaM2;
@@ -209,5 +228,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
   const pitchMoment = scale * geometry.meanChordM * (moments.pitch + aero.groundCm);
   const yawMoment = scale * geometry.referenceSpanM * (moments.yaw + asymmetricYaw);
 
-  advanceBody(aircraft, tensor, new Vector3(rollMoment, pitchMoment, yawMoment), dt, environment?.contact);
+  const torque = new Vector3(rollMoment, pitchMoment, yawMoment);
+  if (edgeMoment) torque.addScaledVector(edgeMoment,scale);
+  advanceBody(aircraft, tensor, torque, dt, environment?.contact);
 }

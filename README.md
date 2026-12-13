@@ -528,6 +528,9 @@ On a gamepad use **View / Select** for the catapult and **L3** for the
 hook. On touch, a single button changes with the available action.
 
 Each wheel sees the moving, tilting surface at its own contact point.
+A rectangular wing of equal span and area is clipped against the deck
+outline for ground effect. The lift and drag changes act at the centre of
+the covered area, so an edge under one wing can produce roll.
 The catapult pulls through the nose gear over a finite stroke. A wire
 catches only when the hook crosses its span low enough. Tension in the
 two sides acts through the hook mounting as the cable pays out. The

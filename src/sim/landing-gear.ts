@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import { airframe, type Airframe, type BodyPoint } from "./airframes";
 import { groundAt, paved } from "./airfield";
 import type { Condition } from "./damage";
+import type { GeometrySpec } from "./config";
 import { detached, sectionAt } from "./structure";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { bodyAxes, type FlightEnvironment } from "./flight-model";
@@ -83,6 +84,8 @@ export interface MovingSurface {
   readonly normal: Vector3;
   heightAt(x: number, z: number): number | undefined;
   velocityAt(point: Vector3): Vector3;
+  wingOverlap?(point:Vector3, axes:ReturnType<typeof bodyAxes>, geometry:GeometrySpec):
+    { fraction:number; clearanceM:number; centroid:Vector3 } | undefined;
 }
 
 export function groundEnvironment(
@@ -102,11 +105,12 @@ export function groundEnvironment(
   gear.weightOnWheels = false;
   gear.steering = 0;
   if (!surface && y - groundHeightM > geometry.lengthM) return env;
-  if (surface && surfaceHeight !== undefined) {
-    env.groundSinkMps = surface.velocityAt(jet.position).sub(jet.velocity).dot(surface.normal);
-  }
-
   const axes = bodyAxes(jet.orientation);
+  const patch = surface?.wingOverlap?.(jet.position,axes,geometry);
+  if (surface && (surfaceHeight !== undefined || patch)) {
+    env.groundSinkMps = surface.velocityAt(jet.position).sub(jet.velocity).dot(surface.normal);
+    if (patch) env.partialGround = {...patch, terrainClearanceM:y-groundAt(x,z)};
+  }
   const collision = hullContact(jet, axes, surface
     ? (x,z) => surface.heightAt(x,z) ?? groundAt(x,z)
     : groundAt);
