@@ -4,6 +4,7 @@ import { Quaternion, Vector3 } from "three";
 import { atmosphere } from "../../sim/atmosphere";
 import { AIRBRAKE_TICKS, MISSILE } from "../../sim/config";
 import { airframe } from "../../sim/airframes";
+import { missileStore } from "../../sim/weapons/inventory";
 import { readCondition } from "../../sim/damage";
 import { createFlcsState } from "../../sim/flcs";
 import { heightAboveGround } from "../../sim/terrain";
@@ -113,13 +114,14 @@ export function sampleAt(replay: ReplayFile | undefined, time: number): ViewerSn
     // are a few hundredths of a second apart and a missile does not turn much
     // in that, while missiles appearing and vanishing between frames would
     // pair the wrong ones up.
-    missiles: (current.missiles ?? []).map(([x, y, z, vx, vy, vz, motor], index) => {
+    missiles: (current.missiles ?? []).map(([x, y, z, vx, vy, vz, motor, , store], index) => {
       const ahead = time - current.t;
       return {
         id: index,
         position: [x + vx * ahead, y + vy * ahead, z + vz * ahead] as [number, number, number],
         velocity: [vx, vy, vz] as [number, number, number],
         motor: motor === 1,
+        ...(store ? { store } : {}),
       };
     }),
     flares: current.flares ?? [],
@@ -153,9 +155,10 @@ function rebuildState(replay: ReplayFile, time: number): MatchState {
     events: replay.events.filter((event) => event.time <= time),
     projectiles: [],
     missiles: (current.missiles ?? []).map(
-      ([x, y, z, vx, vy, vz, motor, team], index): MissileState => ({
+      ([x, y, z, vx, vy, vz, motor, team, store], index): MissileState => ({
         id: index,
-        kind: airframe(frameOf(team === 1 ? "red-1" : "blue-1")).missile,
+        kind: missileStore(store)?.missile ?? airframe(frameOf(team === 1 ? "red-1" : "blue-1")).missile,
+        ...(store ? { store } : {}),
         ownerId: team === 1 ? "red-1" : "blue-1",
         position: new Vector3(x, y, z),
         previousPosition: new Vector3(x, y, z),

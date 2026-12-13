@@ -3,6 +3,7 @@ import type { AgentAdapter, AgentDecision, AgentInfo } from "../agents/agent";
 import type { AgentObservation } from "./telemetry";
 import type { DecisionRecord, MatchSummary } from "./simulation";
 import type { MatchState, ScenarioConfig, SeekerTone, SimEvent } from "./types";
+import type { StoreId } from "./weapons/catalog";
 import { TRACER_TRAIL_SECONDS } from "./tracer";
 import { airframe, burnsTracer } from "./airframes";
 import { condition, lossKind, type Condition, type LossKind } from "./damage";
@@ -41,10 +42,12 @@ export interface ReplayFrame {
   t: number;
   aircraft: ReplayAircraftFrame[];
   projectiles?: Array<[number, number, number, number, number, number]>;
-  /** Position, velocity, whether the motor is burning, and who fired it (0 blue, 1 red). */
-  missiles?: Array<[number, number, number, number, number, number, number, number]>;
+  /** Position, velocity, whether the motor is burning, who fired it (0 blue, 1 red), and the store it was. */
+  missiles?: ReplayMissile[];
   flares?: Array<[number, number, number]>;
 }
+
+export type ReplayMissile = [number, number, number, number, number, number, number, number, StoreId?];
 
 export interface ReplayFile {
   format: typeof REPLAY_FORMAT;
@@ -153,7 +156,8 @@ export class ReplayRecorder {
           ...round(missile.velocity.toArray() as [number, number, number], 1),
           missile.motorRemainingS > 0 ? 1 : 0,
           shooter?.team === "red" ? 1 : 0,
-        ] as [number, number, number, number, number, number, number, number];
+          ...(missile.store ? [missile.store] : []),
+        ] as ReplayMissile;
       });
     }
     if (state.flares.length) {

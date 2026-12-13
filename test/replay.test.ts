@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { SCRIPTED_INFO } from "../src/agents/agent";
 import { EnergyFighterAgent } from "../src/agents/baselines";
 import { REPLAY_VERSION, ReplayAgent, ReplayRecorder, parseReplay } from "../src/sim/replay";
-import { neutralMerge } from "../src/sim/scenario";
+import { fox2Merge, neutralMerge } from "../src/sim/scenario";
 import { DogfightSimulation } from "../src/sim/simulation";
+import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
 
 async function recordMatch(maxTime = 25) {
   const scenario = { ...neutralMerge, maxTime };
@@ -105,4 +106,24 @@ describe("replayed tracers", () => {
       }
     }
   }, 60_000);
+});
+
+describe("replayed missiles", () => {
+  it("keeps the store each missile was, so playback draws the right model", () => {
+    const scenario = { ...fox2Merge, airframes: { "blue-1": "f15c", "red-1": "mig29a" } } as const;
+    const sim = new DogfightSimulation(scenario);
+    const recorder = new ReplayRecorder(scenario, {});
+    for (let tick = 0; tick < 30; tick++) {
+      for (const jet of sim.state.aircraft) jet.commandedControls.missile = tick < 2;
+      sim.step();
+      recorder.capture(sim.state);
+    }
+    recorder.captureNow(sim.state);
+    const frame = recorder.replay.frames.at(-1)!;
+    expect(frame.missiles?.map((missile) => [missile[7], missile[8]])).toEqual([[0, "aim9m"], [1, "r60m"]]);
+
+    const replay = parseReplay(recorder.toJSON());
+    const drawn = sampleAt(replay, frame.t)?.missiles?.map((missile) => missile.store);
+    expect(drawn).toEqual(["aim9m", "r60m"]);
+  });
 });
