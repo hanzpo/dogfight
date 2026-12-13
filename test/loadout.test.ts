@@ -7,13 +7,13 @@ import { AIRFRAME_IDS, COMBAT_AIRFRAME_IDS, airframe } from "../src/sim/airframe
 import { decodeLoad, DEFAULT_MISSION, encodeLoad, equip, missionLoad, readMissionLoadout, remaining, selectStore } from "../src/sim/loadout";
 import { hardpoints } from "../src/sim/weapons/hardpoints";
 import { STORES } from "../src/sim/weapons/catalog";
-import { describeLoad, presets } from "../src/sim/weapons/loadouts";
+import { describeLoad, duelLoad, presets } from "../src/sim/weapons/loadouts";
 import { ReplayRecorder } from "../src/sim/replay";
 import { createNeutralMerge, duelScenario } from "../src/sim/scenario";
 import { createSortie, refreshObjectives, stepSortie, type SortieState } from "../src/sim/sortie";
 import { loadoutLabels } from "../src/ui/loadoutSummary";
 import { sampleAt } from "../src/ui/hooks/useReplayPlayback";
-import { readSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../src/ui/setup";
+import { LOADOUTS, readSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../src/ui/setup";
 import { snapshotFromMatch } from "../src/viewer";
 import { PilotInput } from "../src/ui/input/pilot-input";
 
@@ -108,8 +108,12 @@ describe("preflight inventory", () => {
   });
 
   it.each(COMBAT_AIRFRAME_IDS)("%s uses the chosen air inventory in the simulation and replay", id => {
-    for (const [loadout, n] of [["guns",0],["single",1],["fox2",2]] as const) {
+    for (const loadout of LOADOUTS.map(choice => choice.value)) {
       const scenario = {...duelScenario(loadout),airframes:{"blue-1":id,"red-1":id}};
+      expect(scenario.weapons ?? "guns").toBe(loadout);
+      const n = Object.values(duelLoad(id,loadout)).filter(entry => STORES[entry.store].kind === "missile").length;
+      expect(n).toBe(loadout === "guns" ? 0 : loadout === "single" ? 1 : loadout === "fox2" ? 2 : n);
+      expect(n > 0).toBe(loadout !== "guns");
       const state = createNeutralMerge(scenario);
       const recorder = new ReplayRecorder(scenario,{});
       for (let remaining=n; remaining>=0; remaining--) {
