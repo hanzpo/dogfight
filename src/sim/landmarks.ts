@@ -120,17 +120,24 @@ export function baseLayout(base: Airbase) {
 }
 
 /** The concrete that stands above the terrain wedge of the dam: the crest
- * block with its road, the spillway gate piers, the abutments and the intake
- * tower in the lake. Heights are absolute; `x` is east of the dam column. */
+ * block with its road and parapets, the spillway piers under a hoist deck, and
+ * the intake tower in the lake. Heights are absolute; `x` is east of the dam column. */
 export const DAM_WORKS = (() => {
-  const mid = -9450, gate = 26;
-  const piers = Array.from({ length: 6 }, (_, i) => mid + (i - 2.5) * gate);
+  const mid = -9450, bay = 26;
+  const piers = Array.from({ length: 6 }, (_, i) => mid + (i - 2.5) * bay);
+  const road = DAM.crest + 2, crest = { x0: -8, x1: 19, bottom: DAM.crest - 14 };
+  // Run the crest into each valley wall until the hill covers all of it.
+  const buried = (z: number) => [crest.x0, 0, crest.x1].every(dx => groundAt(DAM.x + dx, z) > road + 1.5);
+  const into = (from: number, sign: number) => {
+    let z = from;
+    while (!buried(z)) z += sign;
+    return z;
+  };
   return {
-    road: DAM.crest + 2,
-    crest: { x0: -8, x1: 19 },
-    surface: DAM.crest - 3,
-    abutment: 46,
-    spillway: { z0: piers[0]! - 3, z1: piers.at(-1)! + 3, piers, top: DAM.crest + 11 },
-    intake: { x: 66, z: -8930, r: 7, top: DAM.crest + 14 },
+    road, crest,
+    parapet: 1.2,
+    ends: [into(DAM.z0, -1), into(DAM.z1, 1)] as const,
+    spillway: { z0: piers[0]! - 2, z1: piers.at(-1)! + 2, piers, pier: { x0: -11, x1: 24, w: 4 }, deck: { x0: 1, x1: 15, top: DAM.crest + 12 } },
+    intake: { x: 66, z: -8930, r: 7, top: DAM.crest + 14, house: 5 },
   };
 })();

@@ -163,15 +163,19 @@ function landmarkSolids(mark: Landmark): Solid[] {
 }
 
 function damSolids(): Solid[] {
-  const { crest, road, spillway, intake, abutment } = DAM_WORKS;
+  const { crest, road, parapet, spillway, intake, ends: [z0, z1] } = DAM_WORKS;
   const span = (z0: number, z1: number, x0: number, x1: number, y0: number, y1: number) =>
     upright("dam", DAM.x + (x0 + x1) / 2, y0, y1, (z0 + z1) / 2, x1 - x0, z1 - z0);
   const x = DAM.x + intake.x;
+  const { pier, deck } = spillway;
   return [
-    span(DAM.z0 - abutment, DAM.z1 + abutment, crest.x0, crest.x1, DAM.crest - 14, road + 1.2),
-    ...spillway.piers.map(z => span(z - 2, z + 2, crest.x0 - 2, crest.x1 + 4, DAM.crest - 14, spillway.top)),
-    span(spillway.z0, spillway.z1, crest.x0, crest.x1, spillway.top - 2, spillway.top),
-    cylinder("dam", x, intake.z, intake.r, DAM.level - 30, intake.top),
+    span(z0, z1, crest.x0, crest.x1, crest.bottom, road),
+    span(z0, z1, crest.x0, crest.x0 + .5, road, road + parapet),
+    span(z0, z1, crest.x1 - .5, crest.x1, road, road + parapet),
+    ...spillway.piers.map(z => span(z - pier.w / 2, z + pier.w / 2, pier.x0, pier.x1, crest.bottom, deck.top)),
+    span(spillway.z0, spillway.z1, deck.x0, deck.x1, deck.top - 2, deck.top),
+    cylinder("dam", x, intake.z, intake.r * Math.cos(Math.PI / 8), DAM.level - 30, intake.top),
+    upright("dam", x, intake.top, intake.top + intake.house + .5, intake.z, 10, 10),
     beam("dam", { x: DAM.x + crest.x1, y: road, z: intake.z }, { x: x - intake.r, y: road, z: intake.z }, 3, 1.6),
   ];
 }
@@ -228,7 +232,7 @@ export function obstacles() {
     ...AIRBASES.flatMap(baseSolids),
     ...LANDMARKS.filter(mark => mark.kind !== "bridge").flatMap(landmarkSolids),
     ...BRIDGES.flatMap(({ mark, layout }) => bridgeSolids(mark, layout)),
-    ...[] as Solid[],
+    ...damSolids(),
   ]);
   return index;
 }
