@@ -8,6 +8,7 @@ import { logContact, type FlightLog } from "./flight-log";
 import { groundLoss, resolveLoss } from "./damage";
 import { pollJettison } from "./external-stores";
 import { checkLoss, flyAirframe } from "./air-combat";
+import { isKinematic } from "./kinematic";
 import { CHAFF } from "./countermeasures";
 import { FLARE } from "./config";
 import { mixSeed } from "./random";
@@ -444,7 +445,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   flyAirframe(jet, DT, s.stores.inventory, environment);
   advanceWheels(jet, s, s.brake, DT);
   for (const other of state.aircraft) {
-    if (other === jet) continue;
+    if (other === jet || isKinematic(other)) continue;
     flyAirframe(other, DT);
     if (other.alive) checkLoss(state, other);
   }

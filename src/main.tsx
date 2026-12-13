@@ -9,6 +9,7 @@ import "./map.css";
 import "./flight-plan.css";
 import "./flight-menu.css";
 import "./touch.css";
+import "./together.css";
 
 createRoot(document.querySelector("#app")!).render(
   <StrictMode>

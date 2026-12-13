@@ -12,6 +12,7 @@ const GamePage = lazy(() => import("./pages/GamePage").then(page => ({default:pa
 const LivePage = lazy(() => import("./pages/LivePage").then(page => ({default:page.LivePage})).catch(unavailable));
 const ReplayPage = lazy(() => import("./pages/ReplayPage").then(page => ({default:page.ReplayPage})).catch(unavailable));
 const OnlineStartPage = lazy(() => import("./pages/OnlinePage").then(page => ({default:page.OnlineStartPage})).catch(unavailable));
+const SharedFlightPage = lazy(() => import("./pages/SharedFlightPage").then(page => ({default:page.SharedFlightPage})).catch(unavailable));
 const OnlineRoomPage = lazy(() => import("./pages/OnlinePage").then(page => ({default:page.OnlineRoomPage})).catch(unavailable));
 
 const pages = [
@@ -23,7 +24,7 @@ export function App() {
   const location = useLocation();
   const home = location.pathname === "/";
   // In flight the screen belongs to the HUD; the pause menu is the way out.
-  const inFlight = location.pathname === "/fly" || location.pathname.startsWith("/online");
+  const inFlight = location.pathname === "/fly" || location.pathname.startsWith("/online") || location.pathname.startsWith("/together");
 
   return (
     <>
@@ -57,6 +58,7 @@ export function App() {
             <Route path="/fly" element={<GamePage />} />
             <Route path="/online" element={<OnlineStartPage />} />
             <Route path="/online/:code" element={<OnlineRoomPage />} />
+            <Route path="/together/:code" element={<SharedFlightPage />} />
             <Route path="/lab" element={<LivePage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/matches" element={<MatchesPage />} />

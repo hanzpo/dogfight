@@ -16,6 +16,7 @@ import { CarrierSymbol, hitsCarrier, plotCarrier } from "./CarrierSymbol";
 
 export type PlaneMark = MapPoint & { heading:number; onGround?:boolean };
 export type RoutePoint = MapPoint & { cleared?: number };
+export type OtherMark = MapPoint & { heading: number; name: string };
 
 interface Props {
   view: ChartView;
@@ -37,6 +38,7 @@ interface Props {
   select?: (id:number) => void;
   remove?: () => void;
   sides?: BaseSides;
+  others?: readonly OtherMark[];
   /** In flight: a tapped base and the base the pilot steers to. */
   bases?: {
     open?: string;
@@ -63,8 +65,8 @@ function grid(start:number, end:number, interval:number) {
   return Array.from({length:Math.max(0,Math.floor((end-first)/interval)+1)},(_,i)=>first+i*interval);
 }
 
-export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle,sides,offers,chosen,carrierTime}:
-  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"|"sides"|"offers"|"carrierTime"> & {size:MapSize; reticle?:boolean; chosen?:string}) {
+export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle,sides,offers,chosen,carrierTime,others}:
+  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"|"sides"|"offers"|"carrierTime"|"others"> & {size:MapSize; reticle?:boolean; chosen?:string}) {
   const {width:w,height:h} = size;
   const k = scale(view,size);
   const origin = onChart(view,size,{x:0,z:0});
@@ -155,6 +157,14 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
         </g>
         {number && <text x={number.x-x+3} y={number.y-y+12} fill="#fff">{String(index+1).padStart(2,"0")}</text>}
         {spent.has(p.id) && <path d="M-6 0L-1 5 7-5" fill="none" stroke="#fff" strokeWidth="2.5" />}
+      </g>;
+    })}
+    {others?.map((other,i) => {
+      const {x,y} = project(other);
+      return <g key={"p"+i} transform={"translate("+x+" "+y+")"} data-chart="pilot">
+        <path transform={"rotate("+other.heading+") scale(.8)"} d="M0-15L3-4 13 4 3 3 2 9 5 13 0 11-5 13-2 9-3 3-13 4-3-4Z"
+          fill="#9fd3ff" stroke="#0b1b22" strokeWidth="1.6"/>
+        <text x="13" y="4" fill="#d9eeff" className="chart-pilot">{other.name}</text>
       </g>;
     })}
     {own && plane && <path transform={"translate("+own.x+" "+own.y+") rotate("+plane.heading+") scale("+iconSize+")"}
@@ -353,7 +363,7 @@ export function FlightChart(props:Props) {
       {size.width>0 && size.height>0 && <ChartInk size={size} view={view} reticle={keyboard || props.gamepad}
         points={preview ? points.map(p=>p.id===preview.id ? preview:p) : points}
         selected={preview?.id ?? selected} plane={plane} route={props.route} track={props.track}
-        cursor={props.cursor} spent={props.spent} sides={props.sides} offers={props.offers} chosen={props.bases?.chosen} carrierTime={props.carrierTime} />}
+        cursor={props.cursor} spent={props.spent} sides={props.sides} offers={props.offers} chosen={props.bases?.chosen} carrierTime={props.carrierTime} others={props.others} />}
     </div>
     {props.bases && <BaseCard view={view} size={size} plane={plane} bases={props.bases} carrierTime={props.carrierTime}/>}
     <div className="chart-tools">

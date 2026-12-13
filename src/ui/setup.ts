@@ -14,16 +14,23 @@ export interface Choice<T extends string> {
   label: string;
 }
 
-export type Mode = "quick" | "friend" | "training" | "airquake" | "sortie" | "free";
+export type Mode = "quick" | "friend" | "training" | "airquake" | "sortie" | "free" | "together";
 
 export function runwayMode(mode: Mode) {
-  return mode === "sortie" || mode === "free";
+  return mode === "sortie" || mode === "free" || mode === "together";
 }
 
 export function coastalBriefing(aircraft?: AirframeId) {
   const landing = aircraft === "fa18c" ? CARRIER_NAME + " or a runway" : "a runway";
   return "Clear the five objectives along the coast road, then land and stop on " + landing + ".";
 }
+
+/** Free flight, alone or with others in a shared room. */
+export function freeMode(mode: Mode) {
+  return mode === "free" || mode === "together";
+}
+
+export type SharedRoomChoice = "public" | "new";
 
 export const MODES: readonly Choice<Mode>[] = [
   { value: "free", label: "Free flight" },
@@ -32,6 +39,7 @@ export const MODES: readonly Choice<Mode>[] = [
   { value: "training", label: "Training" },
   { value: "quick", label: "Quick match" },
   { value: "friend", label: "With a friend" },
+  { value: "together", label: "Free flight together" },
 ];
 
 export const STARTS: readonly Choice<StartPosition>[] = [
@@ -126,6 +134,8 @@ export interface Setup {
   scheme: ControlScheme;
   /** A free-flight scenario to start in, at its own base. */
   scenario?: string;
+  /** Free flight together: the public room, or a new one to invite others to. */
+  room?: SharedRoomChoice;
 }
 
 export const DEFAULT_SETUP: Setup = {
@@ -160,6 +170,7 @@ export function readSetup(source: Record<string, unknown>): Setup {
   return {
     ...(Object.keys(liveries).length ? { liveries } : {}),
     ...(scenario ? { scenario: scenario.id } : {}),
+    ...(source["room"] === "new" ? { room: "new" as const } : {}),
     mode,
     start: pick(STARTS, source["start"], "runway"),
     base,
@@ -176,7 +187,7 @@ export function setupFromSearch(search: string): Setup {
   const params = new URLSearchParams(search);
   const stored = loadSetup();
   const mode = params.get("mode") ?? (params.has("scenario") || params.get("base") === CARRIER_ID ? "free" : "training");
-  const naval = (mode === "free" || mode === "sortie") && params.get("base") === CARRIER_ID && !params.has("scenario");
+  const naval = (mode === "free" || mode === "sortie" || mode === "together") && params.get("base") === CARRIER_ID && !params.has("scenario");
   const jet = naval ? "fa18c" : pick(AIRCRAFT, params.get("jet") ?? stored.aircraft, DEFAULT_SETUP.aircraft);
   const load = params.get("load");
   return readSetup({
@@ -240,7 +251,7 @@ export function toMatchSetup(setup: Setup): MatchSetup {
   const scenario = setup.mode === "free" ? scenarioById(setup.scenario) : undefined;
   return {
     sortie: runwayMode(setup.mode),
-    freeFlight: setup.mode === "free",
+    freeFlight: freeMode(setup.mode),
     airQuake: setup.mode === "airquake",
     ...(scenario ? { scenario: scenario.id } : {}),
     start: scenario?.start.position ?? (runwayMode(setup.mode) ? setup.start : "runway"),

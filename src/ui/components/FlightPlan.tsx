@@ -14,10 +14,11 @@ const ACTIVITIES = [
 ] as const;
 
 export function activity(mode:Mode) {
-  return mode === "friend" ? "quick" : mode === "training" ? "airquake" : mode;
+  return mode === "friend" || mode === "together" ? "quick" : mode === "training" ? "airquake" : mode;
 }
 
-export function launchLabel({mode,start,scenario,base}: Pick<Setup,"mode"|"start"|"scenario"|"base">) {
+export function launchLabel({mode,start,scenario,base,room}: Pick<Setup,"mode"|"start"|"scenario"|"base"> & {room?: Setup["room"]}) {
+  if (mode === "together") return room === "new" ? "Create room" : "Join public room";
   switch (mode) {
     case "free":
       if (!scenario && base === CARRIER_ID && start === "runway") return "Start on catapult";
@@ -120,8 +121,18 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
         </>}
         {current === "quick" && <>
           <FlightSelector name="online" legend="Multiplayer"
-            choices={[{value:"quick",label:"Quick match"}, {value:"friend",label:"Private room"}]}
+            choices={[{value:"quick",label:"Quick match"}, {value:"friend",label:"Private room"}, {value:"together",label:"Free flight"}]}
             value={setup.mode} change={select}/>
+          {setup.mode === "together" && <>
+            <FlightSelector name="room" legend="Room"
+              choices={[{value:"public",label:"Public room"}, {value:"new",label:"New room"}]}
+              value={setup.room ?? "public"} change={room => update({...setup, room})}/>
+            <FlightSelector name="start" legend="Starting position" choices={startChoices(setup.base)}
+              value={setup.start} change={start => update({...setup,start})}/>
+            <select aria-label="Home base" value={setup.base} onChange={e => update(withBase(setup,e.target.value))}>
+              {BASES.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+            </select>
+          </>}
           {quick && waiting && <span className="plan-live" role="status"><i className="live-dot"/> Pilot waiting</span>}
         </>}
       </div>
@@ -129,8 +140,8 @@ export function FlightPlan({setup, update, waiting, open, go}:Props) {
         {current === "quick" && <button type="button" className="plan-link" onClick={()=>open("join")}>
           Join room
         </button>}
-        {(current === "free" || current === "sortie") && <button type="button" className="plan-link" onClick={()=>open("map")}>
-          {current === "free" ? "Flight map" : "Briefing"}
+        {(current === "free" || current === "sortie" || setup.mode === "together") && <button type="button" className="plan-link" onClick={()=>open("map")}>
+          {current === "sortie" ? "Briefing" : "Flight map"}
         </button>}
         <button type="button" className="plan-link plan-loadout" aria-haspopup="dialog"
           onClick={()=>open("loadout")}>

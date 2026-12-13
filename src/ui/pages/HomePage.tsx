@@ -16,9 +16,12 @@ import { LIVERIES, liveryFor } from "../../sim/liveries";
 import { AIRFRAMES, AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { decodeLoad, encodeLoad, missionLoad } from "../../sim/loadout";
 import { NAME_MAX, isRoomCode } from "../../net/lobby";
+import { PUBLIC_ROOM } from "../../net/shared/protocol";
 import {
   forAircraft,
+  freeMode,
   loadSetup,
+  runwayMode,
   saveSetup,
   setupToSearch,
   type Setup,
@@ -72,7 +75,7 @@ export function HomePage() {
   const groundLoad = useMemo(() => decodeLoad(setup.aircraft, loadKey), [setup.aircraft, loadKey]);
   const [callsign, setCallsign] = useState(() => loadCallsign());
   const [joinCode, setJoinCode] = useState("");
-  const online = setup.mode === "quick" || setup.mode === "friend";
+  const online = setup.mode === "quick" || setup.mode === "friend" || setup.mode === "together";
   const someoneWaiting = useSomeoneWaiting(setup.mode === "quick");
 
   useEffect(() => saveSetup(setup), [setup]);
@@ -104,10 +107,11 @@ export function HomePage() {
     if (online) saveCallsign(callsign.trim() || loadCallsign());
     if (setup.mode === "quick") navigate("/online?quick=1");
     else if (setup.mode === "friend") navigate(`/online?weapons=${setup.weapons}`);
+    else if (setup.mode === "together") navigate(`/together/${setup.room === "new" ? "new" : PUBLIC_ROOM}`);
     else navigate(`/fly${setupToSearch(setup)}`);
   };
   useFlightDialog(dialog === "map" ? "map" : dialog ? "preflight" : "hangar", menuInput,
-    dialog ? close : go, close, setup.mode === "free" || mission ? ()=>setDialog("map") : undefined, cycle);
+    dialog ? close : go, close, freeMode(setup.mode) || mission ? ()=>setDialog("map") : undefined, cycle);
 
   return (
       <main className="home" data-controller={setup.scheme === "gamepad"}>
@@ -115,7 +119,7 @@ export function HomePage() {
           <Suspense fallback={null}>
             <HangarScene jet={setup.aircraft} livery={paint.id} stage={stage} paused={!!dialog}
               weapons={setup.mode === "airquake" || setup.mode === "training" || setup.mode === "friend" ? setup.weapons : "guns"}
-              load={setup.mode === "sortie" || setup.mode === "free" ? groundLoad : undefined} />
+              load={runwayMode(setup.mode) ? groundLoad : undefined} />
           </Suspense>
           <div className="aircraft-title" aria-live="polite">
             <button className="plane-step" aria-label="Previous aircraft" aria-keyshortcuts="ArrowLeft"
@@ -194,7 +198,7 @@ export function HomePage() {
             event.preventDefault();
             if (!isRoomCode(code)) return;
             saveCallsign(callsign.trim() || loadCallsign());
-            navigate(`/online/${code}`);
+            navigate(setup.mode === "together" ? `/together/${code}` : `/online/${code}`);
           }}
         >
           <label htmlFor="join-code">Room code</label>
