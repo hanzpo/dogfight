@@ -30,6 +30,8 @@ import { airframe } from "../../sim/airframes";
 import { outcomeOf } from "../outcome";
 import { FlightMap } from "../components/FlightMap";
 import { FlightReview } from "../components/FlightReview";
+import { ScenarioList, ScenarioOffer, ScenarioPanel, ScenarioResultNotice } from "../components/Scenarios";
+import { loadRecords, recordResult, saveRecords } from "../scenarioRecords";
 
 // Enter the flight with every in-flight panel loaded. Opening a map or
 // log later must not depend on an older build still being on the server.
@@ -63,6 +65,7 @@ function FlightSession({ search }: {search: string}) {
     () => introSeen() || setup.scheme === "touch" ? undefined : "intro",
   );
   const [watching, setWatching] = useState<Watching>();
+  const [records, setRecords] = useState(loadRecords);
   const held = useRef<HeldInput>(undefined);
   const savedInput = useRef<HeldInput>(undefined);
   const finished = state?.finished === true;
@@ -126,7 +129,7 @@ function FlightSession({ search }: {search: string}) {
   };
   const restart = (start:StartPosition) => {
     if (runwayMode(setup.mode) && start !== setup.start) {
-      switchSetup({...setup, start, scheme});
+      switchSetup({...setup, start, scheme, scenario:undefined});
       return;
     }
     if (quick && finished) setSeries(previous => includeResult(previous,state));
@@ -177,11 +180,44 @@ function FlightSession({ search }: {search: string}) {
     setWatching({ file, startAt: Math.max(0, last - REPLAY_WINDOW_S) });
   };
 
+  const result = state?.sortie?.scenarioResult;
+  useEffect(() => {
+    if (!result?.success) return;
+    setRecords(previous => {
+      const next = recordResult(previous, result);
+      saveRecords(next);
+      return next;
+    });
+  }, [result]);
+  const activeScenario = state?.sortie?.scenario?.id;
+  useEffect(() => {
+    if (!free || !state) return;
+    const url = new URL(window.location.href);
+    if (activeScenario) url.searchParams.set("scenario", activeScenario);
+    else url.searchParams.delete("scenario");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [free, activeScenario, state]);
+  const startScenario = (id:string) => {
+    held.current = undefined;
+    match.startScenario(id, false);
+    viewer.current?.beginFlight(0);
+    resume();
+  };
+  const acceptOffer = (id:string, here:boolean) => {
+    match.startScenario(id, here);
+    if (!here) viewer.current?.beginFlight(0);
+  };
+  const abandonScenario = () => {
+    match.abandonScenario();
+    resume();
+  };
+  const openScenarios = () => setPanel("scenarios");
+
   const outcome = end.results && state ? outcomeOf(state, PLAYER) : undefined;
   const jets = state?.aircraft.map(aircraft => airframe(aircraft.airframe).name) ?? [];
   const matchup = jets.join(" vs ");
   const dialog = watching ? undefined : panel ?? (outcome ? "results" : undefined);
-  const close = dialog === "intro" ? closeIntro : dialog === "controls" ? back :
+  const close = dialog === "intro" ? closeIntro : dialog === "controls" || dialog === "scenarios" ? back :
     dialog === "loadout" || dialog === "review" ? () => setPanel(finished ? undefined : "pause") :
     dialog === "results" ? leave : resume;
   useFlightDialog(dialog, input, dialog === "results" ? refly : close, close, sortie ? menuMap : undefined);
@@ -207,6 +243,7 @@ function FlightSession({ search }: {search: string}) {
         <AirframeStatus jet={state?.aircraft[0]}/>
         <FlightDisplay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER} detailsOpen={false} />
         {sortie && state && mission && <SortiePanel state={state} viewer={viewer}/>}
+        {free && state && mission && <ScenarioPanel state={state as SortieState}/>}
         {(!sortie || opponents) &&
           <TacticalOverlay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER}/>}
         {pointerFlying && <StickIndicator input={input}/>}
@@ -216,7 +253,11 @@ function FlightSession({ search }: {search: string}) {
         canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} input={input} extra={sortie ? opponents : match.weapons !== "guns"}
         view={view} setView={setView} />}
       <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
-        empty={emptyPractice(mission)}/>
+        empty={emptyPractice(mission) && !mission?.scenario}/>
+      {free && mission && state && <>
+        <ScenarioOffer sortie={mission} desktop={scheme === "desktop"} accept={acceptOffer}/>
+        <ScenarioResultNotice sortie={mission} time={state.time} records={records}/>
+      </>}
     </>}
 
     {dialog === "intro" && <IntroModal {...briefing} open onClose={closeIntro}/>}
@@ -228,6 +269,8 @@ function FlightSession({ search }: {search: string}) {
           if (free) match.editMap(layout,reset,home);
           resume();
         }}
+        state={free ? state as SortieState : undefined}
+        scenarios={free ? openScenarios : undefined} abandon={abandonScenario}
       />}
     </Dialog>}
 
@@ -237,7 +280,7 @@ function FlightSession({ search }: {search: string}) {
     </Dialog>}
 
     {dialog === "loadout" && <Dialog open onClose={close} title="Loadout" className="loadout-editor">
-      <LoadoutEditor initial={{...setup, scheme, weapons:sortie ? setup.weapons : match.weapons}}
+      <LoadoutEditor initial={{...setup, scheme, weapons:sortie ? setup.weapons : match.weapons, scenario:activeScenario}}
         actionText={finished ? "Fly again" : "Apply and restart"} cancel={close} apply={switchSetup} />
     </Dialog>}
 
@@ -251,8 +294,14 @@ function FlightSession({ search }: {search: string}) {
       <div className="dialog-actions"><button className="primary large" onClick={back}>Done</button></div>
     </Dialog>}
 
+    {dialog === "scenarios" && <Dialog open onClose={back} title="Scenarios" className="scenarios">
+      <ScenarioList jet={state?.aircraft[0]} records={records} active={activeScenario}
+        start={startScenario} abandon={abandonScenario} back={back}/>
+    </Dialog>}
+
     {dialog === "pause" && <Dialog open onClose={resume} title="Paused" className="flight-pause">
       <FlightMenu match={match} setup={setup} display={display} audio={audio} aircraft={matchup} series={series}
+        scenarios={free ? openScenarios : undefined} abandon={activeScenario ? abandonScenario : undefined}
         resume={resume} openMap={menuMap} controls={()=>setPanel("controls")} loadout={()=>setPanel("loadout")}
         replay={watch} review={()=>setPanel("review")} restart={restart} save={save} restore={restore} leave={leave}/>
     </Dialog>}

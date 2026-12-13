@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 import type { PilotInput } from "../input/pilot-input";
 
-export type Panel = "intro" | "pause" | "controls" | "map" | "pause-map" | "loadout" | "results" | "review";
+export type Panel = "intro" | "pause" | "controls" | "map" | "pause-map" | "loadout" | "results" | "review" | "scenarios";
 type Menu = Panel | "hangar" | "preflight";
 type Pad = ReturnType<PilotInput["menuControls"]>;
 

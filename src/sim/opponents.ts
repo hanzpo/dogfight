@@ -22,6 +22,8 @@ export interface Opponent {
   /** Centre of the patrol orbit, in world metres. */
   centre: [number, number, number];
   engaged: boolean;
+  /** Never turns in: a unit of the pilot's side or of nobody's. */
+  passive?: boolean;
   nextDecisionAt: number;
   sequence: number;
   order?: TacticalAction;
@@ -107,7 +109,7 @@ export function commandOpponents(state: SortieState) {
   for (const opponent of s.opponents) {
     const jet = opponentAircraft(state, opponent);
     if (!jet?.alive) continue;
-    opponent.engaged = airborne && (opponent.engaged || s.alarm || jet.lastHit?.by === player.id ||
+    opponent.engaged = !opponent.passive && airborne && (opponent.engaged || s.alarm || jet.lastHit?.by === player.id ||
       jet.position.distanceTo(player.position) < reach);
     if (!opponent.engaged) {
       opponent.order = undefined;

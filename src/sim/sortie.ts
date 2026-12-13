@@ -18,7 +18,8 @@ import {
   type MissionLoadout, type MissionStores, type StoreChoice,
 } from "./loadout";
 import { groundAt, nearestBase, onRunway, roadX, runwayAt, touchdownPoint } from "./airfield";
-import { baseById, toWorld, WORLD, type BaseSides } from "./world";
+import { baseById, toWorld, WORLD, type BaseSides, type Side } from "./world";
+import { stepScenario, type ActiveScenario, type ScenarioOffer, type ScenarioResult } from "./scenarios/runner";
 import { serviceOnApron } from "./service";
 import { GEAR_LAYOUT } from "./gear-geometry";
 import {
@@ -43,6 +44,12 @@ export interface RoadVehicle {
   y: number;
   cleared?: number;
   wear?: number;
+  /** The scenario group it belongs to. */
+  unit?: string;
+  /** Facing, as a sim yaw. */
+  heading?: number;
+  /** Holds fire. */
+  passive?: boolean;
 }
 export type Vehicle = RoadVehicle | PracticeObject;
 
@@ -70,6 +77,13 @@ export interface Sortie extends Undercarriage {
   homeBase: string;
   /** Scenario state. A base missing here is neutral. */
   sides?: BaseSides;
+  /** The pilot's side while a scenario runs. */
+  side?: Side;
+  scenario?: ActiveScenario;
+  /** The last scenario to end, for its notice. */
+  scenarioResult?: ScenarioResult;
+  /** A scenario on offer where the pilot is. */
+  offer?: ScenarioOffer;
   parked?: number;
   service?: { base: string; time: number };
 }
@@ -215,7 +229,7 @@ export function editFreeFlight(
   state: SortieState, layout: readonly Placement[], reset: boolean, home: boolean,
 ) {
   const s = state.sortie;
-  if (state.finished || !s.freeFlight || !mapChanged(s,layout,reset,home)) return false;
+  if (state.finished || !s.freeFlight || s.scenario || !mapChanged(s,layout,reset,home)) return false;
   const jet = state.aircraft[0]!;
   const previous = s.vehicles[s.focus];
   s.vehicles = placeObjects(layout, reset ? [] : placedObjects(s));
@@ -245,7 +259,7 @@ export function editFreeFlight(
 
 /** Keeps the free-flight opponents in step with their markers. A moved marker moves the patrol, not the aircraft;
  * a reset brings every one back fresh, wrecks included. */
-function placeOpponents(state: SortieState, points: readonly Placement[], reset: boolean) {
+export function placeOpponents(state: SortieState, points: readonly Placement[], reset: boolean) {
   const s = state.sortie;
   const kept: Opponent[] = [];
   const aircraft = [state.aircraft[0]!];
@@ -269,7 +283,7 @@ function placeOpponents(state: SortieState, points: readonly Placement[], reset:
 }
 
 export function destination(s: Sortie, at: {x: number; z: number}) {
-  return s.vehicles[s.focus] ?? touchdownPoint(nearestBase(at.x, at.z), at);
+  return s.scenario?.cue ?? s.vehicles[s.focus] ?? touchdownPoint(nearestBase(at.x, at.z), at);
 }
 
 function shotDown(jet: AircraftState) {
@@ -329,7 +343,7 @@ function updateCourse(state: SortieState, jet: AircraftState, start: Vector3) {
       v.cleared = state.time;
       s.freeFlight.rings++;
       s.lastClear = {count:1, time:state.time, ring:true};
-    } else if (v.kind === "Tank") {
+    } else if (v.kind === "Tank" && v.unit === undefined) {
       v.z = v.startZ + offset;
       v.x = roadX(v.z);
       v.y = groundAt(v.x, v.z);
@@ -337,7 +351,7 @@ function updateCourse(state: SortieState, jet: AircraftState, start: Vector3) {
   }
   stepFlightItems(state,jet);
   refreshObjectives(s,jet);
-  if (!s.freeFlight) stepCourseHazards(state,jet,start,startOrientation);
+  if (!s.freeFlight || s.scenario) stepCourseHazards(state,jet,start,startOrientation);
 }
 
 const startPosition = new Vector3();
@@ -370,7 +384,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   const environment = groundEnvironment(jet, s, s.brake);
   const sink = -jet.velocity.y;
   startPosition.copy(jet.position);
-  if (!s.freeFlight) startOrientation.copy(jet.orientation);
+  startOrientation.copy(jet.orientation);
   flyAirframe(jet, DT, s.stores.inventory, environment);
   advanceWheels(jet, s, s.brake, DT);
   for (const other of state.aircraft) {
@@ -393,6 +407,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   serviceOnApron(state, DT);
   updateCourse(state, jet, startPosition);
   if (!jet.alive || resolveLoss(state,jet)) return fail(state,"damage");
+  if (s.freeFlight) stepScenario(state, startPosition);
   if (!s.freeFlight && !state.finished && recovered(s.phase, onRunway(x, z), jet.velocity.length(), s.focus < 0)) {
     state.finished = true;
     state.winnerId = jet.id;

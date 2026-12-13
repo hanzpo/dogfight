@@ -10,6 +10,8 @@ import { cloneFlight } from "../../sim/flight-log";
 import { recordStep, startTrack, type FlightTrack } from "../../sim/flight-track";
 import type { StartPosition } from "../../sim/flight-start";
 import { createFreeFlight, createSortie, editFreeFlight, stepSortie, type SortieState } from "../../sim/sortie";
+import { scenarioById } from "../../sim/scenarios";
+import { abandonScenario, loadScenario } from "../../sim/scenarios/runner";
 import type { Placement } from "../../sim/practice";
 import { loadPracticeLayout, savePracticeLayout } from "../practiceLayout";
 import { neutralMerge } from "../../sim/scenario";
@@ -61,6 +63,9 @@ export interface LiveMatch extends PilotControls {
   saveCheckpoint: () => void;
   restoreCheckpoint: () => void;
   editMap: (layout: readonly Placement[], reset: boolean, home: boolean) => void;
+  /** Starts a scenario where the pilot is, or at its own start. */
+  startScenario: (id: string, here: boolean) => void;
+  abandonScenario: () => void;
   downloadReplay: () => void;
   /** The match so far as a replay, frozen at this moment, or nothing before the first frame. */
   replaySoFar: () => ReplayFile | undefined;
@@ -96,6 +101,8 @@ function buildAgent(
 export interface MatchSetup {
   sortie?: boolean;
   freeFlight?: boolean;
+  /** A scenario to load as the free flight starts. */
+  scenario?: string;
   start?: StartPosition;
   base?: string;
   airQuake?: boolean;
@@ -115,6 +122,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
   const solo = useRef<SortieState>(undefined);
   const track = useRef<FlightTrack>(undefined);
   const checkpoint = useRef<{flight:SortieState; track:FlightTrack}>(undefined);
+  const scenarioRef = useRef(setup.scenario);
   const [checkpointTime, setCheckpointTime] = useState<number>();
   const recorder = useRef<ReplayRecorder>(undefined);
   const accumulator = useRef(0);
@@ -166,6 +174,20 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     setState({...flight});
   }, []);
 
+  const publishFlight = useCallback((flight: SortieState) => {
+    snapshotRef.current = snapshotFromMatch(flight, lastEventIndex.current);
+    liveStateRef.current = flight;
+    setState({...flight});
+  }, []);
+
+  const abandon = useCallback(() => {
+    const flight = solo.current;
+    scenarioRef.current = undefined;
+    if (!flight?.sortie.scenario) return;
+    abandonScenario(flight);
+    publishFlight(flight);
+  }, [publishFlight]);
+
   const publishStart = useCallback((initial: MatchState) => {
     accumulator.current = 0;
     lastEventIndex.current = initial.events.length;
@@ -208,9 +230,13 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     if (setupRef.current.sortie) {
       simulation.current = undefined;
       recorder.current = undefined;
+      const layout = loadPracticeLayout();
+      const scenario = setupRef.current.freeFlight ? scenarioById(scenarioRef.current) : undefined;
       solo.current = setupRef.current.freeFlight
-        ? createFreeFlight(mine, loadPracticeLayout(), setupRef.current.mission, setupRef.current.start, setupRef.current.base)
+        ? createFreeFlight(mine, layout, setupRef.current.mission,
+          scenario?.start.position ?? setupRef.current.start, scenario?.start.base ?? setupRef.current.base)
         : createSortie(mine, setupRef.current.mission, setupRef.current.start, setupRef.current.base);
+      if (scenario) loadScenario(solo.current, scenario, layout);
       if (livery) solo.current.aircraft[0]!.livery = livery;
       input.current.reset(solo.current.aircraft[0]!.controls.throttle);
       track.current = startTrack(solo.current);
@@ -265,6 +291,23 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
         });
     }
   }, [input, publishStart]);
+
+  const startScenario = useCallback((id: string, here: boolean) => {
+    const flight = solo.current;
+    const scenario = scenarioById(id);
+    if (!flight?.sortie.freeFlight || !scenario) return;
+    scenarioRef.current = id;
+    checkpoint.current = undefined;
+    setCheckpointTime(undefined);
+    if (!here || flight.finished) return restart();
+    loadScenario(flight, scenario, loadPracticeLayout());
+    publishFlight(flight);
+  }, [restart, publishFlight]);
+
+  const ended = state?.sortie?.scenarioResult;
+  useEffect(() => {
+    if (ended) scenarioRef.current = undefined;
+  }, [ended]);
 
   // The server reads the account when it issues the ticket. Resolving the
   // header's account request must never start a second match under the pilot.
@@ -434,6 +477,8 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
     saveCheckpoint,
     restoreCheckpoint,
     editMap,
+    startScenario,
+    abandonScenario: abandon,
     downloadReplay,
     replaySoFar,
   };

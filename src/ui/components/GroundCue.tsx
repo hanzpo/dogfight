@@ -32,14 +32,15 @@ export function GroundCue({sortie, jet, viewer}: {
       const scene = viewer.current;
       const width = layer.clientWidth, height = layer.clientHeight;
       const active = !!scene && sortie.phase === "flight" && width > 0 && height > 0 &&
-        (!sortie.freeFlight || sortie.focus >= 0 || sortie.freeFlight.home);
+        (!sortie.freeFlight || sortie.focus >= 0 || sortie.freeFlight.home || !!sortie.scenario?.cue);
       layer.style.visibility = active ? "visible" : "hidden";
       if (!active) return;
-      const opacity = sortie.focus < 0 ? runwayCueOpacity(jet) : 1;
+      const cue = sortie.scenario?.cue;
+      const opacity = cue ? cue.runway ? runwayCueOpacity(jet) : 1 : sortie.focus < 0 ? runwayCueOpacity(jet) : 1;
       layer.style.opacity = String(opacity);
       if (opacity === 0) return;
       const target = destination(sortie, jet.position);
-      const projected = scene.project(scratch.set(target.x, target.y + (sortie.freeFlight ? 0 : 4), target.z));
+      const projected = scene.project(scratch.set(target.x, target.y + (sortie.freeFlight && !sortie.scenario ? 0 : 4), target.z));
       const centre = visibleMark(projected, width, height, 24);
       layer.dataset.symbol = missionCue(sortie);
       badge.style.display = centre ? "" : "none";

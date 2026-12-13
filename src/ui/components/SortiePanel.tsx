@@ -9,7 +9,7 @@ export function SortiePanel({state, viewer}: {
   viewer: RefObject<DogfightViewer | undefined>;
 }) {
   const s = state.sortie!;
-  const navigate = s.phase === "flight" && (!s.freeFlight || s.focus >= 0 || s.freeFlight.home);
+  const navigate = s.phase === "flight" && (!s.freeFlight || s.focus >= 0 || s.freeFlight.home || !!s.scenario?.cue);
   const hit = state.time - s.hitAt < .4;
   const service = s.service && state.time - s.service.time < 5 ? s.service : undefined;
   if (!navigate && !hit && !service) return null;

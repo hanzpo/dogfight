@@ -16,7 +16,7 @@ export interface CourseParticle extends MovingPoint {
 function animateCourse(tick:number, s:SortieState["sortie"]) {
   for (let i=0; i<s.vehicles.length; i++) {
     const v=s.vehicles[i]!;
-    if (v.cleared !== undefined || (v.kind !== "AAA" && v.kind !== "SAM")) continue;
+    if (v.cleared !== undefined || (v.kind !== "AAA" && v.kind !== "SAM") || v.passive) continue;
     const showers = v.kind === "AAA";
     const frame = tick + 31*i;
     if (showers ? (frame%12 !== 1 || frame%240 >= 112) : (frame%420 !== 1)) continue;

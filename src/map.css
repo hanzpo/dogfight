@@ -156,3 +156,8 @@
 @media (max-height:310px), (max-height:500px) and (max-width:470px) {
   .chart-tools { display: grid; grid-template-columns: repeat(2,44px); }
 }
+.map-scenarios {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 10px;
+  justify-content: flex-start; border-color: transparent; font-weight: 500;
+}
+.map-scenarios svg { font-size: 18px; color: #ffce84; }

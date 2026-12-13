@@ -6,6 +6,8 @@ import { fieldLights } from "./field-lights";
 import { buildings } from "./apron";
 import { outstations, scenery, spin } from "./scenery";
 import { groundAt, roadX } from "../sim/airfield";
+import { SCENARIOS } from "../sim/scenarios";
+import { offerRing } from "../sim/scenarios/runner";
 import { gearExtension } from "../sim/runway";
 import { wheelCentre, wheelStations } from "../sim/gear-geometry";
 import type { Undercarriage } from "../sim/landing-gear";
@@ -54,6 +56,7 @@ function vehicle(kind: RoadVehicle["kind"]) {
 }
 
 const LEG_AXIS = new T.Vector3(0, -1, 0);
+const OFFER_RINGS = SCENARIOS.flatMap(scenario => offerRing(scenario) ?? []).map((ring, i) => ({...ring, id: -1 - i}));
 
 function strut(radius: number) {
   const p = new Parts();
@@ -172,21 +175,28 @@ export class Airfield extends T.Group {
       this.practice = new PracticeField();
       this.add(this.practice);
     }
-    this.practice?.update(s.vehicles);
-    if (!s.freeFlight) s.vehicles.forEach((v,i) => {
-      if ("id" in v) return;
-      if (!this.units[i]) {
-        this.units[i] = vehicle(v.kind);
-        this.add(this.units[i]!);
+    this.practice?.update(s.freeFlight && !s.scenario ? [...s.vehicles, ...OFFER_RINGS] : s.vehicles);
+    let count = 0;
+    for (const v of s.vehicles) {
+      if ("id" in v) continue;
+      const index = count++;
+      let mesh = this.units[index];
+      if (!mesh || mesh.userData["kind"] !== v.kind) {
+        if (mesh) this.remove(mesh);
+        mesh = this.units[index] = vehicle(v.kind);
+        mesh.userData["kind"] = v.kind;
+        this.add(mesh);
       }
-      const mesh = this.units[i]!;
+      mesh.visible = true;
       mesh.position.set(v.x,v.y,v.z);
-      const turn = Math.atan2(roadX(v.z+1)-roadX(v.z-1),2);
-      const rise = (groundAt(v.x,v.z+2)-groundAt(v.x,v.z-2)) / 4;
+      const turn = v.heading ?? Math.atan2(roadX(v.z+1)-roadX(v.z-1),2);
+      const dx = 2*Math.sin(turn), dz = 2*Math.cos(turn);
+      const rise = (groundAt(v.x+dx,v.z+dz)-groundAt(v.x-dx,v.z-dz)) / 4;
       mesh.rotation.set(-Math.atan(rise),turn,0,"YXZ");
       mesh.scale.y = v.cleared === undefined ? 1 : .47;
       (mesh.material as T.MeshStandardMaterial).color.setHex(v.cleared === undefined ? 0xffffff : 0x47423d);
-    });
+    }
+    for (let i = count; i < this.units.length; i++) this.units[i]!.visible = false;
     if (!jet) return;
     const existing = jet.getObjectByName("landing-gear");
     const wheels = existing instanceof LandingGear ? existing : new LandingGear(jet.userData["airframe"]);

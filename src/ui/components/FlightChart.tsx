@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { AirplaneTilt, CornersOut, Minus, Plus } from "@phosphor-icons/react";
 import { BASE } from "../../sim/airfield";
-import { MISSION_RADIUS, type Vehicle } from "../../sim/sortie";
+import { MISSION_RADIUS } from "../../sim/sortie";
 import { FLIGHT_RADIUS, PLACEMENT_RADIUS, ringYaw, type MapPoint, type Placement } from "../../sim/practice";
 import {
   centreOnPlane, chartLabels, chartStep, drawRelief, frameAll, frameChart, onChart, pinchChart, ROADS, scale, scaleBar, worldPoint, zoomChart,
@@ -12,12 +12,15 @@ import { WORLD, type BaseSides } from "../../sim/world";
 import { AirportDiagram, BaseMarks } from "./AirportDiagram";
 
 export type PlaneMark = MapPoint & { heading:number; onGround?:boolean };
+export type RoutePoint = MapPoint & { cleared?: number };
 
 interface Props {
   view: ChartView;
   changeView: (next:ChartView) => void;
   plane?: PlaneMark;
-  route?: readonly Vehicle[];
+  route?: readonly RoutePoint[];
+  /** Where scenarios are offered. */
+  offers?: readonly (MapPoint & {done?: boolean})[];
   track?: readonly MapPoint[];
   cursor?: MapPoint;
   points: Placement[];
@@ -48,8 +51,8 @@ function grid(start:number, end:number, interval:number) {
   return Array.from({length:Math.max(0,Math.floor((end-first)/interval)+1)},(_,i)=>first+i*interval);
 }
 
-export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle,sides}:
-  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"|"sides"> & {size:MapSize; reticle?:boolean}) {
+export function ChartInk({size,view,points,selected,spent,plane,route,track,cursor,reticle,sides,offers}:
+  Pick<Props,"view"|"points"|"selected"|"spent"|"plane"|"route"|"track"|"cursor"|"sides"|"offers"> & {size:MapSize; reticle?:boolean}) {
   const {width:w,height:h} = size;
   const k = scale(view,size);
   const origin = onChart(view,size,{x:0,z:0});
@@ -96,6 +99,12 @@ export function ChartInk({size,view,points,selected,spent,plane,route,track,curs
       return <g transform={"translate("+x+" "+y+")"} key={i}>
         <circle r={done ? 4 : 6} fill={done ? "#9df6d3" : "#ff8753"} stroke="#0b1b22" strokeWidth="2" />
         {!done && k > .027 && <text x="10" y="4" fill="white">{i+1}</text>}
+      </g>;
+    })}
+    {offers?.map((offer,i) => {
+      const {x,y}=project(offer);
+      return <g key={"o"+i} transform={"translate("+x+" "+y+")"} data-chart="offer">
+        <path d="M-4 9V-9M-4 -9H8L5 -4.5 8 0H-4" fill={offer.done ? "#9df6d3" : "#ffce84"} stroke="#0b1b22" strokeWidth="1.6" strokeLinejoin="round"/>
       </g>;
     })}
     {rings.length > 0 && <polyline points={[BASE,...rings].map(p=>{ const {x,y}=project(p); return x+","+y; }).join(" ")}
@@ -271,7 +280,7 @@ export function FlightChart(props:Props) {
       {size.width>0 && size.height>0 && <ChartInk size={size} view={view} reticle={keyboard || props.gamepad}
         points={preview ? points.map(p=>p.id===preview.id ? preview:p) : points}
         selected={preview?.id ?? selected} plane={plane} route={props.route} track={props.track}
-        cursor={props.cursor} spent={props.spent} sides={props.sides} />}
+        cursor={props.cursor} spent={props.spent} sides={props.sides} offers={props.offers} />}
     </div>
     <div className="chart-tools">
       <button type="button" aria-label="Zoom in" title="Zoom in" onClick={()=>changeView(zoomChart(view,size,.55,mid))}><Plus/></button>

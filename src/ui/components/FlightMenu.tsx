@@ -56,7 +56,7 @@ export function DisplayControls({display,hudKey}: {display:DisplayOptions; hudKe
 }
 
 export function FlightMenu({match, setup, display, audio, aircraft, series, resume, openMap, controls, loadout,
-  replay, review, restart, save, restore, leave}: {
+  replay, review, restart, save, restore, leave, scenarios, abandon}: {
   match: LiveMatch;
   setup: Setup;
   display: DisplayOptions;
@@ -73,13 +73,16 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
   save: ()=>void;
   restore: ()=>void;
   leave: ()=>void;
+  scenarios?: ()=>void;
+  abandon?: ()=>void;
 }) {
   const [start, setStart] = useState(setup.start);
   const s = match.state?.sortie;
   const desktop = match.scheme === "desktop";
   const keys = match.inputSettings.bindings;
   const saved = match.checkpointTime;
-  const info = s && progress(s);
+  const active = s?.scenario?.def;
+  const info = active ? active.name : s && progress(s);
   return <>
     <button className="primary menu-resume" onClick={resume} data-initial-focus>
       Resume {desktop && <kbd>Esc</kbd>}
@@ -102,6 +105,8 @@ export function FlightMenu({match, setup, display, audio, aircraft, series, resu
         {match.track && <button onClick={review}>Flight log</button>}
       </> : <button onClick={replay} disabled={(match.state?.time ?? 0) < 1}>Instant replay</button>}
       <button onClick={loadout}>Loadout</button>
+      {scenarios && <button onClick={scenarios}>Scenarios</button>}
+      {abandon && <button onClick={abandon}>Abandon scenario</button>}
       {s?.freeFlight && <>
         <button onClick={save} disabled={saved === match.state?.time}>
           {saved === undefined ? "Save checkpoint" : saved === match.state?.time ? "Saved" : "Replace save"}

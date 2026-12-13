@@ -48,5 +48,7 @@ export function leadLayout(target: ScreenMark, point: ScreenMark, half: number) 
 
 /** Navigation never predicts that an item will score a hit. */
 export function missionCue(s: Sortie) {
+  const cue = s.scenario?.cue;
+  if (cue) return cue.runway ? "runway" : "waypoint";
   return s.focus < 0 ? "runway" : "waypoint";
 }
