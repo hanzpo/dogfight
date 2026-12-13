@@ -305,10 +305,10 @@ scales thrust with pressure above the highest row. These extrapolations
 are estimates. A lookup boundary never limits velocity.
 
 [Drag polars](../../src/sim/mach-drag.ts) give the complete clean drag
-coefficient. The solver interpolates in Mach and squared lift coefficient,
-assumes symmetric drag for negative lift and extends the final slope at
-high loads. Gear and flap drag still add to the clean value. Induced drag
-alone gets the ground-effect correction.
+coefficient. The solver interpolates the symmetric part in Mach and squared
+lift coefficient, extending the final slope at high loads. For an offset
+polar it adds a signed term proportional to lift. Gear and flap drag still
+add to the clean value. Ground effect acts on the induced part.
 
 ### F-15C
 
@@ -367,6 +367,48 @@ at 11 km, the modeled thrust, 62 m² reference area and dynamic pressure
 imply a total drag coefficient near .028. This constrains the estimate
 and cannot independently validate it. The J-10A keeps its separate
 canard-delta drag estimate.
+
+### F-16C and F/A-18C
+
+[NASA TP-3414, figs. 23–25](https://stanford.edu/~cantwell/AA200_Course_Material/NASA_Tech_paper_3414_X29_performance_1994.pdf#page=51)
+and table 5 give drag, maximum lift-to-drag ratio, curvature and the
+Mach 0.9 polar. At Mach 0.9 the minimum drag occurs at positive lift.
+The game uses the 1, 2 and 3 g readings. Its checks use the intervening
+1.5 and 2.5 g points. At Mach 0.6 and 1.3 the offset follows from the
+minimum of drag divided by lift for a shifted quadratic. The intermediate
+transonic samples are estimates.
+
+For the F-16 above Mach 1.3, the
+[wind-tunnel comparison in TP-3355](https://ntrs.nasa.gov/api/citations/19930022544/downloads/19930022544.pdf#page=101)
+constrains minimum drag and maximum lift-to-drag ratio. Assume minimum
+drag at a lift coefficient of .05. The Hornet uses an estimated decline in
+zero-lift drag past the measured range, informed by the Eagle curve.
+
+The F-16 uses the transonic and supersonic shapes from the
+[F110 model in NASA CR-201651, appendix B](https://ntrs.nasa.gov/api/citations/19970017364/downloads/19970017364.pdf#page=34).
+The game interprets settings 87 and 130 as dry and full power, scales the
+net forces in lbf against the respective nominal ratings and applies the
+same installation loss as at low speed. The report models a generic
+aircraft and has lower static thrust than the
+[GE rating](https://www.geaviation.com/sites/default/files/datasheet-F110-GE-129.pdf).
+The blend preserves the tested subsonic response. Samples with implausible
+off-design thrust are omitted.
+
+### Hornet and Gripen engine estimates
+
+[NASA TM-4140, table 2](https://ntrs.nasa.gov/api/citations/19900002425/downloads/19900002425.pdf#page=13)
+compares two F404-GE-400 thrust calculations. Six weight-flow readings
+anchor each rating. The area-pressure results provide a check. The
+remaining samples, including all sea-level values, are estimates. The
+ratios use 10,600 and 16,000 lbf. Scaling them to the Hornet and Gripen
+ratings omits differences between the GE-400, GE-402 and RM12 installations.
+
+The Gripen uses the drag increment of the complete canard-delta model
+in [NASA TP-2580, fig. 16](https://ntrs.nasa.gov/api/citations/19860014090/downloads/19860014090.pdf#page=60)
+above its own subsonic drag. That experimental model has a lower aspect
+ratio. The game estimates the onset through the gap in the measurements.
+[Saab's fact sheet](https://www.saab.com/globalassets/products/aeronautics/gripen-c-series/gripen_c_factsheet.pdf#page=1)
+gives a high-altitude speed check but does not specify a flight-test polar.
 
 ## J-10A flight estimates
 

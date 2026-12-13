@@ -1,16 +1,28 @@
 import type { DragPolar } from "./config";
 
-/** A quadratic polar needs only the CD at CL = 0 and 1 because the
- * lookup interpolates in CL². Keep the span-efficiency estimate when
- * only the zero-lift curve is known. The first row anchors low speed. */
-function parabolic(inducedK: number, points: readonly [mach:number, zero:number, k?:number][]) {
+type PolarPoint = readonly [mach:number, cdZero:number, k?:number, clAtMinDrag?:number];
+interface LiftTrace {
+  mach: number;
+  samples: readonly [cl:number, cd:number][];
+}
+
+/** At a Mach with measured drag versus lift, sample the other columns
+ * at those same lift values. Otherwise the points CL = 0 and 1 suffice
+ * because the lookup interpolates in CL². The first column anchors low speed. */
+function parabolic(inducedK: number, points: readonly PolarPoint[], trace?: LiftTrace) {
+  const lifts = trace ? [0,...trace.samples.map(([cl]) => cl)] : [0,1];
+  const slopes = points.map(([mach,,k]) => k ?? inducedRise(mach,inducedK));
+  // CD0 + k (CL² − 2 CLmin CL) puts the minimum at CLmin and
+  // preserves drag at zero lift. Store the signed term separately.
+  const linear = points.map((point,i) => -2 * slopes[i]! * (point[3] ?? 0));
   const dragPolar: DragPolar = {
     mach: points.map(([mach]) => mach),
-    clSquared: [0, 1],
-    cd: [
-      points.map(([,zero]) => zero),
-      points.map(([mach,zero,k]) => zero + (k ?? inducedRise(mach,inducedK))),
-    ],
+    clSquared: lifts.map(cl => cl*cl),
+    cd: lifts.map((cl,j) => points.map(([mach,zero],i) => {
+      if (j && trace?.mach === mach) return trace.samples[j-1]![1] - linear[i]!*cl;
+      return zero + slopes[i]!*cl*cl;
+    })),
+    linear: linear.some(value => value !== 0) ? linear : undefined,
   };
   return { cd0: points[0]![1], inducedK, dragPolar };
 }
@@ -50,4 +62,38 @@ export const flankerDrag = (k: number) => parabolic(k, [
   [.4, .0225], [.65, .0240], [.8, .0240], [.9, .0255], [.95, .0290],
   [1, .0360], [1.05, .0400], [1.15, .0410], [1.3, .0390], [1.5, .0360],
   [1.7, .0330], [2, .0300], [2.35, .0280], [2.5, .0275],
+]);
+
+// NASA TP-3414, table 5 and figs. 23–25. At Mach .9, CL at minimum
+// drag is .04 for the F-16C and .05 for the Hornet. At .6 and 1.3
+// estimate the shift from maximum L/D. Intermediate rows are estimates.
+// https://stanford.edu/~cantwell/AA200_Course_Material/NASA_Tech_paper_3414_X29_performance_1994.pdf#page=53
+
+// The last four rows use the F-16C wind-tunnel CDmin and (L/D)max
+// with an estimated .05 shift. NASA TP-3355, p. 101 of the scan.
+export const VIPER_DRAG = parabolic(.1235, [
+  [.4, .0215], [.6, .0199, .1235, .037], [.8, .0204, .128, .04],
+  [.9, .0224, .14, .04], [.95, .026, .155, .045], [1, .0335, .18, .05],
+  [1.05, .040, .205, .05], [1.15, .0445, .235, .055], [1.3, .0465, .27, .055],
+  [1.6, .0515, .296, .05], [1.8, .0508, .349, .05],
+  [2, .0497, .412, .05], [2.16, .0490, .444, .05],
+], {mach:.9, samples:[[.202,.0258], [.404,.0406], [.606,.0712]]});
+
+// Beyond Mach 1.3 use a modest decrease in zero-lift drag, following
+// the trend of the F-15 data. No matching high-Mach Hornet polar.
+export const hornetDrag = (k: number) => parabolic(k, [
+  [.4, .0235], [.6, .0239, .11, .027], [.8, .025, .115, .04],
+  [.9, .0269, .126, .05], [.95, .0335, .145, .05], [1, .043, .17, .055],
+  [1.05, .051, .19, .055], [1.15, .056, .22, .06], [1.3, .058, .244, .06],
+  [1.6, .055, .30, .055], [1.8, .0535, .35, .05], [2, .053, .40, .05],
+], {mach:.9, samples:[[.22,.0299], [.44,.0458], [.66,.0841]]});
+
+// Gripen estimate. Apply the wave increment of the complete canard delta
+// in NASA TP-2580 fig. 16 to the existing Gripen profile drag. The test
+// model is more slender and the transonic gap in the plot is interpolated.
+// https://ntrs.nasa.gov/api/citations/19860014090/downloads/19860014090.pdf#page=60
+export const gripenDrag = (k: number) => parabolic(k, [
+  [.45, .0205], [.6, .0206], [.8, .0205], [.9, .0215], [.95, .0229],
+  [1, .030], [1.05, .035], [1.2, .0359], [1.7, .0348],
+  [2, .0342], [2.17, .0339], [2.47, .0337],
 ]);

@@ -11,8 +11,8 @@ import {
   type GunSpec,
   type MissileSpec,
 } from "./config";
-import { EAGLE_DRAG, flankerDrag, fulcrumDrag } from "./mach-drag";
-import { AL31_DRY, AL31_MAX, EAGLE_MAX, FULCRUM_MAX } from "./thrust-curves";
+import { EAGLE_DRAG, flankerDrag, fulcrumDrag, gripenDrag, hornetDrag } from "./mach-drag";
+import { AL31_DRY, AL31_MAX, EAGLE_MAX, F404_DRY, F404_MAX, FULCRUM_MAX } from "./thrust-curves";
 import { J10_FLIGHT } from "./j10-flight";
 import { massProperties } from "./mass-properties";
 import { aero, deltaLift, engine, flcs, geometry, inducedK, scaledMass } from "./flight-spec";
@@ -480,7 +480,7 @@ const FA18C: Airframe = {
       [1, .386, 3.433, 3.576, -.231],
     ],
   }),
-  engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5),
+  engine: { ...engine(97_900, 158_400, 2.3e-5, 4.9e-5), military: F404_DRY, maximum: F404_MAX },
   aero: aero({
     rateTable:FA18_LOW_SPEED_RATES,
     highLift:{
@@ -490,7 +490,7 @@ const FA18C: Airframe = {
     },
     cmAlpha:-.21, cmQ:-7.8, cmPitchCommand:1.15,
     clAlpha: 4.3, clMax: 2.12, clMaxAlphaRad: radians(36), clSeparated: 0.7,
-    cd0: 0.0235, waveDragPeak: 0.045, inducedK: inducedK(11.43, 37.16, 0.7),
+    ...hornetDrag(inducedK(11.43, 37.16, .7)),
     alphaDepartureRad: radians(55), betaDepartureRad: radians(26),
   }),
   // NASA TM-107601, table 8.7. Symmetric roll uses the smaller
@@ -809,12 +809,12 @@ const JAS39C: Airframe = {
   role: "Precision dogfighter",
   geometry: geometry(25.54, 8.4, 14.1, 3.8),
   mass: scaledMass(6_800, 2_400, 0.6, 8.4, 14.1),
-  engine: engine(54_000, 80_500, 2.1e-5, 5.3e-5),
+  engine: { ...engine(54_000, 80_500, 2.1e-5, 5.3e-5), military: F404_DRY, maximum: F404_MAX },
   aero: aero({
     rateTable:GRIPEN_LOW_SPEED_RATES,
     cmAlpha:.15, cmZero:-.01, cmQ:-6.9, cmPitchCommand:1.09,
     ...deltaLift(3,3.32), clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
-    cd0: 0.0205, waveDragPeak: 0.024, waveDragSupersonicFloor: 0.015, inducedK: inducedK(8.4, 25.54, 0.74),
+    ...gripenDrag(inducedK(8.4, 25.54, .74)),
     alphaDepartureRad: radians(36),
   }),
   surfaces: SURFACES,

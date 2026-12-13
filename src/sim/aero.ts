@@ -168,7 +168,7 @@ function dragFromLiftCoefficient(cl: number, mach: number, aero: AeroSpec = AERO
   }
   const { mach:axis, clSquared, cd } = table;
   // Interpolate in CL² so a parabolic polar stays parabolic. Extend the
-  // final slope for higher loads and reflect the data for negative lift.
+  // final slope for higher loads. Camber introduces signed lift drag.
   let i = 1;
   while (i < clSquared.length - 1 && cl2 > clSquared[i]!) ++i;
   const t = (cl2-clSquared[i-1]!) / (clSquared[i]!-clSquared[i-1]!);
@@ -176,7 +176,8 @@ function dragFromLiftCoefficient(cl: number, mach: number, aero: AeroSpec = AERO
   const lower = i === 1 ? zero : sample(mach,axis,cd[i-1]!);
   const total = lerp(lower,sample(mach,axis,cd[i]!),t);
   // Gear and flap drag remain in cd0. Ground effect acts on induced drag.
-  const delta = zero - cd[0]![0]! + (total-zero) * groundFactor;
+  const camber = table.linear ? cl * sample(mach,axis,table.linear) : 0;
+  const delta = zero - cd[0]![0]! + camber + (total-zero) * groundFactor;
   const w = smooth((mach-axis[0]!) / (axis[1]!-axis[0]!));
   return aero.cd0 + lerp(aero.inducedK*cl2*groundFactor,delta,w);
 }

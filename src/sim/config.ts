@@ -2,6 +2,8 @@ import { F16_REFERENCE, massProperties } from "./mass-properties";
 import { radians } from "../math";
 import { pressureAtKeas } from "./atmosphere";
 import { F16_LOW_SPEED_RATES } from "./f16-rates";
+import { VIPER_DRAG } from "./mach-drag";
+import { VIPER_DRY, VIPER_MAX } from "./thrust-curves";
 
 export const FLIGHT_HZ = 120;
 export const FLIGHT_DT = 1 / FLIGHT_HZ;
@@ -35,7 +37,7 @@ export const F16_CG = [0, 0, -1.37] as const;
 
 export const MASS = massProperties(9_200, 3_175, 0.6, F16_REFERENCE);
 
-export const ENGINE = {
+export const BASE_ENGINE = {
   militaryThrustSlN: 76_300,
   afterburnerThrustSlN: 129_000,
   afterburnerThreshold: 0.85,
@@ -50,7 +52,7 @@ export const ENGINE = {
   installationEfficiency: 0.95,
 } as const;
 
-export const AERO = {
+export const BASE_AERO = {
   // F-16 steady lift fit including scheduled leading-edge deflection.
   clAlpha: 3.54,
   clZero: .097,
@@ -265,7 +267,7 @@ export interface ThrustCurve {
     ratio: readonly number[];
   }[];
 }
-export type EngineSpec = Numbers<typeof ENGINE> & {
+export type EngineSpec = Numbers<typeof BASE_ENGINE> & {
   readonly maximum?: ThrustCurve;
   readonly military?: ThrustCurve;
 };
@@ -329,8 +331,10 @@ export interface DragPolar {
   readonly mach: readonly number[];
   readonly clSquared: readonly number[];
   readonly cd: readonly (readonly number[])[];
+  /** Signed term from a nonzero lift coefficient at minimum drag. */
+  readonly linear?: readonly number[];
 }
-export type AeroSpec = Numbers<typeof AERO> & {
+export type AeroSpec = Numbers<typeof BASE_AERO> & {
   readonly dragPolar?: DragPolar;
   readonly dynamicGround?: DynamicGround;
   /** Optional point between zero incidence and peak lift. The change in
@@ -368,6 +372,11 @@ export interface FlightSpec {
   surfaces: SurfaceSpec;
   flcs: FlcsSpec;
 }
+
+// Standalone calls to the coefficient and thrust functions use the same
+// data as the F-16 in flight. Other aircraft inherit only the common values.
+export const ENGINE: EngineSpec = { ...BASE_ENGINE, military: VIPER_DRY, maximum: VIPER_MAX };
+export const AERO: AeroSpec = { ...BASE_AERO, ...VIPER_DRAG };
 
 export const F16_FLIGHT: FlightSpec = {
   geometry: GEOMETRY,

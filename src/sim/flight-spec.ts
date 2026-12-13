@@ -1,5 +1,5 @@
 import { radians } from "../math";
-import { AERO, ENGINE, FLCS, GEOMETRY, type AeroSpec, type EngineSpec, type FlcsSpec, type FlightSpec } from "./config";
+import { BASE_AERO, BASE_ENGINE, FLCS, GEOMETRY, type AeroSpec, type EngineSpec, type FlcsSpec, type FlightSpec } from "./config";
 import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
 
 /** Fallback for airframes with no measured mass distribution. */
@@ -24,13 +24,13 @@ export function engine(
   wetN: number,
   tsfcMilitary: number,
   tsfcAfterburner: number,
-  spoolUpTau: number = ENGINE.spoolUpTau,
+  spoolUpTau: number = BASE_ENGINE.spoolUpTau,
 ): EngineSpec {
-  return { ...ENGINE, militaryThrustSlN: dryN, afterburnerThrustSlN: wetN, tsfcMilitary, tsfcAfterburner, spoolUpTau };
+  return { ...BASE_ENGINE, militaryThrustSlN: dryN, afterburnerThrustSlN: wetN, tsfcMilitary, tsfcAfterburner, spoolUpTau };
 }
 
 export function aero(overrides: Partial<AeroSpec>): AeroSpec {
-  return { ...AERO, clZero:.09, ...overrides };
+  return { ...BASE_AERO, clZero:.09, ...overrides };
 }
 
 // Polhamus, NASA TN D-3767, eq. 15. Sample the potential and vortex

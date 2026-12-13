@@ -31,6 +31,10 @@ it("keeps each flight table ordered and complete", () => {
     if (!polar) continue;
     ascending(polar.mach);
     ascending(polar.clSquared);
+    if (polar.linear) {
+      expect(polar.linear).toHaveLength(polar.mach.length);
+      expect(polar.linear.every(Number.isFinite)).toBe(true);
+    }
     expect(polar.clSquared[0]).toBe(0);
     expect(polar.cd).toHaveLength(polar.clSquared.length);
     expect(polar.cd[0]![0]).toBe(aero.cd0);
@@ -82,7 +86,42 @@ it("preserves AL-31 dry and augmented thrust ratios across installations", () =>
   }
 });
 
+it("recovers the intermediate loads from the Mach .9 flight polars", () => {
+  // TP-3414 fig. 25. Only the 1, 2 and 3 g points are tabulated in
+  // the model. Check the intervening 1.5 and 2.5 g points separately.
+  for (const [id,clMin,samples] of [
+    ["f16c", .04, [[.303,.0319],[.505,.0530]]],
+    ["fa18c", .05, [[.330,.0356],[.550,.0612]]],
+  ] as const) {
+    const { aero } = airframe(id);
+    const drag = (cl:number) => coefficients(alphaForLiftCoefficient(cl,aero),0,.9,1000,aero).cd;
+    expect(drag(clMin)).toBeLessThan(drag(0));
+    expect(drag(clMin)).toBeLessThan(drag(-clMin));
+    for (const [cl,cd] of samples) expect(Math.abs(drag(cl)/cd-1)).toBeLessThan(.04);
+  }
+});
+
+it("checks relative F404 thrust against the separate area-pressure estimates", () => {
+  // NASA TM-4140 table 2. With each installation's static thrust removed,
+  // the weight-flow model should stay close to the other method.
+  for (const id of ["fa18c","jas39c"] as const) {
+    const {engine} = airframe(id);
+    for (const [feet,mach,dry,full] of [
+      [10_000,.4,7_337,11_813], [10_000,.8,7_957,14_299],
+      [30_000,.9,4_553,8_145], [30_000,1.2,5_327,10_740],
+      [40_000,.8,2_657,4_598], [40_000,1.6,4_214,9_683],
+    ] as const) {
+      const ratio = (p:number) => engineOutput(p,feet*.3048,mach,engine).thrustN / engineOutput(p,0,0,engine).thrustN;
+      expect(Math.abs(ratio(1)*10_600/dry-1)).toBeLessThan(.05);
+      expect(Math.abs(ratio(2)*16_000/full-1)).toBeLessThan(.08);
+    }
+  }
+});
+
 it.each([
+  ["f16c", 40_000 * .3048, 1.85, 2.1],
+  ["fa18c", 11_000, 1.68, 1.93],
+  ["jas39c", 40_000 * .3048, 1.8, 2.1],
   ["f15c", 40_000 * .3048, 2.35, 2.6],
   ["mig29a", 11_000, 2.15, 2.48],
   ["su27s", 11_000, 2.15, 2.48],
