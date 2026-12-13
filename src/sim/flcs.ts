@@ -1,5 +1,6 @@
 import { approachIncidence, trimApproach } from "./hornet";
 import { aruExtension, aruTravel, FULCRUM_LEF, fulcrumAlphaLimit } from "./fulcrum";
+import { flankerAlphaLimit } from "./flanker";
 import { takeoffLandingAlpha, takeoffLandingRate } from "./viper";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { alphaForNormalForce, liftCoefficient } from "./aero";
@@ -20,12 +21,16 @@ export interface FlcsState extends SurfaceCommands {
   /** Symmetric deflections, positive down. */
   leadingEdgeRad?: number;
   leadingEdgeLagRad?: number;
-  /** MiG-29 LEF commanded out. */
+  /** MiG-29 LEF commanded out, or Su-27 leading edge retracted for speed. */
   leadingEdgeOut?: boolean;
   /** Incidence, pitch rate and Mach at the last MiG-29 LEF decision. */
   leadingEdgeInputs?: readonly [number, number, number];
   /** Pitching moment of the leading edge away from its steady schedule. */
   leadingEdgeCm?: number;
+  /** Su-27 SDU TAKEOFF-LANDING mode in the pitch command mix. */
+  sduLanding?: number;
+  /** Neutral of a stick-and-rate pitch path, moved by trim. */
+  directDatum?: number;
   /** Stick position after a limiter stop, and the stop itself. */
   stickPosition?: number;
   limiterStop?: number;
@@ -275,6 +280,27 @@ function fulcrumPitch(state: FlcsState, input: FlcsInputs, flight: FlightSpec, r
   return clamp(tail,lower*travel.down,travel.up);
 }
 
+/** Stick position where the commanded incidence or load reaches the limit. */
+function flankerStop(
+  input: FlcsInputs, flight: FlightSpec, command: FlightSpec, state: FlcsState, liftPerWeight: number,
+  thrustPerWeight: number,
+) {
+  const alpha = flankerAlphaLimit(input.mach ?? 0);
+  const over = (stick:number) => {
+    const demand = pitchDemand(stick,liftPerWeight,command,state,thrustPerWeight);
+    return demand.alpha >= alpha || demand.goalG >= flight.flcs.maxLoadFactor;
+  };
+  if (over(0)) return 0;
+  if (!over(1)) return 1;
+  let low = 0, high = 1;
+  for (let i = 0; i < 24; i++) {
+    const middle = (low+high)/2;
+    if (over(middle)) high = middle;
+    else low = middle;
+  }
+  return low;
+}
+
 function longitudinal(
   state: FlcsState, input: FlcsInputs, flight: FlightSpec, speed: number, schedule: number, dt: number,
 ) {
@@ -298,19 +324,39 @@ function longitudinal(
   }
   const liftPerWeight = input.dynamicPressurePa * geometry.wingAreaM2 / (input.massKg * GRAVITY_MPS2);
   const thrustPerWeight = input.thrustN / (input.massKg * GRAVITY_MPS2);
-  const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state,thrustPerWeight);
+  const flanker = flcs.flanker;
+  const direct = flanker ? state.sduLanding ?? 0 : 0;
+  let stick = input.pitchStick;
+  let command = flight;
+  if (flanker) {
+    // Su-27SK РЛЭ book 1, §4 and book 2, §9. The ОПР works in FLIGHT mode
+    // only: a 15 kgf step at the permitted incidence or load. The
+    // full-travel force and the override incidence are estimates.
+    // https://ru.djvu.online/file/aZDrdK2pk5MFY
+    // https://studfile.net/preview/6713501/page:9/
+    const {limiter} = flanker;
+    command = {...flight, flcs:{...flcs, alphaLimitRad:limiter.overrideAlphaRad,
+      negativeAlphaLimitFraction:flcs.alphaLimitRad*flcs.negativeAlphaLimitFraction/limiter.overrideAlphaRad}};
+    const stop = flankerStop(input,flight,command,state,liftPerWeight,thrustPerWeight);
+    state.limiterStop = stop;
+    const band = limiter.forceKgf / limiter.fullTravelForceKgf;
+    stick = lerp(stickThroughStop(input.pitchStick,stop,band),input.pitchStick,direct);
+    state.stickPosition = stick;
+  }
+  const demand = pitchDemand(stick,liftPerWeight,command,state,thrustPerWeight);
   const approach = state.approachBlend ?? 0;
   const law = flcs.takeoffLanding;
   const landing = law && approach > 0 ? approach : 0;
   const held = landing ? pitchDemand(input.pitchStick,liftPerWeight,flight,{...state,approachBlend:0},thrustPerWeight)
     : demand;
   const min = -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
-  const max = flcs.alphaLimitRad;
+  const max = flanker ? flanker.limiter.overrideAlphaRad : flcs.alphaLimitRad;
   const raw = demand.alpha + state.alphaIntegralRad * (1-approach);
   const target = clamp(raw,min,max);
   state.commandedAlphaRad = target;
   state.commandedG = demand.goalG;
-  state.limiterActive = !input.weightOnWheels && (raw >= max-1e-7 || raw <= min+1e-7);
+  state.limiterActive = !input.weightOnWheels && (flanker ? direct < .5 && input.pitchStick > state.limiterStop!
+    : raw >= max-1e-7 || raw <= min+1e-7);
 
   // Measured load feedback supplements the incidence loop. Convert its
   // error into an equivalent change of incidence using the local pressure.
@@ -344,7 +390,18 @@ function longitudinal(
   // As the nose wheel unloads, the main gear reaction still resists
   // rotation. Dampen the transient rate in the direct elevator path.
   const ground = input.pitchStick + equilibriumPitch(0,0,flight) - feedback*(input.q+rate);
-  const air = pitchTrim + feedback * (qCommand - input.q) + (state.pitchBias ?? 0);
+  let air = pitchTrim + feedback * (qCommand - input.q) + (state.pitchBias ?? 0);
+  if (flanker && direct > 0) {
+    // Su-27SK РЛЭ book 2, §9: TAKEOFF-LANDING moves the stabilator by stick
+    // and pitch rate only. The rate gain and trim rate are estimates.
+    const {rateGain,trimPerS} = flanker.takeoffLanding;
+    const neutral = clamp((state.directDatum ?? state.pitch) + trimStep(state,input.pitchTrim ?? 0,trimPerS,dt),lower,1);
+    state.directDatum = neutral;
+    const lever = input.pitchStick * (input.pitchStick < 0 ? neutral-lower : 1-neutral);
+    air = lerp(air,neutral + lever - rateGain*input.q,direct);
+  } else if (flanker) {
+    state.directDatum = undefined;
+  }
   // Only filter the switch for command mixing. Use one centre-to-stop
   // actuator transit as the filter time constant in both directions.
   // Contact impulses, wheel loads and indicated gear state stay immediate.
@@ -356,7 +413,7 @@ function longitudinal(
 
   const actual = drive(request);
   const stop = (raw >= max && error > 0) || (raw <= min && error < 0) || ((request-actual)*error > 1e-10);
-  if (input.weightOnWheels || state.departed || demand.speedLimited || approach > .001) {
+  if (input.weightOnWheels || state.departed || demand.speedLimited || approach > .001 || direct > .001) {
     state.alphaIntegralRad *= Math.exp(-dt/.5);
   } else if (!stop) {
     // Integrate an incidence error. A fixed radians-per-g conversion

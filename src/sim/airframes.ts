@@ -654,7 +654,7 @@ const SU27S: Airframe = {
   aero: aero({
     rateTable:SU27_LOW_SPEED_RATES,
     highLift:{
-      travelRad:radians(18), strokeS:2, fullThroughPa:17_014,
+      leadingEdge:"flanker", travelRad:radians(18), strokeS:2, fullThroughPa:17_014,
       clZero:.16, clAlpha:4.4, inducedK:.142, profileCd:.0026,
       ground:{clIncrement:.15,inducedRelief:.30},
     },
@@ -663,10 +663,17 @@ const SU27S: Airframe = {
     ...flankerDrag(inducedK(14.7, 62, .74)), alphaDepartureRad: radians(40),
   }),
   surfaces: SURFACES,
-  flcs: flcs(9, 26, 180, {
+  // The ОПР limits incidence to 24° below M .5. The stop's override range,
+  // the full-travel stick force and the direct-mode gains are estimates.
+  flcs: flcs(9, 24, 180, {
     rollControl:linkage(.32,6800,.06), yawControl:linkage(.46,12000,.49),
     slowTrimAlphaRad:radians(13), approachRollFraction:.64, loadedRollReduction:.38, coordinationGain:.85,
     pitchRateGain:.36, rollRateGain:.2, alphaTrackingGain:3.3,
+    rollAlphaFadeStartRad:radians(15.6), negativeAlphaLimitFraction:.5*26/24,
+    flanker:{
+      limiter:{forceKgf:15, fullTravelForceKgf:25, overrideAlphaRad:radians(30)},
+      takeoffLanding:{rateGain:.35, fadeS:.5, trimPerS:.1},
+    },
   }),
   // The GSh-30-1 is in the root of the right wing-root extension.
   gun: { ...GUNS.gsh301, muzzleOffsetM: [0.8, 0.5, 4.6] as const },

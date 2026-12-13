@@ -189,11 +189,12 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
       const axis = flcs.pitchControl;
       let error = descent-jet.velocity.y;
       let gradient = error > 0 ? flcs.maxLoadFactor-1 : 1-flcs.minLoadFactor;
-      // The MiG-29 linkage moves the tail from the stick without a load
-      // or incidence loop.
+      // The MiG-29 linkage and the Su-27 takeoff-landing mode move the
+      // tail from the stick without a load or incidence loop.
+      const sdu = (jet.flcs.sduLanding ?? 0) > 0;
       const damper = axis.type === "linkage" && !!axis.damperOnly;
-      const rateGain = damper ? axis.damping : 0;
-      const direct = axis.type === "linkage" && axis.servoTravel === 0 || damper;
+      const rateGain = sdu ? flcs.flanker!.takeoffLanding.rateGain : damper ? axis.damping : 0;
+      const direct = axis.type === "linkage" && axis.servoTravel === 0 || damper || sdu;
       let ground = 0;
       if (!direct) {
         // At approach speed there may be much less than maximum rated g
@@ -217,7 +218,7 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
         if (!rateGain) error -= lead * jet.acceleration.y;
         const gearing = axis.type === "linkage" ? axis.gearingPa / (axis.gearingPa + qbar) : 1;
         const liftSlope = force*aero.clAlpha / (jet.massKg*GRAVITY_MPS2);
-        const datum = jet.flcs.pitchDatum;
+        const datum = jet.flcs.directDatum ?? jet.flcs.pitchDatum;
         gradient = (error >= 0 ? 1 - datum : datum - pitchMinimum(surfaces))
           / (-aero.cmAlpha / (liftSlope * gearing * aero.cmPitchCommand)
             + rateGain * (GRAVITY_MPS2/speed + 1/(liftSlope*.85)));

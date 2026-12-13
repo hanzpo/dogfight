@@ -31,10 +31,10 @@ export function trimLabel({approachTrimRad,flapMode}: Pick<AircraftState["flcs"]
 }
 
 /** Pitch trim moves the stick datum: on the MiG-29 linkage at all times,
- * and in the Hornet and Viper laws. */
-export function pitchTrim(airframe: AirframeId, flcs: Pick<AircraftState["flcs"],"approachTrimRad"|"flapMode">) {
+ * on the Su-27 in TAKEOFF-LANDING mode, and in the Hornet and Viper laws. */
+export function pitchTrim(airframe: AirframeId, flcs: Pick<AircraftState["flcs"],"approachTrimRad"|"flapMode"|"sduLanding">) {
   const law = AIRFRAMES[airframe].flcs;
-  return !!trimLabel(flcs) || !!law.fulcrum;
+  return !!trimLabel(flcs) || !!law.fulcrum || !!law.flanker && (flcs.sduLanding ?? 0) > 0;
 }
 
 export function flapLabel(

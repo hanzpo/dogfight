@@ -265,7 +265,7 @@ describes the tradeoff between roll response and lateral stability.
 | F-15C | Pressure-dependent linkages and limited assistance | [NASA control system description, appendix](https://ntrs.nasa.gov/api/citations/19790015808/downloads/19790015808.pdf#page=14) |
 | MiG-29A | Hydromechanical pitch through the ARU, series dampers, an incidence kicker and no g limiter | [Flight controls, pp. 1-61 to 1-63](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=84), [COC, p. 1-67](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=90), [AFCS, p. 1-68](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=93) |
 | F-5E | Direct linkages with damping and a fixed initial trim datum | [Flight controls, damper section](https://usaf-sig.org/index.php/references/downloads/4-technical-orders/38-type-specific/52-f-5-tiger-ii-northrop?download=111%3At-o-1f-5e-1-flight-manual-for-the-f-5e-f#page=81) |
-| Su-27S | Electronic pitch with assisted lateral channels | [Published simulator description of the mixed system](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
+| Su-27S | SDU pitch command with an override stop at the incidence and load limits, and a stick-and-rate law with the gear down | [РЛЭ book 1, §4](https://ru.djvu.online/file/aZDrdK2pk5MFY), [book 2, §§7 and 9](https://studfile.net/preview/6713501/page:9/), [simulator description](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=116) |
 | Mirage 2000C | Electronic commands and relaxed pitch stability | [Dassault history of flight controls](https://www.dassault-aviation.com/en/passion/history/1916-to-2000/1965-1986/) |
 | Gripen C | Electronic commands, relaxed pitch stability and feedback from incidence, rate and acceleration | [Gripen control study](https://www.sciencedirect.com/science/article/pii/S1474667015332274) |
 | J-10A | Canard and split elevon pitch control with roll mixed into the elevons | [Dimensions and performance figures in Vayu IV/2020, p. 35](https://www.vayuaerospace.in/Issue/202010071813439609.pdf#page=37). The feedback gains are estimates. |
@@ -385,6 +385,29 @@ assist. **FLP 25** shows the trailing-edge flaps. The leading-edge flaps
   near the ground reaches about 13.6 g.
 - **Q** and **E** trim in all phases, at 10% of the travel per second.
 
+The **Su-27S** flaperons have their own button. The leading edge and the
+SDU mode follow the gear handle.
+
+- Documented: in FLIGHT the leading edge follows 0–30° over 1–15° of
+  incidence. It retracts at 860 km/h or Mach 1.05 and tracks again below
+  790 km/h or Mach 0.98. With the gear down it sits at 23°, and the SDU
+  moves the stabilator by stick and pitch rate only
+  ([РЛЭ book 2, §9](https://studfile.net/preview/6713501/page:9/); [simulator manual, p. 125](https://www.digitalcombatsimulator.com/upload/iblock/ed7/Su-27%20DCS%20Flaming%20Cliffs%20Flight%20Manual%20EN.pdf#page=125)).
+  The permitted incidence falls from 24° below Mach 0.5 to 18° at Mach 1
+  ([book 2, §7](https://studfile.net/preview/6713501/page:2/)). In FLIGHT the ОПР stop meets the stick at
+  that incidence or 9 g and 15 kgf more overrides it
+  ([book 1, §1 and §4](https://ru.djvu.online/file/aZDrdK2pk5MFY)). A leading-edge failure costs about 0.5 g
+  at Mach 0.6 to 0.7.
+- Estimated: the 18°/s leading-edge rate, taken from the F/A-18 in
+  [NASA TM-107601, table 8.7](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87),
+  the lift, drag and pitch increments, taken from the F-16 TP-1538 table
+  III as for the MiG, the 25 kgf full-travel force, the 30° override
+  incidence, the 0.5 s fade between the two SDU modes, the rate gain and
+  the 10%/s trim rate. With the gear down **Q** and **E** retrim the
+  stabilator. About 1 kgf of trim balances the 23° leading edge.
+- Not modelled: the manoeuvre flaperon schedule, the roll gearing
+  schedule and the lateral stick limit.
+
 | Aircraft | Basis of the model |
 | --- | --- |
 | F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift, and its [leading-edge schedule](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=40) and [table III increments](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=53). [Flaperon and ALT FLAPS logic, p. 1-120](https://falcon.blu3wolf.com/Docs/HAF-F16.pdf#page=135). The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
@@ -392,7 +415,7 @@ assist. **FLP 25** shows the trailing-edge flaps. The leading-edge flaps
 | F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27) and [flap travel](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). |
 | F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
 | MiG-29A | [LEF and flap travel](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/010.webp), [LEF logic](https://www.airwar.ru/other/manuals/%5Baviation%5D%20-%20%5Bmanuals%5D%20-%20MiG-29%20Flight%20Manual.pdf#page=82) and [its choice of 9°](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/032.webp). [Clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp) and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves. |
-| Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1) and [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) inform the lift and ground effect changes. |
+| Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1), [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) and the [leading-edge schedule, book 2 §9](https://studfile.net/preview/6713501/page:9/). |
 
 For the remaining aircraft, actuator
 times, retraction schedules and [profile drag increments](https://research.tudelft.nl/files/71038050/published_OpenAP_drag_polar.pdf#page=8)
@@ -538,7 +561,7 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Throttle up / down | W / S |
 | Rudder left / right | A / D |
 | Extend / retract flaps, where fitted | F / R |
-| Pitch trim nose down / up: MiG-29A, F/A-18C on approach and F-16C with the gear down | Q / E |
+| Pitch trim nose down / up: MiG-29A, F/A-18C on approach, F-16C and Su-27S with the gear down | Q / E |
 | Fine keyboard input | Hold Shift |
 | Change camera / zoom | V / wheel |
 | Cockpit / Chase | F1 / F2 |

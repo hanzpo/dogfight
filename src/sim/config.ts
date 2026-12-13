@@ -303,7 +303,7 @@ export type HighLiftSpec = {
 } & ({ readonly schedule: "hornet" } | { readonly schedule: "viper" } | {
   readonly schedule?: undefined;
   /** An automatic leading edge beside the selected trailing-edge flaps. */
-  readonly leadingEdge?: "fulcrum";
+  readonly leadingEdge?: "fulcrum" | "flanker";
   readonly fullThroughPa: number;
   /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
   readonly cleanAtPa?: number;
@@ -377,6 +377,12 @@ export interface StickLimiter {
   readonly forceKgf: number;
   readonly fullTravelForceKgf: number;
 }
+/** Su-27 SDU: stick and pitch rate only with the gear down, and the
+ * ОПР stop at the incidence and load limits in flight. */
+export interface FlankerPitch {
+  readonly limiter: StickLimiter & { readonly overrideAlphaRad: number };
+  readonly takeoffLanding: { readonly rateGain: number; readonly fadeS: number; readonly trimPerS: number };
+}
 /** MiG-29 linkage: ARU-3V gearing, pitch trim and the СОС kicker. */
 export interface FulcrumPitch {
   readonly limiter: StickLimiter & {
@@ -390,6 +396,7 @@ export interface FulcrumPitch {
 }
 export type FlcsSpec = Numbers<typeof FLCS> & {
   readonly takeoffLanding?: TakeoffLandingLaw;
+  readonly flanker?: FlankerPitch;
   readonly fulcrum?: FulcrumPitch;
 };
 export type GunSpec = Numbers<typeof GUN>;
