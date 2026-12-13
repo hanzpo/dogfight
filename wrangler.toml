@@ -66,3 +66,13 @@ class_name = "ResultsObject"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["ResultsObject"]
+
+# Shared free flight: up to eight pilots in one room, each flying on their own
+# machine; the room relays and keeps the roster.
+[[durable_objects.bindings]]
+name = "SHARED"
+class_name = "SharedRoomObject"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["SharedRoomObject"]
