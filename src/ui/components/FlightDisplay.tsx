@@ -489,8 +489,8 @@ function layout(
 ) {
   // The details panel takes the right edge; the box moves over for it.
   const usable = detailsOpen && width >= 620 ? width - 300 : width;
-  // Above the lab's control bar where there is one; it wraps, so it is measured.
-  const bar = document.querySelector(".controls")?.getBoundingClientRect().top;
+  // Above the lab or replay control bar where there is one; it wraps, so it is measured.
+  const bar = document.querySelector(".controls, .replay-bar")?.getBoundingClientRect().top;
   const floor = bar !== undefined && bar > height * 0.5 ? bar : height;
   const cx = usable / 2;
   let cy = height / 2;
@@ -536,6 +536,7 @@ function layout(
   place("warning", cx, lower ? instrumentsY - 22 : top ? upperY + 60 : warning);
   const margin = clamp(width * 0.03, 20, 40);
   if (touch) place("rwr", wideTouch ? width - touch.insetRight - 40 : cx, touch.top + 38);
+  else if (width < 2 * halfWidth + 4 * RWR_RADIUS + 2 * margin) place("rwr", width - margin - RWR_RADIUS, margin + RWR_RADIUS + 56);
   else place("rwr", margin + RWR_RADIUS, floor - margin - RWR_RADIUS);
   place("controls", margin + (cockpit ? 2 * RWR_RADIUS + 90 : 2 * SUMMARY_COLUMN + 100), floor - margin - 30);
   // Fit beside the stacked landscape buttons or under a single toolbar row.

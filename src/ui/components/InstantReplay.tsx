@@ -91,10 +91,7 @@ export function InstantReplay({
       <FlightDisplay stateRef={playback.stateRef} viewerRef={viewer} followId={followId} detailsOpen={false} />
       <TacticalOverlay stateRef={playback.stateRef} viewerRef={viewer} followId={followId} />
 
-      <div className="replay-badge" role="status">
-        <span className="replay-dot" aria-hidden />
-        Replay
-      </div>
+      <div className="replay-badge" role="status">Replay</div>
 
       <div key={view} className="view-toast" role="status">
         {viewLabel}
