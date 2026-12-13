@@ -1,3 +1,4 @@
+import { approachIncidence, trimApproach } from "./hornet";
 import { GRAVITY_MPS2 } from "./atmosphere";
 import { alphaForNormalForce, liftCoefficient } from "./aero";
 import { F16_FLIGHT, FLCS, type AxisControl, type FlcsSpec, type FlightSpec, type SurfaceSpec } from "./config";
@@ -21,6 +22,11 @@ export interface FlcsState extends SurfaceCommands {
   flapMode?: "AUTO" | "HALF" | "FULL";
   /** Pilot selection, independent of actual surface travel. */
   flapSetting?: number;
+  /** Fraction of the takeoff and landing control law in the command mix. */
+  approachBlend?: number;
+  /** Hornet reference incidence and signed duration of the current trim input. */
+  approachTrimRad?: number;
+  trimHoldS?: number;
   /** Fixed elevator trim for a start inside ground effect. */
   pitchBias?: number;
   /** Low-speed neutral incidence if trimmed away from the default schedule. */
@@ -59,6 +65,7 @@ export interface FlcsInputs {
   weightOnWheels?: boolean;
   gearFraction?: number;
   pitchStick: number;
+  pitchTrim?: number;
   rollStick: number;
   yawPedal: number;
   alphaRad: number;
@@ -81,11 +88,31 @@ export function gainSchedule(dynamicPressurePa: number, flcs: FlcsSpec = FLCS): 
   return clamp(flcs.referenceQ / Math.max(dynamicPressurePa, flcs.minGainScheduleQ), 0.25, 2.5);
 }
 
+type PitchReference = Pick<FlcsState,"slowTrimAlphaRad"|"approachBlend"|"approachTrimRad">;
+
+export function pitchDemand(
+  stick:number, liftPerWeight:number, flight:FlightSpec, reference?:PitchReference, thrustPerWeight = 0,
+) {
+  const trim = reference?.approachTrimRad;
+  const approach = reference?.approachBlend ?? 0;
+  if (trim !== undefined && approach > 0) {
+    const alpha = approachIncidence(stick,trim);
+    const goalG = liftPerWeight * liftCoefficient(alpha,flight.aero) + thrustPerWeight*Math.sin(alpha);
+    if (approach === 1) return {alpha, goalG, speedLimited:false, loadAuthority:0};
+    const up = loadDemand(stick,liftPerWeight,flight,reference?.slowTrimAlphaRad,thrustPerWeight);
+    return {
+      alpha:lerp(up.alpha,alpha,approach), goalG:lerp(up.goalG,goalG,approach),
+      speedLimited:up.speedLimited, loadAuthority:up.loadAuthority*(1-approach),
+    };
+  }
+  return loadDemand(stick,liftPerWeight,flight,reference?.slowTrimAlphaRad,thrustPerWeight);
+}
+
 /** Convert a pilot demand into a reachable command. At cruise, the stick
  * requests load. As dynamic pressure falls, distribute the remaining lift
  * across the travel instead of mapping the whole aft range to the stop.
  * The rational response is monotone, bounded and exactly linear for k=1. */
-export function pitchDemand(
+function loadDemand(
   stick: number, liftPerWeight: number, flight: FlightSpec, slowTrimAlphaRad = flight.flcs.slowTrimAlphaRad,
   thrustPerWeight = 0,
 ) {
@@ -193,10 +220,11 @@ function longitudinal(
   }
   const liftPerWeight = input.dynamicPressurePa * geometry.wingAreaM2 / (input.massKg * GRAVITY_MPS2);
   const thrustPerWeight = input.thrustN / (input.massKg * GRAVITY_MPS2);
-  const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state.slowTrimAlphaRad,thrustPerWeight);
+  const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state,thrustPerWeight);
+  const approach = state.approachBlend ?? 0;
   const min = -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
   const max = flcs.alphaLimitRad;
-  const raw = demand.alpha + state.alphaIntegralRad;
+  const raw = demand.alpha + state.alphaIntegralRad * (1-approach);
   const target = clamp(raw,min,max);
   state.commandedAlphaRad = target;
   state.commandedG = demand.goalG;
@@ -213,7 +241,7 @@ function longitudinal(
   // stall would introduce positive feedback. Incidence takes priority.
   const feedbackAngle = error / Math.max(8,liftSlope);
   const blend = demand.loadAuthority * clamp(Math.abs(input.pitchStick)*3,0,1);
-  const gain = flcs.alphaTrackingGain * lerp(1,flcs.approachPitchGain,input.gearFraction ?? 0);
+  const gain = flcs.alphaTrackingGain * lerp(1,flcs.approachPitchGain,state.approachBlend ?? input.gearFraction ?? 0);
   const qCommand = input.incidenceHoldRateRadS + gain * (target-input.alphaRad)
     + blend * flcs.loadFeedbackGain * feedbackAngle;
   // A rolling aircraft can pitch with zero aerodynamic pitching moment.
@@ -240,7 +268,7 @@ function longitudinal(
 
   const actual = drive(request);
   const stop = (raw >= max && error > 0) || (raw <= min && error < 0) || ((request-actual)*error > 1e-10);
-  if (input.weightOnWheels || state.departed || demand.speedLimited) {
+  if (input.weightOnWheels || state.departed || demand.speedLimited || approach > .001) {
     state.alphaIntegralRad *= Math.exp(-dt/.5);
   } else if (!stop) {
     // Integrate an incidence error. A fixed radians-per-g conversion
@@ -262,7 +290,7 @@ function lateral(
     / (flcs.alphaLimitRad - flcs.rollAlphaFadeStartRad), .35, 1);
   // Both push and pull can exhaust the yaw authority during a roll.
   const loadLimit = 1 - flcs.loadedRollReduction * Math.abs(input.pitchStick);
-  const gearLimit = lerp(1,flcs.approachRollFraction,input.gearFraction ?? 0);
+  const gearLimit = lerp(1,flcs.approachRollFraction,state.approachBlend ?? input.gearFraction ?? 0);
   // Leave yaw authority to arrest growing sideslip in a loaded roll.
   // Only reduce the requested rate. External moments can still exceed it.
   const slip = clamp((Math.abs(input.betaRad)/aero.betaDepartureRad-.12)/.6,0,1);
@@ -312,6 +340,7 @@ export function controlLaws(
   } else if (Math.abs(input.alphaRad) < .35 && Math.abs(input.betaRad) < .17 && Math.abs(input.r) < .5) {
     state.departed = false;
   }
+  if (state.flapMode) trimApproach(state,input.pitchTrim ?? 0,dt);
   const pitch = longitudinal(state,input,flight,speed,schedule,dt);
   const {roll,yaw} = lateral(state,input,flight,speed,schedule,dt);
   return {pitch,roll,yaw};

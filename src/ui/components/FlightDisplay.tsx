@@ -2,7 +2,7 @@ import { airPrimary, hudNotice, leaking, missionStation } from "../flightCues";
 import { airStore } from "../../sim/loadout";
 import { failedOf, missileStore } from "../../sim/weapons/inventory";
 import { thumbZones } from "../input/touch";
-import { alphaLabel, configuration, deckReadout, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
+import { alphaLabel, configuration, deckReadout, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts, trimLabel } from "../flightInstruments";
 import type { PilotInput } from "../input/pilot-input";
 import { Su27Instruments, type Su27Display } from "./Su27Instruments";
 import { applyHudStyle, type HudStyle } from "../hudStyles";
@@ -149,7 +149,7 @@ export function FlightDisplay({
       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
       const config = configuration(mission,own.airbrakeTicks);
       const cleanAuto = own.flcs.flapMode === "AUTO" && !own.flcs.flapSetting && !mission?.gearDown;
-      const flap = cleanAuto ? "" : flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad);
+      const flap = cleanAuto ? "" : [flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad),trimLabel(own.flcs)].filter(Boolean).join(" ");
       const gearAndFlaps = config.gear && flap ? config.gear + " " + flap : config.gear || flap;
       set("gear", gearAndFlaps);
       set("brake", config.brake);

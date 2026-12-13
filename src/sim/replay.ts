@@ -32,7 +32,7 @@ export interface ReplayAircraftFrame {
   /** Symmetric leading edge and aileron droop, radians. */
   wing?: [number, number];
   /** Switch and active program are separate during overspeed reversion. */
-  program?: [number, "AUTO" | "HALF" | "FULL"];
+  program?: [number, "AUTO" | "HALF" | "FULL", number?];
   ammo: number;
   health: number;
   d?: Condition;
@@ -160,7 +160,8 @@ export class ReplayRecorder {
         ...(aircraft.airbrakeTicks ? {brake:aircraft.airbrakeTicks} : {}),
         ...(aircraft.flcs.leadingEdgeRad !== undefined
           ? { wing: round<[number,number]>([aircraft.flcs.leadingEdgeRad,aircraft.flcs.aileronDroopRad ?? 0],4) } : {}),
-        ...(aircraft.flcs.flapMode ? { program: [aircraft.flcs.flapSetting ?? 0,aircraft.flcs.flapMode] as
+        ...(aircraft.flcs.flapMode ? { program: [aircraft.flcs.flapSetting ?? 0,aircraft.flcs.flapMode,
+          ...(aircraft.flcs.approachTrimRad !== undefined ? [Number(aircraft.flcs.approachTrimRad.toFixed(4))] : [])] as
           ReplayAircraftFrame["program"] } : {}),
         ...(aircraft.flcs.flapFraction ? { flap: Math.round(aircraft.flcs.flapFraction * 1000) / 1000 } : {}),
         ammo: aircraft.ammo,

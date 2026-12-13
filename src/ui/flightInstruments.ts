@@ -24,6 +24,11 @@ export function alphaLabel(jet: Pick<AircraftState, "velocity" | "aoaRad">, pref
 
 /** The Hornet indicates the selected program, not an angle. Call out
  * the AUTO override when a landing detent is still selected at speed. */
+/** The reference incidence the landing law holds, while the pilot can trim it. */
+export function trimLabel({approachTrimRad,flapMode}: Pick<AircraftState["flcs"],"approachTrimRad"|"flapMode">) {
+  return approachTrimRad === undefined || !flapMode || flapMode === "AUTO" ? "" : "TRIM " + degrees(approachTrimRad).toFixed(1);
+}
+
 export function flapLabel(
   {flapFraction = 0,flapSetting,flapMode}: Pick<AircraftState["flcs"],"flapFraction"|"flapSetting"|"flapMode">,
   travelRad = 0,

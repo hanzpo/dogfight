@@ -24,6 +24,7 @@ export function sanitizeControls(input: ControlInput): ControlInput {
     yaw: clamp(finite(input.yaw, 0), -1, 1),
     throttle: clamp(finite(input.throttle, 0), 0, 1),
     airbrake: input.airbrake === true,
+    ...(input.pitchTrim === 1 || input.pitchTrim === -1 ? {pitchTrim:input.pitchTrim} : {}),
     ...(input.flapStep === 1 || input.flapStep === -1 || input.flapStep === "cycle" ? {flapStep:input.flapStep} : {}),
     fire: input.fire === true,
     missile: input.missile === true,
@@ -58,6 +59,7 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
     yaw: moveToward(aircraft.controls.yaw, wanted.yaw, stick),
     throttle: moveToward(aircraft.controls.throttle, wanted.throttle, THROTTLE_PER_SECOND * dt),
     airbrake: wanted.airbrake,
+    ...(wanted.pitchTrim ? {pitchTrim:wanted.pitchTrim} : {}),
     ...(wanted.flapStep ? {flapStep:wanted.flapStep} : {}),
     // The trigger is a switch, not a lever.
     fire: wanted.fire,
@@ -81,6 +83,7 @@ export interface FlightEnvironment {
   dragAreaM2?: number;
   weightOnWheels: boolean;
   noseCompressed?: boolean;
+  compressedLegs?: number;
   // Resolve tyre impulses after unconstrained acceleration and before the
   // common rigid-body integrator advances the attitude and position.
   contact?: ContactStep;
@@ -137,15 +140,19 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: 
     else selected = half && selected === 0 ? half : 1;
     aircraft.flcs.flapSetting = selected;
   }
-  const wing = wingAt(frame,air,aircraft.aoaRad,environment?.gearFraction ?? 0,selected,
-    !!environment?.weightOnWheels,aircraft.flcs,dt);
+  // The Hornet FCS changes to the direct ground path on any two
+  // compressed gear legs. Tyre loads and touchdown still act individually.
+  const wheels = flap?.schedule === "hornet" && environment?.compressedLegs !== undefined
+    ? environment.compressedLegs >= 2 : !!environment?.weightOnWheels;
+  const wing = wingAt(frame,air,aircraft.aoaRad,environment?.gearFraction ?? 0,selected,wheels,aircraft.flcs,dt);
   const model = rollAtFlow(aeroAtFlow(wing,alpha,beta,mach),alpha,mach,pressurePa);
   stepFlcs(
     aircraft.flcs,
     {
-      weightOnWheels: environment?.weightOnWheels,
+      weightOnWheels: wheels,
       gearFraction: environment?.gearFraction,
       pitchStick: controls.pitch,
+      pitchTrim: controls.pitchTrim,
       rollStick: controls.roll,
       yawPedal: controls.yaw,
       alphaRad: aircraft.aoaRad,

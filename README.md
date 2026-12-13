@@ -297,6 +297,17 @@ the flight computer reverted to AUTO. Slowing down restores that selection.
   edge and aileron droop with calibrated speed. At approach speed these
   reach 30°/30° and 45°/42°. The interpolation between ground and approach
   incidence and the 165 and 200 knot relief knees are estimates.
+- With HALF or FULL selected below about 240 knots calibrated, the pitch
+  law holds a reference angle of attack and the stick moves away from it:
+  about 25° at the aft stop, with twice the stick travel per degree above
+  12°. The manual documents the changeover speed, the reference range and
+  the aft-stop incidence; the stick gradient, the 0.45 s fade between the
+  two laws and the 10 knot fade band are estimates. **Q** and **E** trim
+  the reference nose down and up between 4° and 12°, a tenth of a degree
+  per tap and 1.6°/s when held; the HUD shows it as TRIM. A catapult start
+  sets 10°, a runway start 6°, and lowering the flaps in flight takes the
+  incidence at that moment. Any two compressed gear legs switch the law to
+  the direct ground path.
 - The two flap drives and ailerons move independently. Flight and trim
   use the same wing model. [NASA TM-102692, figs. 17–18](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=58)
   supplies the normal force and pitch derivatives for departures from
@@ -455,6 +466,7 @@ on its next movement. Middle-click or press **Z** for neutral until then.
 | Throttle up / down | W / S |
 | Rudder left / right | A / D |
 | Extend / retract flaps, where fitted | F / R |
+| Approach trim nose down / up, F/A-18C | Q / E |
 | Fine keyboard input | Hold Shift |
 | Change camera / zoom | V / wheel |
 | Cockpit / Chase | F1 / F2 |

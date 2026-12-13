@@ -2,7 +2,7 @@
 // Camera, audio and menu shortcuts belong to the viewport, outside this map.
 export const DEFAULT_KEYS = {
   powerUp: "KeyW", powerDown: "KeyS", yawLeft: "KeyA", yawRight: "KeyD",
-  flapDown: "KeyF", flapUp: "KeyR", hook: "KeyK", catapult: "KeyI",
+  flapDown: "KeyF", flapUp: "KeyR", trimDown: "KeyQ", trimUp: "KeyE", hook: "KeyK", catapult: "KeyI",
   noseDown: "ArrowUp", noseUp: "ArrowDown", left: "ArrowLeft", right: "ArrowRight",
   centre: "KeyZ", look: "KeyL", gear: "KeyG", brake: "KeyB",
   primary: "Space", flare: "KeyC", chaff: "KeyX", cycle: "KeyT",
@@ -17,7 +17,8 @@ export const ACTIONS = Object.keys(DEFAULT_KEYS) as FlightAction[];
 export const ACTION_LABEL: Record<FlightAction, string> = {
   noseDown: "Nose down", noseUp: "Nose up", left: "Roll left", right: "Roll right",
   yawLeft: "Rudder left", yawRight: "Rudder right", powerUp: "Throttle up", powerDown: "Throttle down",
-  flapDown: "Extend flaps", flapUp: "Retract flaps", hook: "Tailhook", catapult: "Catapult",
+  flapDown: "Extend flaps", flapUp: "Retract flaps", trimDown: "Trim nose down", trimUp: "Trim nose up",
+  hook: "Tailhook", catapult: "Catapult",
   centre: "Centre stick", look: "Hold to look", gear: "Landing gear", brake: "Wheel / air brake",
   primary: "Fire selected weapon", flare: "Flares", chaff: "Chaff", cycle: "Next weapon",
   safe: "Weapons safe", gun: "Gun", first: "Store 1", second: "Store 2", map: "Flight map", hud: "Show / hide HUD",

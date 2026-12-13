@@ -149,6 +149,7 @@ export function groundEnvironment(
     // The damper can unload before the strut has finished extending.
     // The gear interlock follows actual travel until the tyre separates.
     env.weightOnWheels = gear.weightOnWheels = true;
+    env.compressedLegs = (env.compressedLegs ?? 0) + 1;
     gear.compression[index] = compression;
     if (wheel.steerable) {
       env.noseCompressed = true;

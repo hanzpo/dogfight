@@ -17,6 +17,8 @@ export interface ControlInput {
   airbrake?: boolean;
   /** One selector detent or a tap on the single cycling touch control. */
   flapStep?: 1 | -1 | "cycle";
+  /** Momentary trim hat. Positive biases nose up. */
+  pitchTrim?: 1 | -1;
   fire: boolean;
   /** Missile pickle. It launches on the press, not while held. */
   missile?: boolean;

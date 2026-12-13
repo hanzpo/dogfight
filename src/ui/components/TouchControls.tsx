@@ -1,4 +1,4 @@
-import { ArrowsClockwise, Camera, CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { ArrowsClockwise, Camera, CaretDown, CaretLeft, CaretRight, CaretUp } from "@phosphor-icons/react";
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { CarrierControls } from "./CarrierControls";
 import type { MatchState } from "../../sim/types";
@@ -6,6 +6,7 @@ import { TouchButton, useFinger, useTouchCancellation, type Finger } from "./Tou
 import type { PilotInput, TouchAction } from "../input/pilot-input";
 import { observeThumbZones, stickGrip, stickPosition, throttlePosition } from "../input/touch";
 import { nextView } from "../hooks/useFlightView";
+import { trimLabel } from "../flightInstruments";
 import { CameraTouches } from "../input/cameraTouches";
 import type { DogfightViewer, ViewMode } from "../../viewer";
 
@@ -112,6 +113,10 @@ export function TouchControls({ input, extra, view, setView, viewer, sortie, sel
       {sortie && <TouchButton className="touch-gear" pressed={gearDown} action={() => input.queueGear()}>Gear</TouchButton>}
       {sortie && state?.aircraft[0]?.airframe === "fa18c" &&
         <TouchButton className="touch-flaps" label="Cycle flaps" action={() => input.cycleFlaps()}>Flaps</TouchButton>}
+      {sortie && trimLabel(state?.aircraft[0]?.flcs ?? {}) && <div className="touch-trim">
+        {hold("trimUp", "Trim nose up", <CaretUp size={19} />)}
+        {hold("trimDown", "Trim nose down", <CaretDown size={19} />)}
+      </div>}
       {sortie && <CarrierControls state={state} input={input}/>}
       {sortie && canJettison &&
         <TouchButton className="touch-jettison" action={() => input.queueJettison()}>Jettison</TouchButton>}

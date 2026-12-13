@@ -45,6 +45,7 @@ export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, 
     if (!aircraft || airframe(aircraft).aero.highLift) {
       add(flaps, key("flapDown"), key("flapUp"));
     }
+    if (aircraft === "fa18c") add("Approach trim, nose down / up", key("trimDown"), key("trimUp"));
     add("Fine stick and rudder", "Shift");
     add("Zoom", "Wheel");
   }

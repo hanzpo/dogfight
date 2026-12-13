@@ -5,7 +5,7 @@ import { DEFAULT_KEYS, readBindings, type KeyMap } from "./bindings";
 
 export const CONTROL_SCHEMES = ["desktop", "gamepad", "touch"] as const;
 export type ControlScheme = (typeof CONTROL_SCHEMES)[number];
-export type TouchAction = "left" | "right" | "fire" | "missile" | "flare" | "chaff" | "brake";
+export type TouchAction = "left" | "right" | "fire" | "missile" | "flare" | "chaff" | "brake" | "trimUp" | "trimDown";
 
 export function defaultScheme(): ControlScheme {
   return typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "touch" : "desktop";
@@ -120,6 +120,7 @@ export class PilotInput {
   private orbiting = false;
   private readonly lastClient = { x: Number.NaN, y: Number.NaN };
   private flapStep?: ControlInput["flapStep"];
+  private trimTap: 1 | -1 | 0 = 0;
   private flapPadReady = false;
   private pendingFire = false;
   private primaryHeld = false;
@@ -245,6 +246,8 @@ export class PilotInput {
     const key = this.settings.bindings;
     if (code === key.flapDown) this.flapStep = 1;
     if (code === key.flapUp) this.flapStep = -1;
+    if (code === key.trimUp) this.trimTap = 1;
+    if (code === key.trimDown) this.trimTap = -1;
     if (code === key.gear) this.queueGear();
     if (code === key.hook) this.queueHook();
     if (code === key.catapult) this.queueCatapult();
@@ -383,6 +386,8 @@ export class PilotInput {
       if (action === "missile") this.pendingSecondary = true;
       if (action === "flare") this.pendingFlare = true;
       if (action === "chaff") this.pendingChaff = true;
+      if (action === "trimUp") this.trimTap = 1;
+      if (action === "trimDown") this.trimTap = -1;
     }
     if (pressed) this.held.add(action);
     else this.held.delete(action);
@@ -687,6 +692,9 @@ export class PilotInput {
     this.throttle = clamp(this.throttle + throttleRate * dt * 0.4, 0, 1);
 
     const radarMode = missiles !== undefined ? this.takeRadarMode(pad) : false;
+    const trim = this.keyAxis([key.trimUp, key.trimDown])
+      + Number(this.held.has("trimUp")) - Number(this.held.has("trimDown")) || this.trimTap;
+    this.trimTap = 0;
     const controls: ControlInput = {
       pitch: clamp(pitch, -1, 1),
       roll: clamp(roll, -1, 1),
@@ -694,6 +702,7 @@ export class PilotInput {
       throttle: this.throttle,
       airbrake: this.brakePressed(pad),
       ...(this.flapStep ? {flapStep:this.flapStep} : {}),
+      ...(trim ? {pitchTrim:trim > 0 ? 1 as const : -1 as const} : {}),
       fire,
       missile,
       flare,

@@ -136,6 +136,21 @@
   .touch-flight:has(.touch-deck) button.touch-flaps { top: calc(100px + max(10px, env(safe-area-inset-top))); }
   .touch-flight:has(.touch-deck):has(.touch-jettison) button.touch-flaps { top: calc(150px + max(10px, env(safe-area-inset-top))); }
 }
+.touch-trim {
+  position: fixed;
+  top: calc(50px + max(10px, env(safe-area-inset-top)));
+  right: calc(82px + max(12px, env(safe-area-inset-right)));
+  display: flex;
+  gap: 6px;
+}
+.touch-trim button { width: 42px; }
+@media (max-width: 500px) {
+  .touch-flight:has(.touch-jettison) .touch-trim { top: calc(100px + max(10px, env(safe-area-inset-top))); }
+}
+@media (max-width: 384px) {
+  .touch-flight:has(.touch-deck) .touch-trim { top: calc(100px + max(10px, env(safe-area-inset-top))); }
+  .touch-flight:has(.touch-deck):has(.touch-jettison) .touch-trim { top: calc(150px + max(10px, env(safe-area-inset-top))); }
+}
 .touch-steering, .touch-actions {
   position: absolute;
   bottom: max(var(--edge), env(safe-area-inset-bottom));

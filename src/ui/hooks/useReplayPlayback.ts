@@ -280,7 +280,8 @@ function surfacesAt(current: ReplayAircraftFrame, next: ReplayAircraftFrame, ble
       leadingEdgeRad: travelAt(current.wing[0],next.wing?.[0],blend,radians(34)),
       aileronDroopRad: travelAt(current.wing[1],next.wing?.[1],blend,radians(42)),
     } : {}),
-    ...(program ? {flapSetting:program[0],flapMode:program[1]} : {}),
+    ...(program ? {flapSetting:program[0],flapMode:program[1],
+      ...(program[2] !== undefined ? {approachTrimRad:program[2]} : {})} : {}),
   };
 }
 

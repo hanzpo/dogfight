@@ -32,6 +32,10 @@ export function startOnCarrier(state: SortieState, start: StartPosition) {
   const gear = GEAR_LAYOUT[jet.airframe];
   if (start === "runway" || start === "ramp") {
     const ready = start === "runway";
+    // A1-F18AC-NFM-000 fig. 8-1 and §8.2. Data for the simulated mass
+    // range give a 10° reference. The same pilot-adjustable trim state
+    // applies on a taxi start. The shuttle itself never commands pitch.
+    jet.flcs.approachTrimRad = radians(10);
     const z = ready ? SHUTTLE_START - gear.nose - BAR_REACH : -30;
     const point = deck.world(LAUNCH_TRACKS[0],gear.height,z);
     jet.position.copy(point);

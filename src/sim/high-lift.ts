@@ -1,4 +1,4 @@
-import { moveToward, radians } from "../math";
+import { clamp, lerp, moveToward, radians } from "../math";
 import { configuredAero } from "./aero";
 import type { airData } from "./air-data";
 import type { AeroSpec, FlightSpec, HighLiftSpec } from "./config";
@@ -6,7 +6,9 @@ import { actuate, type FlcsState } from "./flcs";
 import { hornetAero, hornetFlaps } from "./hornet";
 
 type Air = ReturnType<typeof airData>;
-export type WingState = Pick<FlcsState,"flapFraction"|"flapSetting"|"flapMode"|"leadingEdgeRad"|"aileronDroopRad">;
+export type WingState = Pick<FlcsState,
+  "flapFraction"|"flapSetting"|"flapMode"|"leadingEdgeRad"|"aileronDroopRad"|"approachBlend"|"approachTrimRad"
+>;
 
 /** A passive actuator can be limited by either its speed schedule or the hinge load. */
 export function flapTarget(flap:Extract<HighLiftSpec,{schedule?:undefined}>, command:number, qbar:number) {
@@ -34,6 +36,20 @@ export function wingAt(
     const program = hornetFlaps(selector,alpha,air.mach,air.pressurePa,wheels);
     state.flapSetting = selector;
     state.flapMode = program.mode;
+    // §11.1.1 gives approximately 240 KCAS for the flight control
+    // changeover, §2.8.4 gives 250 for the light. Fade control commands
+    // across that band and filter a pilot switch change separately.
+    const mix = state.approachBlend ?? program.approach;
+    state.approachBlend = dt === undefined ? program.approach
+      : lerp(mix,program.approach,-Math.expm1(-dt/.45));
+    if (program.approach > 0) {
+      // Aircraft already in trim start in balance. On entering approach
+      // in flight, pick up the measured incidence within the trim range.
+      state.approachTrimRad ??= wheels ? radians(6)
+        : dt === undefined ? alpha : clamp(alpha,radians(4),radians(12));
+    } else if (!selector && state.approachBlend < 1e-6) {
+      state.approachTrimRad = undefined;
+    }
     // NASA TM-107601 table 8.7. Both flap drives slew at 18°/s with
     // 1/20 s lag. Symmetric aileron droop uses the faster roll actuators.
     const rate = flap.travelRad/flap.strokeS;

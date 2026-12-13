@@ -2,6 +2,7 @@ import { clamp, degrees, lerp, radians, sample, smooth } from "../math";
 import { configuredAero } from "./aero";
 import { calibratedAirspeedFromMach, impactRatio } from "./atmosphere";
 import type { AeroSpec } from "./config";
+import type { FlcsState } from "./flcs";
 
 // A1-F18AC-NFM-000 §2.8.4, fig. 2-15. Breakpoints and impact-pressure
 // relief from NASA TM-107601, fig. 9.2(d–h), for the baseline F-18.
@@ -81,4 +82,31 @@ export function hornetAero(
     clZero: wing.clZero - dcZ*Math.cos(alphaRad)*attached,
     cmZero: wing.cmZero + dcM*attached,
   };
+}
+
+// A1-F18AC-NFM-000 §§2.8.2.8, 8.2.5 and 11.1.2. The landing law
+// holds a reference incidence, with increasing force per degree beyond
+// 12° and about 25° available at the aft stop. The gradient is estimated.
+// https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=433
+export function approachIncidence(stick:number, trimRad:number) {
+  const trim = degrees(trimRad);
+  if (stick < 0) return radians(lerp(trim,-12,-stick));
+  // Model stick force as piecewise linear in incidence. Double the
+  // force gradient above the knee, then invert to recover incidence.
+  const force = lerp(trim+Math.max(0,trim-12),12 + 2*(25-12),stick);
+  return radians(force < 12 ? force : 12 + (force-12)/2);
+}
+
+/** Trim changes the reference, never the aircraft's pitch or its velocity.
+ * A short hat input is a tenth of a degree. Slew after the initial tap. */
+export function trimApproach(state:FlcsState, direction:number, dt:number) {
+  if (state.approachTrimRad === undefined || state.flapMode === "AUTO" || !direction) {
+    state.trimHoldS = 0;
+    return;
+  }
+  const held = Math.sign(state.trimHoldS ?? 0) === direction ? Math.abs(state.trimHoldS!) : 0;
+  const slew = Math.max(0,held+dt-.22) - Math.max(0,held-.22);
+  const increment = (held ? 0 : .1) + 1.6*slew;
+  state.approachTrimRad = clamp(state.approachTrimRad+radians(direction*increment),radians(4),radians(12));
+  state.trimHoldS = direction*(held+dt);
 }
