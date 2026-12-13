@@ -21,7 +21,7 @@ import { applyPaint, PaintLibrary } from "./paint";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { airframe, burnsTracer, fromModel, muzzleFor, type Airframe, type AirframeId, type MissileId } from "../sim/airframes";
+import { airframe, burnsTracer, fromModel, muzzleFor, type Airframe, type AirframeId } from "../sim/airframes";
 import { Exhaust } from "./exhaust";
 import { buildPlaceholder } from "./placeholder";
 import { CloudRenderer, SCENERY, SUN_DIRECTION } from "./clouds";
@@ -137,6 +137,7 @@ export function snapshotFromMatch(
     missiles: state.missiles.map((missile) => ({
       id: missile.id,
       kind: missile.kind,
+      ...(missile.store ? { store: missile.store } : {}),
       position: missile.position.toArray() as [number, number, number],
       velocity: missile.velocity.toArray() as [number, number, number],
       motor: missile.motorRemainingS > 0,
@@ -1016,10 +1017,10 @@ export class DogfightViewer {
     }
   }
 
-  private missileMesh(index: number, kind?: MissileId): THREE.Group {
+  private missileMesh(index: number, kind?: StoreId): THREE.Group {
     let mesh = this.missileMeshes[index];
     if (mesh && mesh.userData["kind"] === kind) return mesh;
-    if (mesh && kind && storeOf(kind as MissileId)) {
+    if (mesh && kind) {
       const model = this.storeModels.part("stores", kind);
       if (model) {
         mesh.children.filter((child) => child.name !== "flame").forEach((child) => mesh!.remove(child));
@@ -1047,7 +1048,7 @@ export class DogfightViewer {
     const seen = new Set<number>();
     let budget = MAX_PUFFS_PER_FRAME;
     missiles.forEach((missile, index) => {
-      const mesh = this.missileMesh(index, missile.kind);
+      const mesh = this.missileMesh(index, missile.store ?? (missile.kind && storeOf(missile.kind) ? missile.kind : undefined));
       mesh.visible = true;
       mesh.position.fromArray(missile.position);
       const velocity = new THREE.Vector3().fromArray(missile.velocity);
