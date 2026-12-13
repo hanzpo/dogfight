@@ -3,7 +3,10 @@ import { bodyAxes } from "../sim/rigid-body";
 import { currentStore } from "../sim/loadout";
 import { ROCKET_EXIT_MPS } from "../sim/flight-items";
 import { STORES } from "../sim/weapons/catalog";
-import { predictImpact, solveRelease, type Falling } from "../sim/weapons/ballistics";
+import { predictImpact, solveRelease, surfaceHeight, type Falling } from "../sim/weapons/ballistics";
+import { projectileDeceleration } from "../sim/ballistics";
+import { atmosphere, GRAVITY_MPS2 } from "../sim/atmosphere";
+import { airframe } from "../sim/airframes";
 import type { AircraftState, MatchState } from "../sim/types";
 
 export interface Screen {
@@ -73,6 +76,33 @@ function falling(id: ReturnType<typeof currentStore>): Falling | undefined {
   return undefined;
 }
 
+const GUN_STEP_S = 0.02;
+const GUN_MIN_HEIGHT_M = 15;
+export const GUN_STRAFE_RANGE_M = 1_800;
+
+/** Where a round fired now meets the ground, when it gets there while it can still do damage. */
+export function gunImpact(own: AircraftState): Vector3 | undefined {
+  if (own.heightAboveGroundM < GUN_MIN_HEIGHT_M) return undefined;
+  const gun = airframe(own.airframe).gun;
+  const position = own.position.clone();
+  const velocity = own.velocity.clone().addScaledVector(bodyAxes(own.orientation).nose, gun.muzzleVelocityMps);
+  const previous = new Vector3();
+  for (let age = 0; age < gun.maxLifeSeconds; age += GUN_STEP_S) {
+    previous.copy(position);
+    const speed = velocity.length();
+    const air = atmosphere(position.y);
+    velocity.multiplyScalar(1 - projectileDeceleration(speed, air.densityKgM3, air.speedOfSoundMps, gun) * GUN_STEP_S / speed);
+    velocity.y -= GRAVITY_MPS2 * GUN_STEP_S;
+    position.addScaledVector(velocity, GUN_STEP_S);
+    const ground = surfaceHeight(position.x, position.z);
+    if (position.y > ground) continue;
+    const above = previous.y - surfaceHeight(previous.x, previous.z);
+    const below = ground - position.y;
+    return previous.lerp(position, above / Math.max(above + below, 1e-6));
+  }
+  return undefined;
+}
+
 /** CCIP and CCRP for ground attack, and the target box for a radar lock, as SVG markup in screen pixels. */
 export function weaponCueMarkup({ state, own, project, width, height }: WeaponCueInput): { markup: string; readout: string } {
   const parts: string[] = [];
@@ -92,6 +122,20 @@ export function weaponCueMarkup({ state, own, project, width, height }: WeaponCu
   }
 
   const stores = state.sortie?.stores;
+  if (stores && currentStore(stores) === "gun") {
+    const impact = gunImpact(own);
+    const at = impact && project(impact);
+    if (impact && at && !at.behind) {
+      const p = px(at, width, height);
+      const range = impact.distanceTo(own.position);
+      parts.push(pipper(p.x, p.y, 5));
+      if (range <= GUN_STRAFE_RANGE_M) {
+        parts.push(`<line class="release-cue" x1="${fixed(p.x - 9)}" y1="${fixed(p.y - 9)}" x2="${fixed(p.x + 9)}" y2="${fixed(p.y - 9)}"/>`);
+      }
+      readout = `GUN ${(range / 1_000).toFixed(1)}`;
+    }
+    return { markup: parts.join(""), readout };
+  }
   const fall = stores && falling(currentStore(stores));
   if (!stores || !fall) return { markup: parts.join(""), readout };
 
