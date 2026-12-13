@@ -284,6 +284,19 @@ describe("scenarios", () => {
     expect(state.missiles.every(m => m.ownerId === "blue-1")).toBe(true);
   });
 
+  it("keeps the result of a scenario that has already ended when it is abandoned", () => {
+    const scenario = scenarioById("redwall-run")!;
+    const state = start(scenario, LAYOUT);
+    state.sortie.scenario!.startedAt = state.time - scenario.timeLimit! - 1;
+    step(state, 0.1);
+    const result = state.sortie.scenarioResult;
+    expect(result).toMatchObject({ success: false, reason: "Out of time." });
+    abandonScenario(state);
+    expect(state.sortie.scenarioResult).toBe(result);
+    expect(state.sortie.scenario).toBeUndefined();
+    expect(state.sortie.vehicles.map(v => v.kind)).toEqual(["Balloon"]);
+  });
+
   it("does not count a refuel before the ferry has flown", () => {
     const scenario = scenarioById("ferry-kell")!;
     const state = start(scenario);
