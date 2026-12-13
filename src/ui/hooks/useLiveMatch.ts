@@ -24,6 +24,7 @@ import { api } from "../api";
 import { keyHeaders } from "../keys";
 import { usePilotInput, type PilotControls } from "./usePilotInput";
 import type { ControlScheme } from "../input/pilot-input";
+import type { SharedFlight } from "../../net/shared/session";
 
 export type PilotChoice = string;
 
@@ -117,7 +118,9 @@ export interface MatchSetup {
   enemyAircraft?: AirframeId | "same" | "random";
 }
 
-export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
+export function useLiveMatch(setup: MatchSetup = {}, shared?: SharedFlight): LiveMatch {
+  const sharedRef = useRef(shared);
+  sharedRef.current = shared;
   const simulation = useRef<DogfightSimulation>(undefined);
   const solo = useRef<SortieState>(undefined);
   const track = useRef<FlightTrack>(undefined);
@@ -238,6 +241,7 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
         : createSortie(mine, setupRef.current.mission, setupRef.current.start, setupRef.current.base);
       if (scenario) loadScenario(solo.current, scenario, layout);
       if (livery) solo.current.aircraft[0]!.livery = livery;
+      sharedRef.current?.spawn(solo.current, performance.now());
       input.current.reset(solo.current.aircraft[0]!.controls.throttle);
       track.current = startTrack(solo.current);
       publishStart(solo.current);
@@ -334,7 +338,9 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
         accumulator.current += wallDt;
         const dt = 1 / SORTIE_HZ;
         while (accumulator.current + 1e-12 >= dt && !mission.finished) {
+          sharedRef.current?.beforeTick(mission);
           stepSortie(mission, input.current.sample(dt), input.current.groundControls());
+          sharedRef.current?.afterTick(mission);
           if (track.current) recordStep(track.current,mission);
           accumulator.current -= dt;
         }
@@ -382,6 +388,11 @@ export function useLiveMatch(setup: MatchSetup = {}): LiveMatch {
             "red-1": sim.latestDecision("red-1"),
           });
         }
+      }
+      const together = sharedRef.current;
+      if (together) {
+        together.frame(now, mission, accumulator.current, pausedRef.current);
+        if (snapshotRef.current && !pausedRef.current) together.decorate(snapshotRef.current, now);
       }
       frame = requestAnimationFrame(tick);
     };

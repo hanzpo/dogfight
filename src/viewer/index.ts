@@ -15,6 +15,7 @@ import { Carrier } from "./carrier";
 import { mountCarrierGear, type CarrierGearPose } from "./carrier-gear";
 import { HOOK } from "../sim/carrier-layout";
 import { Airfield } from "./airfield";
+import { mountRemoteGear, poseRemoteGear } from "./remote";
 import { apronShadow } from "./apron-shadow";
 import { runwayMaps } from "./runway-paint";
 import { fieldElevation, groundAt } from "../sim/airfield";
@@ -744,6 +745,12 @@ export class DogfightViewer {
       if (surfaces) this.surfaces.set(mesh, surfaces);
       this.wingDetails.set(mesh, mountWingDetails(mesh, frame, this.aim9Template));
       this.stationMounts.set(mesh, mountStations(mesh, frame, this.storeModels));
+      if (aircraft.gear) {
+        mountRemoteGear(mesh, frame.id);
+        const hook = this.ship && mountCarrierGear(mesh, frame.id);
+        if (hook) this.navalGear.set(mesh, hook);
+        this.warm(mesh);
+      }
       this.aircraftMeshes.set(aircraft.id, mesh);
       this.scene.add(mesh);
     }
@@ -801,6 +808,10 @@ export class DogfightViewer {
       this.surfaces.get(mesh)?.(aircraft.surfaces);
       mesh.position.fromArray(aircraft.position);
       mesh.quaternion.fromArray(aircraft.orientation);
+      if (aircraft.gear) {
+        poseRemoteGear(mesh, aircraft.gear, !!aircraft.loss);
+        this.navalGear.get(mesh)?.(aircraft.gear.hook ?? HOOK.up);
+      }
       const wreck = !!aircraft.loss && (snapshot.coasting === true || (!!snapshot.sortie && aircraft.id !== this.followId));
       const watching = (aftermath && aircraft.id === this.followId) || wreck;
       mesh.visible = aircraft.alive || !!aircraft.loss;

@@ -28,6 +28,8 @@ export interface ViewerAircraft {
   muzzle?: readonly [number, number, number];
   /** What hangs on each loaded station; replaces the rails when given. */
   stations?: import("./stores").ViewerStation[];
+  /** Another player's undercarriage; only theirs carry one here. */
+  gear?: import("./remote").RemoteGear;
 }
 
 export interface ViewerTracer {
