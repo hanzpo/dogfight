@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
+import { atmosphere, calibratedAirspeedFromMach, GRAVITY_MPS2 } from "../src/sim/atmosphere";
 import { FLCS, MASS } from "../src/sim/config";
 import { bodyAxes, stepAircraft } from "../src/sim/flight-model";
 import {
@@ -18,6 +18,20 @@ import { clamp } from "../src/math";
 const COMBAT_MASS = MASS.emptyKg + MASS.internalFuelKg * MASS.startFuelFraction;
 
 describe("atmosphere", () => {
+  it("indicates true speed at sea level, including at rest and through Mach one", () => {
+    const air = atmosphere(0);
+    for (const mach of [0,1e-6,.15,.85,.999999,1,1.000001,1.5,2.25]) {
+      expect(calibratedAirspeedFromMach(mach,air.pressurePa)).toBeCloseTo(mach*air.speedOfSoundMps,8);
+    }
+  });
+
+  it("matches a normal shock followed by isentropic deceleration at altitude", () => {
+    // At 22,632 Pa a local Mach of 1.5 still registers below sea-level sonic speed.
+    for (const [mach,expected] of [[.8,136.434428],[1,175.727025],[1.5,275.507087],[2,361.274449]] as const) {
+      expect(calibratedAirspeedFromMach(mach,22_632)).toBeCloseTo(expected,5);
+    }
+  });
+
   it("matches the standard atmosphere at reference altitudes", () => {
     expect(atmosphere(0).densityKgM3).toBeCloseTo(1.225, 3);
     expect(atmosphere(0).speedOfSoundMps).toBeCloseTo(340.29, 1);

@@ -8,7 +8,7 @@ import { Su27Instruments, type Su27Display } from "./Su27Instruments";
 import { applyHudStyle, type HudStyle } from "../hudStyles";
 import { useEffect, useRef, type RefObject } from "react";
 import { Vector3 } from "three";
-import { atmosphere, equivalentAirspeed } from "../../sim/atmosphere";
+import { atmosphere, calibratedAirspeedFromMach } from "../../sim/atmosphere";
 import { bodyAxes } from "../../sim/flight-model";
 import { rwrContacts, type RwrContact } from "../../sim/rwr";
 import { airframe, isCombatAirframeId, missileSpec } from "../../sim/airframes";
@@ -91,6 +91,8 @@ export function FlightDisplay({
       const axes = bodyAxes(own.orientation);
       const speed = own.velocity.length();
       const air = atmosphere(own.position.y);
+      const trueAirspeedMps = own.mach * air.speedOfSoundMps;
+      const cas = calibratedAirspeedFromMach(own.mach, air.pressurePa);
       const heading = compass(axes.nose);
 
       const set = (key: string, value: string) => {
@@ -98,7 +100,7 @@ export function FlightDisplay({
         if (node && node.textContent !== value) node.textContent = value;
       };
 
-      const indicated = equivalentAirspeed(speed, own.position.y) * (style.metric ? 3.6 : KNOTS);
+      const indicated = cas * (style.metric ? 3.6 : KNOTS);
       const altitudeScale = style.metric ? 1 : FEET;
       const speedUnit = style.metric ? "KM/H" : "KT";
       const altUnit = style.metric ? "M" : "FT";
@@ -106,7 +108,7 @@ export function FlightDisplay({
       set("speedUnit", speedUnit);
       set("altUnit", altUnit);
       set("cas", airspeed);
-      set("mach", `M ${(speed / air.speedOfSoundMps).toFixed(2)}`);
+      set("mach", `M ${own.mach.toFixed(2)}`);
       set("g", `G ${tenths(own.loadFactor)}`);
       set("aoa", alphaLabel(own,"AOA"));
       const altitude = String(Math.round(own.position.y * altitudeScale));
@@ -170,7 +172,7 @@ export function FlightDisplay({
         const range = cockpit ? `  ${(inbound.rangeM / 1_000).toFixed(1)} KM` : "";
         set("warning", `MISSILE ${clock(inbound.bearingDeg)} O'CLOCK${range}`);
       }
-      const stalled = own.alive && own.heightAboveGroundM > 3 && speed > 1 &&
+      const stalled = own.alive && own.heightAboveGroundM > 3 && trueAirspeedMps > 1 &&
         Math.abs(own.aoaRad) > frameSpec.aero.clMaxAlphaRad;
       text.current["stall"]?.setAttribute("visibility", stalled ? "inherit" : "hidden");
       const degraded = hudNotice(own, state.time);
@@ -230,7 +232,7 @@ export function FlightDisplay({
         renderTape(altTicks.current, rendered.current, "alt", own.position.y * altitudeScale, 100, 1_000, box.halfHeight * 0.8, 1, style.readout === "rail");
       }
       if (style.readout === "stack") {
-        su27.current?.update(own, axes, heading, indicated, speed / air.speedOfSoundMps, box.field);
+        su27.current?.update(own, axes, heading, indicated, trueAirspeedMps, box.field);
         conformal.current?.setAttribute("visibility", "visible");
         return;
       }

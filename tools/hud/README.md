@@ -2,6 +2,14 @@
 
 The SVGs and monoline fonts are original artwork for the game. These links record visual checks, not a specification for a particular aircraft or software revision. Photos with the display unlit establish the cockpit context only. Simulator captures are secondary references for spacing and shape.
 
+The cockpit and chase readouts use the same ideal calibrated airspeed.
+The [SFTE handbook, sections 4.2–4.4](https://society-of-flight-test-engineers.github.io/quarto-handbook/04-pitot-statics.html)
+gives the pressure relations. Above Mach one a [normal shock](https://www.grc.nasa.gov/www/BGH/normal.html)
+reduces pitot pressure. The readout then finds the speed that would produce
+the same pressure difference at standard sea level. It assumes perfect
+instruments with zero position error. Flight controls still use dynamic
+pressure for their airspeed schedules.
+
 | Aircraft | Visual references | Game interpretation |
 | --- | --- | --- |
 | F-16C | [Falcon BMS captures](https://forums.mudspike.com/t/falcon-bms-4-screenshots-2022/14488) | Boxed figures beside tall scales, low compass and round marker. |

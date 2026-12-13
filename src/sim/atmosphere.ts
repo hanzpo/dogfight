@@ -1,3 +1,4 @@
+import { solveIncreasing } from "../math";
 
 export const SEA_LEVEL_DENSITY = 1.225;
 export const SEA_LEVEL_PRESSURE = 101_325;
@@ -60,4 +61,29 @@ export function densityRatio(altitudeM: number): number {
 
 export function equivalentAirspeed(trueAirspeedMps: number, altitudeM: number): number {
   return trueAirspeedMps * Math.sqrt(densityRatio(altitudeM));
+}
+
+const SEA_LEVEL_SOUND_MPS = Math.sqrt(GAMMA * GAS_CONSTANT * SEA_LEVEL_TEMPERATURE);
+const SONIC_IMPACT_RATIO = 1.2 ** 3.5 - 1;
+
+// Impact pressure divided by ambient static pressure. For gamma = 1.4
+// the Rayleigh pitot formula includes the normal shock above Mach one.
+// https://society-of-flight-test-engineers.github.io/quarto-handbook/04-pitot-statics.html
+function impactRatio(mach: number) {
+  const m2 = mach * mach;
+  if (mach <= 1) return Math.expm1(3.5 * Math.log1p(.2 * m2));
+  return 1.2 * m2 * (7.2 * m2 / (7 * m2 - 1)) ** 2.5 - 1;
+}
+
+/** Ideal pitot reading in m/s. Match the impact pressure at standard sea
+ * level. Supersonic flight aloft can still give a subsonic indication. */
+export function calibratedAirspeedFromMach(mach: number, pressurePa: number): number {
+  if (pressurePa === SEA_LEVEL_PRESSURE) return mach * SEA_LEVEL_SOUND_MPS;
+  const ratio = impactRatio(mach) * (pressurePa / SEA_LEVEL_PRESSURE);
+  if (ratio <= SONIC_IMPACT_RATIO) {
+    return SEA_LEVEL_SOUND_MPS * Math.sqrt(5 * Math.expm1(Math.log1p(ratio) / 3.5));
+  }
+  // In the supersonic relation, total/static pressure exceeds 1.2 M².
+  const upper = Math.sqrt((1 + ratio) / 1.2);
+  return SEA_LEVEL_SOUND_MPS * solveIncreasing(1, upper, m => impactRatio(m) - ratio, 32);
 }

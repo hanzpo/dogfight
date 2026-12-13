@@ -14,7 +14,7 @@ interface Placement {
 
 export interface Su27Display {
   update: (aircraft: AircraftState, axes: BodyAxes, heading: number, indicated: number,
-           mach: number, box: Placement) => void;
+           trueAirspeedMps: number, box: Placement) => void;
 }
 
 // The three numeric stations and their half ticks travel together across north.
@@ -60,7 +60,7 @@ export function Su27Instruments({ref}: {ref: Ref<Su27Display>}) {
       if (node && node.textContent !== value) node.textContent = value;
     };
     return {
-      update(aircraft, axes, heading, indicated, mach, box) {
+      update(aircraft, axes, heading, indicated, trueAirspeedMps, box) {
         const signature = [box.width, box.height, box.top, box.bottom, box.leftInset].join("/");
         if (signature !== lastBox) {
           const {scale, rise, rail: half, y, showAux} = su27Placement(box);
@@ -83,10 +83,10 @@ export function Su27Instruments({ref}: {ref: Ref<Su27Display>}) {
         }
 
         write("indicated", String(Math.round(indicated)));
-        write("true", Math.round(aircraft.velocity.length() * 3.6) + "T");
+        write("true", Math.round(trueAirspeedMps * 3.6) + "T");
         write("height", String(Math.round(aircraft.heightAboveGroundM)));
         write("altitude", String(Math.round(aircraft.position.y)));
-        write("mach", "M " + mach.toFixed(2));
+        write("mach", "M " + aircraft.mach.toFixed(2));
         write("load", "G " + tenths(aircraft.loadFactor));
         write("alpha", alphaLabel(aircraft,"A"));
 
