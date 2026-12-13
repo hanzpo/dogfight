@@ -33,6 +33,10 @@ import { structureStrike } from "./obstacles";
 import { ambientStrike, createAmbient, stepAmbient, type AmbientState } from "./ambient";
 import { GEAR_LAYOUT } from "./gear-geometry";
 import {
+  createVehicle, fits, stepVehicle, vehicleCentre, vehicleSpeed, VEHICLE_KINDS, VEHICLES,
+  type GroundVehicle, type VehicleKind,
+} from "./ground-vehicle";
+import {
   crossedRing, FLIGHT_RADIUS, isTarget, placeObjects, readLayout, samePlacement,
   type FreeFlight, type Placement, type PracticeObject,
 } from "./practice";
@@ -42,6 +46,7 @@ import {
 } from "./runway";
 import { advanceClock, createAircraft, createWorld } from "./aircraft";
 import type { AircraftState, ControlInput, MatchState } from "./types";
+import { clamp } from "../math";
 
 const DT = 1 / SORTIE_HZ;
 export const MISSION_RADIUS = WORLD.radius;
@@ -101,6 +106,8 @@ export interface Sortie extends Undercarriage {
   service?: { base: string; time: number };
   /** Traffic that waits for the pilot. */
   ambient: AmbientState;
+  /** The ground vehicle the pilot is driving, with the jet parked where it stopped. */
+  drive?: GroundVehicle;
 }
 
 export interface SortieSwitches {
@@ -112,6 +119,10 @@ export interface SortieSwitches {
   /** Switches the bombing mode between CCIP and CCRP on the press. */
   aimMode?: boolean;
   radarMode?: boolean;
+  /** Gets out of a stopped jet into a vehicle, or back, on the press. */
+  drive?: boolean;
+  /** Throttle keys and triggers, which work the pedals while driving. */
+  pedal?: number;
 }
 
 export type SortieState = MatchState & { sortie: Sortie };
@@ -415,6 +426,71 @@ function updateCourse(state: SortieState, jet: AircraftState, start: Vector3) {
 const startPosition = new Vector3();
 const startOrientation = new Quaternion();
 
+export const DRIVE_STOPPED_MPS = 1;
+export const VEHICLE_STOPPED_MPS = .5;
+export const DRIVE_REACH_M = 20;
+
+/** Solo free flight from land, with the jet on its wheels and stopped. */
+export function canDrive(state: SortieState) {
+  const s = state.sortie, jet = state.aircraft[0]!;
+  return !state.finished && !!s.freeFlight && !s.drive && s.homeBase !== CARRIER_ID && !s.carrier?.onDeck &&
+    jet.alive && s.weightOnWheels && jet.velocity.length() < DRIVE_STOPPED_MPS;
+}
+
+export function jetDistance(state: SortieState) {
+  const v = state.sortie.drive, jet = state.aircraft[0]!;
+  if (!v) return 0;
+  const centre = vehicleCentre(v);
+  return Math.hypot(centre.x - jet.position.x, centre.z - jet.position.z);
+}
+
+/** Whether the vehicle can be left here: stopped, and close enough to walk to the jet. */
+export function canReturn(state: SortieState) {
+  const v = state.sortie.drive;
+  return !!v && Math.abs(vehicleSpeed(v)) < VEHICLE_STOPPED_MPS && jetDistance(state) <= DRIVE_REACH_M;
+}
+
+/** Parks a vehicle beside the jet, to the right if there is room, else to the left. */
+export function getIn(state: SortieState, kind: VehicleKind = "car") {
+  if (!canDrive(state)) return false;
+  const jet = state.aircraft[0]!;
+  const nose = forward.set(0, 0, 1).applyQuaternion(jet.orientation);
+  const heading = Math.atan2(nose.x, nose.z);
+  const away = airframe(jet.airframe).geometry.wingSpanM / 2 + VEHICLES[kind].widthM / 2 + 2.5;
+  const half = VEHICLES[kind].wheelbaseM / 2;
+  for (const side of [1, -1]) {
+    const x = jet.position.x - Math.cos(heading) * away * side, z = jet.position.z + Math.sin(heading) * away * side;
+    if (!fits(kind, x - Math.sin(heading) * half, z - Math.cos(heading) * half, heading)) continue;
+    state.sortie.drive = createVehicle(kind, x, z, heading);
+    return true;
+  }
+  return false;
+}
+
+export function getOut(state: SortieState) {
+  if (!canReturn(state)) return false;
+  state.sortie.drive = undefined;
+  return true;
+}
+
+/** The next kind that fits where the stopped vehicle stands. */
+export function changeVehicle(state: SortieState) {
+  const v = state.sortie.drive;
+  if (!v || Math.abs(vehicleSpeed(v)) >= VEHICLE_STOPPED_MPS) return false;
+  const centre = vehicleCentre(v);
+  const start = VEHICLE_KINDS.indexOf(v.kind);
+  for (let i = 1; i < VEHICLE_KINDS.length; i++) {
+    const kind = VEHICLE_KINDS[(start + i) % VEHICLE_KINDS.length]!;
+    const half = VEHICLES[kind].wheelbaseM / 2;
+    if (!fits(kind, centre.x - Math.sin(v.heading) * half, centre.z - Math.cos(v.heading) * half, v.heading)) continue;
+    state.sortie.drive = createVehicle(kind, centre.x, centre.z, v.heading);
+    return true;
+  }
+  return false;
+}
+
+const PARKED: ControlInput = { pitch: 0, roll: 0, yaw: 0, throttle: 0, fire: false, missile: false, flare: false, chaff: false };
+
 // Ground and air share one aircraft integrator. The course observes the
 // movement made during a tick and never assigns aircraft pose or speed.
 export function stepSortie(state: SortieState, input: ControlInput, switches: SortieSwitches) {
@@ -422,6 +498,20 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   advanceClock(state);
   const s = state.sortie;
   const jet = state.aircraft[0]!;
+  if (switches.drive) {
+    if (s.drive) getOut(state);
+    else getIn(state);
+  }
+  const driving = s.drive && {
+    pedal: clamp(-input.pitch + (switches.pedal ?? 0), -1, 1),
+    steer: clamp(input.roll + input.yaw, -1, 1),
+    handbrake: switches.brake,
+  };
+  if (driving) {
+    if (switches.selection === "next") changeVehicle(state);
+    input = PARKED;
+    switches = { gear: false, brake: true };
+  }
   advanceGear(s, s.phase, switches.gear && !s.carrier?.shuttle);
   if (!s.gearDown) s.flapCommand = undefined;
   if (switches.selection !== undefined) selectStore(s.stores,switches.selection);
@@ -435,7 +525,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   }
   if (s.stores.safe && (input.fire || input.missile)) input = { ...input, fire:false, missile:false };
   const pickle = input.missile === true || (!!air && input.fire && !s.stores.waitForRelease);
-  let commanded = s.brake && !input.airbrake ? { ...input, airbrake:true } : input;
+  let commanded = s.brake && !input.airbrake && !driving ? { ...input, airbrake:true } : input;
   if (pickle && !input.missile) commanded = { ...commanded, missile:true };
   jet.commandedControls = commanded;
   if (switches.radarMode) jet.commandedControls = { ...jet.commandedControls, radarMode:true };
@@ -449,6 +539,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
   flyAirframe(jet, DT, s.stores.inventory, environment);
   if (s.carrier?.shuttle) advanceShuttle(jet, s.carrier);
   advanceWheels(jet, s, s.brake, DT);
+  if (driving && s.drive) stepVehicle(s.drive, driving, DT);
   for (const other of state.aircraft) {
     if (other === jet || isKinematic(other)) continue;
     flyAirframe(other, DT);

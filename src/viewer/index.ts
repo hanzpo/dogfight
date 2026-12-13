@@ -101,6 +101,7 @@ export function snapshotFromMatch(
         cable:carrier.cable && {...carrier.cable},
       },
       freeFlight: state.sortie.freeFlight && {...state.sortie.freeFlight},
+      drive: state.sortie.drive && {...state.sortie.drive},
       compression: state.sortie.compression.slice(),
       rimSpeed: state.sortie.rimSpeed.slice(),
       wheelAngle: state.sortie.wheelAngle.slice(),
