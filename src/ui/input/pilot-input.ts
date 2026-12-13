@@ -129,6 +129,8 @@ export class PilotInput {
   private pendingJettison = false;
   private jettisonPadHeld = false;
   private chaffPadHeld = false;
+  private radarModeQueued = false;
+  private radarPadHeld = false;
   private readonly command = { x: 0, y: 0, rudder: 0 };
   private selection?: StoreChoice;
   private cyclePressed = false;
@@ -175,6 +177,7 @@ export class PilotInput {
       this.brakeHeld = !!buttons?.[2]?.pressed;
       this.jettisonPadHeld = !!buttons?.[13]?.pressed;
       this.chaffPadHeld = !!buttons?.[4]?.pressed;
+      this.radarPadHeld = !!buttons?.[11]?.pressed;
     }
   }
 
@@ -241,6 +244,7 @@ export class PilotInput {
     if (code === key.flapUp) this.flapStep = -1;
     if (code === key.gear) this.queueGear();
     if (code === key.aim) this.aimQueued = true;
+    if (code === key.radar) this.radarModeQueued = true;
     if (code === key.centre) this.centreStick();
     if (code === key.primary) this.pendingFire = true;
     if (code === key.flare) this.pendingFlare = true;
@@ -395,6 +399,8 @@ export class PilotInput {
 
   queueJettison() { this.pendingJettison = true; }
 
+  queueRadarMode() { this.radarModeQueued = true; }
+
   /** While a scenario is on offer, A starts it instead of firing. True once per press. */
   offerButton(showing: boolean): boolean {
     const offering = showing && this.scheme === "gamepad";
@@ -454,6 +460,14 @@ export class PilotInput {
     return choice;
   }
 
+  private takeRadarMode(pad?: Gamepad) {
+    const down = !!pad?.buttons[11]?.pressed;
+    const queued = this.radarModeQueued || down && !this.radarPadHeld;
+    this.radarPadHeld = down;
+    this.radarModeQueued = false;
+    return queued;
+  }
+
   private brakePressed(pad?: Gamepad) {
     const down = !!pad?.buttons[2]?.pressed;
     if (!down) this.brakeHeld = false;
@@ -470,7 +484,8 @@ export class PilotInput {
     const brake = this.brakePressed(pad);
     const aimMode = this.aimQueued;
     this.aimQueued = false;
-    return { gear, brake, ...(selection === undefined ? {} : { selection }), ...(aimMode ? { aimMode } : {}) };
+    const radarMode = this.takeRadarMode(pad);
+    return { gear, brake, ...(selection === undefined ? {} : { selection }), ...(aimMode ? { aimMode } : {}), ...(radarMode ? { radarMode } : {}) };
   }
 
   // Camera-only input after a loss. Sampling here cannot move the
@@ -501,6 +516,7 @@ export class PilotInput {
     this.pendingFire = this.pendingSecondary = this.pendingFlare = this.pendingChaff = this.pendingJettison = false;
     this.primaryHeld = this.waitForRelease = false;
     this.selection = undefined;
+    this.radarModeQueued = false;
     this.command.x = this.command.y = this.command.rudder = 0;
     this.releaseTouch();
     this.stopMouse();
@@ -641,6 +657,7 @@ export class PilotInput {
     }
     this.throttle = clamp(this.throttle + throttleRate * dt * 0.4, 0, 1);
 
+    const radarMode = missiles !== undefined ? this.takeRadarMode(pad) : false;
     const controls: ControlInput = {
       pitch: clamp(pitch, -1, 1),
       roll: clamp(roll, -1, 1),
@@ -652,6 +669,7 @@ export class PilotInput {
       missile,
       flare,
       chaff,
+      ...(radarMode ? { radarMode } : {}),
       ...(missiles !== undefined && missileTypes > 1 ? { missileType: this.missileType } : {}),
       ...(jettison ? { jettison } : {}),
     };

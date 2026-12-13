@@ -13,6 +13,7 @@ import { bodyAxes } from "../../sim/flight-model";
 import { rwrContacts, type RwrContact } from "../../sim/rwr";
 import { airframe, missileSpec } from "../../sim/airframes";
 import { guidanceOf, selectedMissile } from "../../sim/missile";
+import { helmetSight } from "../../sim/weapons/radar";
 import { totalFuelKg } from "../../sim/external-stores";
 import { weaponCueMarkup } from "../weaponCues";
 import { hudView } from "../cueLayout";
@@ -422,11 +423,13 @@ const SUMMARY_HEIGHT = 75;
 
 function missileLine(own: AircraftState): string {
   const stores = own.stores;
-  const radar = guidanceOf(selectedMissile(own)) !== "ir" && own.damage.radar <= 0;
+  const guidance = guidanceOf(selectedMissile(own));
+  const radar = guidance !== "ir" && own.damage.radar <= 0;
   const failed = !stores.missiles && !!stores.selected && failedOf(stores.inventory ?? [], stores.selected) > 0;
   const tone = failed ? "FAIL" : !stores.missiles ? "EMPTY" : radar ? "RDR OUT" : stores.launchCooldownS > 0 ? "WAIT"
     : SEEKER_LABEL[own.seeker.tone];
-  return (missileStore(stores.selected)?.name ?? missileSpec(selectedMissile(own)).name).toUpperCase() + " " + stores.missiles + (tone ? " " + tone : "");
+  const mode = guidance === "ir" ? helmetSight(own) ? " HMS" : "" : own.radar?.mode === "combat" ? " ACM" : " WIDE";
+  return (missileStore(stores.selected)?.name ?? missileSpec(selectedMissile(own)).name).toUpperCase() + " " + stores.missiles + (tone ? " " + tone : "") + mode;
 }
 
 function clock(bearingDeg: number): number {

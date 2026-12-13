@@ -61,6 +61,7 @@ const controls = z.object({
   missile: z.boolean().optional(),
   flare: z.boolean().optional(),
   chaff: z.boolean().optional(),
+  radarMode: z.boolean().optional(),
   jettison: z.boolean().optional(),
 });
 

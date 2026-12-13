@@ -11,7 +11,7 @@ import type { AircraftState, FlareState, MatchState, MissileState, MissileTrack 
 import { clamp } from "../math";
 import { missileStore, selectMissileType, syncMissiles, take } from "./weapons/inventory";
 import { STORES, storeOf, type Guidance } from "./weapons/catalog";
-import { ACTIVE_SEEKER_CONE_RAD, ACTIVE_SEEKER_RANGE_M, inNotch, updateRadar } from "./weapons/radar";
+import { ACTIVE_SEEKER_CONE_RAD, ACTIVE_SEEKER_RANGE_M, HELMET_CONE_RAD, helmetSight, inNotch, updateRadar } from "./weapons/radar";
 import { storeCentre } from "./weapons/mounts";
 import type { MissileId } from "./airframes";
 
@@ -176,7 +176,8 @@ export function updateSeeker(state: MatchState, aircraft: AircraftState, rng: Ra
   let best: { target: AircraftState; signal: number } | undefined;
   for (const target of enemiesOf(state, aircraft.id)) {
     const lineOfSight = target.position.clone().sub(aircraft.position);
-    if (angleBetween(lineOfSight, nose) > spec.acquisitionConeRad) continue;
+    const acquisitionCone = helmetSight(aircraft) ? HELMET_CONE_RAD : spec.acquisitionConeRad;
+    if (angleBetween(lineOfSight, nose) > acquisitionCone) continue;
     const signal = seekerSignal(infraredIntensity(target, aircraft.position), lineOfSight.length(), spec);
     if (!best || signal > best.signal) best = { target, signal };
   }

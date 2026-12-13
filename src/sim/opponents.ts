@@ -5,6 +5,7 @@ import { energyFighterDecision, energyFighterMemory, type EnergyFighterMemory } 
 import { clamp } from "../math";
 import { createAircraft } from "./aircraft";
 import { groundAt } from "./airfield";
+import { guidanceOf } from "./missile";
 import type { AirframeId } from "./airframes";
 import type { Placement } from "./practice";
 import { neutralMerge } from "./scenario";
@@ -25,6 +26,7 @@ export interface Opponent {
   /** Never turns in: a unit of the pilot's side or of nobody's. */
   passive?: boolean;
   nextDecisionAt: number;
+  nextCountermeasureAt: number;
   sequence: number;
   order?: TacticalAction;
   memory: EnergyFighterMemory;
@@ -69,6 +71,7 @@ export function spawnOpponent(spec: OpponentSpec): { aircraft: AircraftState; op
       centre: [...spec.centre],
       engaged: false,
       nextDecisionAt: 0,
+      nextCountermeasureAt: 0,
       sequence: 0,
       memory: energyFighterMemory(),
     },
@@ -101,6 +104,15 @@ export function opponentAircraft(state: MatchState, opponent: Opponent) {
  * the pilot is airborne and either comes close, opens fire, or hits it; then
  * it fights with the duel's own computer pilot until the pilot lands.
  */
+function defence(state: SortieState, jet: AircraftState, opponent: Opponent): Pick<ControlInput, "flare" | "chaff"> {
+  if (state.time < opponent.nextCountermeasureAt) return {};
+  const threat = state.missiles.find(missile => missile.track?.kind === "aircraft" && missile.track.id === jet.id &&
+    missile.position.distanceTo(jet.position) < 12_000);
+  if (!threat) return {};
+  opponent.nextCountermeasureAt = state.time + 0.8;
+  return guidanceOf(threat.kind) === "ir" ? { flare:true } : { chaff:true };
+}
+
 export function commandOpponents(state: SortieState) {
   const s = state.sortie;
   const player = state.aircraft[0]!;
@@ -123,5 +135,6 @@ export function commandOpponents(state: SortieState) {
       if (action.schema === "tactical") opponent.order = action;
     }
     if (opponent.order) jet.commandedControls = resolveTactical(opponent.order, contextFromState(jet, player, SORTIE_ARENA.hardDeckAglM));
+    jet.commandedControls = { ...jet.commandedControls, ...defence(state,jet,opponent) };
   }
 }
