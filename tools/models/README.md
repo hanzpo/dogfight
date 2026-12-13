@@ -343,6 +343,17 @@ slat starts outboard of the wing break, and two extra skin vertices keep the
 break seam at the retained probes. The travel comes from the Mirage
 `leadingEdge` entry in `src/sim/airframes.ts`.
 
+The Gripen's inboard and outboard leading-edge flaps share the rear line of
+the [Gripen plan view](https://commons.wikimedia.org/wiki/File:Saab_JAS_39_Gripen_3-view.svg)
+and split at the dog-tooth, so both flaps on a wing are one object with one
+hinge. The real inboard flap runs further in. The model starts it outboard
+of the wing break so the stub keeps its contact probes. The ends are
+streamwise, like the real flaps. On a swept hinge such an end moves
+sideways as the flap droops, so the gap at the inboard end widens toward
+the nose and toward the lower skin, and the gap at the tip widens toward
+the upper skin. The travel comes from `LEADING_EDGE_FLAP` in
+`src/sim/gripen.ts`.
+
 The Gripen's two elevons on each wing share one hinge and one object, as on
 the Mirage and J-10A. The actuator fairings below the wing split at the
 hinge. The fixed half has a slanted aft face so the moving half clears it

@@ -81,7 +81,7 @@ def check_wing_panels(group, parts):
     layout = {
         "m2000c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("m2000c"))],
         "j10a": [("Elevon", 2, -25, 25)],
-        "jas39c": [("Elevon", 2, -25, 25)],
+        "jas39c": [("Elevon", 2, -25, 25), ("LeadingEdge", 2, *leading_edge_travel("jas39c"))],
         "f16c": [("Flaperon", 1, -20, 23), ("LeadingEdge", 1, *leading_edge_travel("f16c"))],
         "su27s": [("Flaperon", 1, -34, 22), ("LeadingEdge", 1, *leading_edge_travel("su27s"))],
         "f5e": [("Flap", 1, -20, 0), ("Aileron", 1, -25, 25)],
