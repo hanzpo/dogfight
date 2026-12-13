@@ -857,6 +857,7 @@ export class DogfightViewer {
     const focus = this.aircraftMeshes.get(this.field ? "blue-1" : this.followId);
     const caster = focus?.visible ? focus : undefined;
     if (!holdCamera) this.positionCamera(snapshot);
+    if (snapshot.sortie) this.field?.life.update(snapshot.sortie.ambient, snapshot.time, this.camera.position);
     this.ground.shadow.update(this.renderer, caster, this.camera.position);
     this.sky?.position.copy(this.camera.position);
     this.ground.seconds.value = snapshot.time;

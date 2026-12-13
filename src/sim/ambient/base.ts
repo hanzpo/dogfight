@@ -151,7 +151,7 @@ export function birdAt(flock: Flock, index: number, time: number, out: Pose) {
   out.z = cz + Math.cos(a) * r * .8;
   out.y = flock.y + Math.sin(time * .3 + seed) * 12 + (index % 4) * 4;
   out.yaw = a + (rate > 0 ? Math.PI / 2 : -Math.PI / 2);
-  out.roll = rate > 0 ? -.35 : .35;
+  out.roll = rate > 0 ? .35 : -.35;
   out.pitch = Math.cos(time * .3 + seed) * .15;
   out.speed = Math.abs(rate) * r;
   return out;
