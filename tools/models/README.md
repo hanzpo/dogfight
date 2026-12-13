@@ -389,6 +389,29 @@ plume shrinks with the exit. A replay has only the throttle, so the replay
 runs the engine's own spool over the preceding frames to get the power.
 The 78% and the idle opening are estimates for all nine engines.
 
+### Landing gear doors
+
+Each jet has a pair of nose doors hinged on their outer edges and one main
+door per side hinged on its inboard edge, as children of
+`GearDoorAssembly_<jet>`. Every door is a 16 mm slab cut from the lower skin,
+with a 4 mm gap on its free edges (8 mm on the nose centreline) and two hinge
+knuckles. Its `hingeAxis` and `travel` (88° nose, 92° mains) go to the glTF
+extras. The hole is closed by a shallow well in the `Gear well` material, as
+deep as the structure above allows, up to 0.45 m.
+
+The outlines grow from the stowed wheel position of the procedural gear in
+`src/sim/gear-geometry.ts` toward the mount, and stop where the skin steps,
+creases more than 25°, meets another part, has less than 7 cm of room above,
+or bends away from a straight hinge by more than 16 mm (12 mm for the nose
+pair). Each strut pivot stays 10 cm clear of its door, on fixed structure.
+The shapes are rough: they cover the gear bay, not each aircraft's real door
+split. The audit swings every door through its travel against the skin and
+the other doors.
+
+The viewer opens the doors through the first 16% of the gear travel, so they
+are open whenever the gear moves or is down and flush when it is up. The
+landing gear poses them for the player's jet and for other players.
+
 ### Rudders
 
 Every jet has a moving rudder on each fin. Keep the origin on the hinge

@@ -321,6 +321,46 @@ def check_speedbrake(group, parts):
         check_assembly(group, fixed + pose, f" at brake tick {tick}")
 
 
+def check_gear_doors(group, parts):
+    """Swing every gear door through its travel, as viewer/gear-doors.ts does."""
+    assembly = next((o for o in group.all_objects if o.name.startswith("GearDoorAssembly")), None)
+    if not assembly:
+        raise ValueError(f"Missing {group.name} gear door assembly")
+    fixed = [p for p in parts if p.obj.parent != assembly]
+    skin = max(fixed, key=lambda p: len(p.triangles))
+    doors = []
+    for door in assembly.children:
+        if any(abs(door.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
+            raise ValueError(f"Apply rotation and scale to {door.name} before export")
+        hinge = door.matrix_world.translation
+        axis = Vector(door["hingeAxis"]).normalized()
+        pieces = [p for p in parts if p.obj == door]
+        leaf = max(pieces, key=lambda p: len(p.triangles))
+        # Ignore the strip along the hinge line that stays in the rim.
+        leaf = leaf.clipped(lambda p: (p - hinge - axis * axis.dot(p - hinge)).length - .045)
+        doors.append((door, hinge, axis, radians(door["travel"]), pieces, leaf))
+    if not doors:
+        raise ValueError(f"{assembly.name} has no doors")
+    for step in range(13):
+        pose, leaves = [], []
+        for door, hinge, axis, travel, pieces, leaf in doors:
+            turn = Matrix.Rotation(travel * step / 12, 3, axis)
+            pose.extend(p.moved(hinge, turn, hinge) for p in pieces)
+            moved = leaf.moved(hinge, turn, hinge)
+            if skin.tree.overlap(moved.tree):
+                raise ValueError(f"{door.name} intersects the skin at {step / 12:.0%} travel")
+            if any(moved.tree.overlap(other.tree) for other in leaves):
+                for other in leaves:
+                    for i, j in moved.tree.overlap(other.tree)[:3]:
+                        print("  hit", [tuple(round(c, 3) for c in moved.vertices[k]) for k in moved.triangles[i]],
+                              [tuple(round(c, 3) for c in other.vertices[k]) for k in other.triangles[j]])
+                raise ValueError(f"{door.name} hits another door at {step / 12:.0%} travel")
+            if step and sum(v.z for v in moved.vertices) >= sum(v.z for v in leaf.vertices):
+                raise ValueError(f"{door.name} swings up into the airframe")
+            leaves.append(moved)
+        check_assembly(group, fixed + pose, f" with the gear doors {step / 12:.0%} open")
+
+
 def check_assembly(group, parts, position=""):
     """Every independent shell must touch the airframe, directly or through a neighbour."""
     if not parts:
@@ -516,6 +556,7 @@ for group in scene.collection.children:
         check_wing_panels(group, parts)
         check_yaw_surfaces(group, parts)
         check_speedbrake(group, parts)
+        check_gear_doors(group, parts)
     finally:
         group.hide_viewport = hidden
         bpy.context.view_layer.update()

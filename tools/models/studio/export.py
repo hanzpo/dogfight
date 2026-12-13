@@ -142,13 +142,15 @@ def pack_attributes(path):
             node.setdefault("extras", {})["hingeAxis"] = [x, z, -y]
         if name.startswith(("Stabilator_", "Canard_", *hinged)):
             node["name"] = name.split(".")[0]
-        if not name.startswith("Speedbrake"):
+        if not name.startswith(("Speedbrake", "GearDoor")):
             continue
         node["name"] = name.removesuffix("_" + path.stem)
         obj = bpy.data.objects.get(name)
         if obj and "hingeAxis" in obj:
             x, y, z = obj["hingeAxis"]
             node.setdefault("extras", {})["hingeAxis"] = [x, z, -y]
+        if obj and "travel" in obj:
+            node.setdefault("extras", {})["travel"] = obj["travel"]
     binary = memoryview(source)[28+size:]
     views = model["bufferViews"]
     # Blender exports one tightly packed view per attribute. Do not touch

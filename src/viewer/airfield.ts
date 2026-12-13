@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Sortie, RoadVehicle } from "../sim/sortie";
 import { PracticeField } from "./practice";
 import { hornetNose } from "./hornet-gear";
+import { poseGearDoors } from "./gear-doors";
 import { launchLink, type CarrierState } from "../sim/carrier-gear";
 import { CarrierDeck } from "../sim/carrier-motion";
 import { fieldLights } from "./field-lights";
@@ -142,6 +143,7 @@ export class LandingGear extends T.Group {
 
   update(gear: Undercarriage & { carrier?: Pick<CarrierState,"bar"|"shuttle"> & {time?:number} }, wreck?: T.Object3D, noseLost = false) {
     const extension = gearExtension(gear);
+    if (this.parent) poseGearDoors(this.parent, extension);
     const op = gear.carrier;
     const link = op?.shuttle && op.time !== undefined && this.parent && !wreck
       ? launchLink(new CarrierDeck(op.time),this.parent.position,this.parent.quaternion) : undefined;

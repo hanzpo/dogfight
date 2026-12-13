@@ -8,6 +8,7 @@ import { FIT, hangarControls } from "./hangar-controls";
 import { batchRigid } from "./static-batch";
 import { mountFlightSurfaces, type SurfacePose } from "./flight-surfaces";
 import { mountSpeedbrake } from "./speedbrake";
+import { mountGearDoors } from "./gear-doors";
 import { exitRadius, mountNozzles } from "./nozzle";
 import { AirframeSections } from "./fracture";
 import { AirframeDamage } from "./airframe-damage";
@@ -746,6 +747,7 @@ export class DogfightViewer {
       }
       const brake = mountSpeedbrake(mesh,frame.id);
       if (brake) this.speedbrakes.set(mesh, brake);
+      mountGearDoors(mesh);
       const nozzles = mountNozzles(mesh);
       if (nozzles) this.nozzles.set(mesh, nozzles);
       const surfaces = mountFlightSurfaces(mesh, frame);
