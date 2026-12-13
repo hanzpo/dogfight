@@ -39,8 +39,8 @@ export function ViewerCanvas({
       // The snapshot names the actual aircraft. The viewer loads just
       // those models while the rest of the scene is already available.
       const snapshot = snapshotRef.current;
-      if (snapshot) instance.render(snapshot, watching.current, still.current);
       frame = requestAnimationFrame(loop);
+      if (snapshot) instance.render(snapshot, watching.current, still.current);
     };
     frame = requestAnimationFrame(loop);
 

@@ -164,6 +164,7 @@ export class AircraftShadow {
         this.scene.add(proxy);
         this.dirty = true;
       }
+      proxy.morphTargetInfluences = node.morphTargetInfluences;
       const m = this.relative.copy(node.matrixWorld).elements;
       m[12] -= x;
       m[13] -= y;
