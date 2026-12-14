@@ -630,15 +630,16 @@ kbd {
 .hangar-detail summary::-webkit-details-marker::-webkit-details-marker { display: none; }
 .hangar-detail summary:hover:hover { color: var(--text); }
 .hangar-detail[open] summary svg, .home-settings[open] summary svg { transform: rotate(.5turn); }
-.hangar-detail[open] .hangar-stats { margin-top: 10px; }
 .hangar-detail-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .hangar-role { font-size: 15px; font-weight: 650; }
 .hangar-arms { font-size: 12.5px; color: var(--text-faint); }
-.hangar-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.hangar-stats dt { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); }
-.hangar-stats dd { margin: 5px 0 0; }
-.hangar-bar { display: block; height: 5px; border-radius: 3px; background: #ffffff14; overflow: hidden; }
-.hangar-bar span { display: block; height: 100%; border-radius: 3px; background: #f6f3ec; transition: width .25s cubic-bezier(.2, .8, .2, 1); }
+.hangar-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px; margin: 12px 0 0; }
+.hangar-stats dt { font-size: 12px; color: var(--text-faint); }
+.hangar-stats dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.hangar-stats strong { font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+.hangar-unit { font-size: 12.5px; color: var(--text-muted); }
+.hangar-note { display: block; font-size: 11.5px; color: var(--text-faint); }
+.hangar-basis { margin: 12px 0 0; font-size: 11.5px; color: var(--text-faint); }
 
 .home-options { display: flex; flex-wrap: wrap; gap: 14px 18px; }
 .choice-group.segmented .choice-options {

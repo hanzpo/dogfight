@@ -1,6 +1,6 @@
 import { AIRFRAME_IDS, type AirframeId } from "../../sim/airframes";
 import { CaretDown, Check } from "@phosphor-icons/react";
-import { aircraftCard } from "../aircraftStats";
+import { aircraftCard, aircraftName } from "../aircraftStats";
 import { useEffect, useRef } from "react";
 
 /**
@@ -23,7 +23,7 @@ export function AircraftPicker({ value, onChange, strip = false }: {
       <legend>Aircraft</legend>
       <div className="hangar-grid" ref={row}>
         {AIRFRAME_IDS.map((id) => {
-          const card = aircraftCard(id);
+          const card = aircraftName(id);
           return (
             <label key={id} className="hangar-tile">
               <input
@@ -68,19 +68,17 @@ export function AircraftDetails({ value }: { value: AirframeId }) {
         </div>
         <dl className="hangar-stats">
           {chosen.stats.map((stat) => (
-            <div key={stat.label} title={stat.detail}>
+            <div key={stat.label}>
               <dt>{stat.label}</dt>
               <dd>
-                <span className="hangar-bar" aria-hidden>
-                  <span style={{ width: `${Math.round(stat.value * 100)}%` }} />
-                </span>
-                <span className="visually-hidden">
-                  {Math.round(stat.value * 10)} out of 10. {stat.detail}.
-                </span>
+                <strong>{stat.value}</strong>
+                {stat.unit && <span className="hangar-unit"> {stat.unit}</span>}
+                <span className="hangar-note">{stat.note}</span>
               </dd>
             </div>
           ))}
         </dl>
+        <p className="hangar-basis">{chosen.basis}</p>
     </>
   );
 }
