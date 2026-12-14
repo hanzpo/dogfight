@@ -18,7 +18,6 @@ export interface AircraftCard {
   short: string;
   role: string;
   configuration: string;
-  basis: string;
   stats: AircraftStat[];
 }
 
@@ -63,7 +62,6 @@ export function aircraftName(id: AirframeId): Omit<AircraftCard, "stats"> {
       name: frame.name,
       short: SHORT[id] ?? frame.name,
       role: frame.role,
-      basis: `Measured from the flight model with no stores and ${Math.round(frame.mass.startFuelFraction * 100)}% fuel. Turn rates are at 1,500 m.`,
       configuration: `${gun.name} ${Math.round(gun.projectileDiameterM * 1_000)} mm, ${whole(gun.ratePerSecond * 60)} rpm, ${gun.ammunition} rounds · ${STORES[Object.values(duelLoad(id, "fox2"))[0]!.store].name}`,
     };
     names.set(id, entry);

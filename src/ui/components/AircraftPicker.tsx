@@ -78,7 +78,6 @@ export function AircraftDetails({ value }: { value: AirframeId }) {
             </div>
           ))}
         </dl>
-        <p className="hangar-basis">{chosen.basis}</p>
     </>
   );
 }

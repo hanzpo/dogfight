@@ -639,7 +639,6 @@ kbd {
 .hangar-stats strong { font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
 .hangar-unit { font-size: 12.5px; color: var(--text-muted); }
 .hangar-note { display: block; font-size: 11.5px; color: var(--text-faint); }
-.hangar-basis { margin: 12px 0 0; font-size: 11.5px; color: var(--text-faint); }
 
 .home-options { display: flex; flex-wrap: wrap; gap: 14px 18px; }
 .choice-group.segmented .choice-options {
