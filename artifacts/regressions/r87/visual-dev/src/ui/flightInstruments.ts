@@ -1,0 +1,97 @@
+import type { ThumbZones } from "./input/touch";
+import { BASE, runwayPoint } from "../sim/airfield";
+import { clamp, degrees } from "../math";
+import { FLIGHT_RADIUS } from "../sim/practice";
+import { GEAR_TICKS } from "../sim/runway";
+import { destination, MISSION_RADIUS, type Sortie } from "../sim/sortie";
+import type { AircraftState } from "../sim/types";
+
+export function tenths(value: number) {
+  return Math.abs(value) < .05 ? "0.0" : value.toFixed(1);
+}
+
+// The direction of a near-zero velocity is undefined. Match the threshold
+// used to draw the flight path marker and leave the line blank while parked.
+export function alphaLabel(jet: Pick<AircraftState, "velocity" | "aoaRad">, prefix: string) {
+  return jet.velocity.lengthSq() > 1 ? prefix + " " + tenths(degrees(jet.aoaRad)) : "";
+}
+
+/** Show actual degrees. A second number identifies a selected position
+ * the actuator has yet to reach, including inhibited extension at speed. */
+export function flapLabel({flapFraction = 0,flapSetting}: AircraftState["flcs"], travelRad = 0) {
+  const angle = Math.round(degrees(travelRad*flapFraction));
+  const selected = Math.round(degrees(travelRad*(flapSetting ?? flapFraction)));
+  if (angle !== selected) return "FLP " + angle + "/" + selected;
+  return angle ? "FLP " + angle : "";
+}
+
+/** Idle configuration needs no annunciation. Gear travel, braking and a missing
+ * undercarriage on short final do. Independent of the camera and input device. */
+export function configuration(s: Sortie | undefined, airbrakeTicks = 0) {
+  const airbrake = airbrakeTicks > 0 ? "SPD BRK" : "";
+  if (!s) return {gear:"", brake:airbrake};
+  const flight = s.phase === "flight";
+  const gear = s.gearTicks > 0 && s.gearTicks < GEAR_TICKS
+    ? s.gearDown ? "GEAR EXT" : "GEAR RET"
+    : flight && s.gearTicks === GEAR_TICKS ? "GEAR" : "";
+  const brake = flight ? airbrake : s.brake ? "BRK" : "";
+  return {gear, brake};
+}
+
+/** Keep the upper corners for the two 44px buttons and the gear switch in
+ * landscape. The selection chevron extends another 11px to the left. */
+export function instrumentColumns(width:number, halfWidth:number, wideTouch:boolean) {
+  const stores = width/2 - halfWidth - 58;
+  const engine = width/2 + halfWidth + 66;
+  return wideTouch ? {stores:Math.max(128,stores), engine:Math.min(width-110,engine)} : {stores,engine};
+}
+
+export function fieldAlert(s: Sortie, jet: AircraftState) {
+  const {x, y, z} = jet.position;
+  const dx = x - BASE.x, dz = z - BASE.z;
+  const margin = (s.freeFlight ? FLIGHT_RADIUS : MISSION_RADIUS) - Math.hypot(dx, dz);
+  if (margin < 5000 && dx * jet.velocity.x + dz * jet.velocity.z > 0)
+    return "LIMIT " + Math.max(0, margin / 1000).toFixed(1) + " KM";
+  if (s.phase === "flight" && !s.gearDown && jet.velocity.y < -.5 && y < BASE.height + 120 &&
+      Math.abs(dx) < 180 && Math.abs(dz) < BASE.halfLength + 2200 &&
+      Math.abs(jet.velocity.z) > Math.abs(jet.velocity.x) * 3 &&
+      (dz * jet.velocity.z < 0 || Math.abs(dz) < BASE.halfLength)) return "CHECK GEAR";
+  return "";
+}
+
+export function navCaption(s: Sortie, jet: AircraftState) {
+  const target = destination(s, jet.position.z);
+  const distance = jet.position.distanceTo(target);
+  const range = distance < 995 ? Math.round(distance / 10) * 10 + " M" : (distance / 1000).toFixed(1) + " KM";
+  const objective = s.vehicles[s.focus];
+  if (!objective) {
+    const end = runwayPoint(jet.position.z).z < BASE.z ? "18" : "36";
+    return "RWY " + end + "  " + range;
+  }
+  const label = objective.kind === "Ring" ? "RING" : "PT";
+  return label + " " + (s.focus + 1) + "  " + range;
+}
+
+/** Fade the runway symbol as the actual markings fill the approach. Measure
+ * from the entire strip so the symbol doesn't flip behind the pilot at the
+ * threshold, or reappear as the nearest end changes during a low pass. */
+export function runwayCueOpacity(jet: AircraftState) {
+  const {x,y,z} = jet.position;
+  const along = Math.max(0,Math.abs(z - BASE.z) - BASE.halfLength);
+  const range = Math.hypot(along, 3*(x - BASE.x), 4*(y - BASE.height));
+  return clamp((range - 320) / 650, 0, 1);
+}
+
+/** Mobile reserves the entire control footprint, including hidden actions.
+ * The scales extend farther sideways than the 63px and 72px primary figures.
+ * Hide the scales before reducing the figures on a very small phone.
+ */
+export function touchReadouts(width: number, offset: number, zones: ThumbZones) {
+  const cx = width / 2;
+  const room = zones.right - zones.left;
+  const scale = clamp((room - 64) / 151, .72, 1);
+  const speed = Math.max(cx - offset, zones.left + 8 + 63 * scale);
+  const alt = Math.min(cx + offset, zones.right - 8 - 72 * scale);
+  const scales = speed - zones.left >= 118 && zones.right - alt >= 132;
+  return { speed, alt, scale, scales };
+}

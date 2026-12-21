@@ -1,0 +1,132 @@
+.flight-plan {
+  min-width: 0;
+  padding: 6px var(--right) max(18px, env(safe-area-inset-bottom)) var(--left);
+  background: var(--bg);
+}
+.plan-head, .plan-row, .plan-options, .plan-actions, .plan-modes, .flight-selector {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+.plan-head {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.plan-modes, .flight-selector {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.plan-modes { gap: clamp(18px, 2.6vw, 44px); }
+.plan-modes label, .flight-selector label { position: relative; }
+.plan-modes input, .flight-selector input {
+  position: absolute; margin: 0; padding: 0; inset: 0;
+  width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+.plan-modes span, .flight-selector span {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 46px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 530;
+}
+.plan-modes input:checked + span { color: white; box-shadow: inset 0 -2px white; }
+.plan-modes input:hover + span, .flight-selector input:hover + span { color: white; }
+.flight-plan input:focus-visible + span { outline: 2px solid white; outline-offset: -1px; }
+.plan-compact-mode { display: none; }
+.plan-head .plan-controls {
+  min-width: 44px; min-height: 44px; padding: 0 4px;
+  color: var(--text-muted); border: none; background: transparent; font-size: 14px;
+}
+.plan-row { gap: 16px; padding-top: 16px; }
+.plan-options { flex: 1; gap: 10px; }
+.flight-selector { gap: 2px; }
+.flight-selector span {
+  padding-inline: clamp(11px, 1.2vw, 24px);
+  min-height: 44px; border-radius: var(--radius-sm); font-size: 14px;
+}
+.flight-selector input:checked + span { color: white; background: var(--surface-raised); }
+.flight-plan select { min-height: 44px; min-width: 0; max-width: 196px; font-size: 14px; background-color: var(--surface); }
+.plan-options select { flex: 1; }
+.plan-task { margin: 0; line-height: 1.35; color: var(--text-muted); max-width: 46ch; }
+.plan-actions { gap: 8px; }
+.plan-actions button { min-height: 50px; padding-inline: clamp(15px, 2vw, 32px); font-size: 15px; white-space: nowrap; }
+.plan-link { background: transparent; color: white; font-weight: 510; }
+.plan-loadout { flex-direction: column; gap: 2px; }
+.plan-loadout span { font-size: 12px; color: var(--text-muted); font-weight: 420; }
+.plan-actions .home-fly { min-width: clamp(148px, 14vw, 266px); }
+.plan-live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--good); }
+@media (max-width: 1100px) {
+  .plan-loadout span { display: none; }
+  .plan-options { gap: 6px; }
+  .plan-actions button { padding-inline: 15px; }
+  .plan-actions .home-fly { min-width: 124px; }
+}
+@media (max-width: 880px), (max-aspect-ratio: 1/1) {
+  .plan-row { flex-direction: column; align-items: stretch; padding-top: 10px; gap: 12px; }
+  .plan-actions button { flex: 1; min-width: 0; padding-inline: 4px; min-height: 48px; }
+  .plan-actions .home-fly { flex: 1.4; min-width: 0; }
+  .plan-task { margin-block: 5px; }
+  .plan-options { justify-content: space-between; flex-wrap: wrap; }
+  .plan-options select { max-width: none; font-size: 16px; }
+  .flight-selector { flex: auto; }
+  .flight-selector label { flex: 1; }
+  .flight-selector span { padding-inline: 6px; }
+}
+@media (max-width: 610px) {
+  .plan-controls span { display: none; }
+  .plan-head .plan-controls { margin-left: 6px; }
+  .plan-modes { flex: 1; justify-content: space-between; gap: 0; }
+  .plan-modes label { min-width: 44px; }
+  .plan-modes span { font-size: clamp(12px, 3.55vw, 15px); }
+  .plan-actions button { font-size: 14px; }
+  .plan-actions { gap: 6px; }
+  .plan-options .flight-selector { flex-basis: 100%; }
+  .plan-live { display: none; }
+}
+@media (max-width: 360px) {
+  .plan-actions { flex-wrap: wrap; }
+  .plan-actions .home-fly { flex-basis: 100%; }
+  .plan-actions .home-fly:nth-child(2) { flex-basis: 0; }
+}
+@media (max-width: 309px) {
+  .plan-modes { display: none; }
+  .plan-compact-mode { display: block; flex: 1; }
+  .flight-plan select { max-width: none; font-size: 16px; }
+}
+@media (orientation: landscape) and (min-width: 440px) and (max-height: 540px),
+       (orientation: landscape) and (min-width: 440px) and (max-width: 800px) {
+  .flight-plan {
+    padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 12px;
+    display: flex; flex-direction: column; justify-content: safe center;
+    overflow-y: auto; gap: 10px;
+  }
+  .plan-head { border: none; gap: 6px; }
+  .plan-compact-mode { display: block; flex: 1; }
+  .plan-modes, .plan-controls span, .plan-live, .plan-loadout span { display: none; }
+  .plan-head .plan-controls { margin: 0; }
+  .plan-row { flex-direction: column; align-items: stretch; padding-top: 0; gap: 10px; }
+  .plan-row, .plan-options, .plan-actions { flex: none; }
+  .plan-options, .plan-actions { flex-wrap: wrap; gap: 6px; }
+  .plan-options .flight-selector { flex: 1 0 100%; }
+  .flight-plan[data-activity=free] .flight-selector label { flex: 1 1 auto; min-width: 44px; }
+  .flight-selector label { flex: 1; }
+  .flight-selector span { font-size: 13px; padding-inline: 2px; }
+  .flight-plan select { max-width: none; font-size: 16px; padding-left: 7px; }
+  .plan-task { margin: 0; }
+  .plan-actions button { flex: 1; min-width: 0; font-size: 14px; min-height: 44px; padding-inline: 4px; }
+  .plan-actions .home-fly { flex-basis: 100%; min-width: 0; }
+  .plan-actions .home-fly:nth-child(2) { flex-basis: 0; }
+}
+
+:is(.home,dialog)[data-controller=true] :is(button,select,summary,input:not([type=radio])):focus,
+:is(.home,dialog)[data-controller=true] input[type=radio]:focus + span {
+  outline: 2px solid #d3f1ff; outline-offset: -3px;
+}
+.mission-chart .chart-surface { cursor: grab; }
+.mission-chart h3 { margin: 0; font-size: 19px; font-weight: 610; }
+.mission-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mission-legs { display: grid; grid-template-columns: repeat(5,1fr); gap: 4px; margin-top: 9px; }
+.mission-legs i { height: 3px; background: var(--line-strong); }
+.mission-legs i[data-done=true] { background: #9df6d3; }

@@ -1,0 +1,1 @@
+export const TRACER_TRAIL_SECONDS = 0.018;

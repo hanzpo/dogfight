@@ -1,0 +1,284 @@
+import { describe, expect, it } from "vitest";
+import { Quaternion, Vector3 } from "three";
+import { atmosphere } from "../src/sim/atmosphere";
+import { FORM_FACTOR, g1DragCoefficient, kineticEnergyJ, projectileDeceleration, timeOfFlight } from "../src/sim/ballistics";
+import { GUN } from "../src/sim/config";
+import { AIRFRAME_IDS, airframe, burnsTracer, fromModel } from "../src/sim/airframes";
+import { bodyAxes } from "../src/sim/flight-model";
+import { solveGunsight } from "../src/sim/gunsight";
+import { HIT_VOLUMES, HULL_RADIUS_M, applyHit, createDamageState, isDestroyed } from "../src/sim/damage";
+import { fireGun, stepProjectiles } from "../src/sim/gun";
+import { Random } from "../src/sim/random";
+import { createNeutralMerge, neutralMerge } from "../src/sim/scenario";
+import type { MatchState } from "../src/sim/types";
+
+const DT = 1 / 120;
+
+function flyRound(altitudeM: number, elevationRad = 0) {
+  const air = atmosphere(altitudeM);
+  const velocity = new Vector3(0, Math.sin(elevationRad), Math.cos(elevationRad)).multiplyScalar(
+    GUN.muzzleVelocityMps,
+  );
+  const position = new Vector3(0, altitudeM, 0);
+  const samples: { t: number; range: number; speed: number; drop: number }[] = [];
+  for (let t = 0; t < GUN.maxLifeSeconds; t += DT) {
+    const sample = atmosphere(position.y);
+    const speed = velocity.length();
+    const decel = projectileDeceleration(speed, sample.densityKgM3, sample.speedOfSoundMps);
+    velocity.addScaledVector(velocity.clone().normalize(), -decel * DT);
+    velocity.y -= 9.80665 * DT;
+    position.addScaledVector(velocity, DT);
+    samples.push({ t: t + DT, range: position.z, speed: velocity.length(), drop: altitudeM - position.y });
+  }
+  void air;
+  return {
+    at(rangeM: number) {
+      return samples.find((sample) => sample.range >= rangeM) ?? samples[samples.length - 1]!;
+    },
+  };
+}
+
+describe("20 mm ballistics", () => {
+  it("follows the G1 drag curve through the transonic rise", () => {
+    expect(g1DragCoefficient(0.5)).toBeCloseTo(0.2217, 3);
+    expect(g1DragCoefficient(1.2)).toBeCloseTo(0.5386, 3);
+    expect(g1DragCoefficient(1.2)).toBeGreaterThan(g1DragCoefficient(0.8));
+    expect(g1DragCoefficient(3.0)).toBeLessThan(g1DragCoefficient(1.2));
+    expect(FORM_FACTOR).toBeGreaterThan(0.6);
+    expect(FORM_FACTOR).toBeLessThan(1.0);
+  });
+
+  it("reaches 1000 m in roughly the published time of flight", () => {
+    const shot = flyRound(4_500);
+    const thousand = shot.at(1_000);
+    expect(thousand.t).toBeGreaterThan(1.0);
+    expect(thousand.t).toBeLessThan(1.45);
+    expect(thousand.speed).toBeGreaterThan(550);
+    expect(thousand.speed).toBeLessThan(800);
+  });
+
+  it("still carries lethal energy at typical guns range", () => {
+    const shot = flyRound(4_500);
+    expect(kineticEnergyJ(shot.at(1_200).speed)).toBeGreaterThan(10_000);
+  });
+});
+
+describe("the gun", () => {
+  function firingState(): { state: MatchState; rng: Random; nextId: () => number } {
+    const state = createNeutralMerge(neutralMerge);
+    let id = 1;
+    return { state, rng: new Random(neutralMerge.seed), nextId: () => id++ };
+  }
+
+  it("needs to spin up before the first round leaves the muzzle", () => {
+    const { state, rng, nextId } = firingState();
+    const shooter = state.aircraft[0]!;
+    shooter.controls.fire = true;
+    fireGun(state, shooter, DT, rng, nextId);
+    expect(state.projectiles).toHaveLength(0);
+    expect(shooter.gunSpin).toBeGreaterThan(0);
+
+    for (let i = 0; i < GUN.spinUpSeconds / DT + 1; i += 1) fireGun(state, shooter, DT, rng, nextId);
+    expect(state.projectiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(AIRFRAME_IDS)("%s fires from each muzzle in turn and shows a tracer on one round in a few", (id) => {
+    const state = createNeutralMerge({ ...neutralMerge, airframes: { "blue-1": id } });
+    const rng = new Random(neutralMerge.seed);
+    let next = 1;
+    const shooter = state.aircraft[0]!;
+    const frame = airframe(id);
+    shooter.controls.fire = true;
+    for (let i = 0; i < 1 / DT; i += 1) fireGun(state, shooter, DT, rng, () => next++);
+    const axes = bodyAxes(shooter.orientation);
+    const sides = new Set(state.projectiles.map((shot) => Math.round(shot.previousPosition.clone().sub(shooter.position).dot(axes.right) * 100)));
+    expect(sides.size).toBe(frame.muzzles?.length ?? 1);
+    const expected = (frame.muzzles ?? [frame.gun.muzzleOffsetM]).map((point) => Math.round(fromModel(frame, point)[0] * 100));
+    expect([...sides].sort()).toEqual([...new Set(expected)].sort());
+    const tracers = state.projectiles.filter((shot) => burnsTracer(frame.gun, shot.id, shot.age)).length;
+    expect(tracers).toBe(Math.floor(state.projectiles.length / frame.gun.tracerEvery));
+    expect(burnsTracer(frame.gun, frame.gun.tracerEvery, frame.gun.tracerBurnSeconds)).toBe(false);
+  });
+
+  it("fires at the rated rate and runs out of ammunition", () => {
+    const { state, rng, nextId } = firingState();
+    const shooter = state.aircraft[0]!;
+    shooter.controls.fire = true;
+    shooter.gunSpin = 1;
+    for (let i = 0; i < 1 / DT; i += 1) fireGun(state, shooter, DT, rng, nextId);
+    expect(GUN.ammunition - shooter.ammo).toBe(GUN.ratePerSecond);
+
+    for (let i = 0; i < 10 / DT; i += 1) fireGun(state, shooter, DT, rng, nextId);
+    expect(shooter.ammo).toBe(0);
+    expect(state.events.some((event) => event.type === "winchester")).toBe(true);
+  });
+
+  it("disperses rounds by a few milliradians and repeats exactly for a seed", () => {
+    const runs = [0, 1].map(() => {
+      const { state, rng, nextId } = firingState();
+      const shooter = state.aircraft[0]!;
+      shooter.controls.fire = true;
+      shooter.gunSpin = 1;
+      for (let i = 0; i < 0.6 / DT; i += 1) fireGun(state, shooter, DT, rng, nextId);
+      const boresight = new Vector3(0, 0, 1).applyQuaternion(shooter.orientation);
+      return state.projectiles.map((round) => {
+        const direction = round.velocity.clone().sub(shooter.velocity).normalize();
+        return Math.acos(Math.min(1, direction.dot(boresight)));
+      });
+    });
+    expect(runs[0]).toEqual(runs[1]);
+    const mean = runs[0]!.reduce((sum, angle) => sum + angle, 0) / runs[0]!.length;
+    expect(mean).toBeGreaterThan(GUN.dispersionRad1Sigma * 0.6);
+    expect(mean).toBeLessThan(GUN.dispersionRad1Sigma * 2.5);
+  });
+});
+
+describe("damage", () => {
+  it("covers the airframe with sensible hit volumes", () => {
+    expect(HIT_VOLUMES).toHaveLength(6);
+    for (const volume of HIT_VOLUMES) {
+      expect(Math.hypot(...volume.offset) + volume.radiusM).toBeLessThanOrEqual(HULL_RADIUS_M + 1e-9);
+    }
+    expect(HULL_RADIUS_M).toBeGreaterThan(4);
+    expect(HULL_RADIUS_M).toBeLessThan(8);
+  });
+
+  it("takes several wing hits to destroy a jet but far fewer through the engine", () => {
+    const wingHits = (() => {
+      const damage = createDamageState();
+      const wing = HIT_VOLUMES.find((volume) => volume.subsystem === "left-wing")!;
+      let hits = 0;
+      while (!isDestroyed(damage) && hits < 200) {
+        applyHit(damage, wing, 1, 1);
+        hits += 1;
+      }
+      return hits;
+    })();
+    const engineHits = (() => {
+      const damage = createDamageState();
+      const engine = HIT_VOLUMES.find((volume) => volume.subsystem === "engine")!;
+      let hits = 0;
+      while (!isDestroyed(damage) && hits < 200) {
+        applyHit(damage, engine, 1, 1);
+        hits += 1;
+      }
+      return hits;
+    })();
+    expect(engineHits).toBeLessThan(wingHits);
+    expect(engineHits).toBeGreaterThan(3);
+    expect(wingHits).toBeLessThan(30);
+  });
+
+  it("can take the pilot out through the canopy", () => {
+    const damage = createDamageState();
+    const cockpit = HIT_VOLUMES.find((volume) => volume.subsystem === "cockpit")!;
+    applyHit(damage, cockpit, 1, 0);
+    expect(damage.pilotIncapacitated).toBe(true);
+    expect(isDestroyed(damage)).toBe(true);
+  });
+});
+
+function roundPositionAfter(state: MatchState, shooter: MatchState["aircraft"][number], seconds: number): Vector3 {
+  const probe = { ...state, projectiles: [], events: [] } as MatchState;
+  const scratch = {
+    ...shooter,
+    controls: { ...shooter.controls, fire: true },
+    gunSpin: 1,
+    gunAccumulator: 0,
+    ammo: 10,
+  };
+  const rng = new Random(99);
+  let id = 1;
+  while (probe.projectiles.length === 0) fireGun(probe, scratch, DT, rng, () => id++);
+  probe.projectiles.length = 1;
+  for (let t = 0; t < seconds; t += DT) stepProjectiles(probe, DT, rng);
+  return probe.projectiles[0]?.position.clone() ?? shooter.position.clone();
+}
+
+describe("hit resolution", () => {
+  it("registers a hit on a jet parked in front of the gun and not on the shooter", () => {
+    const state = createNeutralMerge(neutralMerge);
+    const [shooter, target] = state.aircraft;
+    target!.position.copy(roundPositionAfter(state, shooter!, 0.5));
+    target!.velocity.set(0, 0, 0);
+    target!.orientation.copy(shooter!.orientation);
+    shooter!.controls.fire = true;
+    shooter!.gunSpin = 1;
+
+    const rng = new Random(1);
+    let id = 1;
+    for (let i = 0; i < 2 / DT; i += 1) {
+      fireGun(state, shooter!, DT, rng, () => id++);
+      stepProjectiles(state, DT, rng);
+      state.time += DT;
+    }
+    expect(state.events.filter((event) => event.type === "hit").length).toBeGreaterThan(5);
+    expect(target!.damage.hitsTaken).toBeGreaterThan(5);
+    expect(shooter!.damage.hitsTaken).toBe(0);
+    // Whatever kills it now or later, the gun has the credit.
+    expect(target!.lastHit).toMatchObject({ kind: "gun", by: shooter!.id });
+    if (!target!.alive) expect(target!.destroyedWeapon).toMatchObject({ kind: "gun", by: shooter!.id });
+  });
+
+  it("does not let rounds tunnel through a fast crossing target", () => {
+    const state = createNeutralMerge(neutralMerge);
+    const [shooter, target] = state.aircraft;
+    const impactPoint = roundPositionAfter(state, shooter!, 0.6);
+    const gunLine = impactPoint.clone().sub(shooter!.position).normalize();
+    target!.position.copy(impactPoint).addScaledVector(gunLine, 150);
+    target!.orientation
+      .copy(shooter!.orientation)
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI));
+    target!.velocity.copy(gunLine).multiplyScalar(-250);
+    shooter!.controls.fire = true;
+    shooter!.gunSpin = 1;
+
+    const rng = new Random(2);
+    let id = 1;
+    for (let i = 0; i < 1 / DT; i += 1) {
+      fireGun(state, shooter!, DT, rng, () => id++);
+      stepProjectiles(state, DT, rng);
+      for (const aircraft of state.aircraft) aircraft.position.addScaledVector(aircraft.velocity, DT);
+      state.time += DT;
+    }
+    expect(target!.damage.hitsTaken).toBeGreaterThan(0);
+  });
+});
+
+describe("the closed-form time of flight", () => {
+  it("agrees with the numerical trajectory it replaces", () => {
+    const air = atmosphere(4_500);
+    const shot = flyRound(4_500);
+    for (const range of [500, 1_000, 1_500, 2_000]) {
+      const marched = shot.at(range);
+      const closed = timeOfFlight(range, GUN.muzzleVelocityMps, air.densityKgM3, air.speedOfSoundMps);
+      expect(Math.abs(closed.seconds - marched.t) / marched.t).toBeLessThan(0.08);
+      expect(Math.abs(closed.impactSpeedMps - marched.speed) / marched.speed).toBeLessThan(0.1);
+    }
+  });
+});
+
+describe("the gunsight", () => {
+  it("stays finite at any range and aspect", () => {
+    const state = createNeutralMerge(neutralMerge);
+    const [shooter, target] = state.aircraft;
+    for (const range of [50, 500, 2_000, 8_000, 40_000]) {
+      for (const bearing of [0, Math.PI / 4, Math.PI / 2, Math.PI]) {
+        target!.position
+          .copy(shooter!.position)
+          .addScaledVector(new Vector3(Math.sin(bearing), 0, Math.cos(bearing)), range);
+        const solution = solveGunsight({
+          position: shooter!.position,
+          velocity: shooter!.velocity,
+          orientation: shooter!.orientation,
+          targetPosition: target!.position,
+          targetVelocity: target!.velocity,
+        });
+        expect(Number.isFinite(solution.predictedMissM), `miss at ${range} m`).toBe(true);
+        expect(Number.isFinite(solution.timeOfFlightS)).toBe(true);
+        expect(solution.timeOfFlightS).toBeLessThanOrEqual(GUN.maxLifeSeconds);
+        expect(solution.predictedMissM).toBeLessThanOrEqual(solution.leadRangeM + 1);
+      }
+    }
+  });
+});

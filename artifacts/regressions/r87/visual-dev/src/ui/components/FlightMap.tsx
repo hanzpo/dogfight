@@ -1,0 +1,212 @@
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
+import { ArrowUUpLeft, Balloon, Check, CircleDashed, Target, Trash, X } from "@phosphor-icons/react";
+import { bodyAxes } from "../../sim/flight-model";
+import type { Setup } from "../setup";
+import type { TrackPoint } from "../../sim/flight-track";
+import { createFreeFlight, createSortie, mapChanged, placedObjects, type Sortie } from "../../sim/sortie";
+import type { AircraftState } from "../../sim/types";
+import {
+  MAX_HEIGHT, MAX_MARKERS, MIN_HEIGHT, PRACTICE_KINDS, samePlacement, type Placement, type PracticeKind,
+} from "../../sim/practice";
+import { BASE } from "../../sim/airfield";
+import { AIRPORT_VIEW, frameAll, frameChart } from "../flightChart";
+import { mapEdit, startDraft } from "../mapDraft";
+import { loadPracticeLayout } from "../practiceLayout";
+import { FlightChart } from "./FlightChart";
+import type { PilotInput } from "../input/pilot-input";
+
+const ICONS = {Bullseye:Target, Balloon, Ring:CircleDashed};
+
+interface Props {
+  brief?: Setup;
+  track?: readonly TrackPoint[];
+  flight?: Sortie;
+  jet?: AircraftState;
+  input?: PilotInput;
+  save: (layout:Placement[],reset:boolean,home:boolean)=>void;
+  cancel: ()=>void;
+}
+
+export function FlightMap({flight,jet,save,cancel,input,brief,track}:Props) {
+  // Use the launch state itself so the aircraft marker and its heading match
+  // the selected start. A planning map never writes to the active simulation.
+  const [planned] = useState(()=>brief && (brief.mode === "free" ?
+    createFreeFlight(brief.aircraft,[],brief.mission,brief.start) : createSortie(brief.aircraft,brief.mission)));
+  const mission = flight ?? planned?.sortie;
+  const route = mission && !mission.freeFlight ? mission.vehicles : undefined;
+  const [original] = useState(()=>flight ? placedObjects(flight) : []);
+  const [draft,dispatch] = useReducer(mapEdit,undefined,()=>startDraft(flight || route ? original : loadPracticeLayout()));
+  const [brush,setTool] = useState<PracticeKind>("Bullseye");
+  const [height,setHeight] = useState(500);
+  const heightDrag = useRef<symbol>(undefined);
+  const endHeight = () => { heightDrag.current = undefined; };
+  const [reset,setReset] = useState(false);
+  const [home,setHome] = useState(!!flight?.freeFlight?.home);
+  const [plane] = useState(()=>{
+    const aircraft = jet ?? planned?.aircraft[0];
+    if (!aircraft) return;
+    const {x,z}=aircraft.position;
+    const nose=bodyAxes(aircraft.orientation).nose;
+    return {x,z,onGround:!!mission?.weightOnWheels,heading:Math.atan2(nose.x,-nose.z)*180/Math.PI};
+  });
+  const [view,setView] = useState(()=>route ? frameAll([...route, ...(plane ? [plane] : [])]) :
+    plane?.onGround && !draft.points.length && plane.x>BASE.x+65 && plane.x<BASE.x+265 &&
+      Math.abs(plane.z-BASE.z)<1500 ? AIRPORT_VIEW :
+    plane && flight?.phase === "flight" ? frameChart(plane,12000) :
+      frameAll(plane ? [...draft.points,plane] : draft.points));
+  const selected = draft.points.find(p=>p.id===draft.selected);
+  const tool = selected?.kind ?? brush;
+  const spent = new Set<number>();
+  if (!reset) for (const v of original) {
+    if (v.cleared !== undefined && draft.points.some(p=>samePlacement(p,v))) spent.add(v.id);
+  }
+
+  const select = (id?:number, locate=false) => {
+    dispatch({type:"select",id});
+    const point=draft.points.find(p=>p.id===id);
+    if (!point) return;
+    setTool(point.kind);
+    if (point.height) setHeight(point.height);
+    if (locate) setView(frameChart(point,Math.min(view.span,10000)));
+  };
+  const count=draft.points.length;
+  const add = (point:{x:number;z:number}) => dispatch({
+    type:"add",kind:tool,height:selected?.height ?? height,point:{x:Math.round(point.x),z:Math.round(point.z)},
+  });
+  const pad = input?.scheme === "gamepad" ? input : undefined;
+  const changed = flight && mapChanged(flight,draft.points,reset,home);
+  const accept = () => save(draft.points,reset,home);
+  const shortcut = useEffectEvent((event:KeyboardEvent) => {
+    if (!input || event.code !== input.settings.bindings.map || event.repeat ||
+        event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    // Arrow keys, Space and numbers can be rebound. Leave text, range,
+    // chart and button interactions alone when those keys already have a job.
+    if (event.defaultPrevented || !event.code.startsWith("Key") ||
+        event.target instanceof HTMLElement && event.target.closest("select, textarea, [contenteditable=true]")) return;
+    event.preventDefault();
+    accept();
+  });
+  useEffect(()=>{
+    if (!input) return;
+    const key = (event:KeyboardEvent) => shortcut(event);
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  },[input]);
+  type Pad = ReturnType<PilotInput["mapControls"]>;
+  const handlePad = useEffectEvent((now:Pad, last:Pad, dt:number) => {
+    if (now.cancel && !last.cancel) return cancel();
+    if (now.apply && !last.apply) return accept();
+    if (!route && now.cycle && !last.cycle) {
+      select();
+      setTool(PRACTICE_KINDS[(PRACTICE_KINDS.indexOf(tool)+1)%PRACTICE_KINDS.length]!);
+    }
+    if (!route && now.place && !last.place) add(view);
+    if (!route && now.undo && !last.undo) dispatch({type:"undo"});
+    if (now.x || now.z || now.zoom) {
+      const metres = .65*view.span*dt;
+      setView(frameChart({x:view.x+now.x*metres,z:view.z+now.z*metres},view.span*Math.exp(now.zoom*dt*1.5)));
+    }
+  });
+  useEffect(()=>{
+    if (!pad) return;
+    let previous=pad.mapControls(), stamp=performance.now(), frame=0;
+    const read=(now:number)=>{
+      frame=requestAnimationFrame(read);
+      const current=pad.mapControls();
+      handlePad(current,previous,Math.max(0,Math.min(.05,(now-stamp)/1000)));
+      stamp=now;
+      previous=current;
+    };
+    frame=requestAnimationFrame(read);
+    return ()=>cancelAnimationFrame(frame);
+  },[pad]);
+  if (route) {
+    const complete = route.filter(v => v.cleared !== undefined).length;
+    return <div className="map-workspace mission-chart">
+      <div className="map-sheet">
+        <FlightChart view={view} changeView={setView} plane={plane} points={[]} route={route} spent={spent} track={track}/>
+      </div>
+      <div className="map-sidebar">
+        <h3>Coastal run</h3>
+        <p className="map-instruction">{complete === route.length
+          ? "Return to the field. Land and stop on the runway."
+          : "Follow the coast road, clear the five marked objectives, then land and stop on the runway."}</p>
+        <div className="mission-count">{complete} / {route.length} cleared</div>
+        <div className="mission-legs" aria-hidden>{route.map((v,i)=>
+          <i data-done={v.cleared !== undefined} key={i} />)}</div>
+      </div>
+      <div className="map-actions">
+        <button type="button" className="primary" onClick={accept}>{jet ? "Resume flight" : "Back to hangar"}</button>
+      </div>
+    </div>;
+  }
+  return <div className="map-workspace map-editor" onKeyDown={event=>{
+    if ((event.ctrlKey || event.metaKey) && event.code==="KeyZ") {
+      event.preventDefault();
+      dispatch({type:"undo"});
+    }
+  }}>
+    <div className="map-sheet">
+      <FlightChart view={view} changeView={setView} plane={plane} points={draft.points} spent={spent} track={track}
+        gamepad={!!pad} selected={draft.selected} select={select}
+        add={add}
+        move={(id,point)=>{ select(id); dispatch({type:"move",id,point}); }}
+        remove={()=>dispatch({type:"remove"})} />
+      <div className="map-edit-bar">
+        <span aria-live="polite" aria-label="Markers">{count} / {MAX_MARKERS}</span>
+        <button type="button" aria-label="Undo" title="Undo" onClick={()=>dispatch({type:"undo"})} disabled={!draft.history.length}>
+          <ArrowUUpLeft aria-hidden/><span>Undo</span>
+        </button>
+        <button type="button" aria-label="Clear all" title="Clear all" onClick={()=>dispatch({type:"clear"})} disabled={!count}>
+          <Trash aria-hidden/><span>Clear all</span>
+        </button>
+      </div>
+    </div>
+    <div className="map-sidebar">
+      <div className="map-tools" role="group" aria-label="Place on map">
+        {PRACTICE_KINDS.map(kind=>{
+          const Icon=ICONS[kind];
+          return <button type="button" key={kind} aria-pressed={tool===kind} data-tool={kind}
+            onClick={()=>{ select(); setTool(kind); }}>
+            <Icon weight="bold" />{kind}
+          </button>;
+        })}
+      </div>
+      <p className="map-instruction" role="status" data-error={!!draft.message}>
+        {draft.message ?? (pad ? "Left stick pans · Triggers zoom · A places · Y switches · X undoes · B cancels · Start saves" :
+          input?.scheme==="desktop" ? "Click to place · Drag to move" : "Tap to place · Drag to move")}
+      </p>
+      <div className="map-selection">
+        <select aria-label="Selected marker" value={selected?.id ?? ""} onChange={event=>select(Number(event.target.value)||undefined,true)}>
+          <option value="">New marker</option>
+          {draft.points.map((p,i)=><option key={p.id} value={p.id}>
+            {String(i+1).padStart(2,"0")} · {p.kind}{spent.has(p.id) ? " ✓":""}
+          </option>)}
+        </select>
+        <button type="button" title="Remove selected marker" aria-label="Remove selected marker" disabled={!selected}
+          onClick={()=>dispatch({type:"remove"})}><Trash/></button>
+      </div>
+      {tool!=="Bullseye" && <label className="map-height">
+        <span>Above ground</span><output>{selected?.height ?? height} m</output>
+        <input type="range" min={MIN_HEIGHT} max={MAX_HEIGHT} step={50} aria-label="Height above ground"
+          onPointerDown={()=>{ heightDrag.current = Symbol(); }}
+          onPointerUp={endHeight} onPointerCancel={endHeight} onBlur={endHeight} onKeyDown={endHeight}
+          value={selected?.height ?? height} onChange={event=>{
+            const value=event.currentTarget.valueAsNumber;
+            setHeight(value);
+            if (selected) dispatch({type:"height",height:value,drag:heightDrag.current});
+          }} />
+      </label>}
+      {flight && <div className="map-switches">
+        <label><input type="checkbox" checked={home} onChange={e=>setHome(e.target.checked)}/>Guide to runway</label>
+        <label><input type="checkbox" checked={reset} onChange={e=>setReset(e.target.checked)}/>Reset targets &amp; refill</label>
+      </div>}
+    </div>
+    <div className="map-actions">
+      <button className="quiet" type="button" onClick={cancel}><X/>Cancel</button>
+      <button type="button" className="primary" onClick={accept}>
+        <Check weight="bold"/>{flight ? changed ? "Apply & resume" : "Resume flight" : "Save layout"}
+      </button>
+    </div>
+  </div>;
+}
