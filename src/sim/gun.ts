@@ -3,6 +3,7 @@ import { atmosphere } from "./atmosphere";
 import { kineticEnergyJ, projectileDeceleration } from "./ballistics";
 import { MIN_LETHAL_ENERGY_J } from "./config";
 import { airframe, fromModel, muzzleFor } from "./airframes";
+import { ownerTeam } from "./countermeasures";
 import { applyHit, breakSystems, hitSeverity, hitVolumesFor, resolveLoss, systemRoll, volumeCenter, type HitVolume } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
@@ -107,8 +108,9 @@ export function stepProjectiles(
     shot.age += dt;
 
     let consumed = false;
+    const team = ownerTeam(state,shot.ownerId);
     for (const target of state.aircraft) {
-      if (!target.alive || target.id === shot.ownerId) continue;
+      if (!target.alive || target.id === shot.ownerId || team && target.team === team) continue;
 
       const { volumes, hullRadiusM } = hitVolumesFor(airframe(target.airframe));
       const targetPrevious = target.position.clone().addScaledVector(target.velocity, -dt);

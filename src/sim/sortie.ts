@@ -20,6 +20,7 @@ import {
 import { syncMissiles } from "./weapons/inventory";
 import { stepCourseHazards, type CourseParticle } from "./course-hazards";
 import { stepFlightItems, type FlightItem } from "./flight-items";
+import { stepGroundThreats } from "./ground-threats";
 import { airframe, type AirframeId } from "./airframes";
 import {
   airStore, armAir, DEFAULT_MISSION, equip, missionLoad, restock, selectStore, shareStores, toggleMode,
@@ -47,7 +48,7 @@ const DT = 1 / SORTIE_HZ;
 export const MISSION_RADIUS = WORLD.radius;
 
 export interface RoadVehicle {
-  kind: "Tank" | "AAA" | "SAM";
+  kind: "Tank" | "AAA" | "MANPADS" | "SAM";
   startZ: number;
   x: number;
   z: number;
@@ -60,6 +61,7 @@ export interface RoadVehicle {
   heading?: number;
   /** Holds fire. */
   passive?: boolean;
+  threatCooldownS?: number;
 }
 export type Vehicle = RoadVehicle | PracticeObject;
 
@@ -409,7 +411,8 @@ function updateCourse(state: SortieState, jet: AircraftState, start: Vector3) {
   }
   stepFlightItems(state,jet);
   refreshObjectives(s,jet);
-  if (!s.freeFlight || s.scenario) stepCourseHazards(state,jet,start,startOrientation);
+  if (!s.freeFlight) stepCourseHazards(state,jet,start,startOrientation);
+  else if (s.scenario) stepGroundThreats(state,DT);
 }
 
 const startPosition = new Vector3();

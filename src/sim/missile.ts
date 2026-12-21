@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import { GRAVITY_MPS2, atmosphere } from "./atmosphere";
 import { FLARE, MISSILE, type MissileSpec } from "./config";
 import { airframe, fromModel, missileSpec } from "./airframes";
-import { chaffThatSeduces } from "./countermeasures";
+import { chaffThatSeduces, ownerTeam } from "./countermeasures";
 import { applyBlast, breakSystems, hitVolumesFor, resolveLoss, systemRoll } from "./damage";
 import { bodyAxes } from "./flight-model";
 import type { Random } from "./random";
@@ -20,8 +20,8 @@ export function selectedMissile(aircraft: AircraftState): MissileId {
   return missileStore(aircraft.stores.selected)?.missile ?? airframe(aircraft.airframe).missile;
 }
 
-export function missileName(missile: Pick<MissileState, "kind" | "store">): string {
-  return missile.store ? STORES[missile.store].name : missileSpec(missile.kind).name;
+export function missileName(missile: Pick<MissileState, "kind" | "store" | "name">): string {
+  return missile.name ?? (missile.store ? STORES[missile.store].name : missileSpec(missile.kind).name);
 }
 
 export function guidanceOf(kind: MissileId): Guidance {
@@ -80,8 +80,8 @@ function angleBetween(a: Vector3, b: Vector3): number {
 }
 
 function enemiesOf(state: MatchState, ownerId: string): AircraftState[] {
-  const owner = state.aircraft.find((aircraft) => aircraft.id === ownerId);
-  return state.aircraft.filter((aircraft) => aircraft.alive && aircraft.id !== ownerId && aircraft.team !== owner?.team);
+  const team = ownerTeam(state,ownerId);
+  return state.aircraft.filter((aircraft) => aircraft.alive && aircraft.id !== ownerId && aircraft.team !== team);
 }
 
 function hostileFlares(state: MatchState, ownerId: string): FlareState[] {

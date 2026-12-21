@@ -48,7 +48,7 @@ function vehicle(kind: RoadVehicle["kind"]) {
     for (let i=-3; i<=3; i++)
       p.add(new T.CylinderGeometry(.48,.48,.85,10).rotateZ(Math.PI/2),0x424338,x,.6,i);
   }
-  if (kind === "SAM") {
+  if (kind === "SAM" || kind === "MANPADS") {
     p.box(0,2.5,2.5,3.25,1.65,2.5,olive);
     p.box(0,2.9,3.8,2.9,.6,.1,0x252c31);
     for (const x of [-1,0,1]) p.add(new T.BoxGeometry(.88,1.2,5).rotateX(-.44),0x666f56,x,3.4,-1);

@@ -137,6 +137,8 @@ export function FlightDisplay({
       const mission = state.sortie;
       const stores = mission?.stores;
       const armed = mission ? mission.opponents.length > 0 || mission.stores.air.length > 0 : own.stores.missileStations > 0;
+      const contacts = rwrContacts(state,own.id);
+      const showRwr = armed || contacts.length > 0;
       const showStations = !!stores && (stores.groups.length > 0 || stores.air.length > 0);
       const safe = stores ? !!stores.safe : airPrimary(own, pilot) === "safe";
       const selected = stores?.selected ?? (airPrimary(own, pilot) === "missile" ? 1 : 0);
@@ -146,7 +148,7 @@ export function FlightDisplay({
       groups.current["active"]?.setAttribute("transform", "translate(0 " + caret * 15 + ")");
       groups.current["active"]?.setAttribute("display", !safe && (showStations || armed) ? "inline" : "none");
       groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
-      groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
+      groups.current["rwr"]?.setAttribute("display", showRwr ? "inline" : "none");
       const config = configuration(mission,own.airbrakeTicks);
       const cleanAuto = own.flcs.flapMode === "AUTO" && !own.flcs.flapSetting && !mission?.gearDown;
       const flap = cleanAuto ? "" : [flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad),trimLabel(own.flcs)].filter(Boolean).join(" ");
@@ -165,13 +167,12 @@ export function FlightDisplay({
         set("chaff", "CHF " + own.stores.chaff);
       }
       let inbound: RwrContact | undefined;
-      if (armed) {
-        if (!mission) {
-          set("missiles", missile);
-          set("flares", "FLR " + own.stores.flares);
-          set("chaff", "CHF " + own.stores.chaff);
-        }
-        const contacts = rwrContacts(state, own.id);
+      if (armed && !mission) {
+        set("missiles", missile);
+        set("flares", "FLR " + own.stores.flares);
+        set("chaff", "CHF " + own.stores.chaff);
+      }
+      if (showRwr) {
         drawRwr(rwrContactsGroup.current, rendered.current, contacts);
         inbound = contacts
           .filter((contact) => contact.kind === "missile")
@@ -473,7 +474,7 @@ function drawRwr(group: SVGGElement | null, cache: Record<string, string>, conta
       return `<g class="rwr-missile" transform="translate(${x} ${y})"><text y="3.5" text-anchor="middle">M</text></g>`;
     }
     const box = contact.level === "track" ? `<path class="rwr-track" d="M 0 -8 L 8 0 L 0 8 L -8 0 Z" />` : "";
-    return `<g class="rwr-radar" transform="translate(${x} ${y})">${box}<text y="3.5" text-anchor="middle">16</text></g>`;
+    return `<g class="rwr-radar" transform="translate(${x} ${y})">${box}<text y="3.5" text-anchor="middle">${contact.label ?? "16"}</text></g>`;
   });
   setMarkup(group, cache, "rwr", marks.join(""));
 }

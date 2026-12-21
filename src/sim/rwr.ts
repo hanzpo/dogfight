@@ -1,8 +1,11 @@
 import { Vector3 } from "three";
 import { RWR } from "./config";
 import { missileSpec } from "./airframes";
+import { ownerTeam } from "./countermeasures";
 import { bodyAxes } from "./flight-model";
+import { groundRadarEmitters } from "./ground-threats";
 import { selectedMissile } from "./missile";
+import { RADARS } from "./weapons/radar";
 import type { AircraftState, MatchState } from "./types";
 import { clamp, degrees } from "../math";
 
@@ -18,6 +21,7 @@ import { clamp, degrees } from "../math";
 export interface RwrContact {
   kind: "radar" | "missile";
   sourceId: string;
+  label?: string;
   /** Relative to our nose: positive right, so 90 is the right wingtip and 180 dead astern. */
   bearingDeg: number;
   elevationDeg: number;
@@ -55,14 +59,25 @@ export function rwrContacts(state: MatchState, ownId: string): RwrContact[] {
     contacts.push({
       kind: "radar",
       sourceId: emitter.id,
+      label: RADARS[emitter.airframe].name,
       ...relative(own, emitter.position),
       level: range <= RWR.radarTrackRangeM ? "track" : "search",
     });
   }
 
+  for (const emitter of groundRadarEmitters(state,ownId)) {
+    contacts.push({
+      kind:"radar",
+      sourceId:emitter.sourceId,
+      label:emitter.label,
+      ...relative(own,emitter.position),
+      level:"track",
+    });
+  }
+
   for (const missile of state.missiles) {
-    const shooter = state.aircraft.find((aircraft) => aircraft.id === missile.ownerId);
-    if (missile.ownerId === own.id || shooter?.team === own.team) continue;
+    const shooterTeam = ownerTeam(state,missile.ownerId);
+    if (missile.ownerId === own.id || shooterTeam === own.team) continue;
     const toUs = own.position.clone().sub(missile.position);
     const range = toUs.length();
     if (range > RWR.missileWarningRangeM) continue;
