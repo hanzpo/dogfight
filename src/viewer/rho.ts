@@ -87,7 +87,7 @@ export class GameRenderer {
       rho.setFilm(toFilm);
       const light = lightPicture(64, 32);
       rho.engine.sky(64, 32, light, light);
-      Object.assign(rho.look, { exposure: 1, ambient: 1, fog: 0, shadowDistance: 1500, contactShade: 0, bloom: 0, sharpen: 0, samples: 1 });
+      Object.assign(rho.look, { exposure: 1, ambient: 1, fog: 0, shadowDistance: 1500, contactShade: 0, bloom: 0, sharpen: 0, samples: 1, bend: true });
       rho.setSize(...this.size);
       this.rho = rho;
       return rho;

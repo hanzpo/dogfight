@@ -153,8 +153,8 @@ var Engine = class _Engine {
   }
   /**
    * The sun direction and colour, ambient, fog, fog start, exposure, shadow distance, contact shade,
-   * bloom, sharpen, grain, four numbers for the game's own shading, the size of the picture of its air, and the
-   * samples for each pixel.
+   * bloom, sharpen, grain, four numbers for the game's own shading, the size of the picture of its air, the
+   * samples for each pixel, and 1 when see-through surfaces bend what is behind them.
    * @param {Float32Array | number[]} v
    */
   look(v) {

@@ -70,6 +70,13 @@ fn exhaust_shading(material: Material, in: Corner, surface: ptr<function, Surfac
     (*surface).alpha = 1.0;
     (*surface).color = vec3f(0.0);
     (*surface).emissive = vec3f(0.0);
+    var heat = 0.0;
+    for (var i = 0; i < 4; i++) {
+        heat += haze_at(entry + (f32(i) + 0.5) * 0.25 * path * ray);
+    }
+    let swirl = vec3f(in.clip.xy * 0.019, wind().y * 0.49);
+    (*surface).bending = min(0.68 + 0.25 * power, heat * 0.25 * path * (0.105 + 0.19 * power));
+    (*surface).bend = (vec2f(turbulence(swirl), turbulence(swirl + 0.37)) - 0.5) * 6.4;
     if power < 0.001 {
         return;
     }

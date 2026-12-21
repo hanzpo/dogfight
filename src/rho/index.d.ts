@@ -44,6 +44,9 @@ export type Look = {
     air: number;
     /** Samples for each pixel: 4 smooths the edges of shapes, and 1 is faster. A change makes the pipelines again. */
     samples: 1 | 4;
+    /** See-through surfaces bend what is behind them by their `bend` and `bending`, as heat haze does. It adds one
+     * target to the main pass, and a change makes the pipelines again. */
+    bend: boolean;
 };
 /** A box with light that was worked out before. `gain` goes to the light, and `weight` mixes it in. */
 export type RoomLight = {

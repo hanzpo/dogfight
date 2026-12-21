@@ -156,8 +156,8 @@ var Engine = class _Engine {
   }
   /**
    * The sun direction and colour, ambient, fog, fog start, exposure, shadow distance, contact shade,
-   * bloom, sharpen, grain, four numbers for the game's own shading, the size of the picture of its air, and the
-   * samples for each pixel.
+   * bloom, sharpen, grain, four numbers for the game's own shading, the size of the picture of its air, the
+   * samples for each pixel, and 1 when see-through surfaces bend what is behind them.
    * @param {Float32Array | number[]} v
    */
   look(v) {
@@ -2739,7 +2739,8 @@ var RhoRenderer = class _RhoRenderer {
     grain: 0,
     own: [0, 0, 0, 0],
     air: 0.5,
-    samples: 4
+    samples: 4,
+    bend: false
   };
   /** What the scene uses that this renderer does not draw, with one example for each. */
   missing = /* @__PURE__ */ new Map();
@@ -2886,8 +2887,8 @@ var RhoRenderer = class _RhoRenderer {
       const power = lit.intensity;
       sun.splice(0, 6, away.x, away.y, away.z, lit.color.r * power, lit.color.g * power, lit.color.b * power);
     }
-    const { ambient, fog, fogStart, exposure, shadowDistance, contactShade, bloom, sharpen, grain, own, air, samples } = look;
-    this.engine.look(new Float32Array([...sun, ambient, fog, fogStart, exposure, shadowDistance, contactShade, bloom, sharpen, grain, ...own, air, samples]));
+    const { ambient, fog, fogStart, exposure, shadowDistance, contactShade, bloom, sharpen, grain, own, air, samples, bend } = look;
+    this.engine.look(new Float32Array([...sun, ambient, fog, fogStart, exposure, shadowDistance, contactShade, bloom, sharpen, grain, ...own, air, samples, Number(bend)]));
     if (this.lamps.length || this.lampsOn) this.engine.lamps(new Float32Array(this.lamps.flatMap((lamp) => lampNumbers(lamp, camera))));
     this.lampsOn = this.lamps.length > 0;
     const e = camera.matrixWorld.elements;
