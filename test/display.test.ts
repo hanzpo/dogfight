@@ -19,20 +19,20 @@ describe("aircraft presentation", () => {
     jet.update(3, true);
     jet.update(3.1, true, false);
     expect(jet.visible).toBe(false);
-    expect(jet.material.uniforms["power"]!.value).toBe(0);
+    expect(jet.power.value).toBe(0);
     jet.update(3.01, false);
     expect(jet.visible).toBe(true);
-    expect(jet.material.uniforms["power"]!.value).toBe(0);
+    expect(jet.power.value).toBe(0);
     jet.update(3.01, false, false);
     jet.update(3, true);
-    expect(jet.material.uniforms["power"]!.value).toBe(1);
-    expect(jet.material.uniforms["seconds"]!.value).toBeCloseTo(3.37);
+    expect(jet.power.value).toBe(1);
+    expect(jet.seconds.value).toBeCloseTo(3.37);
     jet.dispose();
   });
 
   it("keeps exhaust transitions independent of frame rate and resets on a replay seek", () => {
     const jet = new Exhaust(.4, new Data3DTexture(), 0);
-    const power = () => jet.material.uniforms["power"]!.value as number;
+    const power = () => jet.power.value as number;
     jet.update(0, false);
     expect(power()).toBe(0);
     jet.update(.1, true);

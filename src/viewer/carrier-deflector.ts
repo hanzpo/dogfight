@@ -1,7 +1,8 @@
 import * as T from "three";
 import { radians, smooth } from "../math";
 import type { CarrierState } from "../sim/carrier-gear";
-import { DECK_BOUNDS, LAUNCH_TRACKS } from "../sim/carrier-layout";
+import { LAUNCH_TRACKS } from "../sim/carrier-layout";
+import { KIND } from "./wgsl/index";
 
 // Six two-metre castings share a hinge along the forward edge of
 // the 12 × 4 m shield painted in the deck atlas.
@@ -52,24 +53,24 @@ export class Deflector extends T.Group {
     // panel then carries its scorch marks with it. Keep the ribbed back,
     // pin bosses and hazard stripes in their vertex-painted enamel.
     const pivot = this.position;
-    const {port,starboard,stern,bow} = DECK_BOUNDS;
     const material = (this.plate.material as T.MeshStandardMaterial).clone();
     this.plate.material = material;
-    material.onBeforeCompile = shader => {
-      Object.assign(shader.uniforms,{pivot:{value:pivot},paint:{value:paint}});
-      const coords = "varying vec3 panelUV;\n";
-      shader.vertexShader = coords + "uniform vec3 pivot;\n" + shader.vertexShader.replace("#include <begin_vertex>",`
-        #include <begin_vertex>
-        vec3 flatPoint = pivot + (instanceMatrix*vec4(position,1.)).xyz;
-        panelUV = vec3((${port}. - flatPoint.x)/${port-starboard}.,(flatPoint.z + ${-stern}.)/${bow-stern}.,
-          position.y > -.001 && normal.y > .99 ? 1. : 0.);
-      `);
-      shader.fragmentShader = coords + "uniform sampler2D paint;\n" + shader.fragmentShader.replace("#include <color_fragment>",`
-        #include <color_fragment>
-        if (panelUV.z>.5) diffuseColor.rgb = texture2D(paint,panelUV.xy).rgb;
-      `);
+    const values = new Float32Array(4);
+    material.userData["rho"] = {
+      kind:KIND.deflector,
+      get values() {
+        values.set([pivot.x,pivot.y,pivot.z,0]);
+        return values;
+      },
+      textures:[paint],
+      extra:(geometry:T.BufferGeometry) => {
+        const place = geometry.getAttribute("position"), normal = geometry.getAttribute("normal");
+        const top = new Uint8Array(place.count*4);
+        for (let i=0;i<place.count;i++) top[i*4] = place.getY(i) > -.001 && normal.getY(i) > .99 ? 255 : 0;
+        return top;
+      },
+      each:(_mesh:T.Mesh, instance:number) => instance/5,
     };
-    material.customProgramCacheKey = () => "kestrel-panel";
     this.lower = sections(scene,"DeflectorArm");
     this.upper = sections(scene,"DeflectorRam");
     this.lower.position.set(0,FOOT.height,-FOOT.aft);

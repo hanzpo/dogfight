@@ -329,29 +329,29 @@ it("batches a continuous trail, skips paused ticks and breaks it across teleport
   };
   emit(0);
   for (let i=0; i<60; i++) emit(0);
-  expect(geometry.instanceCount).toBe(1);
+  expect(geometry.drawRange.count).toBe(1);
   for (let i=1; i<=20; i++) {
     point.z += 12;
     emit(i/30);
   }
-  for (let i=1; i<geometry.instanceCount; i++) {
+  for (let i=1; i<geometry.drawRange.count; i++) {
     expect(origins.getZ(i)-origins.getZ(i-1)).toBeLessThan(.72);
     expect(origins.getW(i)).toBeGreaterThan(origins.getW(i-1));
   }
-  const count = geometry.instanceCount;
+  const count = geometry.drawRange.count;
   point.z += 1500;
   emit(.7);
-  expect(geometry.instanceCount).toBe(count+1);
+  expect(geometry.drawRange.count).toBe(count+1);
   for (let i=22; i<=320; i++) {
     point.z += 12;
     emit(i/30);
   }
-  expect(geometry.instanceCount).toBe(origins.count);
+  expect(geometry.drawRange.count).toBe(origins.count);
   trail.update(20);
   expect(trail.visible).toBe(false);
-  expect(geometry.instanceCount).toBe(0);
+  expect(geometry.drawRange.count).toBe(0);
   emit(0);
-  expect(geometry.instanceCount).toBe(1);
+  expect(geometry.drawRange.count).toBe(1);
   trail.reset();
   expect(trail.visible).toBe(false);
   trail.dispose();

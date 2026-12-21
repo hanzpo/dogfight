@@ -7,9 +7,9 @@ import {
   hookTip, landingX, wireEnds,
 } from "../sim/carrier-layout";
 import { deckApproach } from "../sim/carrier-start";
+import { SPRITE_KIND } from "./wgsl/index";
 import type { CarrierDeck } from "../sim/carrier-motion";
 
-const vertical = new T.Vector3(0,1,0);
 const lensX = 40.3, lensZ = -92, lensY = 1.5;
 
 // Combine the hardware by moving part. The rail centre and grab of the
@@ -80,83 +80,39 @@ function deckLights() {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position",new T.Float32BufferAttribute(points,3));
   geometry.setAttribute("color",new T.Float32BufferAttribute(colours,3));
-  const material = new T.ShaderMaterial({
-    transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexColors:true,
-    uniforms:{offset:{value:0}},
-    vertexShader:`
-      #include <common>
-      #include <logdepthbuf_pars_vertex>
-      varying vec4 light;
-      uniform float offset;
-      void main() {
-        vec3 p = position;
-        bool aid = gl_VertexID >= ${guide};
-        bool ball = gl_VertexID == ${ball};
-        if (ball) p.y += offset;
-        vec4 view = modelViewMatrix*vec4(p,1.);
-        float r = length(view.xyz);
-        vec3 rgb = ball && offset < -1. ? vec3(1.,.022,.003) : color;
-        float power = aid ? 4. : .98;
-        float fade = aid ? 1. - smoothstep(1400.,2900.,r) : 1.-smoothstep(420.,1900.,r);
-        light = vec4(rgb*power,fade);
-        gl_PointSize = clamp((aid ? 5. : 2.4)+projectionMatrix[1][1]*84./max(1.,r),1.,16.);
-        gl_Position = projectionMatrix*view;
-        #include <logdepthbuf_vertex>
-      }
-    `,
-    fragmentShader:`
-      #include <logdepthbuf_pars_fragment>
-      varying vec4 light;
-      void main() {
-        #include <logdepthbuf_fragment>
-        vec2 v=gl_PointCoord*2.-1.;
-        float rr=dot(v,v);
-        float lens=.85*(1.-smoothstep(.02,.23,rr))+.15*exp(-3.*rr);
-        if (rr>1. || light.a<.01) discard;
-        gl_FragColor=vec4(light.rgb,light.a*lens);
-      }
-    `,
+  const material = new T.Material();
+  Object.assign(material,{transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexColors:true});
+  const lights = new T.Points(geometry,material);
+  const place = geometry.getAttribute("position") as T.BufferAttribute;
+  const settle = place.getY(ball);
+  let offset = 0;
+  material.userData["rho"] = {
+    kind:SPRITE_KIND.deckLight,
+    sprite:(_geometry:T.BufferGeometry, i:number) => [i === ball ? 2 : i >= guide ? 1 : 0, offset, 0, 0],
+  };
+  return Object.assign(lights,{
+    aim(next:number) {
+      offset = next;
+      place.setY(ball,settle+next);
+    },
   });
-  return new T.Points(geometry,material);
 }
 
-/** Keep the round close-up silhouette. In the distance the wire can be
- * narrower than one sample, so rasterise a wider support and integrate
- * the actual cable width across the pixel. No extra render pass. */
+/** Cables as lines of their true width. Where one is narrower than a
+ * pixel the engine widens it to one pixel and fades it to match. */
 function wires() {
-  const radius = .035;
-  const height = {value:1};
-  const viewport = new T.Vector4();
-  const material = new T.MeshStandardMaterial({
-    color:0x222425,roughness:.53,metalness:.28,transparent:true,depthWrite:false,
+  const material = new T.LineBasicMaterial({color:0x222425});
+  material.userData["rho"] = {kind:SPRITE_KIND.wire, a:.07};
+  const place = new T.BufferAttribute(new Float32Array(WIRE_Z.length*12),3);
+  const geometry = new T.BufferGeometry().setAttribute("position",place);
+  const lines = new T.LineSegments(geometry,material);
+  lines.frustumCulled = false;
+  return Object.assign(lines,{
+    set(index:number, from:T.Vector3, to:T.Vector3) {
+      place.setXYZ(2*index,from.x,from.y,from.z);
+      place.setXYZ(2*index+1,to.x,to.y,to.z);
+    },
   });
-  material.onBeforeCompile = shader => {
-    shader.uniforms["screenHeight"] = height;
-    const varying = "varying vec2 wireWidth;\n";
-    shader.vertexShader = varying + "uniform float screenHeight;\n" + shader.vertexShader.replace("#include <project_vertex>",`
-      #include <project_vertex>
-      mat4 segment = modelViewMatrix * instanceMatrix;
-      vec3 centre = (segment * vec4(0.,position.y,0.,1.)).xyz;
-      vec3 edge = cross(segment[1].xyz,centre);
-      edge *= inversesqrt(max(1.e-9,dot(edge,edge)));
-      float px = projectionMatrix[1][1]*.5*screenHeight;
-      float pad = .78*max(0.,-centre.z)/px;
-      float side = dot(mvPosition.xyz-centre,edge)/${radius};
-      gl_Position += projectionMatrix*vec4(edge*side*pad,0.);
-      wireWidth = vec2(side*(${radius}+pad),${radius})*px;
-    `);
-    shader.fragmentShader = varying + shader.fragmentShader.replace("#include <opaque_fragment>",`
-      vec2 limits = abs(wireWidth)*gl_FragCoord.w;
-      float d = limits.x, r = limits.y;
-      diffuseColor.a *= clamp(.5+r-d,0.,1.) - clamp(.5-r-d,0.,1.);
-      #include <opaque_fragment>
-    `);
-  };
-  material.customProgramCacheKey = () => "kestrel-wire";
-  const lines = new T.InstancedMesh(new T.CylinderGeometry(radius,radius,1,8),material,2*WIRE_Z.length);
-  lines.onBeforeRender = renderer => {height.value = renderer.getCurrentViewport(viewport).w;};
-  lines.boundingSphere = new T.Sphere(new T.Vector3(0,0,-58),155);
-  return lines;
 }
 
 export class DeckEquipment extends T.Group {
@@ -164,8 +120,7 @@ export class DeckEquipment extends T.Group {
   private atRest = false;
   private readonly lights = deckLights();
   private readonly lines = wires();
-  private readonly pin = new T.Object3D();
-  private readonly delta = new T.Vector3();
+  private readonly pin = new T.Vector3();
 
   constructor() {
     super();
@@ -176,7 +131,7 @@ export class DeckEquipment extends T.Group {
     const local = jet && deck.local(jet.position);
     if (local) {
       const {remaining,high} = deckApproach(local);
-      this.lights.material.uniforms["offset"]!.value = clamp(high*115/Math.max(100,remaining),-1.23,1.23);
+      this.lights.aim(clamp(high*115/Math.max(100,remaining),-1.23,1.23));
     }
     const span = SHUTTLE_END-SHUTTLE_START;
     this.frame.shuttles.forEach((mesh,i) => {
@@ -208,16 +163,8 @@ export class DeckEquipment extends T.Group {
       if (ops.cable?.wire === i && held) turn.copy(held);
       else if (ops.rewind?.wire === i) turn.lerp(ops.rewind.tip,1-smooth((ops.time-ops.rewind.time)/REWIND_TIME));
       wireEnds(z).forEach((anchor,j) => {
-        const {pin,delta} = this;
-        pin.position.set(anchor.x,CABLE_HEIGHT,anchor.z);
-        delta.subVectors(turn,pin.position);
-        pin.position.addScaledVector(delta,.5);
-        pin.scale.y = delta.length();
-        pin.quaternion.setFromUnitVectors(vertical,delta.normalize());
-        pin.updateMatrix();
-        this.lines.setMatrixAt(2*i+j,pin.matrix);
+        this.lines.set(2*i+j,this.pin.set(anchor.x,CABLE_HEIGHT,anchor.z),turn);
       });
     });
-    this.lines.instanceMatrix.needsUpdate = true;
   }
 }

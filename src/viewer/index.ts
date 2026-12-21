@@ -1,4 +1,5 @@
 import { CourseEffects } from "./course-effects";
+import { GameRenderer } from "./rho";
 import { copyItem } from "../sim/flight-items";
 import { copyStores } from "../sim/loadout";
 import { DamageTrail, leakSource } from "./damage-trail";
@@ -18,7 +19,6 @@ import { mountCarrierGear, type CarrierGearPose } from "./carrier-gear";
 import { HOOK } from "../sim/carrier-layout";
 import { Airfield } from "./airfield";
 import { mountRemoteGear, poseRemoteGear } from "./remote";
-import { apronShadow } from "./apron-shadow";
 import { runwayMaps } from "./runway-paint";
 import { fieldElevation, groundAt } from "../sim/airfield";
 import { destination } from "../sim/sortie";
@@ -45,7 +45,7 @@ import {
 import { airBurstParts, blastSeed, cloudTexture, Craters, groundBlastParts, type BlastPart } from "./blast";
 import { landscape } from "./landscape";
 import { landGeometry } from "./terrain-geometry";
-import { skyMaterial } from "./sky";
+import { pavedArea } from "./paved-area";
 import { TRACER_TRAIL_SECONDS } from "../sim/tracer";
 import { CameraDirector, mountCameraTarget } from "./cameras";
 import type { ViewMode } from "./cameras";
@@ -323,7 +323,7 @@ const DROP_DRAG = 4e-4;
 const DROP_PITCH_RAD_S = 0.35;
 
 export class DogfightViewer {
-  readonly renderer: THREE.WebGLRenderer;
+  readonly renderer: GameRenderer;
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(55, 1, 0.3, 400_000);
   readonly controls: OrbitControls;
@@ -351,7 +351,7 @@ export class DogfightViewer {
   private readonly storeModels = new StoreModels((model) => {
     model.traverse((object) => {
       if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
-        finishAircraft(object.material, this.clouds, this.ground.shadow);
+        finishAircraft(object.material);
       }
     });
     this.warm(model);
@@ -367,7 +367,6 @@ export class DogfightViewer {
   private readonly tracerLines: THREE.LineSegments;
   private readonly effectGroup = new THREE.Group();
   private readonly course?: CourseEffects;
-  private sky?: THREE.Mesh;
   private readonly plumes = new Map<string, Exhaust[]>();
   private readonly muzzleFlashes = new Map<string, THREE.Sprite>();
   private readonly effects: Array<{
@@ -473,24 +472,19 @@ export class DogfightViewer {
     this.ship?.heightAt(x,z) ?? (this.field ? groundAt(x,z) : terrainHeight(x,z));
 
   constructor(private readonly host: HTMLElement, sortie = false) {
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      powerPreference: "high-performance",
-      logarithmicDepthBuffer: true,
-    });
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
-    this.renderer.info.autoReset = false;
+    this.renderer = new GameRenderer();
     const paint = sortie ? runwayMaps() : undefined;
-    this.clouds = new CloudRenderer(this.renderer, paint);
-    this.ground = landscape(this.clouds.weather, paint);
+    this.clouds = new CloudRenderer(this.renderer);
+    this.ground = landscape(paint);
+    this.renderer.images[0] = this.ground.grain;
+    this.renderer.images[1] = this.ground.seabed;
+    this.renderer.landTextures = this.ground.textures;
+    this.renderer.roads = this.ground.roads;
     if (sortie) {
       this.field = new Airfield();
       this.field.add(this.driven = new DrivenVehicle());
-      this.ship = new Carrier(this.ground.terrain, () => { this.lastStill = undefined; }, this.dragEvents.signal);
+      this.ship = new Carrier(() => { this.lastStill = undefined; }, this.dragEvents.signal);
       this.field.add(this.ship);
-      this.ground.structures.value = apronShadow(this.field.structures.geometry);
       this.scene.add(this.field);
     }
     host.appendChild(this.renderer.domElement);
@@ -511,6 +505,7 @@ export class DogfightViewer {
     this.scene.add(new THREE.HemisphereLight(0xdfefff, 0x6b5a3a, 1.6));
     const sun = new THREE.DirectionalLight(0xfff1d0, 3.0);
     sun.position.copy(SUN_DIRECTION);
+    sun.castShadow = true;
     this.scene.add(sun);
     this.scene.add(new THREE.AmbientLight(0xadc6dc, 1.0));
     this.tracerGeometry.setAttribute("position", new THREE.BufferAttribute(this.tracerPositions, 3));
@@ -560,7 +555,7 @@ export class DogfightViewer {
         const material = object.material;
         if (!(material instanceof THREE.MeshStandardMaterial)) return;
         if (material.map) material.map.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
-        finishAircraft(material, this.clouds, this.ground.shadow);
+        finishAircraft(material);
       });
       model.rotation.y = ((frame.modelYawDeg ?? 0) * Math.PI) / 180;
       this.warm(model);
@@ -680,12 +675,7 @@ export class DogfightViewer {
   }
 
   private createSky(): void {
-    this.sky = new THREE.Mesh(new THREE.SphereGeometry(40_000, 48, 32), skyMaterial());
     this.camera.layers.enable(SCENERY);
-    this.sky.layers.set(SCENERY);
-    this.sky.frustumCulled = false;
-    this.sky.renderOrder = -1;
-    this.scene.add(this.sky);
   }
 
   private createTerrain(): void {
@@ -694,7 +684,8 @@ export class DogfightViewer {
     const distant = landGeometry(horizon, elevation);
     const addPatch = (geometry?: THREE.BufferGeometry) => {
       if (!geometry) return;
-      const patch = new THREE.Mesh(geometry, this.ground.terrain);
+      const patch = new THREE.Mesh(geometry, [this.ground.terrain, this.ground.beach, ...this.ground.paved]);
+      patch.userData["noShadow"] = true;
       patch.layers.set(SCENERY);
       this.scene.add(patch);
     };
@@ -710,16 +701,9 @@ export class DogfightViewer {
         const geometry = new THREE.PlaneGeometry(chunkExtent, chunkExtent, segmentsPerChunk, segmentsPerChunk)
           .rotateX(-Math.PI / 2)
           .translate(centreX, 0, centreZ);
-        addPatch(landGeometry(geometry, elevation, this.ground.recordDepth));
+        addPatch(landGeometry(geometry, elevation, this.ground.recordDepth, pavedArea));
       }
     }
-
-    // The sea shader intersects the view ray with the ocean plane.
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.ground.water);
-    water.layers.set(SCENERY);
-    water.frustumCulled = false;
-    water.renderOrder = 1;
-    this.scene.add(water);
   }
 
   private ensureAircraft(snapshot: ViewerSnapshot): void {
@@ -899,6 +883,10 @@ export class DogfightViewer {
       const ops = snapshot.sortie.carrier;
       this.ship?.update(this.renderer,ops,snapshot.time,jet);
       this.ground.wake?.update(this.ship?.visible ? snapshot.time : undefined);
+      if (this.ground.wake) {
+        this.renderer.frame.ship.copy(this.ground.wake.uniforms.ship.value);
+        this.renderer.frame.trail.copy(this.ground.wake.uniforms.trail.value);
+      }
       if (jet) this.navalGear.get(jet)?.(ops?.hookAngle ?? HOOK.up,damage?.separated.has("aft"));
       this.field.update(snapshot.sortie, jet, snapshot.time, damage?.impactTime !== undefined, damage?.separated.has("nose"));
       this.driven?.update(snapshot.sortie.drive);
@@ -941,10 +929,7 @@ export class DogfightViewer {
     const caster = focus?.visible ? focus : undefined;
     if (!holdCamera) this.positionCamera(snapshot);
     if (snapshot.sortie) this.field?.life.update(snapshot.sortie.ambient, snapshot.time, this.camera.position);
-    this.ground.shadow.update(this.renderer, caster, this.camera.position);
-    this.sky?.position.copy(this.camera.position);
-    this.ground.seconds.value = snapshot.time;
-    this.clouds.render(this.scene, this.camera, snapshot.time, this.pinnedScale ?? this.resolution.scale, this.scenerySize);
+    this.clouds.render(this.scene, this.camera, snapshot.time);
   }
 
   private positionCamera(snapshot: ViewerSnapshot): void {
@@ -1483,7 +1468,6 @@ export class DogfightViewer {
   private readonly onContextRestored = () => {
     this.contextLost = false;
     this.lastStill = undefined;
-    this.ground.shadow.invalidate();
     this.resize();
   };
 

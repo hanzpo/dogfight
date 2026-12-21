@@ -2,7 +2,7 @@ import { PlaneGeometry, RingGeometry } from "three";
 import { describe, expect, it } from "vitest";
 import { fieldElevation } from "../src/sim/airfield";
 import { elevationNormal, SEA_LEVEL_M, TERRAIN_CHUNKS, TERRAIN_CHUNK_SEGMENTS, TERRAIN_EXTENT_M } from "../src/sim/terrain";
-import { landGeometry, SUBMERGED_MARGIN_M } from "../src/viewer/terrain-geometry";
+import { landGeometry, SUBMERGED_MARGIN_M, BEACH_OVERLAP_M } from "../src/viewer/terrain-geometry";
 
 describe("terrain mesh simplification", () => {
   it("keeps the original diagonal and winding for every arrangement of four coastal samples", () => {
@@ -42,11 +42,16 @@ describe("terrain mesh simplification", () => {
       const heights = Array.from({ length: samples.count }, (_, n) =>
         Math.fround(fieldElevation(ref[3*n]!, ref[3*n+2]!)));
       let cursor = 0;
+      const dry: number[] = [], shore: number[] = [];
       for (let i = 0; i < indices.length; i += 3) {
         faces++;
-        const high = Math.max(heights[indices[i]!]!, heights[indices[i+1]!]!, heights[indices[i+2]!]!);
-        if (high < SEA_LEVEL_M - SUBMERGED_MARGIN_M) continue;
+        const corners = [heights[indices[i]!]!, heights[indices[i+1]!]!, heights[indices[i+2]!]!];
+        if (Math.max(...corners) < SEA_LEVEL_M - SUBMERGED_MARGIN_M) continue;
         kept++;
+        (Math.min(...corners) < SEA_LEVEL_M - BEACH_OVERLAP_M ? shore : dry).push(i);
+      }
+      if (land) expect(land.groups.map(g => g.start)).toEqual([0, dry.length * 3].slice(0, land.groups.length));
+      for (const i of [...dry, ...shore]) {
         for (let j = i; j < i + 3; ++j) {
           const old = indices[j]!, k = output![cursor++]!;
           if (pos!.getX(k) !== ref[old*3] || pos!.getZ(k) !== ref[old*3+2] || pos!.getY(k) !== heights[old]) ++changes;

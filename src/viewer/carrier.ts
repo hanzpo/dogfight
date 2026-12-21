@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { GameRenderer } from "./rho";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { CarrierState } from "../sim/carrier-gear";
 import { CarrierDeck, shipTrack } from "../sim/carrier-motion";
@@ -16,16 +17,16 @@ export class Carrier extends T.Group {
   private loading = false;
   private deck?: CarrierDeck;
 
-  constructor(terrain:T.ShaderMaterial, private readonly invalidate:()=>void, private readonly signal:AbortSignal) {
+  constructor(private readonly invalidate:()=>void, private readonly signal:AbortSignal) {
     super();
     this.name = "Kestrel";
-    this.surface = this.shade.surface(terrain);
+    this.surface = this.shade.surface();
     this.surface.name = "Flight deck";
     this.add(this.surface,this.gear);
     this.visible = false;
   }
 
-  private load(renderer:T.WebGLRenderer) {
+  private load(renderer:GameRenderer) {
     this.loading = true;
     const anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
     const paint = new T.TextureLoader().load("/models/kestrel-deck.webp", map => {
@@ -48,7 +49,6 @@ export class Carrier extends T.Group {
         this.shield = new Deflector(scene,paint);
         this.gear.add(this.shield);
       }
-      this.shade.occluder(scene);
       this.add(scene);
       this.invalidate();
     });
@@ -58,7 +58,7 @@ export class Carrier extends T.Group {
     return this.deck?.heightAt(x,z);
   }
 
-  update(renderer:T.WebGLRenderer, state:CarrierState | undefined, time:number, player?:T.Object3D) {
+  update(renderer:GameRenderer, state:CarrierState | undefined, time:number, player?:T.Object3D) {
     const track = shipTrack(time);
     const p = player?.position;
     const range = p ? Math.hypot(track.x-p.x,track.z-p.z) : Infinity;
@@ -75,11 +75,12 @@ export class Carrier extends T.Group {
     if (this.gear.visible) {
       this.gear.update(state,this.deck,player);
       this.shield?.update(state);
-      this.shade.update(renderer,this.deck.inverse,this.shield);
+      this.shade.update(this.deck.inverse,this.shield);
     }
   }
 
   dispose() {
-    this.shade.dispose();
+    this.surface.material.map?.dispose();
+    this.surface.material.dispose();
   }
 }
