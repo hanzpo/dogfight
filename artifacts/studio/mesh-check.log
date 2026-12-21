@@ -1,0 +1,15 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/asset.test.ts (76 tests) 57ms
+ ✓ test/terrain-collider.test.ts (2 tests) 387ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  386ms
+(node:61489) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (36 tests) 783ms
+
+ Test Files  3 passed (3)
+      Tests  114 passed (114)
+   Start at  20:13:46
+   Duration  1.06s (transform 114ms, setup 0ms, collect 242ms, tests 1.23s, environment 0ms, prepare 75ms)
+

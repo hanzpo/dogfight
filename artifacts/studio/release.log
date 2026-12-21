@@ -1,0 +1,56 @@
+
+ ⛅️ wrangler 4.171.0 (update available 4.173.1)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 48 files from the assets directory /Users/hanzp/projects/dogfight/dist
+🌀 Starting asset upload...
+🌀 Found 18 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /previews/mig29a.webp
++ /previews/m2000c.webp
++ /assets/index-shp8GLME.js
++ /aircraft/f5e.glb
++ /aircraft/su27s.glb
++ /previews/jas39c.webp
++ /previews/fa18c.webp
++ /previews/f5e.webp
++ /aircraft/jas39c.glb
++ /aircraft/fa18c.glb
++ /aircraft/f15c.glb
++ /previews/f15c.webp
++ /previews/f16c.webp
++ /previews/su27s.webp
++ /aircraft/m2000c.glb
++ /F16_Clean.glb
++ /aircraft/mig29a.glb
+Uploaded 6 of 18 assets
+Uploaded 12 of 18 assets
+Uploaded 18 of 18 assets
+✨ Success! Uploaded 18 files (27 already uploaded) (1.94 sec)
+
+Total Upload: 2002.38 KiB / gzip: 372.16 KiB
+Worker Startup Time: 26 ms
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  
+env.ROOMS (MatchRoomObject)                                 Durable Object            
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            
+env.RESULTS (ResultsObject)                                 Durable Object            
+env.ASSETS                                                  Assets                    
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      
+
+Uploaded dogfight (6.41 sec)
+Deployed dogfight triggers (1.52 sec)
+  dogfight.hanzpo.com (custom domain)
+Current Version ID: ce5cad3f-084b-4b98-a053-00633aee41ff
+Live f16c KT
+Live mig29a KM/H
+Live fa18c KT
+Live f15c KT
+Live su27s KM/H
+Live m2000c KT
+Live f5e KT
+Live jas39c KT
+Eight distinct sets of flight and combat artwork loaded with no browser errors.

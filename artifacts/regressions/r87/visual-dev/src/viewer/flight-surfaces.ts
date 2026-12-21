@@ -2,9 +2,9 @@ import { Matrix4, Mesh, Object3D, Vector3 } from "three";
 import type { Airframe } from "../sim/airframes";
 import type { FlcsState } from "../sim/flcs";
 import type { Section } from "../sim/structure";
-import { clamp } from "../math";
+import { clamp, lerp, radians } from "../math";
 
-export type SurfacePosition = Pick<FlcsState, "pitch" | "roll" | "yaw">;
+export type SurfacePosition = Pick<FlcsState, "pitch" | "roll" | "yaw" | "flapFraction">;
 const neutral: SurfacePosition = { pitch: 0, roll: 0, yaw: 0 };
 
 export interface Hinge {
@@ -35,24 +35,41 @@ export function hingeFor(node: Object3D, frame: Airframe): Hinge | undefined {
       angle: controls => -pitchAngle(controls.pitch),
     };
   }
-  const elevon = node.name === "Elevon_L" || node.name === "Elevon_R";
-  const aileron = (node.name === "Aileron_L" || node.name === "Aileron_R") && !!node.userData.hingeAxis;
-  if (!elevon && !aileron && node.name !== "Stabilator_L" && node.name !== "Stabilator_R") return;
   const facing = frame.modelYawDeg === 180 ? -1 : 1;
   const left = facing * node.position.x > 0;
   const side = left ? -1 : 1;
-  if (aileron || elevon) {
-    // A single angled hinge drives one aileron or both Mirage
-    // panels on this wing. Their axes are authored in the model.
-    const roll = side * aileronMaxRad;
+  const panel = /^(Elevon|Aileron|Flaperon|Flap)_[LR]$/.exec(node.name)?.[1];
+  if (panel && node.userData.hingeAxis) {
+    // Positive angles raise the trailing edge. The flap actuator is a
+    // measured fraction of full travel, including any pressure relief.
+    const travel = frame.aero.highLift?.travelRad ?? 0;
     return {
       section: left ? "left" : "right",
       axis: new Vector3().fromArray(node.userData.hingeAxis).normalize(),
-      angle: elevon
-        ? controls => pitchAngle(controls.pitch, controls.roll * roll)
-        : controls => controls.roll * roll,
+      angle: controls => {
+        const fraction = controls.flapFraction ?? 0;
+        const flap = travel * fraction;
+        const roll = side * controls.roll;
+        if (panel === "Flap") return -flap;
+        if (panel === "Elevon") return pitchAngle(controls.pitch, roll * aileronMaxRad);
+        if (panel === "Flaperon") {
+          if (frame.id === "su27s") {
+            // At 18° down, the Flanker has 27° up and 16° down remaining.
+            return roll * lerp(aileronMaxRad, radians(roll > 0 ? 27 : 16), fraction) - flap;
+          }
+          // The Viper's shared trailing edge stops at 23° up, 20° down.
+          return clamp(roll * aileronMaxRad - flap, -travel, radians(23));
+        }
+        if (frame.id === "fa18c") {
+          // HALF: both panels deflect 30°. FULL: 45° inboard, 42° outboard.
+          const droop = flap - .2 * Math.max(0, flap - radians(30));
+          return Math.max(-radians(42), roll * aileronMaxRad - droop);
+        }
+        return roll * aileronMaxRad;
+      },
     };
   }
+  if (node.name !== "Stabilator_L" && node.name !== "Stabilator_R") return;
   // Estimate half the aileron travel when no differential limit is published.
   const roll = side * (frame.surfaces.differentialTailRad ?? .5 * aileronMaxRad);
   return {

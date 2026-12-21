@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/online.test.ts (10 tests) 3064ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  1702ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  683ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  497ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  20:53:01
+   Duration  3.41s (transform 123ms, setup 0ms, collect 207ms, tests 3.06s, environment 0ms, prepare 21ms)
+

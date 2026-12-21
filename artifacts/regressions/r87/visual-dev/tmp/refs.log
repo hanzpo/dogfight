@@ -1,0 +1,20 @@
+00:00.804  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tools/models/studio/aircraft.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+f16c (0.0, -0.05000000074505806, 0.0) (0.0, 0.0, -1.5707963705062866) (1.0, 1.0, 1.0) 15.600000381469727 (-0.5, -0.5) (1560, 1040) PNG
+object [('Airframe.001', 'F16_Clean', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0])]
+f15c (0.0, 0.025566037744283676, 0.0) (0.0, 0.0, -1.5707963705062866) (1.0, 1.0, 1.0) 20.471698760986328 (-0.5, -0.5) (1736, 1140) PNG
+object [('Airframe', 'F15_Clean', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0])]
+fa18c (0.0, 0.0, 0.0) (0.0, 0.0, 1.5707963705062866) (1.0, 1.0, 1.0) 18.010133743286133 (-0.5, -0.5) (1564, 1124) PNG
+object [('Aileron_R', 'FA18C_ROOT', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0]), ('Airframe_Static', 'FA18C_ROOT', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0]), ('Flap_R', 'FA18C_ROOT', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0])]
+f5e (0.0, 0.0, 0.0) (0.0, 0.0, 1.5707963705062866) (1.0, -1.0, 1.0) 14.706976890563965 (-0.5005040168762207, -0.5005652904510498) (2976, 1769) PNG
+object [('Airframe.002', 'f5e_model', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0]), ('Aileron_R.001', 'f5e_model', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0])]
+mig29a (0.0, 0.0, 0.0) (0.0, 0.0, 1.5707963705062866) (1.0, 1.0, 1.0) 19.128692626953125 (-0.5, -0.5) (1528, 984) PNG
+object [('Airframe.005', 'MiG29_Clean', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0])]
+su27s (0.0, 0.0, 0.0) (0.0, 0.0, 1.5707963705062866) (1.0, -1.0, 1.0) 21.945274353027344 (-0.5007022619247437, -0.4972432851791382) (2136, 1451) PNG
+object [('Airframe.006', 'su27s_model', (1.0, 1.0, 1.0), [0.0, 0.0, 0.0])]
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

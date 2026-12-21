@@ -1,0 +1,4 @@
+#!/bin/sh
+base=$(dirname "$0")
+export DYLD_LIBRARY_PATH="$base/spirv-tools/1.4.363.0/lib:$base/glslang/16.7.0/lib"
+exec "$base/glslang/16.7.0/bin/glslangValidator" "$@"

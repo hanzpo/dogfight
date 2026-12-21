@@ -1,0 +1,72 @@
+const LEG_AXIS = new T.Vector3(0, -1, 0);
+
+function strut(radius: number) {
+  const p = new Parts();
+  const pipe = (r: number, a: number, b: number, colour: number) =>
+    p.add(new T.CylinderGeometry(r, r, b-a, 12), colour, 0, -(a+b)/2, 0);
+  pipe(.19*radius, 0, .58, 0xb3b9b8);
+  pipe(.23*radius, .51, .59, 0x656e72);
+  pipe(.125*radius, .59, .91, 0xd6dedf);
+  pipe(.18*radius, .88, 1, 0x8b9499);
+  const leg = p.finish();
+  leg.material.metalness = .4;
+  leg.material.roughness = .38;
+  return leg;
+}
+
+// Rounded shoulders, a recessed hub and bolts that turn with the wheel.
+// Spin and steering are independent of strut travel.
+function tyre(radius: number) {
+  const p = new Parts();
+  const section = [
+    [.5,-.26], [.61,-.32], [.82,-.32], [.95,-.26], [1,-.17],
+    [1,.17], [.95,.26], [.82,.32], [.61,.32], [.5,.26], [.5,-.26],
+  ].map(([r,y]) => new T.Vector2(r!*radius, y!*radius));
+  p.add(new T.LatheGeometry(section,24).rotateZ(Math.PI/2),0x202023,0,0,0);
+  const disc = (r: number, depth: number, x: number, y: number, z: number, colour: number) =>
+    p.add(new T.CylinderGeometry(radius*r, radius*r, radius*depth, 20).rotateZ(Math.PI/2),
+      colour, x*radius, y*radius, z*radius);
+  disc(.54,.55,0,0,0,0xbcbfb9);
+  disc(.43,.56,0,0,0,0x5d6466);
+  disc(.18,.68,0,0,0,0x9fa29f);
+  for (let i=0; i<8; i++) {
+    const a = Math.PI*i/4;
+    p.add(new T.CylinderGeometry(.05*radius,.05*radius,.59*radius,6).rotateZ(Math.PI/2),
+      0xa8aba7,0,.32*radius*Math.sin(a),.32*radius*Math.cos(a));
+  }
+  const mesh = p.finish();
+  mesh.material.roughness = .66;
+  return mesh;
+}
+
+export class LandingGear extends T.Group {
+  private readonly legs;
+  private readonly direction = new T.Vector3();
+
+  constructor(id: AirframeId) {
+    super();
+    this.name = "landing-gear";
+    this.legs = wheelStations(id).map(station => {
+      const wheel = tyre(station.radius);
+      const leg = strut(station.radius);
+      leg.position.set(-station.mountRight, station.mountUp, station.forward);
+      this.add(leg, wheel);
+      return {station, wheel, leg};
+    });
+  }
+
+  update(gear: Undercarriage) {
+    const extension = gearExtension(gear);
+    this.visible = extension > 0;
+    if (!this.visible) return;
+    this.legs.forEach(({station, wheel, leg}, i) => {
+      const centre = wheelCentre(station, extension, gear.compression[i]!);
+      wheel.position.set(-centre.right, -centre.down, centre.forward);
+      wheel.rotation.set(gear.wheelAngle[i]!, station.steerable ? gear.steering : 0, 0, "YXZ");
+      this.direction.subVectors(wheel.position, leg.position);
+      leg.scale.y = this.direction.length();
+      leg.quaternion.setFromUnitVectors(LEG_AXIS, this.direction.normalize());
+    });
+  }
+}
+

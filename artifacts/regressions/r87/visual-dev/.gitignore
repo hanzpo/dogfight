@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.playwright-cli/
+.env*
+# The template carries no secrets and has to ship, or nobody knows what to set.
+!.env.example
+
+# Local benchmark database
+data/
+.scratch/
+artifacts/
+
+# Blender auto-backup
+*.blend1
+
+.dev.vars*
+__pycache__/
+.wrangler/

@@ -1,0 +1,19 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.stick-readout path[transform="translate(-5.25 0)"]') to be visible[22m
+[2m    63 × locator resolved to hidden <path d="M-3 27H3" stroke-width="3" transform="translate(-5.25 0)"></path>[22m
+
+    at steer (/Users/hanzp/projects/dogfight/artifacts/regressions/r87/flightcheck.mjs:59:14)
+    at async file:///Users/hanzp/projects/dogfight/artifacts/regressions/r87/flightcheck.mjs:106:9 {
+  log: [
+    `  - waiting for locator('.stick-readout path[transform="translate(-5.25 0)"]') to be visible`,
+    '    63 × locator resolved to hidden <path d="M-3 27H3" stroke-width="3" transform="translate(-5.25 0)"></path>'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

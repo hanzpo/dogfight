@@ -1,0 +1,81 @@
+
+> dogfight@0.1.0 check:ui:fast
+> UI_CHECK_ENGINES=webkit UI_CHECK_SKIP_ACCOUNT=1 tsx tools/ui-check/check.ts
+
+
+=== webkit ===
+live page, untouched default state
+  ok    [webkit] simulation is running
+  ok    [webkit] default live view: the aircraft is near the middle of the frame (0.52, 0.53)
+  ok    [webkit] default live view: the aircraft is on screen whole, and is not a speck
+  ok    [webkit] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [webkit] canvas is the height of the window (900 vs 900)
+  ok    [webkit] backing store is a sane resolution (2400 for a 1600 px window, dpr 1)
+controls
+  ok    [webkit] speed control applied (4)
+  ok    [webkit] pilot control applied (basic)
+  ok    [webkit] follow control applied (red-1)
+  ok    [webkit] pause control applied
+render budget
+  ok    [webkit] submits a sane triangle count (95,454)
+  ok    [webkit] keeps draw calls low (60)
+  ok    [webkit] render scale is within its limits (1.5)
+human controls
+  ok    [webkit] control position indicator is drawn
+  ok    [webkit] stick is centred when the cursor is centred
+  ok    [webkit] cursor right deflects the stick right (19.9)
+  ok    [webkit] cursor forward pushes the stick forward (10.5)
+  ok    [webkit] right-drag moves the external camera while flying with the mouse
+  ok    [webkit] right-drag does not open the browser context menu
+  ok    [webkit] right stick right and back rolls right and pulls (22, -22)
+  ok    [webkit] right stick forward pushes (22)
+  ok    [webkit] a nudge inside the deadzone does nothing (0, 0)
+  ok    [webkit] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [webkit] the HUD loads its own lettering and the altitude fits the readout
+  ok    [webkit] airspeed sits left of centre at mid-height (455, 450)
+  ok    [webkit] altitude sits level with it on the right (1151, 450)
+  ok    [webkit] heading sits across the bottom of the box (800, 722)
+  ok    [webkit] heading scale is centred on its box (800, 399 px)
+  ok    [webkit] engine readout sits in the lower right of the box (1151, 697)
+  ok    [webkit] external view leaves attitude to the aircraft itself
+  ok    [webkit] cockpit view shows conformal head-up symbology
+  ok    [webkit] pitch ladder is drawn (50 segments)
+  ok    [webkit] the flight path marker leaves with the cockpit view
+cameras
+  ok    [webkit] target track puts the bandit on the centre line (820 of 1600)
+  ok    [webkit] arena stands somewhere else entirely (3074 m)
+  ok    [webkit] arena keeps the aircraft bigger than a pixel (0.6% of the width)
+  ok    [webkit] chase stands somewhere else again (1821 m)
+  ok    [webkit] chase holds its distance while the jet is moving (61 m)
+  ok    [webkit] the wheel pulls the free view in (37 m to 17 m)
+  ok    [webkit] the wheel pulls the chase view in (61 m to 29 m)
+  ok    [webkit] the wheel pulls the track view in (200 m to 97 m)
+  ok    [webkit] the wheel pulls the arena view in (1150 m to 642 m)
+  ok    [webkit] the wheel narrows the cockpit's field of view (55° to 27°)
+  ok    [webkit] widescreen: nothing overlaps
+  ok    [webkit] 1280x720: nothing overlaps
+  ok    [webkit] 900x650: nothing overlaps
+  ok    [webkit] 500x800: nothing overlaps
+tactical overlay
+  ok    [webkit] flight display text and symbols render without dark shadows
+  ok    [webkit] tactical overlay fills the viewport (1600x900)
+  ok    [webkit] flight display fills the viewport (1600x900)
+  ok    [webkit] gunsight reticle is drawn
+  ok    [webkit] bandit is always indicated, on screen or off
+  ok    [webkit] shoot cue exists to be shown when a burst would connect
+leaderboard
+  ok    [webkit] leaderboard shows 2 agents
+match history and replay
+  ok    [webkit] match history shows 26 matches
+  ok    [webkit] replay is playing (0.6 / 123.4s)
+  ok    [webkit] replay view: the aircraft is near the middle of the frame (0.50, 0.52)
+  ok    [webkit] replay view: the aircraft is on screen whole, and is not a speck
+  ok    [webkit] no console or page errors
+  ok    [webkit] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [webkit] canvas is the height of the window (900 vs 900)
+  ok    [webkit] backing store is a sane resolution (2000 for a 1600 px window, dpr 1)
+
+Screenshots in artifacts/ui-check/
+
+All UI checks passed.

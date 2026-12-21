@@ -1,0 +1,61 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "name": "SBOM-SPDX-spirv-tools-1.4.363.0",
+  "creationInfo": {
+    "created": "2026-09-10T13:28:18Z",
+    "creators": [
+      "Tool: https://github.com/Homebrew/brew"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://formulae.brew.sh/spdx/spirv-tools-1.4.363.0.json",
+  "documentDescribes": [
+    "SPDXRef-Archive-spirv-tools-src"
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-spirv-tools",
+      "fileName": "vulkan-sdk-1.4.363.0.tar.gz",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e6c83a215538fbfd265ccf398d3877985055df1273dbed73912bd05307664688"
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Archive-spirv-tools-src",
+      "name": "spirv-tools",
+      "versionInfo": "1.4.363.0",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "builtDate": "2026-09-10T13:28:18Z",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:brew/homebrew/core/spirv-tools@1.4.363.0",
+          "referenceType": "purl"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e6c83a215538fbfd265ccf398d3877985055df1273dbed73912bd05307664688"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-File-spirv-tools",
+      "relationshipType": "PACKAGE_OF",
+      "relatedSpdxElement": "SPDXRef-Archive-spirv-tools-src"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+
+ ⛅️ wrangler 4.171.0 (update available 4.173.1)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 21 files from the assets directory /Users/hanzp/projects/dogfight/dist
+🌀 Starting asset upload...
+🌀 Found 16 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2
++ /assets/three-6U4fXA8g.js
++ /aircraft/f5e.glb
++ /aircraft/fa18c.glb
++ /aircraft/mig29a.glb
++ /assets/b612-mono-latin-700-normal-wbdMaN5I.woff2
++ /assets/index-DbJZFDGV.css
++ /assets/index-DQWETtPj.js
++ /aircraft/m2000c.glb
++ /aircraft/su27s.glb
++ /assets/b612-mono-latin-400-normal-BDgzQEaT.woff2
++ /assets/archivo-latin-standard-normal-DY7AcnAa.woff2
++ /aircraft/jas39c.glb
++ /F16_Clean.glb
++ /aircraft/f15c.glb
+Uploaded 5 of 16 assets
+Uploaded 10 of 16 assets
+Uploaded 16 of 16 assets
+✨ Success! Uploaded 16 files (3 already uploaded) (1.86 sec)
+
+Total Upload: 2002.38 KiB / gzip: 372.16 KiB
+Worker Startup Time: 31 ms
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  
+env.ROOMS (MatchRoomObject)                                 Durable Object            
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            
+env.RESULTS (ResultsObject)                                 Durable Object            
+env.ASSETS                                                  Assets                    
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      
+
+Uploaded dogfight (6.12 sec)
+Deployed dogfight triggers (1.13 sec)
+  dogfight.hanzpo.com (custom domain)
+Current Version ID: c6165457-8123-45c1-9889-83381b4330ef

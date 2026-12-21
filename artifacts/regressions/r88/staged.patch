@@ -1,0 +1,180 @@
+diff --git a/package-lock.json b/package-lock.json
+index 4ff873a..c646639 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "dogfight",
+-  "version": "0.12.0",
++  "version": "0.13.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "dogfight",
+-      "version": "0.12.0",
++      "version": "0.13.0",
+       "dependencies": {
+         "@anthropic-ai/sdk": "^0.126.0",
+         "@fontsource-variable/archivo": "^5.3.1",
+diff --git a/package.json b/package.json
+index 764a15e..9ec941d 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dogfight",
+-  "version": "0.12.0",
++  "version": "0.13.0",
+   "private": true,
+   "type": "module",
+   "scripts": {
+diff --git a/src/sim/air-data.ts b/src/sim/air-data.ts
+index db938fe..f876912 100644
+--- a/src/sim/air-data.ts
++++ b/src/sim/air-data.ts
+@@ -1,5 +1,5 @@
+ import { Vector3 } from "three";
+-import { atmosphere } from "./atmosphere";
++import { atmosphere, GRAVITY_MPS2 } from "./atmosphere";
+ import type { BodyAxes } from "./rigid-body";
+ 
+ /** Shared atmosphere for the simulation, steady trim and performance calculations. */
+@@ -27,6 +27,14 @@ export function relativeFlow(velocity: Vector3, axes: BodyAxes, wind?: Vector3)
+   };
+ }
+ 
++/** Remove gravity from world acceleration and project specific force
++ * onto the lift axis. The cockpit still indicates the body-axis load. */
++export function liftAxisLoad(alpha: number, acceleration: Vector3, axes: BodyAxes) {
++  const axial = acceleration.dot(axes.nose) / GRAVITY_MPS2 + axes.nose.y;
++  const up = acceleration.dot(axes.up) / GRAVITY_MPS2 + axes.up.y;
++  return up*Math.cos(alpha) + axial*Math.sin(alpha);
++}
++
+ // Differentiating atan2(w,u) gives alphaDot = q - numerator/(u²+w²).
+ function incidenceNumerator(
+   {u,v,w}: ReturnType<typeof relativeFlow>, acceleration: Vector3, axes: BodyAxes, rates: Vector3,
+diff --git a/src/sim/flcs.ts b/src/sim/flcs.ts
+index 7e33252..8bfbeb3 100644
+--- a/src/sim/flcs.ts
++++ b/src/sim/flcs.ts
+@@ -63,6 +63,7 @@ export interface FlcsInputs {
+   r: number;
+   trueAirspeedMps: number;
+   dynamicPressurePa: number;
++  /** Measured load normal to relative airflow, along the lift axis. */
+   loadFactor: number;
+   massKg: number;
+   incidenceHoldRateRadS: number;
+diff --git a/src/sim/flight-model.ts b/src/sim/flight-model.ts
+index b2fbf2d..f03a74f 100644
+--- a/src/sim/flight-model.ts
++++ b/src/sim/flight-model.ts
+@@ -3,7 +3,7 @@ import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep }
+ export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
+ import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients, rollAtFlow } from "./aero";
+ import { GRAVITY_MPS2 } from "./atmosphere";
+-import { airData, incidenceHoldRate, incidenceRate, relativeFlow, windForce } from "./air-data";
++import { airData, incidenceHoldRate, incidenceRate, liftAxisLoad, relativeFlow, windForce } from "./air-data";
+ import { airframe } from "./airframes";
+ import { damageEffects, progressDamage } from "./damage";
+ import { stepEngine } from "./engine";
+@@ -148,7 +148,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?:
+       r,
+       trueAirspeedMps: speed,
+       dynamicPressurePa: qbar,
+-      loadFactor: aircraft.loadFactor,
++      loadFactor: liftAxisLoad(aircraft.aoaRad,aircraft.acceleration,axes),
+       massKg: aircraft.massKg,
+       pitchCouplingNm: pitchCouplingMoment(p,r,tensor),
+       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),
+diff --git a/test/aerodynamics.test.ts b/test/aerodynamics.test.ts
+index 4ab6f39..1aa2fa7 100644
+--- a/test/aerodynamics.test.ts
++++ b/test/aerodynamics.test.ts
+@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
+ import { Euler, Quaternion, Vector3 } from "three";
+ import { expect, it } from "vitest";
+ import { aeroAtFlow, alphaForLiftCoefficient, coefficients, liftCoefficient, momentCoefficients } from "../src/sim/aero";
+-import { airData, incidenceHoldRate, incidenceRate, relativeFlow } from "../src/sim/air-data";
++import { airData, incidenceHoldRate, incidenceRate, liftAxisLoad, relativeFlow, windForce } from "../src/sim/air-data";
+ import { aeroRatesToRotationVector, bodyAxes, inertia } from "../src/sim/rigid-body";
+ import { radians } from "../src/math";
+ import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
+@@ -148,6 +148,16 @@ it("matches the incidence rate measured by rotating a slipping aircraft in stead
+   expect(rates.y-incidenceHoldRate(flow,acceleration,axes,rates)).toBeCloseTo(observed,8);
+ });
+ 
++it("projects thrust and lift into the command axis while rejecting drag, side force and gravity", () => {
++  const axes = bodyAxes(new Quaternion().setFromEuler(new Euler(.3,-.8,1.9)));
++  for (const alpha of [-.5,0,.3,1]) for (const beta of [-.4,0,.2]) {
++    const acceleration = windForce(axes,alpha,beta,2.1,.4,-.28)
++      .addScaledVector(axes.nose,.73).multiplyScalar(GRAVITY_MPS2);
++    acceleration.y -= GRAVITY_MPS2;
++    expect(liftAxisLoad(alpha,acceleration,axes)).toBeCloseTo(2.1+.73*Math.sin(alpha),12);
++  }
++});
++
+ it("separates steady pitching from changing incidence in the Su-27", () => {
+   const { aero } = airframe("su27s");
+   const a = radians(10);
+diff --git a/test/control-laws.test.ts b/test/control-laws.test.ts
+index 14b1a0e..96f6f15 100644
+--- a/test/control-laws.test.ts
++++ b/test/control-laws.test.ts
+@@ -46,6 +46,19 @@ function slowFlight(id: AirframeId, weightOverDynamicLift: number) {
+   return {jet,trim};
+ }
+ 
++it("keeps the integrator at trim when body load differs from the one-g lift-axis demand", () => {
++  for (const id of AIRFRAME_IDS) {
++    const axis = airframe(id).flcs.pitchControl;
++    if (axis.type === "linkage" && !axis.servoTravel) continue;
++    const {jet,trim} = slowFlight(id,.4);
++    const integral = jet.flcs.alphaIntegralRad;
++    stepAircraft(jet,FLIGHT_DT,clearAir);
++    expect(jet.loadFactor,id).toBeCloseTo(Math.cos(trim.alphaRad),5);
++    expect(jet.flcs.commandedG,id).toBeCloseTo(1,12);
++    expect(jet.flcs.alphaIntegralRad,id).toBeCloseTo(integral,12);
++  }
++});
++
+ it.each(AIRFRAME_IDS)("%s retains a feasible low-speed trim after the load integrator unwinds", id => {
+   const {jet,trim} = slowFlight(id,1.35);
+   let drift = 0;
+diff --git a/tools/verify/README.md b/tools/verify/README.md
+index ca5a430..5bfc3b5 100644
+--- a/tools/verify/README.md
++++ b/tools/verify/README.md
+@@ -132,6 +132,10 @@ exercise that implementation.
+ - [Control law tests](../../test/control-laws.test.ts) check actuator
+   reversals, anti-windup, the pitch schedule at 16 pressure-to-weight
+   ratios, and the actual pitch rate at 50 m/s after 60 simulation steps.
++  The load loop uses specific force projected onto the lift axis. This
++  includes the normal component of thrust. Drag and lateral force drop
++  out of this projection. Body-axis load remains the cockpit and structural
++  reading. A balanced level trim must leave the load integrator stationary.
+   The low-speed trim check measures drift for four seconds, then checks
+   the response to forward stick on every aircraft. The liftoff check
+   measures the first 100 ms of pitch response to a sustained light pull
+diff --git a/tools/verify/physics.ts b/tools/verify/physics.ts
+index 8207a76..42bfc1a 100644
+--- a/tools/verify/physics.ts
++++ b/tools/verify/physics.ts
+@@ -320,12 +320,13 @@ prove("The unsteady normal force has a unique incidence rate in forward flight",
+   "(and (> (- scale (* u gain)) 0) (= rate (/ free (- scale (* u gain)))))");
+ 
+ // Direction cosines a,b and s,c for angle of attack and sideslip.
+-prove("Only drag does work along the relative airflow", "a b s c lift drag side", `
++prove("Wind-axis projections recover drag and the lift-axis load", "a b s c lift drag side thrust", `
+   (assert (and (= (+ (* a a) (* b b)) 1) (= (+ (* s s) (* c c)) 1) (>= drag 0)))
+   (define-fun x () Real (+ (* (- drag) b c) (* (- side) b s) (* lift a)))
+   (define-fun y () Real (+ (* (- drag) s) (* side c)))
+   (define-fun z () Real (+ (* (- drag) a c) (* (- side) a s) (* (- lift) b)))`,
+-  "(= (+ (* x b c) (* y s) (* z a c)) (- drag))");
++  `(and (= (+ (* x b c) (* y s) (* z a c)) (- drag))
++        (= (- (* (+ x thrust) a) (* z b)) (+ lift (* thrust a))))`);
+ 
+ // For x=k*|stick| and x>knee, the response increment is
+ // (x-knee)*a/(a+b*(x-knee)). Denominators are positive throughout.

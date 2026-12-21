@@ -1,0 +1,39 @@
+
+> dogfight@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 4703 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 0.84 kB │ gzip:  0.45 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff    18.89 kB
+dist/assets/b612-mono-latin-700-normal-wbdMaN5I.woff2          18.98 kB
+dist/assets/b612-mono-latin-400-normal-BDgzQEaT.woff2          19.05 kB
+dist/assets/barlow-condensed-latin-800-italic-B5BpsPSY.woff    20.56 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2   22.31 kB
+dist/assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2   23.78 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2    40.40 kB
+dist/assets/archivo-latin-standard-normal-DY7AcnAa.woff2       90.10 kB
+dist/assets/index-CF8duUeU.css                                 81.30 kB │ gzip: 25.75 kB
+dist/assets/HangarScene-C72LTHy-.js                             1.14 kB │ gzip:  0.70 kB
+dist/assets/outcome-CEqr0BVF.js                                 3.88 kB │ gzip:  1.55 kB
+dist/assets/ReplayPage-B_sdd0Kv.js                              4.33 kB │ gzip:  1.72 kB
+dist/assets/useReplayPlayback-CojpknNZ.js                       4.43 kB │ gzip:  2.10 kB
+dist/assets/LoadoutEditor-DQdWJ9Ec.js                           5.98 kB │ gzip:  2.32 kB
+dist/assets/useLiveMatch-BqQOCloh.js                            7.18 kB │ gzip:  3.13 kB
+dist/assets/replay-k9VOHEWd.js                                  7.55 kB │ gzip:  2.61 kB
+dist/assets/DetailsPanel-guEkCTRR.js                            7.77 kB │ gzip:  2.64 kB
+dist/assets/GamePage-CQVQ7F96.js                               16.11 kB │ gzip:  6.42 kB
+dist/assets/Silhouette-qg4uV4Xz.js                             22.70 kB │ gzip:  8.90 kB
+dist/assets/LivePage--dpOxhTa.js                               25.97 kB │ gzip:  7.87 kB
+dist/assets/OnlinePage-CHyFlH6J.js                             27.51 kB │ gzip:  9.43 kB
+dist/assets/telemetry-DnohpC99.js                              38.38 kB │ gzip: 13.86 kB
+dist/assets/usePilotInput-DrTVWv27.js                          52.22 kB │ gzip: 18.19 kB
+dist/assets/index-BWVkmLc-.js                                 114.62 kB │ gzip: 34.53 kB
+dist/assets/ViewerCanvas-BfaQTieS.js                          184.83 kB │ gzip: 60.58 kB
+dist/assets/three-core-BlyUef7m.js                            243.92 kB │ gzip: 67.86 kB
+dist/assets/react-_-wbOtcB.js                                 260.53 kB │ gzip: 82.77 kB
+dist/assets/three-renderer-BQSr6qyJ.js                        324.29 kB │ gzip: 77.99 kB
+✓ built in 1.55s

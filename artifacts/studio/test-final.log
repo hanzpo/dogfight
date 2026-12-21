@@ -1,0 +1,63 @@
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/terrain-collider.test.ts (2 tests) 609ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  609ms
+ ✓ test/combat.test.ts (5 tests) 290ms
+ ✓ test/flight-envelope.test.ts (16 tests) 127ms
+ ✓ test/snapshot.test.ts (3 tests) 1462ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  852ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  558ms
+ ✓ test/simulation.test.ts (15 tests) 1500ms
+   ✓ dogfight simulation > advances deterministically from a seed  668ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  541ms
+ ✓ test/airframes.test.ts (12 tests) 59ms
+ ✓ test/isolation.test.ts (6 tests) 65ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 38ms
+ ✓ test/ballistics.test.ts (13 tests) 33ms
+ ✓ test/accounts.test.ts (2 tests) 23ms
+ ✓ test/asset.test.ts (60 tests) 38ms
+ ✓ test/display.test.ts (2 tests) 3ms
+(node:43220) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (2 tests) 3ms
+ ✓ test/matchmaker.test.ts (5 tests) 3ms
+ ✓ test/server-api.test.ts (17 tests) 2247ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  508ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  534ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  504ms
+ ✓ test/agents.test.ts (11 tests) 3034ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  338ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  507ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  1707ms
+ ✓ test/missiles.test.ts (20 tests) 3505ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1171ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  985ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  442ms
+ ✓ test/replay.test.ts (5 tests) 3803ms
+   ✓ replays > records frames, events, decisions and the result  1018ms
+   ✓ replays > reproduces a match exactly from the decision log alone  1647ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  977ms
+ ✓ test/online.test.ts (10 tests) 4223ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  2745ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  677ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  529ms
+ ✓ test/server.test.ts (16 tests) 4603ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  583ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  426ms
+   ✓ openai-compatible provider > parses a structured response and prices it  393ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  419ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  380ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  322ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  617ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  875ms
+
+ Test Files  20 passed (20)
+      Tests  229 passed (229)
+   Start at  16:53:58
+   Duration  5.10s (transform 532ms, setup 0ms, collect 1.97s, tests 25.67s, environment 2ms, prepare 624ms)
+

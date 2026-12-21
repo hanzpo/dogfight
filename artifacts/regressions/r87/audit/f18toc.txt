@@ -1,0 +1,3858 @@
+                                      A1-F18AC-NFM-000
+
+
+
+
+Figure 2-55. HMD/AHMD Test Patterns
+              I-2-193                       ORIGINAL
+                                               A1-F18AC-NFM-000
+
+
+
+
+Figure 2-56. Coarse Alignment (Sheet 1 of 2)
+                  I-2-194                            ORIGINAL
+                                               A1-F18AC-NFM-000
+
+
+
+
+Figure 2-56. Coarse Alignment (Sheet 2 of 2)
+                  I-2-195                            ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+2.21.12.2 FINE Alignment. When the FINE (PB 1) option is boxed an alignment cross is displayed
+in the HUD and two alignment crosses are displayed on the HMD in the vicinity of the HUD alignment
+is indicated (FA DXDY), the pilot moves the TDC either left or right to align in azimuth, up or down
+to align in elevation. The pilot presses and releases the cage/uncage switch when satisfied with the
+quality of the azimuth and elevation alignment. This causes the display to toggle to roll alignment
+mode. With the roll axis indicated (FA DROLL), TDC inputs to the left or right are used to rotate the
+HMD alignment symbols to align with the HUD alignment cross. The pilot presses and releases the
+cage/uncage switch when satisfied with the quality of the roll alignment. Pressing and releasing the
+cage/uncage switch continues to toggle between these two modes until the pilot deselects FINE to
+return to coarse alignment or exits alignment.
+
+   Upon entering fine alignment, automatically, or if commanded by the WSO selecting the FINE
+option, the EU indicates which axis is being aligned. If the azimuth and elevation axis is indicated, the
+WSO uses the DC to move the crosses up/down and left/right to align with the cross displayed on the
+BRU, figure 2-57, sheet 2. When satisfied with the alignment, the WSO presses and releases the
+undesignate switch on right hand controller at which time the EU automatically switches to roll
+alignment. The WSO uses the DC to rotate the cross so that it aligns with the cross displayed on the
+BRU. When satisfied with the quality of the alignment the WSO presses and releases undesignate
+switch on right hand controller.
+
+2.21.12.3 Alignment Exit. Alignment is exited whenever ALIGN is deselected (unboxed), an A/A
+weapon is selected, MENU is selected, TDC priority is reassigned, ACM mode is selected, or the master
+mode is changed. This removes the alignment cross from the HUD, removes the FINE option, unboxes
+ALIGN, and returns the cage/uncage function to the previously assigned system.
+
+
+
+
+                                                I-2-196                                     ORIGINAL
+                                             A1-F18AC-NFM-000
+
+
+
+
+Figure 2-57. Fine Alignment (Sheet 1 of 2)
+                 I-2-197                           ORIGINAL
+                                             A1-F18AC-NFM-000
+
+
+
+
+Figure 2-57. Fine Alignment (Sheet 2 of 2)
+                 I-2-198                           ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+
+
+                                 Figure 2-58. Alignment Verification
+2.21.12.4 Alignment Verification. When the HMD is in normal mode a cross is displayed on the
+HUD at the reported HMD LOS. See figure 2-58. If the reported HMD LOS is outside the HUD FOV,
+the cross flashes at the HUD FOV limit.
+
+2.21.13 HMD/AHMD Symbology
+
+2.21.13.1 HUD Symbology Replicated on the HMD. The HMD layout essentially replicates the
+HUD layout. Window locations, format, and occlusion level on the HMD are as identical to the HUD
+locations, format, and occlusion level as practical.
+
+2.21.13.2 HUD Symbology Not Replicated on the HMD. Some of the symbology on the HUD is
+either not required on the HMD or would be disorienting if the information was presented. The
+following paragraphs describe the items on the HUD which are not replicated on the HMD.
+
+2.21.13.3 Aircraft Attitude Data. Some HUD data only provides the pilot usable information when
+presented along the aircraft boresight. HMD data is not always presented along the aircraft boresight.
+For this reason, the aircraft pitch ladder, horizon bar, water line indicator, and velocity vector are not
+displayed on the HMD/AHMD.
+
+
+
+
+                                                 I-2-199                                     ORIGINAL
+                                                                              A1-F18AC-NFM-000
+
+
+
+
+              The HMD/AHMD does not provide adequate attitude information and
+              should not be used as a primary flight instrument.
+
+2.21.13.4 Ground Proximity Warning System. In addition to aircraft attitude data, the HMD/
+AHMD does not replicate the Ground Proximity Warning System (GPWS) arrow. However, when the
+GPWS is activated, ALTITUDE is displayed in the HARM window of the HMD/AHMD.
+
+2.21.14 Navigation Master Mode. If present, the MC displays the A/A L&S with the TD box and its
+associated TLL, or the A/G designation with the TD diamond and its associated TLL. However, if both
+the A/A L&S and the A/G designation are present, only the A/A L&S TLL is displayed.
+
+2.21.14.1 NAV Master Mode TDC Priority. When in NAV master mode, the TDC/DC can be
+assigned priority to the HMD/AHMD by pressing the castle switch or DCA forward. This is indicated
+by the display of an open aiming cross with a dot in the center. If TDC/DC priority is removed from
+the HMD/AHMD, the dot is removed from the center of the aiming cross.
+
+2.21.15 Mission Computer Failure. In the event of an MC1 failure, MC2 provides back-up
+symbology for the HMD. MC2, at a minimum, provides airspeed, altitude, selected A/A weapon and
+count, and the L&S and AIM-9 LOS. MC2 continues to slave the radar to the HMD LOS when in
+HACQ mode. MC2 also continues to slave the AIM-9 to the HMD LOS when the AIM-9 is selected.
+Activation of the uplook reticles are also maintained during back-up.
+
+  In the event of an MC2 failure, MC1 provides back-up symbology for the HMD. MC1, at a minimum,
+provides airspeed, altitude, selected A/A weapon and count. Slaving of the radar and AIM-9 is
+suspended.
+
+2.21.16 Electronic Unit Failure. In the event of an EU failure which does not allow any symbology
+to be displayed on the HMD, the MC provides the radar boresight symbol and AIM-9 FOV symbol on
+the HUD. If the LOS is still valid, the MC continues to slave the radar or AIM-9 to the HMD LOS. If
+the LOS is invalid, the MC reverts to the current no-helmet mechanization for slaving weapons,
+sensors, and HOTAS.
+
+2.21.17 Helmet Tracker Failure. If the EU reports that the helmet tracker is failed, or the helmet
+LOS is no longer valid, the MC discontinues slaving sensors and weapons to the HMD LOS. The MC
+replaces aircraft boresight for the helmet LOS to the radar and AIM-9. Additionally, the MC removes
+any item from the HMD which is tied to the HMD LOS. The radar boresight and AIM-9 FOV symbol
+are restored to the HUD. The MC also restores VACQ mode and the HOTAS function to access the
+VACQ function. The MC continues to display information on the HMD which is not tied to the HMD
+LOS.
+
+2.21.18 Helmet Not Installed. When the MC determines that the HMD is not on, or the EU is not
+responding to the MC via the mux bus, the MC reverts to the current no-helmet mechanization for
+slaving weapons, sensors, HOTAS, and HUD display.
+
+
+
+
+                                             I-2-200                                   ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+2.22 FIGHTER/ATTACK/TRAINER/RECCE (F/A-18B/D)
+
+2.22.1 F/A-18B/D Aircraft 161354 THRU 163778. These aircraft are tandem configured (see figure
+2-59) for performing the secondary role of a trainer without compromising the primary role of
+Fighter/Attack. Using the front cockpit controls, the F/A-18B/D avionics provide equivalent naviga-
+tion and weapon system capabilities as those available in the single-place F/A-18A/C. The rear cockpit
+controls duplicate most front cockpit controls for navigation and weapon system control. However,
+weapons cannot be launched/released/fired from the rear cockpit. The rear cockpit and the differences
+relative to the single-seat version are discussed in the following paragraphs.
+
+2.22.2 F/A-18D Aircraft 163986 AND UP.
+
+2.22.2.1 Night Attack Configuration. These aircraft are tandem configured with a primary role of
+performing the night attack mission. The rear cockpits of these aircraft have the stick and throttles
+removed. The rudder pedals are fixed and disconnected from the rudder, brakes, and nosewheel
+steering. Two hand controllers have been added and the rear cockpit controls and displays operate
+independent of the front cockpit. Instruments and lighting are NVG compatible.
+
+2.22.2.2 Training Configuration. Night attack aircraft may be reconfigured to a trainer aircraft by
+removing the two hand controllers, adding throttles, stick, and connecting the rudder pedals. Rear
+cockpit controls and displays remain independent of the front cockpit.
+
+2.22.2.3 RECCE Configuration. The F/A-18D aircraft, when retrofitted with the reconnaissance
+equipment, is designated as the F/A-18D(RC) (Reconnaissance Capable). It provides high resolution,
+long range standoff and overflight reconnaissance capabilities, for day or night, for all weather and
+under the weather missions. Electro-optical (EO), infrared (IR), and synthetic aperture radar (SAR)
+sensors gather image data. Image data is recorded onto two onboard recorders and is available for
+downlink to ground stations for subsequent dissemination and exploitation. The aircraft is converted
+by installing the Advanced Tactical Reconnaissance System (ATARS) sensor suite into the nose bay
+in place of the 20 mm gun. A data link pod can be loaded on the centerline to allow for the downlink
+of imagery data. Refer to NTRP 3-22.2-FA18A-D NATIP for ATARS description and operating
+procedures.
+
+2.22.3 Aircraft Dimensions. The approximate dimensions of the aircraft are as follows:
+
+ Span (Wings Spread) with missiles          40 feet 5 inches
+
+ Span (Wings Spread) without missiles       37 feet 6 inches
+
+ Span (Wings Folded)                        27 feet 6 inches
+
+ Length                                     56 feet
+
+ Height (To Top of Fins)                    15 feet 3 inches
+
+ Height (To Top of Closed Canopy)           11 feet 3 inches
+
+2.22.4 Aircraft Gross Weight. Basic aircraft gross weight varies from 24,000 to 25,000 pounds. Refer
+to applicable DD 365F for accurate aircraft weight.
+
+
+
+
+                                               I-2-201                                    ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+
+
+                          Figure 2-59. General Arrangement (F/A-18B/D)
+2.22.5 Fuel Quantity. To make room for the rear cockpit, the fuel capacity in tank 1 is reduced to
+316 gallons (2,150 pounds JP-5 or 2,050 pounds JP-4). See figure 2-60.
+
+2.22.6 Canopy System. The canopy system is similar to the F/A-18A/C aircraft except that an
+additional internal canopy jettison handle is installed in the rear cockpit. Note that the rear cockpit
+does not have an internal canopy switch or an internal manual canopy handcrank, and therefore, the
+canopy must be opened from the forward cockpit (or externally) unless it is jettisoned. To manually
+open the canopy using the internal manual handcrank, 224 counterclockwise manual crank turns are
+required. To manually open the canopy externally using a drivesocket, 112 counterclockwise manual
+crank turns are required.
+
+2.22.7 Ejection Seat System. Ejection seats are installed in both cockpits. In addition, a sequencing
+system is installed to allow dual ejection initiated from either cockpit or single (aft) seat ejection
+initiated from the rear cockpit. A command selector valve is installed in the rear cockpit to control
+whether ejection from the rear cockpit is dual or single.
+
+
+
+
+                                               I-2-202                                    ORIGINAL
+                                         A1-F18AC-NFM-000
+
+
+
+
+Figure 2-60. Fuel Quantity (F/A-18B/D)
+               I-2-203                         ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+2.22.7.1 CK SEAT Caution (F/A-18D). The CK SEAT caution light is located on the caution light
+panel, and repeats the DDI CHECK SEAT caution display. The caution is displayed when the right
+throttle is at MIL or above, weight is on wheels, and the front cockpit ejection seat is not armed with
+the rear cockpit NORM/SOLO switch set to SOLO or either ejection seat is not armed with the
+NORM/SOLO switch set to NORM.
+
+2.22.8 Intercom Controls. Intercom controls consist of two cockpit volume control knobs and an
+intercom function selector switch.
+
+2.22.8.1 Volume Control Knobs. The volume control knob on the intercommunication panel in the
+front cockpit is labeled ICS. This knob varies the audio volume to the pilot’s headset. The volume
+control knob in the rear cockpit is on the volume control panel on the left console. This knob is labeled
+ICS and varies the audio volume to the rear cockpit headset.
+
+2.22.8.2 Intercom Function Selector Switch. A three-position toggle switch, with positions marked
+RADIO ORIDE (override), HOT MIC, and COLD MIC is on the antenna selector panel in the front
+cockpit and on the volume control panel in the rear cockpit. The functions of the switch positions are
+as follows:
+ RADIO ORIDE            Allows intercom audio to be louder than radio audio in the cockpit where
+                        selected.
+ HOT MIC                Enables cockpit microphone for intercom transmission in the cockpit
+                        where selected.
+ COLD MIC               Disables cockpit microphone for intercom transmission in the cockpit
+                        where selected.
+
+
+2.22.9 Rear Cockpit. The rear cockpit contains the equipment differences as described in the
+following paragraphs. Refer to Rear Cockpit, Foldout section for rear cockpit arrangements.
+
+2.22.9.1 Fire Warning Lights. The left and right engine and APU fire warning lights are advisory
+only. They do not arm or discharge the extinguishing system or shut down the engines or APU.
+
+2.22.9.2 Fuel Quantity Indicator (F/A-18B). The fuel quantity indicator has two counters. One
+indicates total fuel quantity and the other indicates internal fuel only.
+
+
+
+
+                                                I-2-204                                     ORIGINAL
+                                                                                     A1-F18AC-NFM-000
+
+
+2.22.9.3 Command Selector Valve. A command selector valve is provided on the right vertical panel
+to select the desired ejection sequence to be initiated from the rear cockpit, or provide for single
+ejection for solo flight. Positioning is accomplished by pulling out while turning to the desired position.
+Solo position requires use of a collar. To release from aft initiate, pull then turn clockwise.
+
+ NORM (vertical)          Single rear seat ejection when initiated from the rear cockpit. Dual ejec-
+                          tion (rear seat first) when initiated from the front cockpit.
+
+ AFT INITIATE             Dual ejection (rear seat first) when initiated from either seat.
+ (horizontal)
+
+ SOLO 45° CCW             Front seat ejection only when initiated from front seat. Front seat ejec-
+                          tion is immediate. Rear seat ejection only when initiated from the rear
+                          seat. Rear seat ejection is immediate.
+
+
+
+
+               • SOLO mode shall NOT be selected when both seats are occupied. If
+                 SOLO mode is selected when both seats are occupied, simultaneous
+                 ejection initiation may result in a collision between seats.
+
+               • SOLO mode shall be selected when the aircraft is being flown solo.
+                 Alternate selection when flying solo results in ejection of unoccupied
+                 seat and possible collision with occupied seat.
+
+               • Ejection system component failure can disable the command ejection
+                 function in an F/A-18B/D. With either AFT INITIATE or NORM
+                 selected, each crewmember should initiate ejection independently.
+
+
+
+
+               When selecting NORM or SOLO from AFT INITIATE, the handle must
+               be pulled before rotation or damage to valve may result.
+
+2.22.9.4 Seat Caution Mode Switch (F/A-18D). The seat caution mode switch is located in the rear
+cockpit above the command selector valve. The switch position changes the operation of the CK SEAT
+caution for solo or dual flight.
+
+ NORM           CK SEAT caution is activated by either seat remaining safed. Switch is spring
+                loaded to this position.
+
+ SOLO           CK SEAT caution is activated only by the front seat remaining safed. Switch must
+                be pinned to remain in this position.
+
+
+2.22.9.5 Internal Canopy Jettison Handle. A black and yellow striped canopy jettison handle is
+under the left canopy sill just aft of the volume control panel. Pressing an unlock button on the forward
+edge of the handle and then pulling the handle up fires the canopy jettison system.
+
+
+
+                                                 I-2-205                                      ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+2.22.9.6 Interior Lighting. Except for the utility floodlight, all controls for the interior lights are on
+the interior lights panel on the right console. There is no flood switch in the rear cockpit. The switch
+logic for dimming and brightening the warning/caution lights is the same as the front cockpit but
+without the flood switch.
+
+2.22.9.7 Lights Test Switch. A lights test switch, labeled LT TEST, is provided to test the
+warning/caution/ advisory lights and is independent of the front cockpit. The switch only operates with
+ac power on the aircraft.
+
+ TEST           Serviceable warning/caution/advisory lights come on.
+
+ OFF            The switch is spring loaded off.
+
+
+2.22.9.8 Equipment Status Displays. In the aft cockpit, BIT, cautions and advisories are normally
+displayed on the left DDI. If the left DDI is unavailable, they are displayed on the right DDI.
+
+  On aircraft 163986 AND UP, if both rear cockpit DDIs are unavailable, the aft MPCD/AMPCD is
+used to display cautions and advisories. Cautions and advisories are displayed at the bottom of the
+display of the MPCD/AMPCD.
+
+2.22.9.9 Master Caution Light. A yellow MASTER CAUTION light, on the upper instrument panel
+comes on whenever the MASTER CAUTION light in the forward cockpit comes on. The aft MASTER
+CAUTION light goes out whenever the front cockpit MASTER CAUTION is reset.
+
+2.22.9.10 Landing Gear UNSFE Light. The red UNSFE light illuminates to indicate the landing gear
+is in transit and will also stay on if the gear does not match the handle position. The light does not
+indicate planing link failure, provide wheel warning, or air data computer failure indication.
+
+2.22.9.11 Landing Gear Position Lights. There are three green landing gear position lights marked
+NOSE, LEFT, and RIGHT above the landing gear control handle. The lights come on when their
+respective gear is down and locked. The LEFT and RIGHT lights flash when their respective gear is
+down and locked but a related planing link is not locked.
+
+2.22.9.12 Emergency Brake Handle. The emergency brake handle, on the left vertical panel, only
+provides emergency brakes. It has no parking brake function. To actuate the emergency brake system
+in either trainer or night attack aircraft configuration, pull out on the handle until it locks in the
+detent. The handle must be fully stowed to ensure anti-skid is available in either configuration.
+
+2.22.9.13 Emergency Landing Gear Handle. The emergency landing gear handle, on the left vertical
+panel, provides emergency landing gear extension from the rear cockpit. Emergency extension is
+accomplished by pulling out on the handle until it locks in the detent. There are no provisions for
+normal landing gear extension.
+
+2.22.9.14 Digital Display Indicators. On aircraft 161354 THRU 163778 the corresponding left and
+right DDI in each cockpit presents the same information. The center DDI displays the same
+information as the HI, except for the moving map display. Systems and presentations controlled by
+DDI/HI pushbuttons respond to the last action taken in either cockpit.
+
+ On aircraft 163986 AND UP the rear cockpit left and right DDI are independent of the front cockpit
+DDIs. However, the operation of both DDIs is identical to that of the front cockpit DDIs.
+
+
+                                                 I-2-206                                     ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+2.22.9.15 MPCD/AMPCD (AIRCRAFT 163986 AND UP). The rear cockpit also contains an MPCD/
+AMPCD located between the left and right DDIs and is independent of the front cockpit MPCD/
+AMPCD. However, MPCD/AMPCD operation is identical to that of the front cockpit MPCD/
+AMPCD.
+
+2.22.9.16 Head-Up Display. The rear cockpit does not contain a HUD, but HUD symbology can be
+selected for display from the MENU on either the left or right DDI (F/A-18B/D aircraft 161354 THRU
+163778). This also selects HUD symbology on the same DDI in the front cockpit. On F/A-18D aircraft
+163986 AND UP, HUD symbology can appear on either DDI independent of the front cockpit. On
+F/A-18D aircraft 163986 AND UP, the HUD display is the only display not replaced by the SPIN
+recovery display when the SPIN recovery switch is actuated.
+
+2.22.9.17 Display Select Control (AIRCRAFT 161704 THRU 163778). This control is a toggle
+switch with positions of HUD and NORM. Placing the switch to HUD causes the HUD display to
+appear on the left DDI and removes and/or prevents caution and advisory displays on the left DDI.
+With the switch set to NORM, the DDI operates normally by using the pushbuttons.
+
+2.22.9.18 Upfront Control. The upfront control in each cockpit presents the same information. The
+associated UFC systems respond to the last selection made in either cockpit.
+
+2.22.9.19 Attitude Reference Indicator. The attitude reference indicator (ARI) in the rear cockpit
+does not display azimuth and elevation steering during ILS operations.
+
+2.22.9.20 Master Mode Buttons. The associated systems controlled by the A/A and A/G master
+mode buttons respond to the last selection made in either cockpit.
+
+2.22.9.21 Control Stick (AIRCRAFT 161354 THRU 163778 and trainer configured 163986 AND
+UP). The control stick switches respond to the last crew member action taken from either cockpit. The
+trigger switch and the weapon release button are non-functional.
+
+2.22.9.21.1 A/A Weapon Select Switch. The rear cockpit weapon select switch is active only in the
+A/A master mode. In the rear cockpit, the A/A master mode must be selected with A/A master mode
+button.
+
+2.22.9.22 Throttles (AIRCRAFT 161354 THRU 163778 and trainer configured 163986 AND UP).
+The throttles provide engine control from IDLE through MAX. The throttles cannot be placed in OFF
+from the rear seat. Systems controlled by throttle switches respond to the last crewmember action
+taken from either cockpit. The ATC engage/disengage switch is non-functional, the flare/chaff switch
+is not installed, and the speedbrake switch is momentary action.
+
+2.22.9.23 Hand Controllers (F/A-18D night attack configured AIRCRAFT 163986 AND UP). The
+right and left hand controllers (figure 2-61) located on the forward inboard section of the right and left
+rear cockpit consoles, are used to provide sensor/display control.
+
+2.22.9.23.1 Designator Control Assignment (DCA)/Sensor Control. Assignment switches are used
+to assign Designator Control to the DDI/MPCD/AMPCD. In the aft cockpit, Designator Control (DC)
+assignment to the MPCD/AMPCD forces the opposite DC to be assigned to its corresponding DDI.
+The DCA switches function independent of the aircraft master mode. In RECCE configured aircraft,
+the sensor control switch (Aft position) commands manual record, opens/closes manual event marks,
+opens /closes review marks in video review mode, and freezes/scrolls imagery in video review mode.
+
+
+
+                                                 I-2-207                                     ORIGINAL
+                                                          A1-F18AC-NFM-000
+
+
+
+
+Figure 2-61. Hand Controllers (F/A-18D Aircraft 163986 AND UP)
+                           I-2-208                               ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+2.22.9.23.2 Multifunction Switch (MFS). The switch is used for HARM sequence (forward),
+cage/uncage (aft), and raid/FOV (down). Refer to NTRP 3-22.4-FA18A-D and NTRP 3-22.2-FA18A-D
+for detailed operation.
+
+2.22.9.23.3 TDC/DC Switch. In the aft cockpit, Designator Control (DC) priority is assigned to the
+DDI/MPCD/AMPCD. The MC initially assigns hand controller DC priority to left and right DDIs. The
+left DC (left hand controller) provides control of the format selected on either the left DDI or the
+MPCD/AMPCD. The right DC controller provides control of the format selected on either the right
+DDI or the MPCD/AMPCD. Right or left designator control of a format is based on the DC being
+assigned to the DDI/MPCD/AMPCD displaying a DC-compatible format, plus other logic as
+appropriate. MC inhibits right/left hand controller DC of the HUD format in the night attack aft
+cockpit.
+
+   Only one hand controller DC may be used to designate at a time, however both may be used
+simultaneously. TDC/DCs may be assigned to the same format in the front and rear cockpits; however,
+only one TDC/DC is processed at a time. When forward and aft TDC/DCs are assigned to the same
+format, both TDC/DCs must be within the deadband before a TDC/DC can become active. If a second
+TDC/DC is pressed out of deadband while the other TDC/DC is active, the second TDC/DC input is
+ignored. This also applies to the slew function.
+
+   The DC assignment diamond is flashed in the upper right corner of a format when a TDC/DC is
+assigned to the same format in both the forward and aft cockpits, and the MC is inhibiting one or both
+of the TDC/DCs from acting on the format because both TDC/DCs are pressed concurrently. SLEW
+is flashed if the above conditions are met for forward and aft DCs assigned to the same slew function.
+
+  In RECCE configured aircraft, the DC slews the MAG marker and roam magnified/unmagnified
+imagery, and expands/unexpands imagery.
+
+2.22.9.23.4 Radar Elevation Control. The Radar Elevation Control (REC) switch is read by the
+DDI, provided to the MC, and passed to the radar as a radar elevation rate command. The radar
+processes the command and moves the radar antenna accordingly. The MC processes the hand
+controller RECs identically to the REC on the throttle in the forward cockpit. The MC processes only
+one REC at a time. All RECs must be within deadband before a REC can become active. If a second
+REC is selected while another REC is active, the second input is ignored.
+
+2.22.9.23.5 Undesignate Button. The undesignate button is read by a DDI and passed to the MC.
+The front cockpit undesignate button is read by the FCS and passed to the MC. The switches function
+identically except for HI-NWS situation with WOW. Since the front undesignate button is read and
+processed directly by the FCS, special case MC processing is not required.
+
+2.22.9.23.6 Chaff/Flare/ECM Switch. The chaff/flare switch is wired directly to the ALE-39/
+ALE-47 chaff/flare set. Moving the right handcontroller chaff/flare switch forward causes a single chaff
+bundle to be dispensed. Moving the switch aft dispenses a single flare. Moving the left handcontroller
+ECM switch performs the countermeasures program dispense function in parallel with the dispense
+switches on the grab handle and the canopy sill DISP switch.
+
+2.22.9.23.7 Push-to-Talk Foot Pedal Switches (F/A-18D night attack configured AIRCRAFT
+163986 AND UP). Comm 1 transmission is initiated by pressing the left foot pedal switch, Comm 2
+transmission is initiated by pressing the right foot pedal switch. With AFC 270, the left foot pedal
+switch controls Comm 1 and MIDS A, and the right foot pedal switch controls Comm 2 and MIDS B.
+
+
+                                                I-2-209                                    ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+2.22.9.24 RECCE Control Panel. ATARS power is controlled via the ATARS ON/OFF switch.
+Power for the data link pod is controlled by the Center-Line Pod (CLP) rotary knob which has the
+following three positions:
+
+ OFF           The DL portion of the pod is not powered.
+
+ STBY          Power is applied to the pod. DL transmissions are attenuated.
+
+ OPR           Power is applied to pod. Full DL transmission is available.
+
+
+2.22.9.25 Canopy Sill DISP Switch. On Aircraft 163986 AND UP, two additional chaff/flare
+switches are located on either side of the grab handle. Each is a three-position momentary switch
+spring loaded to the center position and is designed to be thumb actuated while grasping the hand hold
+and looking aft. Each upward actuation of either switch commands a single chaff bundle to be
+dispensed. Each downward actuation of either switch commands a single flare to be dispensed.
+
+2.22.9.26 ALE-39 Programmer. The ALE-39 programmer is installed on the rear cockpit left
+console. The programmer controls are normally preset by the ground crew. Refer to AN/ALE-39/
+ALE-47 Countermeasures Dispensing Set in NTRP 3-22.2-FA18A-D for description of the program-
+mer control functions.
+
+2.22.9.27 PTT Comm Select Panel. On MIDS equipped night attack aircraft, the PTT COMM
+select panel is on the left console forward of the volume control panel. Three comm options are
+available: two Comm channels, two MIDS channels, or one Comm and one MIDS channel. The switch
+position determines push-to-talk foot pedal switch comm or MIDS operation.
+
+2.22.9.28 Volume Control Panel. The volume controls (TCN, ICS, ECM, WPN, RWR, and after
+AFC 270 , VOX, MIDS A and B), on the volume control panel, provide the same functions for the rear
+cockpit headset as the corresponding volume controls on the front cockpit intercommunication panel
+provide for the front cockpit headset. The VOX control incorporates the hot and cold microphone
+switch functions that enables/disables cockpit microphone for intercom transmission in the cockpit
+where selected. The SAM volume control on aircraft 161354 THRU 161357 AND 161360 or the AUX
+volume control on aircraft 161704 AND UP are not used at the present time.
+
+2.22.9.29 Azimuth Indicator. The azimuth indicator presents the same information as the front
+cockpit azimuth indicator.
+
+2.22.9.30 Emergency Jettison Button. The emergency jettison button is at the top of the
+instrument panel outboard of the left FIRE light. The BIT advisory and an SMS BIT status of DGD
+is the only enunciated indication of a stuck emergency jettison button.
+
+2.22.9.31 Nuclear Consent Control Panel (Aircraft 163986 THRU 164738). The nuclear consent
+control panel is located on the right console forward of the right hand controller. The panel contains
+the PREARM CONSENT switch and the RELEASE CONSENT switch. See A1-F18AC-TAC-series
+or A1-F18AE-TAC series for switch function description.
+
+
+
+
+                                               I-2-210                                    ORIGINAL
+                                                     A1-F18AC-NFM-000
+
+
+                             CHAPTER 3
+
+                      Service and Handling
+3.1 SERVICING
+
+Refer to A1-F18AC-NFM-600.
+
+
+
+
+                             I-3-1 (Reverse Blank)          ORIGINAL
+                                                                       A1-F18AC-NFM-000
+
+
+                                      CHAPTER 4
+
+                         Operating Limitations
+4.1 AIRCRAFT
+
+4.1.1 Engine Limitations.
+
+4.1.1.1 RPM.
+
+Compressor (N2)
+
+  1. The maximum rpm is 102%.
+
+  2. Ground idle is:
+                          F404-GE-400                    F404-GE-402
+                            61 to 72%                     63 to 70%
+
+  3. Flight idle is 68 to 73%.
+
+  4. Maximum fluctuation at stabilized power is ±1%.
+Fan (N1)
+
+  5. The maximum rpm is:
+                      F404-GE-400                        F404-GE-402
+                         106%                                108%
+
+
+  6. Maximum fluctuation at stabilized power is ±0.5%.
+
+4.1.1.2 EGT.
+
+  1. Maximum steady-state is:
+                       F404-GE-400                       F404-GE-402
+    MIL                      830°C                          880°C
+    MAX                      830°C                          920°C
+
+
+  2. Maximum transient is:
+                       F404-GE-400                       F404-GE-402
+     Start                 815°C                            815°C
+     MIL                   852°C                            902°C
+     MAX                   852°C                            942°C
+
+
+  3. Maximum fluctuation at stabilized power is ±8°C.
+
+4.1.1.3 Nozzles.
+
+  Maximum fluctuation is ±3%.
+
+
+                                             I-4-1                            ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+4.1.1.4 Oil Pressure.
+
+
+                                                 NOTE
+              For fuel temperatures in excess of 38°C, the lower oil pressure limit
+              can decrease as much as 10 psi.
+
+Ground
+
+  1. For ambient temperatures above -18°C (0°F), oil pressure must peak below 180 psi and start to
+     decrease within 30 seconds after reaching idle rpm and continue to decrease to steady state limits.
+
+  2. For ambient temperatures below -18°C (0°F), maximum oil pressure 2.5 minutes after start is 180
+     psi.
+
+  3. Steady state ground idle oil pressure (warm oil) limit is 45 to 110 psi.
+
+Inflight
+
+  During steady state flight, oil pressure limits are as follows:
+
+
+ IDLE                    55 to 110 psi
+
+ MIL                     95 to 180 psi
+
+4.1.2 Airspeed Limitations. The approximate maximum permissible airspeeds in smooth or mod-
+erately turbulent air with the arresting hook and landing gear retracted, flaps in AUTO, and any
+combination of air-to-air missiles are shown in figure 4-1. For exact airspeed limitations, refer to the
+NTRP 3-22.4-FA18A-D NATIP, Store Carriage and Release Limitations Chapter. Refer to Systems
+Limitations, figure 4-2, for additional airspeed limitations.
+
+
+
+
+                                                  I-4-2                                      ORIGINAL
+                                                                               A1-F18AC-NFM-000
+
+
+
+
+                                Figure 4-1. Airspeed Limitations
+
+
+         Subsystem                       Position/Action              Airspeed/Groundspeed
+
+                               Extension/Retraction                300 Knots
+ REFUELING PROBE
+                               Extended                            400 Knots
+
+ LANDING GEAR                  Extension/Retraction/Extended       250 Knots
+
+                               Nose Gear                           190 Knots groundspeed
+ TIRES
+                               Main gear                           210 Knots groundspeed
+
+ TRAILING EDGE FLAPS           HALF/FULL                           250 Knots
+
+ CANOPY                        Open                                60 Knots
+
+
+                                 Figure 4-2. System Limitations
+4.1.3 Prohibited Maneuvers.
+
+4.1.3.1 General.
+
+  1. Takeoff with any CAS axis failed.
+
+                                               I-4-3                                 ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+2. Zero airspeed tailslide.
+
+3. Intentional departures/spins.
+
+4. Flight in lightning or thunderstorms.
+
+5. Flight with yaw rate warning tone.
+
+6. Full or partial lateral stick and/or rudder pedal input over 360° yaw/roll.
+
+7. Dive over 45° with less than 1,900 pounds fuel.
+
+8. Zero g except transient.
+
+9. Negative g for more than 5 seconds for aircraft 161353 THRU 161924 BEFORE AFC 053 (10
+   seconds for other aircraft).
+
+10. Negative g
+
+  a. Roll maneuvers over 180° bank angle change.
+
+  b. Over 1/2 lateral stick above 635 KCAS below 20,000 feet MSL.
+
+11. For aircraft 161353 THRU 161924 BEFORE AFC 018 and 053, less than 1 minute between
+    negative g maneuvers (10 seconds for all other aircraft).
+
+12. For aircraft 161353 THRU 161924, afterburner operation at less than +0.1 g.
+
+13. Pulling any FCS circuit breaker in flight except as directed in NATOPS.
+
+14. Selection of GAIN ORIDE above 350 knots/Mach 1.0 or above 10° AOA.
+
+15. Inflight selection of RCVY on the spin recovery switch except for actual spin recovery or as
+    directed in NATOPS.
+
+16. Flight without LAU-7A wing tip launcher rails (with power supply and nitrogen bottle installed).
+
+17. Takeoff or flared landing with 90° crosswind component over 30 knots. Normal or section
+    landing with 90° crosswind component over 15 knots.
+
+18. Section takeoff with any of the following conditions:
+
+  a. Crosswind over 15 knots.
+
+  b. Asymmetric load over 9,000 foot-pounds not including missiles or pods on stations 1 or 9.
+
+  c. Dissimilar loading except VERS, MERS, TERS, pylons, FLIR, LDT, fuselage AIM-7s/
+     AIM-120s or wing tip mounted stores.
+
+19. Landing with autopilot engaged except for Mode 1 ACL.
+
+20. Use of RALT hold below 500 feet AGL.
+
+
+                                              I-4-4                                     ORIGINAL
+                                                                              A1-F18AC-NFM-000
+
+
+  21. Negative 1g above 700 KCAS and below 10,000 feet MSL.
+
+  22. Supersonic flight
+
+    a. At or above Mach 1.4
+
+       (1) Roll maneuvers exceeding
+
+         (a) 2 g load factor, or
+
+         (b) 1/2 lateral stick, or
+
+         (c) 180° bank angle
+
+       (2) Throttles during dive pull
+
+         (a) not over MIL
+
+    b. Single seat
+
+       (1) Above Mach 1.8 with a centerline tank and no external wing tanks
+
+       (2) Above Mach 1.6/635 KCAS with an external wing tank
+
+     c. Two seat
+
+       (1) Above Mach 1.8 without external tanks
+
+       (2) Above Mach 1.6 with a centerline tank and no external tanks
+
+       (3) Above Mach 1.6/635 KCAS with an external wing tank
+
+  23. External fuel tank CV operations
+
+    a. Catapults with partially full external fuel tanks between 100 pounds and 1,900 pounds.
+
+    b. Landing at CV with greater than 500 pounds in centerline tank.
+
+4.1.3.2 Flaps Half or Full.
+
+  1. Bank angle -
+
+    a. Fighter Escort (FE) configuration - over 90°
+
+    b. FE configuration with centerline tank/stores - over 60°
+
+     c. All other configurations - over 45°
+
+  2. Cross control inputs above 150 knots with flaps FULL.
+
+
+                                               I-4-5                                    ORIGINAL
+                                                                               A1-F18AC-NFM-000
+
+
+4.1.4 CG Limitations.
+
+  1. The forward CG limit is 17% MAC.
+
+
+                                               NOTE
+             Maximum thrust field takeoffs are permissible at CG location forward
+             to 16% subject to air density restrictions.
+
+  2. Aft CG limit -
+
+    a. FE configuration: 28% MAC
+
+    b. All other configurations: 27-28% MAC (Refer to AOA limitations)
+
+4.1.5 Lateral Weight Asymmetry Limitations.
+
+  1. For field takeoff, the maximum asymmetric load is 22,000 ft-lbs.
+
+  2. For catapult launches, with a weight board of 36,000 lbs and below, the maximum asymmetric
+     load is 6,000 ft-lbs. For catapult launches, with a weight board of 37,000 lbs and above, the
+     maximum asymmetric load is 22,000 ft-lbs. Pilots are responsible for ensuring that asymmetry is
+     within allowable limits for their aircraft gross weight.
+
+  3. For inflight conditions, the maximum authorized asymmetric load is 26,000 ft-lbs.
+
+
+
+
+             Asymmetric release or jettison from stations 2 or 8 of stores weighing in
+             excess of 2,320 lbs can exceed the lateral weight asymmetry limit without
+             either deviation from the normal SMS release sequence or loading of
+             other wing stations to counterbalance the moment generated by the first
+             release. Exceeding lateral weight asymmetry limits can lead to a depar-
+             ture from controlled flight which may be unrecoverable or have an
+             extended recovery period.
+
+  4. For FCLP or carrier landings, the maximum asymmetric load (including wingtip AIM-9 and wing
+     fuel) is 17,000 ft-lbs for gross weights of 33,000 lbs or less.
+
+    For carrier landings, the maximum asymmetric load (including wingtip AIM-9 and wing fuel) is
+    14,500 ft-lbs for gross weights greater than 33,000 lbs.
+
+  5. For field landing (flared), with sink rate at touchdown up to 500 fpm, the maximum asymmetric
+     load is 26,000 ft-lbs.
+
+
+                                               NOTE
+             For landing only, due to the landing gear structural limitations,
+             internal wing fuel and tip missile lateral asymmetry must be used to
+             calculate total lateral weight asymmetry.
+
+
+                                               I-4-6                                     ORIGINAL
+                                                                                        A1-F18AC-NFM-000
+
+
+4.1.6 Angle-of-Attack (AOA) Limitations.
+
+4.1.6.1 Flaps Auto. With flaps AUTO, AOA limits depend upon aircraft store configuration, CG,
+lateral asymmetry and Mach number. A lateral asymmetry of 0 to 6,000 foot-pounds (excluding weight
+of asymmetric tip missile and/or asymmetric internal wing fuel) is considered a symmetric configura-
+tion. From 6,001 ft-lbs to 8,000 ft-lbs lateral weight asymmetry, the aircraft is considered symmetric
+below 0.8 IMN and with restrictions on full deflection control inputs (see Lateral Weight Asymmetry
+AOA Limitations below). In any case where more than one symmetric or asymmetric limit may be
+considered applicable, or if any AOA limit is conflicting, the most restrictive limit shall be used.
+
+   For all aircraft not otherwise restricted, the following tables are the symmetric AOA limits for
+aircraft in the Fighter Escort (FE) configuration (F/A-18 with/without: missiles/pods on store stations
+1 and/or 9, missiles on store station 4 and/or 6, and FLIR, LDT, or for empty suspension equipment
+such as pylons and racks on stations 2, 3, 5, 7, and 8). Stores AOA limits are based on carriage of
+Air-to-Air stores (live or captive air-to-air missiles, or any store cleared for carriage on stations 1 and/or
+9) or Air-to-Ground stores (all other stores cleared for carriage not encompassed by the Air-to-Air
+stores list or external tanks on stations 3, 5, or 7). For carriage of mixed stores, the most restrictive limit
+shall be used.
+
+ CONFIGURATION                          CG (% MAC)                          AOA LIMIT (°)
+ FE with or without Air-to-Air          17% to 25%                          Unrestricted
+ stores:                                >25% to 28%                         -6° to +25°
+ a) with or without external fuel
+    tanks in any combination on
+    stations 3, 5, and 7;
+ b) with any stores on station 5
+
+ FE plus Air-to-Ground stores on        17% to 24%                          -6° to +35°
+ stations 3 and/or 7 (without sta-      >24% to 27.5%                       -6° to +25°
+ tion 5 stores)
+
+ FE plus Air-to-Ground stores on        17% to 27.5%                        -6° to +25°
+ stations 2, 3, 7, and/or 8:
+ a) with or without external fuel
+    tanks in any combination on
+    stations 3, 5, and 7;
+ b) with any stores on station 5
+
+ External fuel tanks on stations 2      17% to 27%                          -6° to +20°
+ and/or 8 (empty)
+
+
+
+
+                                                    I-4-7                                         ORIGINAL
+                                                                                          A1-F18AC-NFM-000
+
+
+4.1.6.1.1 Lateral Weight Asymmetry AOA Limitations. For all aircraft, the weight of an asymmetric
+tip missile and/or internal wing fuel asymmetry should not be used in calculating total weight
+asymmetry except for landing. Due to the landing gear structural limitations, internal wing fuel and/
+or tip missile lateral asymmetry must be used to calculate total weight asymmetry.
+              Asymmetry (ft-lbs)1                                          AOA Limit
+                     0 to <6,000                                         Symmetric limits
+             6,000 to <8,000 ≤ 0.8 IMN 2                                 Symmetric limits
+             6,000 to <8,000 > 0.8 IMN    2
+                                                                             -6° to 20°
+                  8,000 to <12,0002                                          -6° to 20°
+                                    2,3
+                  12,000 to 26,000                                           -6° to 12°
+                                              For F/A-18B/D >0.9 IMN
+                                   2,3
+                  6,000 to 26,000                                            -6° to 12°
+ Notes:
+ (1) The weight of an asymmetric tip missile and/or internal wing fuel asymmetry should not be used in
+     calculating total weight asymmetry except for landing.
+ (2) Full lateral stick inputs shall be centered prior to abrupt, full aft stick inputs.
+ (3) For lateral weight asymmetry of 22K to 26K ft-lb:
+     (a) Abrupt lateral stick inputs are prohibited.
+     (b) Smooth inputs up to 1/2 stick for rolling maneuvers up to a maximum of 180° bank angle change are
+         authorized.
+     (c) Rudder pedal inputs are authorized only as required to maintain balanced flight (Slip indicator ball
+         centered).
+
+4.1.6.2 Flaps Half or Full. The AOA limit is 0° to +15°.
+
+
+
+
+               During single engine operations at MIL or MAX, loss of lateral and
+               directional control may occur above the following AOAs:
+                                     Flaps FULL - 10° AOA
+                                     Flaps HALF - 12° AOA
+
+4.1.7 Weight Limitations. The maximum allowable gross weights are:
+                       Location                                               Pounds
+
+                       Field
+                         Takeoff                                              51,900
+                         Landing (Flared)                                     39,000
+                         FCLP/Touch-and-go/Barricade
+                           Before AFC 029                                     30,700
+                           After AFC 029                                      33,000
+                       Carrier
+                         Catapult                                             51,900
+                         Landing
+                          Unrestricted                                        33,000
+                          Restricted                                          34,000
+
+
+
+                                                      I-4-8                                      ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+  Arrestments above 33,000 pounds are subject to the following restrictions:
+
+(1) Glideslope - 3.5° Maximum
+(2) Recovery head wind (RHW) -
+    (a) 40 knots minimum - Half flaps allowed
+    (b) Less than 40 knots - Full flaps only
+(3) Lateral weight asymmetry - 14,500 foot-pound maximum (external pylon stores, AIM-9 wing tips,
+    and wing fuel)
+(4) No MOVLAS recovery
+
+
+                                                NOTE
+               The combination of arresting gear, glide slope, RHW, and the
+               asymmetry limits listed above ensure landing stresses remain within
+               tested landing gear strength safety margins.
+
+4.1.8 Acceleration Limitations.
+
+  1. The permissible accelerations during landing gear extension or retraction and/or with the flaps
+     HALF or FULL are +0.5 g to +2.0 g symmetrical, +0.5 g to +1.5 g unsymmetrical.
+
+  2. The maximum permissible accelerations in smooth air with the flaps AUTO are shown in figure
+     4-3. Avoid buffet at limit g when possible. In moderate turbulence, reduce deliberate accelerations
+     2.0 g below that shown in figure 4-3. Additional acceleration limits when carrying external stores
+     are shown in the External Stores Limitation chart, figure 4-4, and in NTRP 3-22.4-FA18A-D
+     NATIP, Store Carriage and Release Limitations Chapter.
+
+4.2 EXTERNAL STORES
+
+4.2.1 Limitations. Only the external stores shown in the External Stores Limitations chart, figure
+4-4, and the Store Information table in the NTRP 3-22.4-FA18A-D NATIP, Store Carriage and
+Release Limitations Chapter, may be carried and released.
+
+4.2.2 Banner Towing Limitations.
+Airspeed                                            220 knots maximum
+Maximum bank angle                                  40°
+Use of speedbrake                                   No restrictions
+
+4.2.3 Tow Banner Adapter Limitations.
+Airspeed                                            400 knots maximum
+Acceleration                                        4 g maximum
+
+
+
+
+                                                 I-4-9                                       ORIGINAL
+                                                      A1-F18AC-NFM-000
+
+
+
+
+Figure 4-3. Acceleration Limitations (Sheet 1 of 2)
+
+                      I-4-10                                 ORIGINAL
+                                                      A1-F18AC-NFM-000
+
+
+
+
+Figure 4-3. Acceleration Limitations (Sheet 2 of 2)
+
+                      I-4-11                                 ORIGINAL
+                                          A1-F18AC-NFM-000
+Figure 4-4. External Stores Limitations
+                I-4-12                           ORIGINAL
+                               A1-F18AC-NFM-000
+
+
+      PART II
+
+INDOCTRINATION
+
+  Chapter 5 - Indoctrination
+
+
+
+
+     61 (Reverse Blank)               ORIGINAL
+                                                                                     A1-F18AC-NFM-000
+
+
+                                          CHAPTER 5
+
+                                    Indoctrination
+5.1 GROUND TRAINING SYLLABUS
+
+5.1.1 Minimum Ground Training Syllabus. Initial ground training shall be conducted in accordance
+with the CNO approved syllabus. Follow-on ground training for each activity varies according to local
+conditions, field facilities, requirements from higher authority, and the immediate Unit Commander’s
+estimate of squadron readiness.
+
+5.2 FLIGHT TRAINING SYLLABUS TRAINING PHASES
+
+   Initial flight training, up to and including first solo, shall be conducted in accordance with the CNO
+approved syllabus. Follow-on flight training should include aircraft and weapon systems instruction,
+normal and emergency procedures, simulators (if available), open and closed book NATOPS tests, and
+evaluation of pilot performance. Local command requirements, squadron mission, and other factors
+influence the actual flight training syllabus and the sequence in which it is completed.
+
+5.3 PERSONAL FLYING EQUIPMENT
+
+5.3.1 Minimum Requirements. Refer to OPNAVINST 3710.7, for all standard flying equipment to
+be worn on every flight. All survival equipment must be secured in such a manner that it is easily
+accessible and will not be lost during ejection or landing. This equipment shall be the latest available
+as authorized by Aircrew Personal Protective Equipment Manual (NAVAIR 13-1-6).
+
+5.4 QUALIFICATIONS AND CURRENCY REQUIREMENTS
+
+5.4.1 Minimum Flight Qualifications. Minimum flight hour requirements to maintain qualification
+or reestablish qualification after initial qualification in each specific phase shall be established by the
+Unit Commanding Officer. Aircrew currently qualified in E-F series can gain initial A-D qualification
+with 5 hours and two takeoffs/landings in A-D series within the last 90 days. Pilots who have more than
+45 hours in model are considered current subject to the following criteria:
+
+  1. Must have a NATOPS evaluation check with the grade of Conditionally Qualified, or better,
+  within the past 12 months and must have flown 5 hours in model and made two takeoffs and landings
+  within the last 90 days.
+
+  2. Must have satisfactorily completed the ground phase of the NATOPS evaluation check, including
+  COT/WST emergency procedures check (if available), and be considered qualified by the Com-
+  manding Officer of the unit having custody of the aircraft.
+
+5.4.2 Requirements For Various Flight Phases.
+
+5.4.2.1 Solo. Not less than 5 hours first pilot time in model.
+
+5.4.2.2 Initial NATOPS Qualification. Not less than 10 hours in model.
+
+5.4.2.3 Night. Not less than 10 hours in model.
+
+
+                                                  II-5-1                                       ORIGINAL
+                                       SEE IC # 91
+                                                                                    A1-F18AC-NFM-000
+
+
+5.4.2.4 Cross Country.
+
+  1. Have a minimum of 15 hours in model.
+
+  2. Have a valid instrument card.
+
+  3. Have completed at least one night familiarization flight.
+
+5.4.2.5 Carrier Qualification. Have a minimum of 50 hours in A-D series (15 hours in A-D series with
+a current NATOPS in Type/Model, and FA-18 CAT1 or CAT2 transition syllabus complete), and meet
+the requirements set forth in the LSO NATOPS manual.
+
+5.4.3 Ceiling/Visibility Requirements. Prior to the pilot becoming instrument qualified in the
+aircraft, field ceiling/visibility and operating area weather must be adequate for the entire flight to be
+conducted in a clear air mass according to Visual Flight Rules. After the pilot becomes instrument
+qualified, the following weather criteria apply:
+
+ TIME IN        CEILING (Ft)/VISIBILITY (Mi)
+ MODEL
+ (HR)
+
+ 10 to 20       800/2; 900/1-1/2; 1000/1
+ 20 to 45       500/3; 600/2; 700/1
+ Over 45        Field minimums or 200/1/2 whichever is higher
+
+
+   Where adherence to these minimums unduly hampers pilot training, Commanding Officers may
+waive time-in-model requirements for actual instrument flight, provided pilots meet the following
+criteria:
+
+  1. Have a minimum of 10 hours in model
+
+  2. Completed two simulated instrument sorties
+
+  3. Completed two satisfactory tacan penetrations.
+
+   Weather minimums for a replacement pilot (RP) with an instructor pilot (IP) in the rear seat of an
+F/A-18B/D aircraft are 300 feet/1 mile for takeoff and landing. If the RP has over 45 hours in model,
+field minimums or 200 feet/ ½ mile, whichever is higher, will apply.
+
+5.4.4 Ferry Squadrons. Training requirements, check-out procedures, evaluation procedures, and
+weather minima for ferry squadrons are governed by the provisions contained in OPNAVINST 3710.6.
+
+5.5 WAIVERS
+
+5.5.1 Unit Commanders Authority. Unit commanders are authorized to waive, in writing, minimum
+flight and/or training requirements in accordance with OPNAVINST 3710.7 (Series).
+
+
+
+
+                                                  II-5-2
+                                                                                   ORIGINAL W/IC 91
+                                            A1-F18AC-NFM-000
+
+
+       PART III
+
+NORMAL PROCEDURES
+
+    Chapter 6 - Flight Preparation
+
+    Chapter 7 - Shore-Based Procedures
+
+    Chapter 8 - Carrier-Based Procedures
+
+    Chapter 9 - Special Procedures
+
+    Chapter 10 - Functional Checkflight Procedures
+
+
+
+
+       63 (Reverse Blank)                            ORIGINAL
+                                                                                     A1-F18AC-NFM-000
+
+
+                                          CHAPTER 6
+
+                               Flight Preparation
+6.1 MISSION PLANNING
+
+6.1.1 General. The pilot shall be responsible for the preparation of required charts, flight logs,
+navigation computations including fuel planning, checking weather and NOTAMS, and for filing
+required flight plans. Refer to Part XI, Performance Data, to determine fuel consumption, correct
+airspeed, power settings, and optimum altitude for the intended flight mission. Planned minimum on
+deck fuel should not be less than 1,500 lbs. Planning data for specialized missions is contained in the
+NTRP 3-22.4-FA18A-D and NTRP 3-22.2-FA18A-D NATIP.
+
+6.1.2 Flight Codes. The proper kind of flight classification and codes to be assigned individual
+flights are established by OPNAVINST 3710.7.
+
+6.2 BRIEFING/DEBRIEFING
+
+6.2.1 Briefing. The flight leader is responsible for briefing all flight members on all aspects of the
+mission to be flown. A briefing guide or syllabus card, as appropriate, is to be used in conducting the
+briefing. Each flight member shall maintain a kneepad and record all flight numbers, call signs, and all
+other data necessary to assume the lead and complete the assignment. However, this does not relieve
+the flight leader of the responsibility for briefing all flight members in the operation and conduct of the
+flight. The briefing guide includes the following:
+
+6.2.1.1 General Mission Briefing Guide.
+
+Assignments
+
+  Aircraft assigned, call sign, and deck spot when appropriate
+  Engine start, taxi, and takeoff times
+  Visual signals and rendezvous instructions
+
+Mission
+
+  Primary
+  Secondary
+  Operating area
+  Control agency
+  Time on station or over target
+
+Weapons
+
+  Loading
+  Safety
+  Arming, dearming
+  Duds
+  Special routes with ordnance aboard
+  Minimum pull-out altitude
+
+
+                                                  III-6-1                                      ORIGINAL
+                                                                              A1-F18AC-NFM-000
+
+
+  Jettison area
+
+Communications
+
+  Frequencies
+  Radio procedure and discipline
+  Navigational aids
+  Identification and ADIZ procedures
+
+Weather
+
+  Local area
+  Local area and destination forecast
+  Weather at alternate
+  High altitude weather for the jet stream, temperature, and contrail band width
+
+Navigation and Flight Planning
+
+  Takeoff speed
+  Takeoff distance
+  Abort distance
+  Crosswind effects
+  Climb out
+  Mission route, including ground controlling agencies
+  Fuel/oxygen management
+  Marshal
+  Penetration
+  GCA or CCA
+  Recovery
+
+Emergencies
+
+  Aborts
+  Divert fields
+  Bingo and low state fuel
+  Waveoff pattern
+  Ready deck
+  Radio failure
+  Loss of visual contact with flight
+  Ejection
+  SAR procedures
+  System failures
+  Air Intelligence and Special Instructions
+  Friendly and enemy force disposition
+  Current situation
+  Targets
+  Safety precautions
+  ECM and ECCM
+
+
+
+
+                                              III-6-2                                ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+6.2.1.2 Operating Area Briefings. Prior to air operations in and around a new area, it is mandatory
+that a comprehensive area briefing be given including, but not limited to, the following:
+
+Bingo Fields
+
+  Instrument approach facilities
+  Runway length and arresting gear
+  Terrain and obstructions
+
+Emergency Fields
+
+  Fields suitable for landing but without required support equipment
+  Include information under Bingo fields
+
+SAR Facilities
+
+  Type
+  Frequencies
+  Locations
+
+6.2.2 Debriefing. Postflight debriefing is an integral part of every flight. The flight leader should
+review the entire flight from takeoff to landing, including not only errors and poor techniques, but also
+the methods of correcting them. Also, the flight leader shall cover any deviations from standard
+operating procedures.
+
+
+
+
+                                        III-6-3 (Reverse Blank)                               ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+                                        CHAPTER 7
+
+                       Shore-Based Procedures
+7.1 PREFLIGHT CHECK
+
+7.1.1 Line Operations. The yellow sheet must be checked for flight status, configuration, armament
+loading, and servicing prior to manning the aircraft. At least the 10 previous B sections should be
+reviewed for discrepancies and corrective action. Weight and Balance clearance is the responsibility of
+the maintenance department.
+
+7.1.2 Exterior Inspection. The exterior inspection is divided into 24 areas. The inspection begins at
+the left fuselage and continues around the aircraft in a clockwise direction. Check doors secure and be
+alert for loose fasteners, cracks, dents, leaks, and other general discrepancies.
+
+  1. Nose landing gear
+
+     a. Drag brace/fairing - CHECK CONDITION
+
+    b. Drag brace ground safety pin - REMOVED
+
+     c. Holdback fitting - CHECK CONDITION
+
+    d. Tires and wheels - CHECK CONDITION
+
+     e. Tire pressure - 150 psi (ashore) 375 psi (afloat) (gauges on some aircraft)
+
+     f. Ensure key washer not in direct contact with wheel hub.
+
+     g. Strut piston chrome exposed - 3 TO 4 INCHES
+
+    h. Launch bar - CHECK CONDITION
+
+     i. Nosewheel steering assembly - CHECK CONDITION
+
+     j. Tiedown rings (2) - CHECK FOLDED AGAINST STRUT
+
+    k. Taxi and approach lights - CHECK CONDITION
+
+     l. Strut pressure gauges (2) - CHECK vs. Strut Servicing Plate
+
+    m. Retract actuator - CHECK CONDITION
+
+    n. Strut - CHECK CONDITION
+
+  2. Nose wheelwell - CHECK
+
+     a. Emergency brake accumulator pressure - CHECK (2,600 psi minimum)
+
+    b. Digital display indicator - NO FLAGS
+
+
+                                                III-7-1                                     ORIGINAL
+                                                                               A1-F18AC-NFM-000
+
+
+  c. APU emergency shutdown switch - NORMAL
+
+  d. Doors and linkages - CONDITION
+
+  e. BRCU - CYCLE (if applicable)
+
+3. Nose section (left side) - CHECK
+
+  a. Gun - PREFLIGHT
+
+  b. U BATT/E BATT circuit breakers - CHECK
+
+  c. Pitot static probe - CONDITION
+
+  d. Pitot static drains (5) - CLOSED
+
+  e. AOA probe - CHECK CONDITION
+
+    (1) Smooth, concentric rotation through the full range of travel to include while gently pulling
+        and pushing the AOA probe.
+
+    (2) No bends, dents, dings, or other surface discrepancies.
+
+  f. Forward UHF antenna - CONDITION
+
+  g. Radome - SECURE (2 points)
+
+4. Nose section (top) - CHECK
+
+  a. Gun blast diffuser and gun port - CLEAR
+
+5. Nose section (right side) - CHECK
+
+  a. Radome - SECURE (2 points)
+
+  b. AOA probe - CHECK CONDITION
+
+    (1) Smooth, concentric rotation through the full range of travel to include while gently pulling
+        and pushing the AOA probe.
+
+    (2) No bends, dents, dings, or other surface discrepancies.
+
+  c. Pitot static probe - CONDITION
+
+  d. Refueling receptacle cover - INSTALLED (Door 8R)
+
+6. Right fuselage - CHECK
+
+  a. SMS processor/SMUG - CHECK codes, Door 14R closed/secure
+
+  b. Aft UHF antenna - CONDITION
+
+  c. Engine intake duct - CLEAR
+
+
+                                             III-7-2                                     ORIGINAL
+                                                                               A1-F18AC-NFM-000
+
+
+  d. ECS intake - CLEAR
+
+  e. Chaff/flare dispenser - PREFLIGHT
+     (Dispenser module (chaff/flare bucket) or access cover shall be installed.)
+
+7. External fuel tank - PREFLIGHT
+
+  a. Refuel cap - DOWN, LOCKED, ARROW FORWARD
+
+  b. Precheck valve - DOWN, FLUSH, ARROW UP
+
+8. AIM-7, AIM-120, LDT/SCAM, or NAVFLIR - PREFLIGHT
+
+9. Fuel air heat exchanger intake - CLEAR AND CONDITION
+
+10. Right main wheelwell - CHECK
+
+  a. Doors and linkages - CONDITION
+
+  b. APU accumulator - PRESSURE, TEMPERATURE, PISTON POSITION
+
+  c. Landing gear downlock and retract actuators - CONDITION
+
+  d. Downlock pin - REMOVED
+
+  e. Hydraulic filter indicators - NOT POPPED
+
+  f. APU accumulator pump handle - CONDITION, SECURITY, PIN
+
+  g. Main fuel line clamps secure and safety wires attached.
+
+11. Right main landing gear - CHECK
+
+  a. Tire - TREAD WEAR, PRESSURE 250 psi (ashore) 350 psi (afloat) (gauges on some aircraft)
+
+  b. Brake wear indicator - CHECK
+
+  c. Shrink links and planing links - CONDITION
+
+  d. Shock strut pressure - CHECK
+
+  e. Tiedown rings and springs - CONDITION
+
+12. Right wing - CHECK
+
+  a. Leading edge flap - CHECK CONDITION
+
+  b. Pylons and external stores -
+
+    (1) Breech caps tight
+
+    (2) If applicable, cartridge installed indicator present (protruding from breech cap w/ext stores
+    loaded)
+
+
+                                             III-7-3                                      ORIGINAL
+                                                                          A1-F18AC-NFM-000
+
+
+    (3) Retainer clip in place and horizontal to the deck
+
+    (4) Auxiliary cap tight
+
+  c. Navigation lights - CONDITION
+
+  d. Wingfold area - CONDITION
+
+  e. Wingfold lugs - CONDITION
+
+  f. LAU-7 - Ensure doors secure, power supply installed, and either nitrogen bottle or HiPPAG
+     installed.
+
+  g. AIM-9 - PREFLIGHT
+
+  h. Aileron - CONDITION, FAIRED WITH WINGS FOLDED
+
+  i. Trailing edge flap - CHECK CONDITION
+
+13. Right aft fuselage - CHECK
+
+  a. Hydraulic reservoir gauge - CHECK
+
+  b. Vertical stabilizer and rudder - CONDITION
+
+    (1) Navigation, formation, and strobe lights - CONDITION
+
+    (2) Fuel vent port and dump mast - CLEAR
+
+  c. Stabilator - CONDITION
+
+  d. Exhaust nozzle, afterburner section, turbine blades - CONDITION
+
+14. Arresting hook area - CHECK
+
+  a. Arresting hook - CONDITION (pin removed)
+
+15. Left aft fuselage - CHECK
+
+  a. Exhaust nozzle, afterburner section, turbine blades - CONDITION
+
+  b. Stabilator - CONDITION
+
+  c. Vertical stabilizer and rudder - CONDITION
+
+    (1) Fuel vent port and dump mast - CLEAR
+
+    (2) Formation and strobe lights - CONDITION
+
+  d. Hydraulic reservoir gauge - CHECK
+
+16. Aft fuselage underside - CHECK
+
+
+                                            III-7-4                                ORIGINAL
+                                                                               A1-F18AC-NFM-000
+
+
+  a. APU intake and exhaust - CLEAR
+
+  b. ATS exhaust - CLEAR
+
+17. Left wing - CHECK
+
+  a. Trailing edge flap - CHECK CONDITION
+
+  b. Aileron - CONDITION, FAIRED WITH WINGS FOLDED
+
+  c. AIM-9 - PREFLIGHT
+
+  d. LAU-7 - Ensure doors secure, power supply installed, and either nitrogen bottle or HiPPAG
+     installed.
+
+  e. Wingfold area - CONDITION
+
+  f. Wingfold lugs - CONDITION
+
+  g. Navigation lights - CONDITION
+
+  h. Pylons and external stores -
+    (1) Breech caps tight
+
+    (2) If applicable, cartridge installed indicator present (protruding from breech cap w/ext stores
+        loaded)
+
+    (3) Retainer clip in place and horizontal to the deck
+
+    (4) Auxiliary cap tight
+
+  i. Leading edge flap - CHECK CONDITION
+
+18. Left main landing gear - CHECK
+
+  a. Tire - TREAD WEAR, PRESSURE 250 psi (ashore) 350 psi (afloat) (gauges on some aircraft)
+
+  b. Brake wear indicator - CHECK
+
+  c. Shrink links and planing links - CONDITION
+
+  d. Shock strut pressure - CHECK
+
+  e. Tiedown rings and springs - CONDITION
+
+19. Left main wheelwell - CHECK
+
+  a. Doors and linkages - CONDITION
+
+  b. Landing gear downlock and retract actuators - CONDITION
+
+  c. Downlock pin - REMOVED
+
+
+                                             III-7-5                                    ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+    d. Hydraulic filter indicators - NOT POPPED
+
+    e. Main fuel line clamps secure and safety wires attached.
+
+  20. Fuel air heat exchanger intake - CLEAR AND CONDITION
+
+  21. Station 4 - PREFLIGHT
+
+  22. Chaff/flare dispenser - PREFLIGHT
+      (Dispenser module (chaff/flare bucket) or access cover shall be installed.)
+
+  23. Forward fuselage underside - CHECK
+
+    a. Loose fasteners and fluid leaks - CHECK
+
+    b. Centerline station/store - PREFLIGHT
+
+    c. Fuselage fuel cavity drains - CHECK
+
+  24. Left fuselage - CHECK
+
+    a. Engine intake duct - CLEAR
+
+    b. ECS intake - CLEAR
+
+    c. Total temperature probe - CONDITION
+
+    d. RLCS door - CHECK
+
+7.1.3 Before Entering Cockpit
+
+  1. Boarding ladder - SECURE (2 points)
+
+  2. Aircraft upper surfaces - CONDITION
+
+  3. Windshield - SECURE
+     Push up on windshield bow to make sure the windshield is secure.
+
+  4. Canopy jettison rocket motors - Nozzles down (F/A-18A/C)
+
+  5. Ejection seat safe/arm handle - SAFE & LOCKED
+
+  6. Ejection seat - PREFLIGHT
+
+   SJU-5/6
+
+    a. Ejection seat manual override handle - Check handle full down and manual override initiator
+       maintenance pin removed from sear.
+
+    b. Time release mechanism trip rod - Check time release mechanism trip rod secured to bulkhead
+       and engaged in time release mechanism. Check red color band on trip rod not visible. Check
+       maintenance pin removed from sear.
+
+
+                                               III-7-6                                     ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+c. Right trombone assembly - Hoses connected and retaining pin installed.
+
+d. Ballistic gas disconnect - Check engaged and red band not visible.
+
+e. Survival kit release handle - Check full down.
+
+ f. Leg restraint lines - Check lines secured to cockpit floor, lines not twisted, and line pins locked
+    into front of ejection seat.
+
+g. Ejection seat firing initiators - Check firing linkage connected to sears.
+
+h. Survival kit emergency oxygen - Check pressure gauge, emergency oxygen green ring stowed
+   inboard of left thigh cushion, and automatic emergency oxygen operating cable lanyard
+   connected to cockpit floor.
+
+ i. Rocket motor initiator - Check initiator cable lanyard connected to drogue gun trip rod without
+    excessive cable hanging from initiator housing. Initiator sear installed with cable lever
+    assembly link inserted, maintenance pin removed from sear. Left trombone assembly con-
+    nected with quick release pin inserted.
+
+ j. Drogue gun trip rod - Check drogue gun trip rod secured to bulkhead and engaged in drogue
+    gun with maintenance pin removed from sear. Check that red color band on trip rod is not
+    visible.
+
+k. Top latch mechanism - Check that top latch plunger and locking indicator is flush with the end
+   of the top latch mechanism housing and the main beam.
+
+
+
+
+          If the top latch mechanism check does not meet the outlined require-
+          ments, the seat could come loose on the mounting rails.
+
+ l. Catapult manifold assembly - Check hoses and manifold connected, and retaining pin installed.
+
+m. Scissor shackle tie-down - Check drogue withdrawal line connected to the drogue slug. Check
+   forward flap on top of all other flaps and shackle tie routed through eyelet in top flap and
+   routed through both drogue shackle and extender strap. Check scissor mechanism tied securely
+   to top of parachute container. Check drogue shackle engaged in scissors, and scissors release
+   plunger extended against moveable scissor arm with plunger pin visible on top of scissors
+   plunger.
+
+n. Parachute risers - Check risers routed down forward face of the parachute container and routed
+   behind retaining strap sensing-release secure and ease of operation, and seawater activated
+   release system for proper installation.
+
+o. Radio beacon lanyard - Check lanyard secured to seat bucket.
+
+
+
+
+                                             III-7-7                                       ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+   p. Check lap belts secure. Pull up strongly on each belt to make sure bolt fittings are engaged in
+      seat. Check front end of survival kit secured to seat. Pull up on front end of kit to test security.
+
+
+
+
+             If any portion of the survival kit cushion is moved to gain access to
+             components underneath, unsnap cushion retaining snaps by a forward/up
+             motion (not back/aft) and resnap by an aft/down motion.
+
+SJU-17 AND SJU-17A
+
+    a. Ejection seat manual override handle - full down and locked.
+
+   b. Right pitot - stowed.
+
+    c. Ballistic gas quick-disconnect - connected indicator dowel flush or slightly protruding.
+
+   d. Top latch plunger - Check that locking indicator is flush with the end of the top latch plunger.
+
+
+
+
+             If the top latch plunger check does not meet the outlined requirements,
+             the seat could come loose on the mounting rails.
+
+    e. Catapult manifold valve - Check hoses and manifold connected, and retaining pin installed.
+
+    f. Parachute withdrawal line - connected, secure.
+
+    g. Parachute container lid - secure.
+
+   h. Left pitot - stowed.
+
+    i. Electronic sequencer - expended unit indicator (EUI) not activated. (Black sequencer - OK,
+       White - CHECK THERMAL BATTERIES NOT ACTIVATED).
+
+    j. Thermal batteries - expended unit indicator (EUI) not activated. (White or pink - OK, Black
+       or purple - expended)
+
+   k. Oxy/comm lines - connected secured.
+
+    l. Survival kit -
+         (1) Oxy/comm lines - connected, secure.
+         (2) Emergency oxygen gauge - black area.
+         (3) Radio beacon - secured.
+
+   m. Radio beacon lanyard - Check lanyard secured to cockpit floor.
+
+   n. Ensure that the lanyard and quick release connector are positioned forward of the underseat
+      rocket motor tubes.
+
+
+                                                III-7-8                                       ORIGINAL
+                                                                                     A1-F18AC-NFM-000
+
+
+    o. Check lap belts secure. Pull up strongly on each belt to make sure bolt fittings are engaged in
+       seat. Check front end of survival kit secured to seat. Pull up on front end of kit to test security.
+
+    p. Negative g-strap - secure in seat bucket (SJU-17(V)1/A, 2/A, 9/A).
+
+    q. Leg restraint lines - Check lines secured to cockpit floor, lines not twisted, and line pins locked
+       into front of ejection seat.
+
+     r. Ejection seat firing initiators - Check firing linkage connected to sears.
+
+     s. Parachute risers - Check risers routed down forward face of the parachute container and routed
+        behind retaining strap, sensing-release secure and ease of operation, and SEAWARS for proper
+        installation.
+
+     t. Backpad adjustment handle - Set to desired position (SJU-17A(V)1/A, 2/A, 9/A).
+
+For solo flight in F/A-18B/D -
+
+  7. Rear cockpit - SECURED
+
+    a. Check ejection seat SAFE/ARM handle in SAFE.
+
+    b. Ensure ejection seat handle pin is removed.
+
+    c. Ensure CANOPY JETT handle - OUTBOARD AND DOWN/PIN REMOVED
+
+    d. Secure all loose items, including harnessing and JHMCS QDC.
+
+    e. Standby attitude reference indicator - CAGE/LOCK
+
+     f. EMERG BRK handle - IN
+
+
+
+
+              Anti-skid is not available with the rear cockpit EMERG BRK handle in
+              the emergency position.
+
+  8. SEAT CAUT MODE switch - SOLO/PIN INSTALLED
+
+7.1.4 Interior Check
+
+
+
+
+              Do not place any item on the glare shield, as scratching the windshield is
+              probable.
+
+  1. Harness and rudder pedals - SECURE/ADJUST
+  Fasten and secure leg restraint garters and lines. One garter is worn on the thigh approximately 3
+  inches above the knee and one garter is worn on the lower leg just above the boot top. Check leg
+  garters buckled and properly adjusted with hardware on inboard side of the legs. Check that lines are
+
+
+                                                 III-7-9                                      ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+  secured to seat and floor and not twisted. Check that leg restraint lines are routed first through the
+  thigh garter ring, then through the lower garter ring, and then routed outboard of the thigh garter
+  ring before the lock pins are inserted into the seat just outboard of the snubber boxes. Connect
+  oxygen, g suit, QDC (if applicable) and communications leads. Check routing of JHMCS UHVI does
+  not interfere with oxygen hose. Check QDC is securely connected or stowed if not in use. Fasten and
+  secure leg restraint garters and lines. Check leg garters buckled and properly adjusted with hardware
+  on inboard side of the legs. Connect and adjust lap belt straps. Attach parachute Koch fittings to
+  harness buckles. Check operation of shoulder harness locking mechanism.
+
+
+
+
+                 • The leg restraint lines must be buckled at all times during flight to
+                   ensure that the legs are pulled back upon ejection. This enhances seat
+                   stability and prevents leg injury by keeping the legs from flailing
+                   following ejection.
+
+                 • Failure to route the restraint lines properly through the garters and
+                   properly position leg restraints could cause serious injury during
+                   ejection/emergency egress.
+
+                 • The JHMCS UHVI must be properly routed through the torso bundle
+                   flue under the survival vest and the QDC secured in the QMB to
+                   ensure that no entanglement exists with the oxygen hose. Misrouting
+                   of the JHMCS UHVI may allow the QDC to rub against the oxygen
+                   hose disconnect causing unintentional oxygen/communications dis-
+                   connect in flight.
+
+  2. Ejection control handle - CLEAR
+
+Left console -
+
+  1. Circuit breakers (4) - IN
+
+  2. Manual canopy handle - STOWED
+
+  3. Nuclear weapon consent switch - AS DESIRED
+
+  4. MC and HYD ISOL switches - NORM
+
+LOX Aircraft -
+
+  5. OXYGEN supply lever - OFF
+
+OBOGS Aircraft -
+
+  5. OBOGS control switch - OFF
+
+    a. OXY FLOW knob - OFF
+
+
+                                                 III-7-10                                   ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+     b. OBOGS monitor pneumatic BIT plunger - VERIFY UNLOCKED AND FULLY EXTENDED
+
+
+
+
+                 Inadvertent rotation of the OBOGS monitor pneumatic BIT plunger
+                 while pressed can result in the locking of the plunger in a maintenance
+                 position and intermittent OBOGS DEGD cautions and lead to hypoxia.
+                 Rotation of the BIT plunger disengages the locking slot allowing the
+                 plunger to extend and move freely when pushed.
+
+All Aircraft -
+
+  6. COMM 1/IFF ANT SEL switches - AUTO/BOTH
+
+  7. COMM panel - SET
+
+     a. Relay, cipher, squelch and guard - OFF
+
+     b. ILS - SET FREQUENCY/UFC
+
+     c. Master, mode 4, and crypto switches - NORM/OFF/NORM
+
+  8. VOL panel - SET AS DESIRED
+
+  9. GEN TIE CONTROL switch - NORM (guard down, aircraft 162394 AND UP)
+
+  10. FCS GAIN switch - NORM
+
+  11. PROBE switch - RETRACT
+
+  12. EXT TANKS switches - NORM
+
+  13. DUMP switch - OFF
+
+  14. INTR WING switch - NORM
+
+  15. EXT LT panel - SET
+
+  16. Throttles - OFF
+
+  17. PARK BRK handle - SET
+
+  18. LDG/TAXI LIGHT switch - OFF
+
+  19. ANTI SKID switch - ON
+
+  20. FLAP switch - FULL
+
+  21. SELECT JETT knob - SAFE
+
+  22. LDG GEAR handle - DN
+
+
+                                                III-7-11                                   ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+  23. Landing gear handle mechanical stop - FULLY ENGAGED
+
+  24. CANOPY JETT handle - FORWARD
+
+Instrument panel -
+
+  1. MASTER ARM switch - SAFE
+
+  2. FIRE and APU FIRE warning lights - NOT PRESSED IN
+     If the light(s) is/are pressed, approximately 1/8 inch of yellow and black stripes are visible around
+     the outer edges of the light(s).
+
+  3. L(R) DDI, HI/MPCD, and HUD knobs - OFF
+
+  4. Altitude source - SELECT
+
+  5. ATT switch - AUTO
+
+  6. COMM 1 and 2 knobs - OFF
+
+  7. ADF switch - OFF
+
+  8. ECM mode - OFF
+
+  9. Dispenser select knob/dispenser switch - OFF
+
+  10. AUX REL switch - NORM
+
+  11. Clock - CHECK AND SET
+
+  12. Standby attitude reference indicator - CAGE/LOCK
+
+  13. IR COOL switch - OFF
+
+  14. SPIN switch - GUARD DOWN/OFF
+
+Right console -
+
+  1. Circuit breakers (4) - IN
+
+  2. HOOK handle - UP
+
+  3. WING FOLD handle - SAME AS WING POSITION
+
+  4. AV COOL or FCS COOL switch - NORM
+
+  5. Radar altimeter - OFF
+
+  6. GEN switches - NORM
+
+  7. BATT switch - OFF
+
+  8. ECS panel - SET
+
+
+                                                III-7-12                                     ORIGINAL
+                                                                                A1-F18AC-NFM-000
+
+
+     a. MODE switch - AUTO
+
+    b. CABIN TEMP knob - 10 O’CLOCK
+
+     c. CABIN PRESS switch - NORM
+
+    d. BLEED AIR knob - NORM and DOWN
+
+     e. ENG ANTI ICE switch - OFF
+
+     f. PITOT ANTI ICE switch - AUTO
+
+  9. DEFOG handle - MID RANGE
+
+  10. WINDSHIELD switch - OFF
+
+  11. INTR LT panel - AS DESIRED
+
+  12. Sensors - OFF
+
+  13. KY-58 panel - SET
+
+  14. AN/AWB-3(V) monitor control - SET
+
+  15. NVG container - SECURE/NVG STOW (if required)
+
+7.1.5 Engine Start. With an external power start, all electrical systems except those on external
+power switch 3 are operative. With a battery start, power is available to operate the APU and engine
+fire warning systems, the intercom system between the pilot and the ground, the cockpit utility light
+and EMI/IFEI.
+
+
+
+
+              For external air start, ensure that bleed air knob is OFF to avoid ATS
+              damage.
+
+  When the engine crank switch is moved to L or R, the air turbine starter control valve (ATSCV)
+opens and the air turbine starter (ATS) rotates the engine thru the AMAD. Engine rotation is apparent
+almost immediately and can be seen on the tachometer. During operation below flight idle, the nozzles
+may go closed or oscillate. After the engine lights-off and accelerates to approximately 60% rpm, the
+engine crank switch returns to OFF. After both generators are on the line, the APU runs for 1 minute,
+and then shuts down.
+
+ The right engine is normally started first to provide normal hydraulics to the brakes. Rapid stick
+movement with only the right engine running may cause the priority valve to cut off brake pressure.
+
+
+
+
+              • To prevent engine damage during start, if an engine was not idled for
+                5 minutes prior to shutdown and a restart must be made between 15
+
+
+                                              III-7-13                                    ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+                minutes and 4 hours after shutdown, the engine must be motored for
+                1 minute at 24% N2.
+
+              • A flashing IFEI panel during engine start is indicative of a failing SDC
+                or batteries that might not provide adequate power to the flight
+                control computers in the event of dual generator failure. Further
+                troubleshooting is required. Do not apply external power.
+
+
+                                                NOTE
+              To perform a valid battery status check, the check must be
+              accomplished without ground power applied or either generator on line.
+
+Aircraft 161353 THRU 161528 -
+
+  1. Battery operation - CHECK
+
+    a. Battery switch - ORIDE
+
+    b. BATT SW caution - CHECK DISPLAYED
+
+     c. Battery switch - ON (caution removed)
+
+Aircraft 161702 AND UP -
+
+  1. Battery status - CHECK
+
+    a. Battery switch - ORIDE
+
+    b. E BATT voltage - CHECK
+       After battery switch in ORIDE for minimum of 5 seconds, check for minimum voltage of 23.5
+       volts.
+
+     c. Battery switch - ON
+
+    d. U BATT voltage - CHECK
+       After battery switch in ON for minimum of 5 seconds, check for minimum voltage of 23.5 volts.
+       With cold weather temperatures down to -18°C a minimum of 20.5 volts on the UBATT is
+       acceptable.
+With external electrical power -
+
+  1. EXT PWR switch - RESET
+
+  2. GND PWR switches 1, 2, and 4 - B ON (hold for 3 seconds)
+
+  3. L(R) DDI, HI/MPCD, and HUD - ON
+
+  4. COMM 1, 2, and ADF - AS DESIRED
+
+  5. Warning and caution lights - TEST
+
+  6. Inertial navigation system - ENTER WAYPOINTS DESIRED
+
+
+                                               III-7-14                                    ORIGINAL
+                                                                                     A1-F18AC-NFM-000
+
+
+All starts -
+
+  1. BATT switch - ON (if not previously ON)
+
+  2. FIRE warning test - PERFORM
+
+     a. FIRE test switch - TEST A (hold until all lights and aural warnings indicate test has been
+        successfully passed)
+
+     b. FIRE test switch - NORM (pause 7 seconds or cycle BATT switch for system reset)
+
+     c. FIRE test switch - TEST B (hold until all lights and aural warnings indicate test has been
+        successfully passed)
+
+
+                                                   NOTE
+
+                 • During a successful FIRE warning test, ALL of the following lights
+                   should illuminate in each TEST position: both FIRE lights (all 4
+                   bulbs), the APU FIRE light (all 4 bulbs), and both L and R BLEED
+                   warning lights. Additionally, the following voice aural warnings should
+                   be heard in order: ″Engine fire left, engine fire right, APU fire, bleed
+                   air left, bleed air right″ (each repeated twice).
+
+                 • A complete FIRE warning test is performed in each TEST position
+                   because it is difficult to recognize a single unlit bulb in a FIRE light.
+                   Since an aural warning does not annunciate if any of the FIRE or
+                   BALD loops are bad, lack of an aural warning is the best cue to the
+                   aircrew of a test failure.
+
+If APU start -
+
+  3. APU ACC caution light - OFF
+
+
+     a. APU switch - ON (READY light within 30 seconds)
+        If fire or overheat condition is detected, the APU shuts down.
+
+
+
+
+                 • To prevent running engagements during APU coast-down and to
+                   prevent APU exhaust torching, a minimum of 2 minutes must elapse
+                   between APU shutdown and another APU start.
+
+                 • To preclude APU/ATS damage on aircraft 161353 THRU 163175
+                   BEFORE IAYC 853, ensure generator switches are ON and bleed air
+                   aug is OFF.
+
+If external air start -
+
+  3. BLEED AIR knob - OFF
+
+
+                                                  III-7-15                                     ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+All starts -
+
+  4. ENG CRANK switch - R
+
+
+
+
+                 Uncommanded stick motion during engine start is abnormal and aircraft
+                 shall not be flown prior to maintenance action.
+
+
+
+
+                 Holding the engine crank switch in L or R may cause ATS damage. Shut
+                 down the APU only when engine crank switch is OFF. On aircraft 161353
+                 THRU 163175 BEFORE IAYC 853, shutting down the APU while
+                 cranking the engine with the opposite engine running can cause APU
+                 surge.
+
+  5. Right throttle - IDLE (15 % rpm minimum)
+     Maximum EGT during start is 815°C.
+
+
+                                                 NOTE
+                 On aircraft 161353 THRU 162889, setting any ground power switches
+                 to ON with an engine driven generator on line activates a false MMP
+                 code 884 (ground power circuit fail).
+
+  6. GPWS Voice Alerts - CHECK (OFP 15C AND UP: ″ROLL LEFT, ROLL LEFT″) (OFP 13C:
+     ″ROLL OUT, ROLL OUT″)
+
+
+                                                 NOTE
+                 In aircraft with MC OFP 13C AND UP, MC1 does an ACI
+                 configuration check after the generator comes online during a cold
+                 start power-up. Successful completion of the check is indicated by
+                 system initiation of a ″ROLL OUT″ (for OFP 13C) or ″ROLL LEFT″
+                 (for 15C) voice alert. If no voice alert is heard, GPWS is disabled and
+                 the GPWS option on the MENU/HSI/DATA/AC sublevel display will
+                 not be present. If an incorrect voice alert is heard on startup or the
+                 GPWS option is not present, notify maintenance and commence
+                 troubleshooting the GPWS, ACI, and CSC system components and
+                 wiring.
+
+All aircraft -
+
+  7. L(R) DDI, HI/MPCD, HUD, and UFC avionics, and radar altimeter - ON
+
+
+
+                                                III-7-16                                   ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+
+
+                If the DDI or HI/MPCD do not come on, they may not be properly
+                secured to the instrument panel. Do not launch with an improperly
+                secured DDI or HI/MPCD.
+
+
+
+
+                If ATS caution is on when the DDI comes on, shut down engine to avoid
+                starter damage.
+
+  8. HMD switch (if applicable) - ON
+
+  9. EMI/IFEI - CHECK
+
+     a. After engine start, it may be necessary to advance power above IDLE to get the ECS turbine
+        started.
+Ground idle -
+                                      F404-GE-400                F404-GE-402
+           N2                         61 to 72%                  63 to 70%
+           EGT                        190° to 590°C              190° to 590°C
+           Fuel flow                  420 to 700 pph             420 to 900 pph
+           Nozzle                     73 to 84%                  73 to 84%
+           Oil pressure (warm oil)    45 to 110 psi              45 to 110 psi
+
+
+                                                NOTE
+                For fuel temperatures in excess of 38°, the lower oil pressure can vary
+                as much as 10 psi.
+
+If APU or crossbleed start -
+
+  10. BLEED AIR knob - CYCLE THRU OFF TO NORM
+
+The bleed air shutoff valves close during the fire warning test and the BLEED AIR knob must be
+cycled thru OFF to NORM with ac power on to reset the valves.
+
+  11. Warning and caution lights - TEST
+
+For a crossbleed start, ensure APU switch is OFF and a minimum of 80% rpm and 1,900 pph fuel flow.
+
+  12. ENG CRANK switch - L
+
+  13. Left throttle - IDLE (15% rpm minimum)
+
+  14. ENG CRANK switch - CHECK OFF
+
+If external air start -
+
+  15. BLEED AIR knob - RETURN TO NORM
+
+
+                                               III-7-17                                   ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+All starts -
+
+  16. EMI/IFEI - CHECK
+
+  17. External electrical power - DISCONNECT (if required)
+
+7.1.6 Before Taxi
+  1. Waypoint zero and magnetic variation - CHECK
+
+                                                 NOTE
+                To achieve the best align quality and align complete in the minimum
+                time, waypoint zero should be the true position within 0.01 nautical
+                miles (60 feet or 0.6 seconds.)
+
+  2. INS knob - CV, GND (parking brake set) or IFA (functioning GPS)
+
+  3. RADAR knob - OPR
+
+  4. WING FOLD - SPREAD AND LOCK
+
+
+
+
+                • Wait 5 seconds after wings are fully spread before placing the WING
+                  FOLD handle to LOCK. Placing the WING FOLD handle to LOCK
+                  before the wings are fully spread removes the WING UNLK caution
+                  even though the wings are not fully spread and could cause severe
+                  damage to the wing fold transmission.
+                • The wingfold control handle should smoothly go into the LOCK
+                  position. Forcing the handle could cause damage to the wingfold
+                  system.
+
+  5. FCS RESET button - PUSH
+     If the wings are folded, verify aileron Xs are present.
+
+
+
+
+                To avoid damaging the flaps, ensure ailerons are not faired inboard prior
+                to raising the flaps, conducting IBIT, or running FCS exerciser. Proper
+                aileron position can be determined either visually or by verifying an
+                aileron position of 0 or down arrow on the FCS page.
+
+
+                                                 NOTE
+                Xs appear in CH 1/3 of the PROC row on the FCS page with INS
+                ATT caution set and/or the ATT switch is placed to STBY.
+
+If no reset -
+
+     a. T/O trim button - PUSH (note TRIM advisory)
+
+                                                III-7-18                                    ORIGINAL
+                                                                                     A1-F18AC-NFM-000
+
+
+     b. FCS exerciser mode - INITIATE
+        Lift FCS BIT consent switch and push FCS RESET button simultaneously.
+
+If still no reset -
+
+     c. FCS circuit breakers - PULL 4 CHANNELS
+
+     d. Wait 10 seconds.
+
+     e. FCS circuit breakers - RESET
+
+      f. FCS RESET button - PUSH
+
+  6. FLAP switch - AUTO
+
+  7. FCS RESET button and paddle switch - ACTUATE SIMULTANEOUSLY
+
+  8. FLAP switch - HALF
+
+  9. FCS INITIATED BIT - PERFORM
+
+     a. AOA warning tone - VERIFY ANNUNCIATION AT FCS IBIT COMPLETION
+
+
+
+
+                Flight with any PBIT BLIN other than 51, 124, 322 and 336, or IBIT
+                BLIN 4124, 4263, 4322, 4336, 4522, 4526, 4527, 4773, 4774, and 70261 can
+                result in a flight control system failure and aircraft loss. If IBIT detects
+                any failure other than those indicated by the IBIT BLINs listed above,
+                IBIT must be performed again, following an FCS reset, to ensure the
+                detected failure no longer exists. Pressing the FCS reset button, simul-
+                taneously with the paddle switch, does not correct BIT detected flight
+                control system failures; it simply clears the BLIN code(s) from the
+                display. If the second IBIT is not successful, the aircraft requires
+                corrective maintenance action to address the failure(s).
+
+
+
+
+                • If wings are folded, check both ailerons Xd out. Even with wings folded
+                  there are aileron functions tested that may reveal problems via valid
+                  BLIN codes.
+
+                • Auto throttle system performance is degraded if IBIT results in BLIN
+                  code 124, 322, 336, 4124, 4322, 4336, 4522, 4526, 4527, 4773, or 4774.
+                  These BLIN codes require no maintenance action to be taken prior to
+                  flight, but use of the auto throttle system is prohibited.
+
+                • If BLIN 51 does not reset after airborne, wing-fold function may not be
+                  available after landing.
+
+
+                                                  III-7-19                                     ORIGINAL
+                                                                                A1-F18AC-NFM-000
+
+
+10. Trim - CHECK
+    Check pitch, roll, and yaw trim for proper movement and then set for takeoff.
+
+
+                                              NOTE
+            Actuation of roll trim within 20 seconds of FCS IBIT with wings
+            folded inhibits roll trim. Roll trim is reactivated by pressing the T/O
+            Trim button with WOW.
+
+11. T/O TRIM button - PRESS UNTIL TRIM ADVISORY DISPLAYED
+    If a trim advisory does not appear, abort. If takeoff trim is not set, full NU stabilator movement
+    may not be available and takeoff distance will increase. T/O TRIM button sets 12° NU.
+
+12. FLAP switch - AUTO
+
+13. Controls - CHECK
+    Tolerance for rudder and stabilator position is ±1°.
+
+  a. Control stick - CYCLE
+       Full aft: 24 NU stabilator
+       Full fwd: 3 NU
+       R/L Aileron: CHECK 20 units differential stabilator.
+                     CHECK differential trailing edge flaps
+
+  b. FLAP switch - HALF
+
+  c. Rudder pedals - CYCLE 30° left and right
+
+14. Trim - SET FOR TAKEOFF
+    If takeoff trim is not set, full leading edge down stabilator movement may not be available and
+    takeoff distance will increase.
+
+15. PROBE, speedbrake, LAUNCH BAR switches, HOOK handle and pitot heat - CYCLE
+    (LAUNCH BAR optional for shore based operations.)
+
+16. Air scoop - CHECK
+
+  a. AV COOL or FCS COOL switch - EMERG
+     FCS ram air scoop deploys (thumbs up from plane captain).
+
+  b. Plane captain manually restows scoop.
+
+17. APU - VERIFY OFF
+
+18. Fuel - BIT/SET BINGO
+
+19. Altimeter - SET
+
+20. GPWS/TAWS - BOXED
+
+21. Mission data - ENTER
+
+
+                                             III-7-20                                    ORIGINAL
+                                                                             A1-F18AC-NFM-000
+
+
+  22. BIT - NOTE DEGD/FAIL
+
+  23. Weapons/sensors - AS REQUIRED
+
+  24. STORES page - VERIFY PROPER STORE INVENTORY AND STATION STATUS
+
+  25. HMD - ALIGN (both cockpits)
+
+                                             NOTE
+                 Canopy must be down and locked to align HMD/AHMD.
+
+  (CVRS record HMD if desired)
+
+     a. SUPT/HMD/ALIGN page - SELECT
+
+    b. Superimpose the HMD alignment cross on the HUD/BRU alignment cross.
+
+     c. Cage/Uncage button - PRESS and HOLD until ALIGNING turns to ALIGN OK or ALIGN
+        FAIL
+If ALIGN FAIL -
+
+    d. Repeat steps b and c.
+If ALIGN OK and HMD alignment crosses are not coincident with HUD/BRU alignment cross -
+
+    d. Perform FINE ALIGN.
+       (1) With FA DXDY displayed, use TDC to align azimuth and elevation HMD alignment
+           crosses with the HUD/BRU alignment cross.
+
+       (2) Cage/Uncage button - PRESS and RELEASE
+
+       (3) With FA DROLL displayed, use TDC to align the roll axis HMD alignment crosses with the
+           HUD/BRU alignment cross.
+
+       (4) Cage/Uncage button - PRESS and RELEASE
+
+If satisfied with alignment -
+
+     e. ALIGN - UNBOX
+
+  26. Standby attitude reference indicator - UNCAGE
+
+  27. ATT switch - STBY
+      Verify INS attitude data is replaced by standby attitude data on HUD. Check agreement of
+      standby and INS data. Verify Xs appear in CH 1/3 of the PROC row on the FCS page.
+
+  28. ATT switch - AUTO
+LOX Aircraft -
+
+  29. Oxygen system - CHECK
+
+
+                                            III-7-21                                 ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+     a. OXYGEN supply lever - ON/MASK ON
+
+     b. Oxygen flow - CHECK
+
+     c. OXYGEN supply lever - OFF/MASK OFF
+
+
+
+
+                 If OXYGEN supply lever is ON and the mask is not properly donned, the
+                 flow control valve could freeze in the open position and cryogenic burns
+                 could result.
+
+OBOGS Aircraft -
+
+  29. OBOGS system - CHECK
+
+     a. OBOGS control switch - ON
+
+     b. OXY FLOW knob - ON/MASK ON (both cockpits)
+
+     c. OBOGS flow - CHECK
+
+     d. OBOGS monitor electronic BIT pushbutton - PRESS AND RELEASE
+
+     e. Verify OBOGS DEGD caution set and removed within 15 seconds.
+
+     f. OXY FLOW knob - OFF/MASK OFF (both cockpits)
+
+
+
+
+                 Continued operation and use of the OBOGS system with an OBOGS
+                 DEGD caution may result in hypoxia.
+
+All aircraft -
+
+  30. ID - Enter three digit Julian date and event number via UFC
+
+  31. Canopy either full up or full down during taxi.
+
+
+
+
+                 Taxiing with canopy at an intermediate position can result in canopy
+                 attach point damage and failure. Do not open or close the canopy with the
+                 aircraft in motion.
+
+7.1.7 Taxi. As aircraft starts to roll, apply brakes to check operation. When clear, check nosewheel
+steering in both directions in the high mode to ensure proper operation. At high gross weight, make all
+turns at minimum practicable speed and maximum practicable radius.
+
+
+                                                 III-7-22                                    ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+  1. Normal brakes - CHECK
+
+  2. Nosewheel steering - CHECK
+     When using brakes, apply firm, steady brake pedal pressures. Use nosewheel steering whenever
+     possible, minimizing differential braking. Avoid dragging brakes or light brake applications
+     except as necessary for drying wet brakes. Wet brakes can have as much as 50% reduced braking
+     capacity. Hard momentary braking with wet brakes during taxi can reduce drying time.
+7.2 TAKEOFF
+
+7.2.1 Before Takeoff
+
+  1. Canopy - CLOSED
+
+  2. OXY FLOW knob or OXYGEN supply lever - ON/MASK ON
+
+
+
+
+              It is possible to place the OXY FLOW knob in an intermediate position
+              between the ON and OFF detents, which may result in a reduced flow of
+              oxygen. The OXY FLOW knob should always be fully rotated to the ON
+              or OFF detent position.
+
+  3. IFF - ON
+
+  4. Inertial navigation system - CHECK
+     On aircraft without GPS, after alignment is complete, NAV may be selected. On aircraft with
+     GPS or EGI, after alignment is complete, select NAV or IFA.
+
+                                                 NOTE
+              On GPS equipped aircraft, selecting IFA without an OK results in
+              transition to IFA RDR.
+
+  5. PARK BRK handle - FULLY STOWED
+
+  6. MENU checklist - COMPLETE (figure 7-1)
+
+  7. Engines - MIL CHECK (if desired)
+
+                                   F404-GE-400                   F404-GE-402
+
+          N2 % RPM                 92 to 102                     90 to 102
+          EGT °C                   715 to 830                    715 to 880
+          FF pph                   6,000 to 9,000                6,000 to 12,500
+          NOZ %                    0 to 57                       0 to 48
+          OIL psi (warm oil)       95 to 180                     95 to 180
+          AB                       Check if desired              Check if desired
+
+7.2.2 Normal Takeoff. Set takeoff trim to 12° and ensure the speedbrake is retracted. The aircraft
+should be aligned with the centerline of the runway for individual takeoffs. When in position, roll
+forward slightly to center the nose wheel and select low gain nosewheel steering. As the takeoff roll is
+
+
+                                                III-7-23                                     ORIGINAL
+                                                                                       A1-F18AC-NFM-000
+
+
+
+
+                                                     NOTE
+D The STAB POS values represent degrees are followed by NU (nose up) or ND (nose down). The values may
+  range from 24 NU to 10 ND. Takeoff trim is set to 12° NU STAB POS.
+D EJECT SEL is displayed on F/A-18B/D aircraft only.
+D Maximum vertical g - Maximum vertical acceleration experienced during the most recent landing, rounded to
+  the nearest .01 g.
+D Aircraft weight - The aircraft gross weight rounded to the nearest 100 lbs, or with MC OFP 13C AND UP, the
+  aircraft gross weight rounded to the nearest pound. If aircraft weight is invalid the weight symbology stops
+  being updated and flashes. When either the SDC or SMS detects a fault, the aircraft weight flashes and FUEL
+  INV, FUEL EST, SMS INV, or SMS EST is displayed. The MC continues to update the total aircraft weight
+  unless both the SDC and SMS indicate invalid, then the weight stops being updated.
+D In the CV environment it is recommended that the takeoff checklist be completed from bottom to top.
+
+                                      Figure 7-1. Checklist Display
+
+begun, advance throttles to MIL power and check EGT and RPM. If an afterburner takeoff is desired,
+afterburner is selected by moving both throttles into the afterburner range and advancing smoothly to
+MAX power. If one afterburner fails to light or blows out during takeoff, the resulting power loss is
+significant. Sufficient directional control is available with the rudder and nosewheel steering to
+continue the takeoff with asymmetric power. The decision to abort or continue the takeoff depends on
+existing circumstances: external stores configuration, runway remaining, and the characteristics of the
+afterburner failure since it may indicate problems with the basic engine. Nosewheel steering is used to
+maintain directional control throughout the takeoff roll. Differential braking alone may not be
+adequate to maintain directional control on takeoff. Also, the drag of the brakes increases the length
+of the takeoff roll.
+
+   The location of the main landing gear well aft of the CG does not allow the aircraft to be rotated early
+in the takeoff roll. The normal rotation technique is to position the stick aft of neutral approaching
+nosewheel lift-off speed. Nosewheel lift-off speed depends on weight and CG, however, hold the aft
+stick until 6° to 8° nose high attitude (waterline symbol) is reached. Main gear lift-off follows shortly,
+and a forward adjustment of stick is necessary to maintain the desired attitude.
+
+   For a minimum run takeoff, use full afterburner power. Approaching nosewheel lift-off speed, apply
+full aft stick until the aircraft begins to rotate. Adjust the stick to maintain a 10° to 12° nose high
+attitude (waterline symbol). Once a positive climb rate is established, ensure the gear handle light is
+out and retract the gear. Accelerate to the appropriate climb speed.
+
+
+                                                  III-7-24                                        ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+
+
+              • Improper trim setting (e.g., 10° nose down vice 10° nose up) can reduce
+                stabilator authority to a level below that required for takeoff.
+
+              • Full stabilator (with 12° nose up trim) is not available at airspeeds
+                greater than approximately 180 knots.
+
+
+
+
+              • Takeoff with significant standing water on runway has caused water
+                ingestion which in extreme cases can cause engine stalls, flameouts,
+                A/B blowouts, and/or engine FOD. Avoid standing water in excess of
+                0.25 inch.
+
+              • Ensure computed nosewheel liftoff speed does not exceed nose tire
+                speed limitation (190 knots groundspeed) during takeoffs under cer-
+                tain combinations of the following conditions: high gross weight, high
+                pressure altitude, high temperature, or forward CG. See NATOPS
+                performance charts.
+              • Analysis has shown that an improperly serviced nose strut can increase
+                nosewheel liftoff speed by as much as 10 knots.
+              • Premature aft stick input below nose wheel liftoff speed will increase
+                takeoff roll.
+
+7.2.3 Crosswind Takeoff. The initial portion of the crosswind takeoff technique is the same as the
+normal takeoff. Aft stick pressure should not be applied until approaching liftoff speed.
+
+  Do not assume an immediate wing low attitude in order to counteract for wind drift; the pilot cannot
+properly judge the wing tip ground clearance on a swept wing aircraft.
+
+7.2.4 Formation Takeoff. Refer to Formation Flight, Chapter 9.
+
+7.2.5 After Takeoff
+
+When definitely airborne -
+
+  1. LDG GEAR handle - UP
+
+  2. FLAP switch - AUTO
+
+7.2.6 Climb. For visibility over the nose, maintain 350 knots to 10,000 feet. For optimum climb
+performance, refer to Part XI.
+
+7.2.7 10,000 Feet
+
+  1. Cockpit altimeter - CHECK
+
+  2. Fuel transfer - CHECK
+
+
+                                               III-7-25                                   ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+  3. Radar altimeter low altitude warning system - CHECK/SET
+
+7.2.8 Cruise. Optimum cruise and maximum endurance should be found in the Performance Data,
+Part XI, and is attained by flying the correct Mach number for configuration and altitude. Maximum
+range cruise is approximated by establishing 4.2°, but no faster than Mach 0.85. Maximum endurance
+is approximated by establishing 5.6° AOA.
+
+
+
+
+              When using JP-4 fuel and ambient temperature at takeoff exceeds 85°F,
+              idle power decelerations between Mach 1.23 and Mach 0.9 may result in
+              engine flameout.
+
+7.2.8.1 Cruise Check.
+
+  1. Cabin pressurization/temperature - MONITOR
+  During cruise, check cabin pressurization/temperature control. Pressurization shall remain at 8,000
+  feet up to 23,000 - 24,000 feet altitude. Above 23,000 to 24,000 feet altitude, cockpit pressurization
+  shall follow schedule in figure 2-37.
+                            AIRCRAFT                                CABIN
+                            ALTITUDE                               ALTITUDE
+
+                             30,000 feet                      10,000 to 12,000 feet
+                             40,000 feet                      15,000 to 17,000 feet
+
+
+
+
+              A slowly increasing cabin pressure altimeter may be the first or only
+              warning of a gradual loss of cabin pressurization.
+
+7.3 LANDING
+
+7.3.1 Descent/Penetration. Before descent, preheat the windshield by increasing defog air flow
+(DEFOG-HIGH) and, if necessary windshield anti-ice/rain air flow (WINDSHIELD ANTI-ICE/
+RAIN). Since rapid descents cannot always be anticipated, the maximum comfortable cockpit interior
+temperature should be maintained to aid in defrosting the windshield. Normal instrument penetration
+is 250 knots and 4,000 to 6,000 feet per minute descent. Refer to Part XI, for optimum descent profiles.
+Before starting descent, perform the following:
+  1. ENG ANTI ICE switch - AS DESIRED
+
+  2. PITOT ANTI ICE switch - AUTO
+
+  3. DEFOG handle - HIGH
+
+  4. WINDSHIELD switch - AS DESIRED
+
+  5. Altimeter setting - CHECK
+
+  6. Radar altimeter - SET AND CHECK
+
+                                                III-7-26                                   ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+  7. HUD - SELECT NAV MASTER MODE, COMPARE WITH STANDBY FLIGHT INSTRU-
+     MENTS AND STANDBY COMPASS
+
+  8. Navaids - CROSSCHECK
+
+  9. ARA-63 (ILS) - ON AND CHANNEL SET
+
+  10. IFF - AS DIRECTED
+
+  11. Weapons/sensors - AS REQUIRED
+
+7.3.2 Approach. See figure 7-2. Enter the pattern as prescribed by local course rules. At the break,
+reduce thrust and extend the speedbrake (if required). As the airspeed decreases through 250 knots,
+lower the landing gear and place the FLAP switch to FULL and ensure that speedbrake is retracted.
+Retract speedbrake, if extended. Decelerate to on-speed, and compare airspeed and angle of attack.
+Complete the landing checklist. Roll into the base leg and establish a rate of descent, maintaining
+on-speed AOA. On-speed without external stores and 2,000 pounds of internal fuel is about 125 knots.
+Add about 2.5 knots for each 1,000 pounds increase in fuel and stores. Rate of descent can be
+established using the velocity vector on the HUD to set the glide-slope. Avoid overcontrolling the
+throttles as thrust response is immediate. Compensate for crosswind by crabbing the aircraft into the
+wind on final approach.
+
+  1. LAND checklist - COMPLETE
+
+7.3.3 Touchdown.
+
+   Maintain approach attitude and thrust setting to touchdown using the lens or make a firm
+touchdown at least 500 feet past the runway threshold. At touchdown, place the throttles to IDLE. The
+aircraft tends to align itself with the runway. Small rudder corrections (NWS) may be required to keep
+the aircraft tracking straight. Using a flared minimum descent rate landing, the WOW switch may not
+actuate immediately. In this case, the throttles cannot be reduced to ground idle and may be
+inadvertently left in the flight idle position, thereby reducing the deceleration rate and extending the
+length of the landing rollout. Track down the runway centerline using rudder pedals to steer the
+aircraft. Aerodynamic braking is not recommended. Getting the nosewheel on the ground and use of aft
+stick (programmed in by light braking and slowly pulling the stick aft after touchdown so only the
+minimum required distance to command full aft stabilator deflection by 100 knots) provides faster
+deceleration from the stabilators and more directional control with use of the NWS.
+
+
+
+
+              Commanding full aft stick deflection with the ejection seat within 1.75
+              inches of the top limit can cause the lower ejection handle to snag on the
+              air-to-air weapon select switch and result in inadvertent ejection. In
+              particular, during stabilator braking after a full stop landing the control
+              stick should be pulled back only the minimum required distance to
+              command full stabilator authority. Inadvertent ejections have occurred
+              after stabilator braking when the pilot has released full aft stick.
+
+7.3.4 Nosewheel Steering. The nosewheel steering (NWS) is the most effective means of direction-
+ally controlling the aircraft during landing rollout. Aerodynamic control surface inputs become
+
+
+                                                III-7-27                                    ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+ineffective below an airspeed of 75-85 knots. Differential braking requires special attention and
+technique to control the aircraft below this speed. NWS is activated automatically in the low mode (16°
+limit) by weight on the nose and at least one main gear. NWS inputs are commanded through force
+sensors behind the minimum displacement rudder pedals allowing for precise directional control. The
+NWS does not receive commands through the rolling surface to rudder interconnect (RSRI).
+
+
+                                                NOTE
+              Rudder and vertical tail effectiveness is significantly reduced if the
+              speedbrake is extended during the landing rollout and degrades
+              directional control during crosswind landings. Aircraft directional
+              stability is further reduced on a wet runway.
+
+   The aircraft can be safely landed with the nosewheel steering failed (castering) in crosswinds up to
+25 knots. The aircraft tends to drift more to the downwind side of the runway and corrections are more
+difficult. With the anti-skid on, directional control with differential brakes require pumping of the
+upwind brake or releasing pressure from the downwind brake. To reduce the risk of blowing the tires,
+landing without anti-skid on when heavy braking is anticipated is not recommended.
+
+
+
+
+              Engaging the high gain mode of NWS while maintaining a rudder pedal
+              input causes a large nosewheel transient and may cause loss of directional
+              control.
+
+
+                                                NOTE
+              Using the high gain mode of nosewheel steering (NWS HI) during the
+              landing rollout is not recommended and may lead to directional pilot
+              induced oscillations due to the increased sensitivity of the NWS to
+              rudder pedal inputs.
+
+7.3.5 Landing Rollout. Track down the runway centerline using rudder pedals to steer the aircraft
+directionally. Aerodynamic braking is not recommended. Use wheel braking only after the aircraft
+main wheels are firmly on the runway.
+
+7.3.6 Braking Technique. Under normal circumstances, the best results are attained by applying
+moderate to heavy braking with one smooth application of increasing braking pressure as airspeed
+decelerates towards taxi speed. Anti-skid is effective down to approximately 40 KGS. Below 40 KGS,
+heavy brake pedal pressure should be relaxed to prevent tire skid. Below 35 KGS, steady but firm
+brake pedal pressure should be applied. Steady, light brake applications should be avoided, as they
+increase brake heating, do not significantly contribute to deceleration, and ultimately reduce braking
+effectiveness. If desired, selecting aft stick (up to full) below 100 KCAS will increase TEU stabilator
+
+
+
+
+                                               III-7-28                                    ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+deflection and aid in deceleration. Full aft stick increases down force on the main landing gear, as well
+as significantly increasing drag due to large stabilator size.
+
+
+
+
+              Recommended braking speeds are based on tests conducted at sea level.
+              Ground speed may be significantly higher than calibrated airspeed at
+              airfields above sea level. Aircrew should consider available runway length
+              and field elevation to evaluate wheel brake usage and landing rollout
+              distance to avoid excessive brake heat build-up and subsequent tire
+              deflation or wheel assembly fire when landing at airfields above sea level.
+
+   Maximum braking performance is attained by applying full brake pedal pressure (approximately 125
+lb) immediately after touchdown. Anti-skid must be on to attain maximum braking performance and
+to reduce the risk of a blown tire. Longitudinal pulsing may be felt as the anti-skid cycles. Approaching
+40 KCAS, full brake pedal pressure should be relaxed to prevent tire skid.
+
+7.3.7 Crosswind Landing. The optimum technique for crosswind landing is to fly a crabbed
+approach, taking out half the crab just before touchdown. For landing in a crosswind greater than 15
+knots on a dry runway, the touchdown should be slightly cushioned in order to reduce landing gear
+trunion loads. The wing-down top-rudder technique is ineffective in crosswinds greater than 20 knots,
+creates excessive pilot workload, and should not be used. Touchdown in a full crab or with all the crab
+taken out may cause large directional oscillations which can lead to excessive pilot inputs and
+subsequent PIO. Taking out half the crab provides the correct amount of pedal force and resultant
+NWS command to start the aircraft tracking down the runway.
+
+
+
+
+              When calculating crosswind components for takeoff or landing, use the
+              full value of any reported gusts in your calculations.
+
+
+                                                 NOTE
+              Pilot control inputs are not required to counter slightly objectionable
+              directional oscillations which may occur at and immediately following
+              touchdown. Minimize stick and rudder pedal inputs until nose
+              movement is stable. If oscillations continue, execute a go-around.
+
+  Subsequent runway centerline tracking requires only small rudder inputs to initiate directional
+corrections. Although lateral stick is not generally required during the landing roll, judicious inputs
+may be made to counter the upwind wing rocking up. Landing rollouts in crosswinds up to 30 knots
+have been accomplished with hands off the control stick with little or no objectionable roll (less than
+5°) induced by crosswind or asymmetric stores.
+
+7.3.8 Wet Runway Landing. The aircraft exhibits satisfactory handling characteristics during
+landing rollouts on wet runways. However, experience indicates that landing in crosswind conditions
+may increase the pilot tendency to directionally overcontrol the aircraft during the landing rollout. Wet
+runways can induce hydroplaning throughout the landing rollout. As a result, the aircraft may respond
+sluggishly to NWS commands and encourage the pilot to use excessively large control inputs. Rudder
+
+
+                                                III-7-29                                    ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+pedal commands should be kept small, especially if hydroplaning is suspected. Minimum total
+hydroplaning speed of the main landing gear tires inflated to 250 psi is 140 knots groundspeed and, for
+nose gear tires inflated to 150 psi, is 110 knots. However, some hydroplaning can occur at much lower
+speed, depending upon runway conditions. For wet (standing water) runway landings, reduce gross
+weight to minimum practical. Concentrate on landing ON SPEED or slightly slow with power coming
+off at touchdown. Maintain a constant attitude and sink rate to touchdown. Ensure the throttles are
+in ground idle. When comfortable with directional control, use maximum anti-skid braking to minimize
+landing distance. Go around if a directional control problem occurs and make an arrested landing.
+Delaying the decision to abort the landing and go around can put the pilot in a situation in which he
+cannot remain on the runway during the takeoff attempt.
+
+
+
+
+              Landing with significant standing water on runway has caused water
+              ingestion which in extreme cases can cause engine stalls, flameouts, A/B
+              blowouts, and/or engine FOD. Avoid standing water in excess of 0.25 inch.
+
+7.3.9 Asymmetric Stores Landing. Landing with asymmetric external stores up to 12,000 foot-
+pounds of lateral asymmetry requires no special considerations. Above 12,000 foot-pounds of lateral
+asymmetry, AOA must be kept below 12° to prevent uncommanded sideslip.
+
+  The inboard station is 7.3 feet from the aircraft centerline and the outboard station is 11.2 feet from
+the aircraft centerline. A lateral asymmetry of 12,000 foot-pounds occurs with 1,636 pounds of
+asymmetry on an inboard station or 1,070 pounds of asymmetry on an outboard station.
+
+   Due to landing gear structural limitations, the weight of an asymmetric tip missile and/or internal
+wing fuel asymmetry must be used in calculating total aircraft asymmetry. Asymmetry due to internal
+wing fuel imbalance is calculated by multiplying the difference of fuel weight between left hand and
+right hand wing by 8.0 feet. Fuel weight differences of less than 100 pounds are considered negligible.
+Wingtip missile asymmetries can be calculated by multiplying missile weight by 19.5 feet (the distance
+of the wingtip station from aircraft centerline.)
+
+   If lateral asymmetry exceeds 12,000 foot-pounds, do not exceed 12° AOA. Recommend fly
+straight-in approach at optimum approach speed. Do not apply cross controls and make only smooth,
+coordinated rudder and lateral stick inputs. In a crosswind, fly a crabbed approach to touchdown.
+
+
+
+
+              Field landings (flared) with asymmetries between 17,000 and 26,000
+              foot-pounds are authorized only at touchdown sink rates up to 500 fpm
+              due to structural limitations of the landing gear.
+
+7.3.10 Waveoff. Do not delay the decision to take a waveoff to the point that control of the landing
+or rollout is in jeopardy. Takeoff distances at MIL or MAX power are short provided the aircraft has
+not decelerated to slow speed. Advance the throttles to MIL or MAX as required to either stop the sink
+rate or takeoff and maintain angle of attack. Raise the landing gear and flaps only after a safe climb
+has been established.
+
+
+                                                III-7-30                                      ORIGINAL
+                                            A1-F18AC-NFM-000
+
+
+
+
+Figure 7-2. Field Landing Pattern Typical
+                III-7-31                           ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+7.4 POSTFLIGHT
+
+7.4.1 After Landing. Do not taxi with the right engine shut down. With the right engine shut down,
+only the accumulators provide hydraulic power for nosewheel steering and brakes.
+
+
+                                                  NOTE
+                 To prevent damage to the moving map servos, keep the HI brightness
+                 selector knob in NIGHT or DAY and at least one DDI on whenever
+                 the aircraft is in motion.
+
+When clear of active runway -
+
+  1. Ejection seat - SAFE
+
+
+
+
+                 Ensure that the SAFE/ARM handle is locked in the detent in the safe
+                 position and that the word SAFE is completely visible on the inboard
+                 side of the SAFE/ARM handle. If the SAFE/ARM handle does not lock
+                 in the detent or the word SAFE is not completely visible, check to ensure
+                 that the ejection handle is fully pushed down into its detent and attempt
+                 to resafe the seat with the SAFE/ARM handle. Instruct line personnel to
+                 remain clear of the cockpit until this downing discrepancy is properly
+                 checked by qualified ejection seat maintenance personnel.
+
+  2. Landing gear handle mechanical stop - FULLY ENGAGED
+
+  3. FLAP switch - AUTO
+
+  4. T/O TRIM button - PUSH (note TRIM advisory)
+
+  5. Mask - OFF
+
+LOX Aircraft -
+
+  6. OXYGEN supply lever - OFF
+
+OBOGS Aircraft -
+
+  6. OXY FLOW knob - OFF
+
+
+
+
+                                                 III-7-32                                    ORIGINAL
+                                                                                        A1-F18AC-NFM-000
+
+
+All Aircraft -
+
+  7. Canopy either full up or full down.
+
+
+
+
+                 Taxiing with canopy at an intermediate position can result in canopy
+                 attach point damage and failure.
+
+
+                                                     NOTE
+                 Adjusting seat height after Koch fittings are removed may result in
+                 trombone fairing damage.
+
+7.4.2 Hot Refueling. When refueling external tanks, the tanks refuel slowly until the internal tanks
+are full. Do not hot refuel with the right engine shut down. With the right engine shut down, only the
+accumulators provide hydraulic power for nosewheel steering and brakes.
+
+   The fuel quantity indicator must stabilize within 45 seconds after initiating pre-check and must not
+increase more than 100 pounds in the following 60 seconds. The pre-check system may require as long
+as 45 seconds to close the refueling pilot valves. Closing of the valves is indicated by a rapid decrease
+in the refueling rate. An increase of more than 100 pounds fuel quantity after allowing time for the
+valves to close (45 seconds maximum) indicates failure of one or more valves to close.
+
+
+
+
+                 A failed or leaking refueling pilot valve causes rapid overfilling of the fuel
+                 overflow/vent tank, fuel spillage from the vent mast(s), and possible fire
+                 if fuel spills on hot engine components.
+
+   Before taxi, the plane captain/final checker shall signal confirmation that the fuel cap is properly
+installed and door 8 right is closed. The signal is a cupped open hand rotated counterclockwise then
+clockwise followed by a thumbs up.
+
+7.4.3 Before Engine Shutdown.
+
+  1. PARK BRK handle - SET
+
+  2. BIT display - RECORD DEGD
+
+  3. BLIN codes - RECORD
+
+  4. Radar maintenance codes - NOTE IF PRESENT
+
+  5. INS - PERFORM POST FLIGHT UPDATE
+
+  6. INS knob - OFF (10 seconds before engine shutdown)
+
+  7. Standby attitude reference indicator - CAGE/LOCK
+
+
+                                                   III-7-33                                       ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+  8. Sensors, radar, avionics and VTRS - OFF
+
+
+                                               NOTE
+             To prevent tapes from jamming, wait a minimum of 20 seconds after
+             VTRS/CVRS shutdown before removing aircraft power.
+
+  9. COMM 1 and 2 - OFF
+
+  10. EXT and INT LT knobs - OFF
+
+
+
+
+             For aircraft 163985 AND UP, a high voltage (100,000 volt) static electrical
+             charge may build up in flight and be stored in the windscreen and canopy.
+             To prevent electrical shock ensure that the static electricity has been
+             discharged.
+
+  11. CRYPTO switch - AS REQUIRED
+
+
+                                               NOTE
+             Ensure the MIDS terminal is ON, by ensuring L16 or TACAN is ON,
+             prior to any attempt to zeroize IFF Mode 4 Crypto Keys via the
+             CRYPTO switch.
+
+  12. Canopy - OPEN
+
+  13. QDC - DISCONNECTED AND STOWED
+
+
+
+
+             Failure to disconnect QDC prior to pilot egress will damage the lower IRC
+             connection.
+
+7.4.4 Engine Shutdown
+
+  1. Brake gauge - 3,000 psi
+
+  2. Nosewheel steering - DISENGAGE
+
+  3. FLAP switch - FULL
+
+  4. Throttle - OFF (alternate side)
+
+
+                                               NOTE
+             Before engine shutdown, engine should be operated at flight or ground
+             idle for 5 minutes to allow engine temperatures to stabilize.
+
+
+                                              III-7-34                                     ORIGINAL
+                                                                                 A1-F18AC-NFM-000
+
+
+  5. Monitor HYD pressure. As pressure decreases below 1,500 psi, gently pump the stick approxi-
+     mately ±1 inch fore and aft at approximately two cycles per second, decreasing hydraulic pressure
+     on shutdown engine below 800 psi. Ensure system pressure on operating engine remains above
+     1,500 psi.
+
+
+                                                NOTE
+              Pressure must remain below 800 psi on shutdown engine for valid test.
+
+  6. Continue gently pumping the stick while monitoring FCS page for FCS Xs and/or BLIN codes for
+     12 seconds after system pressure on shutdown engine drops below 800 psi. Record if present.
+
+
+                                                NOTE
+
+              • BLIN code 63 and/or rudder Xs indicate a malfunctioning rudder
+                switching valve and further maintenance action is required.
+
+              • BLIN code 66 and/or aileron Xs indicate a malfunctioning aileron
+                switching valve and further maintenance action is required.
+
+              • BLIN code 67 and/or LEF Xs indicate a malfunctioning LEF switch-
+                ing valve and further maintenance action is required.
+
+  7. L(R) DDI, HI/MPCD, and HUD - OFF
+
+  8. Throttle - OFF
+
+When amber FLAPS light illuminates -
+
+  9. BATT switch - OFF
+
+
+
+
+              Turning battery switch off before the amber FLAPS light illuminates
+              could result in severe uncommanded flight control movement. The only
+              cockpit indication that hydraulics have been removed from the flight
+              controls, and that they are no longer powered, is the amber FLAPS light.
+
+
+                                                NOTE
+              If engines are not idled for 5 minutes prior to shutdown, a restart
+              should be avoided between 15 minutes and 4 hours after shutdown.
+
+
+
+
+                                               III-7-35                                    ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+7.5 REAR COCKPIT PROCEDURES (F/A-18B/D)
+
+
+
+
+                 Flight in the rear seat is limited to crewmembers with buttock-leg length
+                 less than 48 inches and buttock-knee length less than 26.5 inches.
+
+7.5.1 Before Entering Cockpit
+
+  1. Ejection seat safe/arm handle - SAFE & LOCKED
+
+  2. Ejection seat - PREFLIGHT PER FRONT COCKPIT CHECKLIST
+
+7.5.2 Interior Check
+
+  1. Harness and rudder pedals - SECURE/ADJUST
+     Fasten and secure leg restraint garters and lines. Check leg garters buckled and properly adjusted
+     with hardware on inboard side of the legs. Check that lines are secured to seat and floor and not
+     twisted. Check that leg restraint lines are routed first through the thigh garter ring, then through
+     the lower garter ring, and then routed outboard of the thigh garter ring before the lock pins are
+     inserted into the seat just outboard of the snubber boxes. Attach parachute risers to harness
+     buckles. Connect and adjust lap belt straps. Connect oxygen, g suit, and communications leads.
+     Check operation of shoulder harness locking mechanism.
+
+
+
+
+                 • The leg restraint lines must be buckled at all times during flight to
+                   ensure that the legs are pulled back upon ejection. This enhances seat
+                   stability and prevents leg injury by keeping the legs from flailing
+                   following ejection.
+
+                 • Failure to route the restraint lines properly through the garters could
+                   cause serious injury during ejection/emergency egress.
+
+  2. EMERG BRK handle - IN
+
+
+
+
+                 Anti skid is not available with the rear cockpit emergency brake handle in
+                 the emergency position.
+
+  3. Ejection control handle - CLEAR
+
+Left console -
+
+LOX Aircraft -
+
+  1. OXYGEN supply lever - OFF
+
+
+                                                  III-7-36                                    ORIGINAL
+                                                                             A1-F18AC-NFM-000
+
+
+OBOGS Aircraft
+
+  1. OXY FLOW knob - OFF
+
+All Aircraft -
+
+  2. CANOPY JETT handle - OUTBOARD AND DOWN
+
+  3. VOL panel - SET
+
+  4. Throttles (on rear stick and throttle equipped F/A-18D) - OFF
+
+Instrument panel -
+
+  1. EMERG LDG GEAR handle - IN
+
+  2. EMERG BRK handle - IN
+
+  3. L(R) DDI/MPCD knobs - OFF
+
+  4. COMM 1 and 2 knobs - OFF
+
+  5. Clock - CHECK AND SET
+
+  6. Standby attitude reference indicator - CAGE/LOCK
+
+Right console -
+
+  7. INTR LT panel - AS DESIRED
+
+  8. NVG container - SECURE/NVG STOW (if required)
+
+7.5.3 Before Taxi
+
+  1. L(R) DDI/MPCD - ON
+
+  2. Fuel quantity gauge - CHECK QUANTITY
+
+  3. Altimeter - SET
+
+  4. Flight controls (on rear stick and throttle equipped F/A-18D) - CYCLE
+     After FCS reset in the front cockpit, cycle the flight controls.
+
+  5. Standby attitude reference indicator - UNCAGE
+
+LOX Aircraft -
+
+  6. Oxygen system - CHECK
+
+     a. OXYGEN supply lever - ON/MASK ON
+
+     b. Oxygen flow - CHECK
+
+
+                                            III-7-37                                ORIGINAL
+                                                                              A1-F18AC-NFM-000
+
+
+    c. OXYGEN supply lever - OFF/MASK OFF
+
+
+
+
+             If OXYGEN supply lever is ON and the mask is not properly donned, the
+             flow control valve could freeze in the open position and cryogenic burns
+             could result.
+
+OBOGS Aircraft -
+
+  6. OBOGS system - CHECK
+
+    a. OXY FLOW knob - ON/MASK ON
+
+    b. OBOGS flow - CHECK
+
+    c. OXY FLOW knob - OFF/MASK OFF
+
+7.5.4 Before Takeoff
+
+  1. T.O. checklist - CONFIRM COMPLETE
+
+  2. OXY FLOW knob or OXYGEN supply lever - ON/MASK ON
+
+
+
+
+             It is possible to place the OXY FLOW knob in an intermediate position
+             between the ON and OFF detents, which may result in a reduced flow of
+             oxygen. The OXY FLOW knob should always be fully rotated to the ON
+             or OFF detent position.
+
+7.5.5 Descent/Penetration
+
+  1. Altimeter setting - CHECK
+
+  2. Standby instruments - CHECK
+
+7.5.6 Approach
+
+  1. LAND checklist - CONFIRM COMPLETE
+
+7.5.7 After Landing
+
+When clear of active runway -
+
+  1. Ejection seat - SAFE
+
+  2. Mask - OFF
+
+  3. OXY FLOW knob or OXYGEN supply lever - OFF
+
+
+                                             III-7-38                                   ORIGINAL
+                                                                             A1-F18AC-NFM-000
+
+
+7.5.8 Before Engine Shutdown.
+
+  1. L(R) DDI/MPCD - OFF
+
+  2. COMM 1 and 2 - OFF
+
+  3. Interior lights - OFF
+
+  4. Standby attitude reference indicator - CAGE/LOCK
+
+7.6 NIGHT FLYING
+
+7.6.1 External Light Management. During night operations, the external lights should be set as
+follows:
+
+  1. On the line - Position and formation lights BRT, strobe light ON
+
+  2. When ready to taxi - Taxi light - AS DESIRED
+
+  3. In flight - AS REQUIRED
+
+    a. Single aircraft - BRT (or as weather conditions dictate)
+
+    b. Formations - AS REQUIRED BY WINGMAN
+       The last aircraft in formation should have external lights on BRT unless tactical situation
+       demands otherwise (actual penetrations).
+
+
+
+
+                                     III-7-39 (Reverse Blank)                          ORIGINAL
+                                                                               A1-F18AC-NFM-000
+
+
+                                       CHAPTER 8
+
+                     Carrier-Based Procedures
+8.1 GENERAL
+
+  The CV and LSO NATOPS Manuals are the governing publications for the carrier-based operations
+and procedures. All flight crewmembers shall be familiar with CV NATOPS procedures and Aircraft
+Launch/Recovery Bulletins prior to carrier operations.
+
+8.1.1 Carrier Electromagnetic Environment. Tests conducted in a carrier deck electromagnetic
+environment (EME) have documented numerous electronic interference problems that affect aircraft
+systems, displays and weapons. These electromagnetic interference problems do not occur all the time
+as they are a function of operating shipboard emitters and aircraft location. The electromagnetic
+interference problems are especially apparent if avionics bay doors are open on the flight deck.
+
+
+
+
+              With avionics bay doors open when operating in or near the carrier
+              electromagnetic environment a NOGO may be displayed next to MC 1 or
+              MC 2 on the BIT display. Checks of the computers have confirmed that
+              some memory alteration has occurred and the NOGO indication is valid
+              and should not be ignored.
+
+
+                                               NOTE
+              Operating in or near the carrier electromagnetic environment may
+              cause the following temporary effects on the aircraft systems:
+
+
+  DDI - streaking and strobes on display, loss of BIT status, vibration indicator on ENG page may
+         show a significant increase in engine vibration, unusable video picture on Walleye display,
+         and inoperable Walleye cage/uncage button.
+  HUD - altitude display to flash on/off.
+  TACAN - loss of range and bearing.
+  UHF - blanking of communications, communications relay may be unusable.
+  RAD/ALT - low altitude warning light flashing.
+  IFF - failure to reply when lower antenna is selected.
+  ICS - excessive background noise.
+  VTR - distortion during playback.
+  Engine Monitor Indicator - uncommanded switching of numbers.
+  Warning/Caution Lights - intermittent illumination of arresting hook and landing gear warning
+  light.
+F/A-18D -
+  FIRE Warning Light - illumination of aft cockpit fire warning light.
+  DDI - loss of symbology alongside buttons of left DDI in both cockpits.
+  AOA - intermittent illumination of AOA indexer lights.
+
+
+                                              III-8-1                                    ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+8.1.2 Carrier INS Environment. The CV alignment is dependent on the Ship Inertial Navigation
+System (SINS). Align times are longer to achieve QUALs typical on land. Ship turns and sea-state also
+affect the CV alignment. Postflight updates (closeout) cannot be performed on carriers.
+
+
+                                                 NOTE
+              It is recommended that a waypoint zero position (SINS, PIM, etc.) be
+              input to reduce GPS satellite acquisition time.
+
+8.2 DAY OPERATIONS
+
+8.2.1 Preflight. When directed to man the aircraft, conduct a normal preflight inspection with
+particular attention given to the landing gear, struts, tires, arresting hook, and underside of the
+fuselage for possible arresting cable damage. Ensure sufficient clearance exists for cycling ALL control
+surfaces. Interior checks are the same as shore based except anti-skid OFF. Note the relationship of the
+APU exhaust port and the arresting hook to the deck edge. Do not start the APU if there is a possibility
+of damage from the APU exhaust. Do not lower the hook during post start checks unless the hook point
+will drop on the flight deck.
+
+
+
+
+              The maximum wind allowed for canopy opening is 60 knots. Attempting
+              canopy opening in headwinds of more than 60 knots or in gusty or
+              variable wind conditions may result in damage to or loss of the canopy.
+
+8.2.2 Engine Start. When directed, start engines. APU starts should be made whenever possible.
+Crossbleed starts must be approved by the Air Boss due to the relatively high power setting required,
+and the potential for injury from the jet blast.
+
+  Perform the before taxi checks and be ready to taxi when directed.
+
+8.2.3 Taxi.
+
+
+
+
+              • Ensure anti-skid switch is OFF for all carrier operations.
+
+              • Wait 5 seconds after wings are fully spread before placing the WING
+                FOLD handle to LOCK. Placing the WING FOLD handle to LOCK
+                before the wings are fully spread removes the WING UNLK caution
+                even through the wings are not fully spread and cause severe damage
+                to the wing fold transmission.
+
+
+
+
+              The wingfold control handle should smoothly go into the LOCK position.
+              Forcing the handle could cause damage to the wingfold system.
+
+
+                                                III-8-2                                      ORIGINAL
+                                                                                      A1-F18AC-NFM-000
+
+
+
+
+               Due to the high wind over the deck, it is possible for the aileron locking
+               pin to shear at any time. This will allow the aileron to fair away from the
+               neutral position. Pay special attention to the aileron position with the
+               wings folded on the carrier deck. To avoid damaging the flaps, ensure
+               ailerons are not faired inboard prior to raising the flaps, conducting IBIT,
+               or running FCS exerciser. Proper aileron position can be determined
+               either visually or by verifying an aileron position of 0 or down arrow on
+               the FCS page.
+
+  Taxiing aboard ship is much the same as ashore, but increased awareness of jet exhaust and aircraft
+directors are mandatory.
+
+  Nosewheel steering is excellent for directional control aboard ship. Taxi speed should be kept under
+control at all times, especially on wet decks, in the landing area, and approaching the catapult. The
+canopy should be down, oxygen mask on, and the ejection seat armed during taxi. Be prepared to use
+the emergency brake should normal braking fail. In the event of loss of brakes, inform the tower and
+lower the tailhook immediately to indicate brake loss to the deck personnel.
+
+8.2.4 Hangar Deck Operation. Occasionally the aircraft is manned on the hangar deck. Follow the
+same procedures as those concerning flight deck operation.
+   Tiedowns shall not be removed from the aircraft unless emergency brake accumulator pressure
+gauge indicates at least 2,600 psi. The emergency brake shall be used for stopping the aircraft anytime
+it is being moved while the engines are not running. If the aircraft is not already on the elevator, it will
+be towed or pushed (with the pilot in the cockpit) into position to be raised to the flight deck. Close
+the canopy, ensure tiedowns are in place, and put the parking brake on anytime the aircraft is on the
+elevator.
+   The signal to stop an aircraft that is being towed is either a hand signal or a whistle blast. The whistle
+signifies an immediate or emergency stop. Leave the canopy open and helmet off to ensure hearing the
+whistle; keep the plane director in sight at all times. If unable to see the plane director, or if in doubt
+of safe aircraft movement, stop the aircraft immediately.
+
+8.2.5 Before Catapult Hook-Up. Before taxi onto the catapult, complete the takeoff checklist, set the
+standby attitude reference indicator for use if the HUD fails during the launch. With flaps HALF or
+FULL, the takeoff trim button should be pressed until the TRIM advisory appears and then the
+horizontal stabilator trim should be manually positioned for CG location, excess end airspeed and
+power setting for launch. The takeoff trim button need not be pressed between successive launches in
+a single flight. With an asymmetric load, trim stabilator for normal position then trim differential
+stabilator unloaded wing down. The trim settings in figure 8-1 are applicable for HALF flaps only, all
+air-to-air stores, air-to-ground stores, clean aircraft, external fuel tanks, gross weights and launch CG
+between 17.0 and 27.5% MAC. For normal operation, 15 knots excess end airspeed above minimum is
+recommended.
+   Correct stabilator trim is critical to aircraft hands off fly-away performance. Stabilator trim affects
+initial pitch rate and determines AOA capture. A low trim setting both lowers the initial pitch rate
+below optimum and causes the aircraft to fly away in a flatter attitude due to a lower than optimum
+AOA capture. This results in degraded climb performance after launch. A higher than recommended
+trim setting can cause excessive AOA overshoots which can lead to loss of lateral directional control
+when loaded with asymmetric stores, or in a single engine emergency.
+
+
+
+
+               Use of catapult 4 is restricted with certain stores loaded on station 2.
+               Refer to applicable launch bulletin.
+
+                                                   III-8-3                                      ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+  The following trim settings are recommended:
+
+Symmetrical loading -
+
+     a. Directional trim - 0°
+
+     b. Lateral trim - 0°
+
+     c. Longitudinal trim - See figure 8-1
+
+Asymmetrical loading -
+
+     a. Directional trim - 0°
+
+     b. Longitudinal trim (first) - See figure 8-1
+
+     c. Lateral trim - See figure 8-1
+
+
+
+
+              Failure to input differential stabilator trim for catapult launches with
+              asymmetric stores can aggravate aircraft controllability.
+
+8.2.6 Catapult Hook-Up. Before taxiing past the shuttle, aircraft gross weight should be verified,
+takeoff checklist complete, and arming completed by the ordnance crew if required. Check external
+fuel quantity. Approach the catapult track slowly, lightly riding the brakes, with nosewheel steering on.
+Use minimum power required to keep the aircraft rolling. Close attention to the plane director’s signals
+is required to align the aircraft with the catapult track entry wye. When aligned, the plane director
+signals the pilot to lower the launch bar. Place the launch bar switch to EXTEND. The green
+LAUNCH BAR advisory light comes on and nosewheel steering disengages. Nosewheel steering low
+mode may be engaged while the launch bar is down by pressing and holding the nosewheel steering
+button. This should only be done on signal from the director since catapult personnel may be in close
+proximity to the launch bar. Do not use nosewheel steering once the launch bar enters the track. The
+catapult crew installs the holdback bar and the aircraft may taxi forward slowly, following the signals
+of the plane director. When the launch bar drops over the shuttle spreader, the aircraft will be stopped
+by the holdback bar engaging the catapult buffer. On aircraft 161353 THRU 161715, upon receipt of
+the “Release Brakes” signal, advance throttles to 85% to 90% rpm. Do not advance throttles to MIL
+at this time since this could retract the launch bar before it is trapped by the tensioned shuttle
+spreader. On aircraft 161716 AND UP, upon receipt of the “Release Brakes” signal, advance throttles
+to MIL.
+
+
+
+
+              Check AOA when aligned on catapult. With MC OFP 13C AND UP,
+              check AOA on the FCS page to ensure both values are less than +10°.
+              With MC OFP 10A AND UP, ensure HUD AOA is less than 10°.
+
+
+
+
+                                                 III-8-4                                      ORIGINAL
+                          A1-F18AC-NFM-000
+
+
+
+
+Figure 8-1. Launch Trim
+        III-8-5                  ORIGINAL
+                                                                                   A1-F18AC-NFM-000
+
+
+8.2.7 Catapult Afterburner Operation. Permissible catapult launch power settings depend on
+aircraft gross weight. At gross weights of 45,000 lbs and above, afterburner catapult shots are required.
+At gross weights of 44,000 lbs and below, three options are provided, allowing pilots to tailor the power
+settings to their needs. Military power launches minimize the impact of sustained afterburner
+operation on the ship’s jet blast deflectors (JBDs) and reduce fuel consumption. Afterburner catapults
+improve aircraft sink-off-bow performance and single engine flyaway performance in case of an
+emergency. Stabilizing in military power while in catapult tension and selecting afterburner (MIL/
+MAX setting) at holdback release provides a compromise between single engine climb capability, fuel
+consumption and JBD compatibility. Performing a MIL to MAX afterburner transient results in only
+a small reduction of engine stall margin. If afterburner thrust is to be selected during the catapult
+stroke, advance throttles to MAX immediately following catapult holdback release. This maximizes
+the available time for the engines to stabilize prior to the end of the catapult stroke. The catapult
+settings for a MIL/MAX shot are identical to a MIL power shot, so there is no need for pilots to
+communicate their intention to exercise the MIL/MAX option to the catapult crew.
+                                    CATAPULT THROTTLE SETTINGS
+
+                   Weight Board                                        Engine Power
+
+                                                                           MIL
+                44,000 lbs and below                                     MIL/MAX
+                                                                           MAX
+
+                45,000 lbs and above                                       MAX
+
+
+                                                 NOTE
+
+              • MIL/MAX power setting is defined as stabilizing in military power
+                while in catapult tension, and selecting maximum afterburner at
+                holdback release.
+
+              • Any engine experiencing self-clearing pop stalls due to steam ingestion
+                during the catapult launch indicates the engine is operating at near the
+                limits of available stall margin. Aircraft experiencing any pop stalls
+                shall be launched at a stabilized power setting (MIL or MAX) and
+                afterburner shall not be selected during a catapult launch, except in an
+                emergency.
+
+              • In certain weather conditions with high humidity and cool tempera-
+                ture, with heavy steam coming out the catapult track there exists the
+                possibility of fireballs coming out the exhaust at the end of the
+                catapult shot. A possible cause of the fireball is momentary fan stall
+                that recovers quickly and may not be detrimental to the engine.
+                Ensure proper engine operation.
+
+
+
+
+                                                 III-8-6                                      ORIGINAL
+                                                                                  A1-F18AC-NFM-000
+
+
+8.2.8 Catapult Launch.
+
+
+
+
+              Do not catapult with partially full external fuel tank(s) less than 1,900
+              pounds.
+
+   When the “Final Turnup” signal is received from the catapult officer, advance throttles to MIL or
+MAX. On aircraft 161353 THRU 161715, the launch bar switch automatically returns to RETRACT
+and the green LAUNCH BAR advisory light goes out. On aircraft 161716 AND UP, place the launch
+bar switch to RETRACT. Cycle the flight controls, wait 4 seconds then ensure all warning and caution
+lights are out. If afterburners are to be used, select them on signal from the catapult officer. Check
+engine instruments. When satisfied that the aircraft is ready for launch, hold throttles firmly against
+the detent, place the head against the head-rest, and salute the catapult officer with the right hand.
+
+
+
+
+              • The close proximity of the flap and launch bar switches may result in
+                inadvertent selection of FLAPS UP vice launch bar up.
+
+              • Movement of the launch bar switch to RETRACT prior to the aircraft
+                being fully tensioned may result in a mispositioned launch bar and
+                subsequent launch bar/shuttle separation during catapult launch.
+
+
+
+                                                 NOTE
+              Failure to place launch bar switch to retract may result in hydraulic
+              seal failure.
+
+   Throttle friction may be used to help prevent inadvertent retraction of the throttles during the
+catapult stroke. If required, it can be overridden if afterburner is needed due to aircraft/catapult
+malfunction. Immediately after the end of the catapult stroke the aircraft will rotate to capture the
+trimmed AOA without control stick inputs. PIO can occur immediately after launch if the control stick
+is restrained during the launch or control inputs are made immediately after launch. The pilot should
+closely monitor the catapult sequence and be prepared to make corrections if required. Clearing turns
+should not be made until sufficient flying speed is attained. Retract the gear and flaps when a positive
+rate of climb is established.
+
+
+                                                 NOTE
+              Engaging the ATC with throttle friction on may cause the system to
+              disengage.
+
+   The longitudinal flight control system is designed to rotate the aircraft to a reference or capture
+AOA following catapult launch. Trim settings between 10° and 18° nose up correspond linearly to
+reference AOAs between 4° and 12°. Twelve degrees AOA is the highest AOA that can be commanded
+hands-off and setting trim above 18° nose up increases the initial pitch movement without changing
+the reference AOA. The single engine minimum control airspeed increases as AOA increases. The
+
+
+                                                III-8-7                                      ORIGINAL
+                                                                                    A1-F18AC-NFM-000
+
+
+recommended trim settings of paragraph 8.2.5 are designed to minimize aircraft sink-off-bow while
+maintaining AOA low enough so that lateral directional controllability is sufficient in the event of an
+engine failure. Normal catapult launches are characterized by an initial rotation as high as 13° AOA
+before AOA and pitch rate feedbacks reduce the AOA to the reference value. A range of 10 to 12° AOA
+is the optimum compromise between minimizing sink-off-bow and ensuring controllability in the event
+of an engine failure.
+
+F/A-18 catapult launch endspeeds are determined by one of two limiting factors, single engine
+minimum control airspeed and sink-off-bow. At gross weights of 45,000 lbs and above, the minimum
+launch endspeed ensures that the aircraft will not sink excessively during the catapult flyaway. With
+normal endspeed (11 to 20 knots above minimum) and deck conditions, 4 to 6 feet of settle can be
+expected. The pilot perceives the catapult shot to be level, as the rotation of the aircraft keeps the
+pilot’s eye approximately level, even though the aircraft center-of-gravity sinks. With zero excess
+endspeed, up to 20 feet of settle can be expected. For heavy weight shots which are planned with 10
+knots or less excess endspeed, trim settings are increased 3° to help minimize the settle that will occur.
+This higher trim setting comes at the cost of reducing the margin of controllability should an engine
+fail. Therefore, the higher trim settings should only be used when advised by the ship that the shot will
+definitely have 10 knots or less excess endspeed. The higher trim settings bias the compromise between
+aircraft controllability and minimizing settle to favor minimizing settle, because in the case of a
+planned reduced endspeed shot, excessive settle is definitely going to occur, while the chance of an
+engine failure is no different than any other shot.
+
+   At gross weights of 44,000 lbs and below, the minimum launch endspeed is determined by the single
+engine minimum control airspeed. This endspeed is greater than the speed required to minimize
+sink-off-bow for that weight range. Therefore, catapult shots in this regime are characterized by greater
+climb rates than catapult shots at weights of 45,000 lbs and above. Little to no sink should be observed
+for nominal endspeed and deck conditions when launched at 44,000 lbs and below.
+
+The single engine minimum control airspeed increases as asymmetry increases. Minimum launch
+endspeeds for weight boards of 37,000 lbs and above ensure sufficient airspeed to maintain aircraft
+control for asymmetric loadings up to and including 22,000 ft-lbs. For weight boards of 36,000 lbs and
+below, airspeed is only sufficient to guarantee controllability for up to 6,000 ft-lbs of asymmetry.
+Aircraft being launched at these weights must not exceed the 6,000 ft-lb asymmetry limit.
+
+8.2.9 Catapult Suspend. To stop the launch while tensioned on the catapult, signal by shaking the
+head negatively and transmitting SUSPEND, SUSPEND on land/launch frequency. Do not use a
+thumbs down signal or any hand signal that might be mistaken for a salute. The catapult officer replies
+with a SUSPEND signal followed by an UNTENSION AIRPLANE ON CATAPULT signal. The
+shuttle spreader is moved aft and the launch bar automatically raises clear of the shuttle spreader.
+Maintain power at MIL/MAX until the catapult officer steps in front of the aircraft and signals
+THROTTLE BACK. The same signals are used when a catapult malfunction exists.
+
+8.2.10 Landing Pattern. Refer to Chapter 4, for carrier operating limitations.
+
+
+
+
+               Carrier landing with more than 500 pounds in the centerline fuel tank is
+               prohibited.
+
+
+
+                                                 III-8-8                                       ORIGINAL
+

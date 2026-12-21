@@ -1,0 +1,1238 @@
+diff --git a/README.md b/README.md
+index 006cad2..59c2ae0 100644
+--- a/README.md
++++ b/README.md
+@@ -189,7 +189,7 @@ variants in the game.
+ 
+ | Airframe | Basis for the rate response |
+ | --- | --- |
+-| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The coefficient span is 9.144 m and each tail half has 5.375° of differential travel. The separate leading-edge flap increments are omitted. |
++| F-16C | [Nine baseline derivatives](src/sim/f16-rates.ts) from [NASA TP-1538, table III](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=57). The coefficient span is 9.144 m and each tail half has 5.375° of differential travel. The steady lift fit includes the scheduled leading edge. The separate leading-edge rate increments are omitted. |
+ | F-15C | [Five moment derivatives](src/sim/subsonic-rates.ts) read from the [3/8-scale flight study, figures 5(b) and 6(h–i)](https://ntrs.nasa.gov/api/citations/19760008088/downloads/19760008088.pdf#page=21). The dynamic force increments remain zero. |
+ | F/A-18C | [Eight derivatives](src/sim/subsonic-rates.ts) read from the [baseline wind-tunnel model, figures 15, 20 and 21](https://ntrs.nasa.gov/api/citations/19900019262/downloads/19900019262.pdf#page=56). Axial force due to pitch rate remains zero. |
+ | Su-27S | A [similar layout at Mach 0.2](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/183.webp) with [pitch](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/192.webp) and [lateral](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/193.webp) trends from forced oscillations. [Sukhoi](https://www.icas.org/icas_archive/ICAS2002/PAPERS/R72.PDF#page=3) describes nearly neutral longitudinal stability. Inertia is scaled from a [similarity study, table 2](https://ijtech.eng.ui.ac.id/download/article/179#page=6). |
+@@ -261,6 +261,27 @@ Validation against measured flight traces remains open.
+ 
+ ### High lift and ground effect
+ 
++Tap **F** to extend one step or **R** to retract. Until the first tap, the
++gear handle selects landing or clean configuration. The Hornet starts on
++the runway at HALF (30°) and uses FULL (45°) on final. Manual selection
++then persists independently of the gear. The two delta aircraft use their
++own automatic surfaces and have no flap selector. The small FLP readout is
++actual travel in degrees. During transit or speed limiting it shows actual
++and selected positions, e.g. **FLP 12/30**.
++
++| Aircraft | Basis of the model |
++| --- | --- |
++| F-16C | [NASA TP-1538](https://ntrs.nasa.gov/api/citations/19800005879/downloads/19800005879.pdf#page=43) for steady lift. The [landing configuration](https://info.publicintelligence.net/HAF-F16.pdf#page=266) uses 20° flaperons and starts final at 11°. The lift fit uses the estimated [13° speed curve, fig. B7-1](https://falcon.blu3wolf.com/Docs/HAF-F16-Supplement.pdf#page=390). |
++| F/A-18C | [Flap settings](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=124), [actuator rate](https://ntrs.nasa.gov/api/citations/19920024293/downloads/19920024293.pdf#page=87) and [landing speeds, p. 58](https://www.docdroid.net/file/download/uQCJuVs/f-18abcd-hornet-pocket-checklist-pdf.pdf#page=77). The full and half curves are fitted to the 8.1° chart. |
++| F-15C | [F-15B landing lift increment](https://ntrs.nasa.gov/api/citations/19970001362/downloads/19970001362.pdf#page=27) and [flap travel](https://cdn.falcon-bms.com/docs/4.38/TO%201F-15C-1%20BMS.pdf#page=19). |
++| F-5E | [NASA CR-96008](https://ntrs.nasa.gov/api/citations/19690022405/downloads/19690022405.pdf#page=75) gives a low-speed F-5A reference. The extrapolation to the E is approximate. |
++| Su-27S | [Approach comparison, §4.6](https://studylib.net/doc/28188208/su27-rus-1) and [flaperon travel](https://ru.djvu.online/file/aZDrdK2pk5MFY) inform the lift and ground effect changes. |
++
++The game provides manual override even for gear-linked schedules. Actuator
++times, retraction schedules and [profile drag increments](https://research.tudelft.nl/files/71038050/published_OpenAP_drag_polar.pdf#page=8)
++are estimates where measurements are unavailable. The indicated speed
++schedules use equivalent airspeed as a low-speed approximation.
++
+ The MiG-29 uses separate [clean](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/021.webp)
+ and [extended](https://djvu.online/jpg1/L/G/q/LGq5qgumvUncM/281.webp) lift curves.
+ They interpolate with actual flap travel. The default assist selects flaps
+@@ -383,10 +404,10 @@ on its next movement. Middle-click or press **Z** for neutral until then.
+ 
+ | Action | Default |
+ | --- | --- |
+-| Nose down / up | W / S |
+-| Roll left / right | A / D |
+-| Rudder left / right | Q / E |
+-| Throttle up / down | R / F |
++| Pitch / roll | Mouse or arrow keys |
++| Throttle up / down | W / S |
++| Rudder left / right | A / D |
++| Extend / retract flaps, where fitted | F / R |
+ | Fine keyboard input | Hold Shift |
+ | Change camera / zoom | V / wheel |
+ | Cockpit / Chase | F1 / F2 |
+@@ -498,8 +519,10 @@ objective stops producing new particles. Existing ones finish their paths.
+ 
+ | Action | Keyboard | Touch | Gamepad |
+ | --- | --- | --- | --- |
+-| Increase / decrease power | R / F | Slider | RT / LT |
+-| Pitch up | S | Pull back | Right stick down |
++| Increase / decrease power | W / S | Slider | RT / LT |
++| Yaw left / right | A / D | ‹ / › | Left stick |
++| Extend / retract flaps | F / R | Gear assist | Gear assist |
++| Pitch up | Mouse back or ↓ | Pull back | Right stick down |
+ | Fine stick and rudder | Hold Shift | — | — |
+ | Toggle gear | G | Gear | Y |
+ | Cycle available stations and gun | T | ↻ | D-pad right |
+diff --git a/package-lock.json b/package-lock.json
+index 0f4f6a5..4ff873a 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "dogfight",
+-  "version": "0.11.0",
++  "version": "0.12.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "dogfight",
+-      "version": "0.11.0",
++      "version": "0.12.0",
+       "dependencies": {
+         "@anthropic-ai/sdk": "^0.126.0",
+         "@fontsource-variable/archivo": "^5.3.1",
+diff --git a/package.json b/package.json
+index 00ae357..764a15e 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dogfight",
+-  "version": "0.11.0",
++  "version": "0.12.0",
+   "private": true,
+   "type": "module",
+   "scripts": {
+diff --git a/src/net/protocol.ts b/src/net/protocol.ts
+index b13bf47..cc67b58 100644
+--- a/src/net/protocol.ts
++++ b/src/net/protocol.ts
+@@ -52,6 +52,7 @@ export type ServerMessage =
+ 
+ const controls = z.object({
+   airbrake: z.boolean().optional(),
++  flapStep: z.union([z.literal(-1), z.literal(1)]).optional(),
+   pitch: z.number().finite(),
+   roll: z.number().finite(),
+   yaw: z.number().finite(),
+diff --git a/src/sim/aero.ts b/src/sim/aero.ts
+index 431d1b5..432cee9 100644
+--- a/src/sim/aero.ts
++++ b/src/sim/aero.ts
+@@ -14,13 +14,19 @@ function smooth(t: number) {
+   return x * x * (3 - 2 * x);
+ }
+ 
+-/** Limit extension by hinge load. Once the actuator reaches its capacity,
+- * the available angle falls approximately as the inverse of dynamic pressure. */
++/** The selector sets the maximum requested travel. At higher speeds either
++ * schedule the surface back to clean, or limit it by actuator hinge load. */
+ export function flapTarget(aero: AeroSpec, command: number, qbar: number) {
+   const flap = aero.highLift;
+-  if (!flap) return 0;
+-  const limit = qbar > flap.fullThroughPa ? flap.fullThroughPa / qbar : 1;
+-  return clamp(command,0,limit);
++  if (!flap || command <= 0) return 0;
++  if (qbar <= flap.fullThroughPa) return Math.min(1,command);
++  if (flap.cleanAtPa !== undefined) {
++    if (qbar >= flap.cleanAtPa) return 0;
++    const start = Math.sqrt(flap.fullThroughPa);
++    const limit = (Math.sqrt(flap.cleanAtPa) - Math.sqrt(qbar)) / (Math.sqrt(flap.cleanAtPa) - start);
++    return Math.min(command,limit);
++  }
++  return Math.min(command,(flap.fullThroughPa/qbar) ** (flap.hingeExponent ?? 1));
+ }
+ 
+ /** Both trim and the force solver consume the same polar. The configuration
+@@ -29,11 +35,13 @@ export function configuredAero(aero: AeroSpec, gearFraction = 0, flapFraction =
+   const flap = aero.highLift;
+   const cd0 = aero.cd0 + gearFraction * aero.gearCd;
+   if (!flap || !flapFraction) return gearFraction ? {...aero,cd0} : aero;
++  // Incremental profile drag follows the square of the exposed depth.
++  const depth = Math.sin(flap.travelRad * flapFraction) / Math.sin(flap.travelRad);
+   return {
+-    ...aero, cd0, flapFraction,
++    ...aero, cd0:cd0 + (flap.profileCd ?? 0)*depth*depth, flapFraction,
+     clZero:lerp(aero.clZero,flap.clZero,flapFraction),
+     clAlpha:lerp(aero.clAlpha,flap.clAlpha,flapFraction),
+-    inducedK:lerp(aero.inducedK,flap.inducedK,flapFraction),
++    inducedK:lerp(aero.inducedK,flap.inducedK ?? aero.inducedK,flapFraction),
+   };
+ }
+ 
+diff --git a/src/sim/airframes.ts b/src/sim/airframes.ts
+index 2e433a1..058cd8a 100644
+--- a/src/sim/airframes.ts
++++ b/src/sim/airframes.ts
+@@ -18,7 +18,7 @@ import {
+   type MissileSpec,
+ } from "./config";
+ import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
+-import { GRAVITY_MPS2, SEA_LEVEL_DENSITY } from "./atmosphere";
++import { GRAVITY_MPS2, pressureAtKeas } from "./atmosphere";
+ import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, MIG29_LOW_SPEED_RATES, MIG29_ROLL, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
+ import { HIT_VOLUMES, type HitVolume } from "./damage";
+ import { radians } from "../math";
+@@ -337,7 +337,7 @@ function engine(
+ }
+ 
+ function aero(overrides: Partial<AeroSpec>): AeroSpec {
+-  return { ...AERO, ...overrides };
++  return { ...AERO, clZero:.09, ...overrides };
+ }
+ 
+ // These schedules describe the game aircraft. Hydraulic gearing,
+@@ -440,7 +440,7 @@ const MIG29A: Airframe = {
+     clZero:.06, clAlpha:4.10, clMax:1.61, clMaxAlphaRad:radians(35), clSeparated:.5,
+     cd0:.026, gearCd:.030, inducedK:inducedK(11.36,38,.64), alphaDepartureRad:radians(38),
+     highLift:{
+-      travelRad:radians(25), strokeS:3, fullThroughPa:.5*SEA_LEVEL_DENSITY*(450/3.6)**2,
++      travelRad:radians(25), strokeS:3, fullThroughPa:10_000, hingeExponent:.9,
+       clZero:.24, clAlpha:3.80, inducedK:.16,
+       ground:{
+         clIncrement:.15, inducedRelief:.60,
+@@ -497,6 +497,7 @@ const MIG29A: Airframe = {
+ /** Points its nose at angles nothing else can; wins slow and loses fast, because it cannot get its energy back. */
+ const FA18C: Airframe = {
+   id: "fa18c",
++  approachAlphaRad:radians(8.1),
+   name: "F/A-18C",
+   role: "Slow-speed knife fighter",
+   geometry: { ...geometry(37.16, 11.43, 17.07, 3.51), referenceSpanM:37.4 * .3048 },
+@@ -513,6 +514,11 @@ const FA18C: Airframe = {
+   engine: engine(97_900, 158_400, 2.3e-5, 4.9e-5),
+   aero: aero({
+     rateTable:FA18_LOW_SPEED_RATES,
++    highLift:{
++      travelRad:radians(45), intermediate:2/3, strokeS:2.5,
++      fullThroughPa:pressureAtKeas(200), cleanAtPa:pressureAtKeas(250),
++      clZero:.728, clAlpha:4.3, profileCd:.0179,
++    },
+     cmAlpha:-.21, cmQ:-7.8, cmPitchCommand:1.15,
+     clAlpha: 4.3, clMax: 2.12, clMaxAlphaRad: radians(36), clSeparated: 0.7,
+     cd0: 0.0235, waveDragPeak: 0.045, inducedK: inducedK(11.43, 37.16, 0.7),
+@@ -592,6 +598,10 @@ const F15C: Airframe = {
+   aero: aero({
+     rateTable:F15_LOW_SPEED_RATES,
+     cmAlpha:-.57, cmQ:-9.1, cmPitchCommand:1.08,
++    highLift:{
++      travelRad:radians(30), strokeS:2, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(250),
++      clZero:.24, clAlpha:4.2, profileCd:.0024,
++    },
+     clAlpha: 4.2, clMax: 1.55, clMaxAlphaRad: radians(28), cd0: 0.0185,
+     inducedK: inducedK(13.05, 56.5, 0.64), alphaDepartureRad: radians(34),
+   }),
+@@ -654,6 +664,11 @@ const SU27S: Airframe = {
+   engine: engine(149_000, 245_200, 2.1e-5, 5.4e-5),
+   aero: aero({
+     rateTable:SU27_LOW_SPEED_RATES,
++    highLift:{
++      travelRad:radians(18), strokeS:2, fullThroughPa:17_014,
++      clZero:.16, clAlpha:4.4, inducedK:.142, profileCd:.0026,
++      ground:{clIncrement:.15,inducedRelief:.30,marginChange:0,pivotCl:0,referenceProximity:1},
++    },
+     cmAlpha:-.095, cmQ:-8.2, cmPitchCommand:1.08,
+     clAlpha: 4.2, clMax: 2.02, clMaxAlphaRad: radians(30), clSeparated: 0.55,
+     cd0: 0.0225, inducedK: inducedK(14.7, 62, 0.74), alphaDepartureRad: radians(40),
+@@ -756,7 +771,11 @@ const F5E: Airframe = {
+     rateTable:F5_LOW_SPEED_RATES,
+     // Approximate F-5A control derivative per radian, scaled to full aft travel.
+     cmAlpha:-.85, cmQ:-10.0, cmPitchCommand:1.24*radians(17),
+-    clAlpha: 4.4, clMax: 1.78, clMaxAlphaRad: radians(27), cd0: 0.0195,
++    clZero:.04, clAlpha:3.6, clMax:1.54, clMaxAlphaRad:radians(31), cd0:.0195,
++    highLift:{
++      travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(200), cleanAtPa:pressureAtKeas(250),
++      clZero:.2, clAlpha:3.6, profileCd:.0033,
++    },
+     waveDragPeak: 0.026, waveDragSupersonicFloor: 0.016, inducedK: inducedK(8.13, 17.30, 0.84),
+     alphaDepartureRad: radians(32),
+   }),
+diff --git a/src/sim/atmosphere.ts b/src/sim/atmosphere.ts
+index d090edb..3d4fccf 100644
+--- a/src/sim/atmosphere.ts
++++ b/src/sim/atmosphere.ts
+@@ -4,6 +4,11 @@ export const SEA_LEVEL_PRESSURE = 101_325;
+ export const SEA_LEVEL_TEMPERATURE = 288.15;
+ export const GRAVITY_MPS2 = 9.80665;
+ 
++/** Schedule a dynamic-pressure limit from equivalent airspeed in knots. */
++export function pressureAtKeas(knots: number) {
++  return .5 * SEA_LEVEL_DENSITY * (knots * 1852 / 3600) ** 2;
++}
++
+ const LAPSE_RATE = 0.0065;
+ const GAS_CONSTANT = 287.05287;
+ const GAMMA = 1.4;
+diff --git a/src/sim/config.ts b/src/sim/config.ts
+index 313ca2a..b92b6b0 100644
+--- a/src/sim/config.ts
++++ b/src/sim/config.ts
+@@ -1,5 +1,6 @@
+ import { F16_REFERENCE, massProperties } from "./mass-properties";
+ import { radians } from "../math";
++import { pressureAtKeas } from "./atmosphere";
+ import { F16_LOW_SPEED_RATES } from "./f16-rates";
+ 
+ export const FLIGHT_HZ = 120;
+@@ -48,10 +49,11 @@ export const ENGINE = {
+ } as const;
+ 
+ export const AERO = {
+-  clAlpha: 4.35,
+-  clZero: 0.09,
+-  clMaxAlphaRad: radians(27),
+-  clMax: 1.95,
++  // F-16 steady lift fit including scheduled leading-edge deflection.
++  clAlpha: 3.54,
++  clZero: .097,
++  clMaxAlphaRad: radians(36),
++  clMax: 1.89,
+   clSeparated: 0.42,
+   cd0: 0.0215,
+   gearCd: .018,
+@@ -268,11 +270,16 @@ export interface RateTable {
+  * same aerodynamic area as the clean aircraft. */
+ export interface HighLiftSpec {
+   readonly travelRad: number;
++  readonly intermediate?: number;
+   readonly strokeS: number;
+   readonly fullThroughPa: number;
++  /** Scheduled retraction ends here. Otherwise the limit is hinge load. */
++  readonly cleanAtPa?: number;
++  readonly hingeExponent?: number;
++  readonly profileCd?: number;
+   readonly clZero: number;
+   readonly clAlpha: number;
+-  readonly inducedK: number;
++  readonly inducedK?: number;
+   readonly ground?: {
+     readonly clIncrement: number;
+     readonly inducedRelief: number;
+@@ -313,6 +320,8 @@ export type MissileSpec = Numbers<Omit<typeof MISSILE, "rails">>;
+ 
+ /** Everything the flight model needs to know about one type of aeroplane. */
+ export interface FlightSpec {
++  /** Reference incidence for a trimmed final approach, in still air. */
++  approachAlphaRad?: number;
+   geometry: GeometrySpec;
+   mass: MassSpec;
+   engine: EngineSpec;
+@@ -325,7 +334,14 @@ export const F16_FLIGHT: FlightSpec = {
+   geometry: GEOMETRY,
+   mass: MASS,
+   engine: ENGINE,
+-  aero: { ...AERO, rateTable:F16_LOW_SPEED_RATES },
++  approachAlphaRad: radians(11),
++  aero: {
++    ...AERO, rateTable:F16_LOW_SPEED_RATES,
++    highLift: {
++      travelRad:radians(20), strokeS:3, fullThroughPa:pressureAtKeas(240), cleanAtPa:pressureAtKeas(370),
++      clZero:.205, clAlpha:3.54, profileCd:.0031,
++    },
++  },
+   surfaces: { ...SURFACES, differentialTailRad:radians(5.375) },
+   flcs: FLCS,
+ };
+diff --git a/src/sim/flcs.ts b/src/sim/flcs.ts
+index 19501eb..7e33252 100644
+--- a/src/sim/flcs.ts
++++ b/src/sim/flcs.ts
+@@ -14,6 +14,8 @@ export interface FlcsState extends SurfaceCommands {
+   pitchDatum: number;
+   /** High-lift actuator position, stored separately from wheel or gear state. */
+   flapFraction?: number;
++  /** Selected flap position. Until the first manual selection use the default schedule. */
++  flapSetting?: number;
+   /** Fixed elevator trim for a start inside ground effect. */
+   pitchBias?: number;
+   /** Low-speed neutral incidence if trimmed away from the default schedule. */
+diff --git a/src/sim/flight-model.ts b/src/sim/flight-model.ts
+index b4f6604..b2fbf2d 100644
+--- a/src/sim/flight-model.ts
++++ b/src/sim/flight-model.ts
+@@ -23,6 +23,7 @@ export function sanitizeControls(input: ControlInput): ControlInput {
+     yaw: clamp(finite(input.yaw, 0), -1, 1),
+     throttle: clamp(finite(input.throttle, 0), 0, 1),
+     airbrake: input.airbrake === true,
++    ...(input.flapStep === 1 || input.flapStep === -1 ? {flapStep:input.flapStep} : {}),
+     fire: input.fire === true,
+     missile: input.missile === true,
+     flare: input.flare === true,
+@@ -56,6 +57,7 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
+     yaw: moveToward(aircraft.controls.yaw, wanted.yaw, stick),
+     throttle: moveToward(aircraft.controls.throttle, wanted.throttle, THROTTLE_PER_SECOND * dt),
+     airbrake: wanted.airbrake,
++    ...(wanted.flapStep ? {flapStep:wanted.flapStep} : {}),
+     // The trigger is a switch, not a lever.
+     fire: wanted.fire,
+     missile: wanted.missile,
+@@ -81,6 +83,7 @@ export interface FlightEnvironment {
+ export function stepAircraft(aircraft: AircraftState, dt: number, environment?: FlightEnvironment): void {
+   if (!aircraft.alive) return;
+ 
++  const previousStep = aircraft.controls.flapStep;
+   trackCommandedControls(aircraft, dt);
+   const controls = aircraft.controls;
+   const frame = airframe(aircraft.airframe);
+@@ -116,7 +119,16 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?:
+   const tensor = inertia(aircraft.engine.fuelKg, frame.mass);
+   const flap = frame.aero.highLift;
+   if (flap) {
+-    const target = flapTarget(frame.aero,environment?.flapCommand ?? 0,qbar);
++    const selected = aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
++    // An online input can span several physics ticks. Change the selector
++    // once on the leading edge, even when the actuator is still moving.
++    if (controls.flapStep && controls.flapStep !== previousStep) {
++      const half = flap.intermediate;
++      aircraft.flcs.flapSetting = controls.flapStep > 0
++        ? half && selected < half ? half : 1
++        : half && selected > half ? half : 0;
++    }
++    const target = flapTarget(frame.aero,aircraft.flcs.flapSetting ?? selected,qbar);
+     aircraft.flcs.flapFraction = moveToward(aircraft.flcs.flapFraction ?? 0,target,dt/flap.strokeS);
+   }
+   const wing = configuredAero(frame.aero,environment?.gearFraction,aircraft.flcs.flapFraction);
+diff --git a/src/sim/flight-start.ts b/src/sim/flight-start.ts
+index 8e0837e..010e419 100644
+--- a/src/sim/flight-start.ts
++++ b/src/sim/flight-start.ts
+@@ -1,4 +1,4 @@
+-import { startInFlight } from "./trim";
++import { approachSpeed, startInFlight } from "./trim";
+ import { airframe } from "./airframes";
+ import { BASE, TOUCHDOWN } from "./airfield";
+ import { atmosphere, GRAVITY_MPS2 } from "./atmosphere";
+@@ -17,7 +17,8 @@ export const CRUISE_HEIGHT = 2_400;
+ export function airStart(state: SortieState, start: AirStart) {
+   const jet = state.aircraft[0]!;
+   const s = state.sortie;
+-  const { geometry } = airframe(jet.airframe);
++  const frame = airframe(jet.airframe);
++  s.flapCommand = undefined;
+   const approach = start === "final";
+   const path = approach ? -Math.atan(FINAL_SLOPE) : 0;
+   const yaw = approach ? 0 : Math.PI;
+@@ -33,13 +34,14 @@ export function airStart(state: SortieState, start: AirStart) {
+   const env = groundEnvironment(jet, s, false);
+   const altitude = jet.position.y;
+   const agl = altitude - env.groundHeightM;
+-  const air = atmosphere(altitude);
+-  const weight = jet.massKg * GRAVITY_MPS2;
+-  const area = geometry.wingAreaM2;
+-  // Start at a comparable lift margin across the fleet, including light fuel.
+-  const speed = approach ? Math.sqrt(2 * weight / (.76 * air.densityKgM3 * area)) : 185;
+-  return startInFlight(jet,speed,{
++  const config = {
+     pathRad:path, headingRad:yaw, heightAboveGroundM:agl,
+     gearFraction:env.gearFraction, flapCommand:env.flapCommand, dragAreaM2:env.dragAreaM2,
+-  });
++  };
++  if (!approach) return startInFlight(jet,185,config);
++  // Where we lack an approach incidence, retain the fleet's lift margin.
++  const speed = frame.approachAlphaRad !== undefined
++    ? approachSpeed(altitude,jet.massKg,frame,frame.approachAlphaRad,config)
++    : Math.sqrt(2 * jet.massKg * GRAVITY_MPS2 / (.76 * atmosphere(altitude).densityKgM3 * frame.geometry.wingAreaM2));
++  return startInFlight(jet,speed,config);
+ }
+diff --git a/src/sim/sortie.ts b/src/sim/sortie.ts
+index d069a31..1943ec9 100644
+--- a/src/sim/sortie.ts
++++ b/src/sim/sortie.ts
+@@ -90,11 +90,16 @@ function runwayStart(id: AirframeId, loadout: MissionLoadout, vehicles: Vehicle[
+     id:"blue-1", team:"blue", headingDeg:180,
+     position:new Vector3(BASE.x, BASE.height + GEAR_LAYOUT[id].height, BASE.z + BASE.halfLength - 110),
+   }, id, { fuelFraction:loadout.fuel === undefined ? undefined : loadout.fuel/100, groundHeightM:BASE.height });
+-  if (airframe(id).aero.highLift) jet.flcs.flapFraction = 1;
++  const flap = airframe(id).aero.highLift;
++  const gear = createUndercarriage();
++  if (flap) {
++    gear.flapCommand = flap.intermediate;
++    jet.flcs.flapFraction = gear.flapCommand ?? 1;
++  }
+   return {
+     ...createWorld([jet]),
+     sortie: {
+-      ...createUndercarriage(), vehicles, phase: "departure", brake: false,
++      ...gear, vehicles, phase: "departure", brake: false,
+       log: {landings:0, airborne:false}, shotSequence:0, randomState:0xd06f16,
+       focus: 0, items: [], stores: equip(id, loadout), loadout,
+       particles: [], hitAt: -10,
+@@ -216,6 +221,7 @@ export function stepSortie(state: SortieState, input: ControlInput, switches: So
+   const s = state.sortie;
+   const jet = state.aircraft[0]!;
+   advanceGear(s, s.phase, switches.gear);
++  if (!s.gearDown) s.flapCommand = undefined;
+   if (switches.selection !== undefined) selectStore(s.stores,switches.selection);
+   if (switches.aimMode) toggleMode(s.stores);
+   s.brake = switches.brake;
+diff --git a/src/sim/trim.ts b/src/sim/trim.ts
+index f36b1d4..948b1ce 100644
+--- a/src/sim/trim.ts
++++ b/src/sim/trim.ts
+@@ -49,6 +49,25 @@ export function steadyFlight(
+   };
+ }
+ 
++// Eliminate thrust from the along-path equation. This leaves the same
++// normal force residual whether we solve for incidence or airspeed.
++function normalError(air: {normal:number; along:number}, alpha:number, along:number, normal:number) {
++  return air.normal + (along-air.along)*Math.tan(alpha) - normal;
++}
++
++export function approachSpeed(
++  altitudeM: number, massKg: number, flight: FlightSpec, alpha: number, config: InitialFlight,
++) {
++  const path = config.pathRad ?? 0;
++  const weight = massKg * GRAVITY_MPS2;
++  const along = weight * Math.sin(path);
++  const normal = weight * Math.cos(path);
++  return solveIncreasing(0,185,speed => {
++    const air = steadyFlight(altitudeM,speed,flight,config).forces(alpha,0);
++    return normalError(air,alpha,along,normal);
++  });
++}
++
+ /** Solve both components of force balance. The attitude, thrust and
+  * surface stops are independent constraints. Report the actual residual
+  * instead of treating an out-of-range bisection as a successful trim. */
+@@ -61,10 +80,7 @@ export function trimFlight(
+   const weight = massKg * GRAVITY_MPS2;
+   const along = weight * Math.sin(path);
+   const normal = weight * Math.cos(path);
+-  const alphaRad = solveIncreasing(alphaMin,alphaMax,alpha => {
+-    const air = forces(alpha,0);
+-    return air.normal + (along-air.along)*Math.tan(alpha) - normal;
+-  });
++  const alphaRad = solveIncreasing(alphaMin,alphaMax,alpha => normalError(forces(alpha,0),alpha,along,normal));
+   const thrustRequiredN = (along-forces(alphaRad,0).along) / Math.cos(alphaRad);
+   const power = solveIncreasing(0,2,p => thrust(p) - thrustRequiredN);
+   const output = engineOutput(power,altitudeM,mach,flight.engine);
+diff --git a/src/sim/types.ts b/src/sim/types.ts
+index 2362877..8ab6a96 100644
+--- a/src/sim/types.ts
++++ b/src/sim/types.ts
+@@ -15,6 +15,8 @@ export interface ControlInput {
+   throttle: number;
+   /** Hold to extend the aerodynamic brake, release to retract it. */
+   airbrake?: boolean;
++  /** One detent on the flap selector, down (+1) or up (-1). */
++  flapStep?: 1 | -1;
+   fire: boolean;
+   /** Missile pickle. It launches on the press, not while held. */
+   missile?: boolean;
+diff --git a/src/ui/components/FlightDisplay.tsx b/src/ui/components/FlightDisplay.tsx
+index 2608b51..adb2a27 100644
+--- a/src/ui/components/FlightDisplay.tsx
++++ b/src/ui/components/FlightDisplay.tsx
+@@ -1,6 +1,6 @@
+ import { airPrimary, missionStation } from "../flightCues";
+ import { thumbZones } from "../input/touch";
+-import { alphaLabel, configuration, fieldAlert, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
++import { alphaLabel, configuration, fieldAlert, flapLabel, instrumentColumns, tenths, touchReadouts } from "../flightInstruments";
+ import type { PilotInput } from "../input/pilot-input";
+ import { Su27Instruments, type Su27Display } from "./Su27Instruments";
+ import { applyHudStyle, type HudStyle } from "../hudStyles";
+@@ -122,7 +122,8 @@ export function FlightDisplay({
+       groups.current["srm"]?.setAttribute("display", (armed || showStations) ? "inline" : "none");
+       groups.current["rwr"]?.setAttribute("display", armed ? "inline" : "none");
+       const config = configuration(mission,own.airbrakeTicks);
+-      set("gear", config.gear);
++      const flap = flapLabel(own.flcs,frameSpec.aero.highLift?.travelRad);
++      set("gear", config.gear && flap ? config.gear + " " + flap : config.gear || flap);
+       set("brake", config.brake);
+       set("fieldAlert", mission ? fieldAlert(mission, own) : "");
+       set("ammo", "GUN " + own.ammo);
+diff --git a/src/ui/components/IntroModal.tsx b/src/ui/components/IntroModal.tsx
+index 087f687..c87165a 100644
+--- a/src/ui/components/IntroModal.tsx
++++ b/src/ui/components/IntroModal.tsx
+@@ -1,3 +1,4 @@
++import { airframe, type AirframeId } from "../../sim/airframes";
+ import type { Loadout } from "../../sim/types";
+ import { airStores } from "../../sim/loadout";
+ import { keyLabel, type FlightAction } from "../input/bindings";
+@@ -5,6 +6,7 @@ import type { ControlScheme, PilotInputSettings } from "../input/pilot-input";
+ import { Dialog, KeyList } from "./Dialog";
+ 
+ export interface Briefing {
++  aircraft?: AirframeId;
+   sortie?: boolean;
+   freeFlight?: boolean;
+   scheme: ControlScheme;
+@@ -12,7 +14,7 @@ export interface Briefing {
+   settings: PilotInputSettings;
+ }
+ 
+-export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }: Briefing) {
++export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, settings }: Briefing) {
+   const touch = scheme === "touch";
+   const pad = scheme === "gamepad";
+   const key = (action: FlightAction) => keyLabel(settings.bindings[action]);
+@@ -29,10 +31,11 @@ export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }
+     essential(settings.invertMousePitch ? "Centre is neutral · move up to climb" : "Centre is neutral · move down to climb", "Mouse");
+     essential("Hold to look around", "RMB", key("look"));
+     essential("Centre stick", "MMB", key("centre"));
+-    add("Nose down / up", key("noseDown"), key("noseUp"));
++    add("Pitch forward / back", key("noseDown"), key("noseUp"));
+     add("Roll left / right", key("left"), key("right"));
+-    add("Rudder", key("yawLeft"), key("yawRight"));
++    essential("Yaw left / right", key("yawLeft"), key("yawRight"));
+     essential("Throttle up / down", key("powerUp"), key("powerDown"));
++    if (!aircraft || airframe(aircraft).aero.highLift) add("Extend / retract flaps", key("flapDown"), key("flapUp"));
+     add("Fine stick and rudder", "Shift");
+     add("Zoom", "Wheel");
+   }
+diff --git a/src/ui/flightInstruments.ts b/src/ui/flightInstruments.ts
+index 5f83e9d..b6da146 100644
+--- a/src/ui/flightInstruments.ts
++++ b/src/ui/flightInstruments.ts
+@@ -16,6 +16,15 @@ export function alphaLabel(jet: Pick<AircraftState, "velocity" | "aoaRad">, pref
+   return jet.velocity.lengthSq() > 1 ? prefix + " " + tenths(degrees(jet.aoaRad)) : "";
+ }
+ 
++/** Show actual degrees. A second number identifies a selected position
++ * the actuator has yet to reach, including inhibited extension at speed. */
++export function flapLabel({flapFraction = 0,flapSetting}: AircraftState["flcs"], travelRad = 0) {
++  const angle = Math.round(degrees(travelRad*flapFraction));
++  const selected = Math.round(degrees(travelRad*(flapSetting ?? flapFraction)));
++  if (angle !== selected) return "FLP " + angle + "/" + selected;
++  return angle ? "FLP " + angle : "";
++}
++
+ /** Idle configuration needs no annunciation. Gear travel, braking and a missing
+  * undercarriage on short final do. Independent of the camera and input device. */
+ export function configuration(s: Sortie | undefined, airbrakeTicks = 0) {
+diff --git a/src/ui/hooks/usePilotInput.ts b/src/ui/hooks/usePilotInput.ts
+index c7fd3f4..481501e 100644
+--- a/src/ui/hooks/usePilotInput.ts
++++ b/src/ui/hooks/usePilotInput.ts
+@@ -7,6 +7,7 @@ import { loadSetup, saveSetup } from "../setup";
+ export function usePilotInput(initial?: ControlScheme) {
+   const [pilot] = useState(() => {
+     const input = new PilotInput();
++    input.setFlightActive(false);
+     input.scheme = initial ?? loadSetup().scheme;
+     return input;
+   });
+diff --git a/src/ui/input/bindings.ts b/src/ui/input/bindings.ts
+index 6d2f8b1..ce450e7 100644
+--- a/src/ui/input/bindings.ts
++++ b/src/ui/input/bindings.ts
+@@ -1,8 +1,9 @@
+ // Bind physical keys so the stick keeps its shape across keyboard layouts.
+ // Camera, audio and menu shortcuts belong to the viewport, outside this map.
+ export const DEFAULT_KEYS = {
+-  noseDown: "KeyW", noseUp: "KeyS", left: "KeyA", right: "KeyD",
+-  yawLeft: "KeyQ", yawRight: "KeyE", powerUp: "KeyR", powerDown: "KeyF",
++  powerUp: "KeyW", powerDown: "KeyS", yawLeft: "KeyA", yawRight: "KeyD",
++  flapDown: "KeyF", flapUp: "KeyR",
++  noseDown: "ArrowUp", noseUp: "ArrowDown", left: "ArrowLeft", right: "ArrowRight",
+   centre: "KeyZ", look: "KeyL", gear: "KeyG", brake: "KeyB",
+   primary: "Space", secondary: "KeyX", flare: "KeyC", cycle: "KeyT",
+   gun: "Digit1", first: "Digit2", second: "Digit3", map: "KeyN", hud: "KeyH",
+@@ -16,6 +17,7 @@ export const ACTIONS = Object.keys(DEFAULT_KEYS) as FlightAction[];
+ export const ACTION_LABEL: Record<FlightAction, string> = {
+   noseDown: "Nose down", noseUp: "Nose up", left: "Roll left", right: "Roll right",
+   yawLeft: "Rudder left", yawRight: "Rudder right", powerUp: "Throttle up", powerDown: "Throttle down",
++  flapDown: "Extend flaps", flapUp: "Retract flaps",
+   centre: "Centre stick", look: "Hold to look", gear: "Landing gear", brake: "Wheel / air brake",
+   primary: "Primary", secondary: "Quick missile (duel)", flare: "Flares", cycle: "Next weapon",
+   gun: "Gun", first: "Store 1", second: "Store 2", map: "Flight map", hud: "Show / hide HUD",
+@@ -23,7 +25,7 @@ export const ACTION_LABEL: Record<FlightAction, string> = {
+ };
+ 
+ export function keyLabel(code: string) {
+-  return code.replace(/^(Key|Digit|Arrow)/, "");
++  return code.replace(/^(Key|Digit)/, "").replace(/^Arrow/, "Arrow ");
+ }
+ 
+ export function bindable(code: string) {
+@@ -44,8 +46,11 @@ export function rebind(map: KeyMap, action: FlightAction, code: string): KeyMap
+ export function readBindings(saved: unknown): KeyMap {
+   let keys = { ...DEFAULT_KEYS };
+   if (saved && typeof saved === "object") {
++    const map = saved as Partial<KeyMap>;
++    // All maps saved before the mouse-first layout used different axes.
++    if (!("flapDown" in map && "flapUp" in map)) return keys;
+     for (const action of ACTIONS) {
+-      const code = (saved as Partial<KeyMap>)[action];
++      const code = map[action];
+       if (typeof code === "string") keys = rebind(keys, action, code);
+     }
+   }
+diff --git a/src/ui/input/pilot-input.ts b/src/ui/input/pilot-input.ts
+index db41e4d..7048ff4 100644
+--- a/src/ui/input/pilot-input.ts
++++ b/src/ui/input/pilot-input.ts
+@@ -105,7 +105,7 @@ export class PilotInput {
+   private mouseFiring = false;
+   private throttle = 0.85;
+   private mouseSteering = false;
+-  private active = false;
++  private active = true;
+   private host?: HTMLElement;
+   private get target() {
+     // A lobby or replay can replace the original viewport.
+@@ -119,6 +119,7 @@ export class PilotInput {
+   private readonly viewDelta = { orbitX: 0, orbitY: 0, zoom: 0 };
+   private orbiting = false;
+   private readonly lastClient = { x: Number.NaN, y: Number.NaN };
++  private flapStep?: 1 | -1;
+   private pendingFire = false;
+   private primaryHeld = false;
+   private waitForRelease = false;
+@@ -150,6 +151,9 @@ export class PilotInput {
+   }
+ 
+   setFlightActive(active: boolean) {
++    // Inspection uses the same arrows as the backup stick. Clear just
++    // those inputs on resume, keeping any saved analogue stick position.
++    if (active && !this.active) this.keys.clear();
+     this.active = active;
+     if (!active) {
+       this.releaseControls();
+@@ -220,7 +224,13 @@ export class PilotInput {
+       return;
+     }
+     if (this.keys.has(code)) return;
++    if (!this.active) {
++      if (code.startsWith("Arrow") || code === "Minus" || code === "Equal") this.keys.add(code);
++      return;
++    }
+     const key = this.settings.bindings;
++    if (code === key.flapDown) this.flapStep = 1;
++    if (code === key.flapUp) this.flapStep = -1;
+     if (code === key.gear) this.queueGear();
+     if (code === key.aim) this.aimQueued = true;
+     if (code === key.secondary) this.pendingSecondary = true;
+@@ -462,6 +472,7 @@ export class PilotInput {
+ 
+   releaseControls(): void {
+     this.keys.clear();
++    this.flapStep = undefined;
+     this.gearQueued = false;
+     this.pendingFire = this.pendingSecondary = this.pendingFlare = false;
+     this.primaryHeld = this.waitForRelease = false;
+@@ -513,7 +524,7 @@ export class PilotInput {
+   sample(dt: number, missiles?: number, missileTypes = 1): ControlInput {
+     // Online rooms keep ticking behind the menu. Never forward inputs
+     // from menu navigation to the aircraft.
+-    if (this.host && !this.active) {
++    if (!this.active) {
+       return { pitch:0, roll:0, yaw:0, throttle:this.throttle, fire:false, missile:false, flare:false };
+     }
+     const pad = this.scheme === "gamepad" ? this.gamepad() : undefined;
+@@ -596,11 +607,13 @@ export class PilotInput {
+       yaw: clamp(yaw, -1, 1),
+       throttle: this.throttle,
+       airbrake: this.brakePressed(pad),
++      ...(this.flapStep ? {flapStep:this.flapStep} : {}),
+       fire,
+       missile,
+       flare,
+       ...(missiles !== undefined && missileTypes > 1 ? { missileType: this.missileType } : {}),
+     };
++    this.flapStep = undefined;
+     this.command.x = controls.roll;
+     this.command.y = controls.pitch;
+     this.command.rudder = controls.yaw;
+diff --git a/src/ui/pages/GamePage.tsx b/src/ui/pages/GamePage.tsx
+index 0dc4a4a..3d7ef1c 100644
+--- a/src/ui/pages/GamePage.tsx
++++ b/src/ui/pages/GamePage.tsx
+@@ -186,7 +186,7 @@ function FlightSession({ search }: {search: string}) {
+       onExit={()=>setWatching(undefined)} exitLabel={finished ? "Back to debrief" : "Back to menu"}/>
+   </div>;
+ 
+-  const briefing = {sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
++  const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
+   const mission = state?.sortie;
+   return <div className="game">
+     <ViewerCanvas sortie={sortie} paused={!!dialog} aftermath={end.inspection} snapshotRef={match.snapshotRef} followId={PLAYER}
+diff --git a/src/ui/setup.ts b/src/ui/setup.ts
+index 72ec84e..eff1ca1 100644
+--- a/src/ui/setup.ts
++++ b/src/ui/setup.ts
+@@ -183,7 +183,7 @@ export function toMatchSetup(setup: Setup): MatchSetup {
+   };
+ }
+ 
+-const INTRO_KEY = "dogfight.intro-seen.v2";
++const INTRO_KEY = "dogfight.intro-seen.v3";
+ 
+ export function introSeen(): boolean {
+   try {
+diff --git a/test/damage-model.test.ts b/test/damage-model.test.ts
+index 5455324..3283f91 100644
+--- a/test/damage-model.test.ts
++++ b/test/damage-model.test.ts
+@@ -436,6 +436,7 @@ it.each(AIRFRAME_IDS)("%s keeps a tumbling airframe framed in portrait and lands
+ 
+ it("inspection keys do not change aircraft input or leak into the next flight", () => {
+   const pilot = new PilotInput(DEFAULT_SETTINGS);
++  pilot.setFlightActive(false);
+   const before = pilot.sample(0);
+   for (const key of ["ArrowRight","ArrowUp","Equal"]) pilot.setKey(key,true);
+   expect(pilot.inspectionControls()).toEqual({horizontal:1,vertical:-1,zoom:-1,start:false});
+diff --git a/test/flight-start.test.ts b/test/flight-start.test.ts
+index e2a3624..26cfdbc 100644
+--- a/test/flight-start.test.ts
++++ b/test/flight-start.test.ts
+@@ -5,7 +5,8 @@ import { cloneFlight, logContact } from "../src/sim/flight-log";
+ import { recordStep, startTrack } from "../src/sim/flight-track";
+ import { clamp } from "../src/math";
+ import { airData } from "../src/sim/air-data";
+-import { pitchMinimum } from "../src/sim/flcs";
++import { configuredAero } from "../src/sim/aero";
++import { pitchDemand, pitchMinimum } from "../src/sim/flcs";
+ import { inertia } from "../src/sim/rigid-body";
+ import { GRAVITY_MPS2 } from "../src/sim/atmosphere";
+ import { bodyAxes } from "../src/sim/flight-model";
+@@ -187,7 +188,16 @@ it.each(approaches)("$id can land and brake from the final preset at $fuel% fuel
+       const axis = flcs.pitchControl;
+       let error = descent-jet.velocity.y;
+       let gradient = error > 0 ? flcs.maxLoadFactor-1 : 1-flcs.minLoadFactor;
+-      if (axis.type === "linkage" && axis.servoTravel === 0) {
++      if (axis.type === "command") {
++        // At approach speed there may be much less than maximum rated g
++        // available. Measure the stick gradient either side of neutral.
++        const {qbar} = airData(jet.position.y,speed);
++        const lift = qbar * geometry.wingAreaM2 / (jet.massKg*GRAVITY_MPS2);
++        const flight = {...airframe(id), aero:configuredAero(aero,1,jet.flcs.flapFraction)};
++        const demand = (x:number) => pitchDemand(x,lift,flight,jet.flcs.slowTrimAlphaRad).goalG;
++        const dx = error >= 0 ? .01 : -.01;
++        gradient = (demand(dx)-demand(0))/dx;
++      } else if (axis.servoTravel === 0) {
+         // This pilot has to fly a direct elevator. Estimate the load per
+         // stick travel from the static pitch balance. Use the pitch inertia
+         // and restoring moment to estimate the delay before the flare.
+diff --git a/test/high-lift.test.ts b/test/high-lift.test.ts
+index dd864d6..3880787 100644
+--- a/test/high-lift.test.ts
++++ b/test/high-lift.test.ts
+@@ -1,14 +1,16 @@
+ import { Vector3 } from "three";
+ import { expect, it } from "vitest";
+ import { degrees, radians } from "../src/math";
+-import { airframe } from "../src/sim/airframes";
++import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
+ import { createAircraft } from "../src/sim/aircraft";
+ import { alphaForLiftCoefficient, coefficients, configuredAero, flapTarget, liftCoefficient } from "../src/sim/aero";
+ import { FLIGHT_DT } from "../src/sim/config";
+-import { SEA_LEVEL_DENSITY } from "../src/sim/atmosphere";
++import { pressureAtKeas, SEA_LEVEL_DENSITY } from "../src/sim/atmosphere";
+ import { stepAircraft } from "../src/sim/flight-model";
+ import { createFreeFlight, stepSortie } from "../src/sim/sortie";
+-import { startInFlight } from "../src/sim/trim";
++import { PilotInput } from "../src/ui/input/pilot-input";
++import { flapLabel } from "../src/ui/flightInstruments";
++import { approachSpeed, startInFlight } from "../src/sim/trim";
+ 
+ const mig = airframe("mig29a");
+ 
+@@ -38,7 +40,10 @@ it("fits the MiG-29 clean and approach data without counting gear drag twice", (
+ it("lets pressure and a separate actuator constrain the MiG flaps with the gear still down", () => {
+   const speed = (kmh:number) => .5 * SEA_LEVEL_DENSITY * (kmh/3.6)**2;
+   expect(flapTarget(mig.aero,1,speed(400))).toBe(1);
+-  expect(flapTarget(mig.aero,1,speed(600))).toBeCloseTo(.5625,8);
++  // Figure 8.2, full extension versus equivalent speed.
++  for (const [kmh,angle] of [[460,25],[500,21],[540,18.3],[580,16.4],[620,15]] as const) {
++    expect(Math.abs(25*flapTarget(mig.aero,1,speed(kmh))-angle)).toBeLessThan(.7);
++  }
+   const state = createFreeFlight("mig29a",[],undefined,"final");
+   const jet = state.aircraft[0]!;
+   const s = state.sortie;
+@@ -69,3 +74,75 @@ it("trims both forces and the passive ground moment with the same model used on
+     expect(Math.abs(jet.position.y-120)).toBeLessThan(.05);
+   }
+ });
++
++it("follows the F-16 scheduled lift data and estimated approach speeds at four weights", () => {
++  const frame = airframe("f16c");
++  for (const [alpha,cl] of [[0,.097],[5,.406],[10,.754],[11,.824],[13,.964],[15,1.102],[20,1.376]] as const) {
++    expect(Math.abs(liftCoefficient(radians(alpha),frame.aero)-cl)).toBeLessThan(.023);
++  }
++  const config = {gearFraction:1,flapCommand:1,pathRad:radians(-3)};
++  // GR1F-16CJ-1-1, figure B7-1, F110-GE-129. Figure uses 13° AOA.
++  for (const [lb,knots] of [[20000,136],[24000,149],[27000,158],[30000,167]] as const) {
++    const v = approachSpeed(0,lb*.45359237,frame,radians(13),config);
++    expect(Math.abs(v*3600/1852-knots)).toBeLessThan(1);
++  }
++  expect(flapTarget(frame.aero,1,pressureAtKeas(305))).toBeCloseTo(.5,8);
++});
++
++it("matches the Hornet flight-test approach chart at 8.1 degrees with HALF and FULL selected", () => {
++  const frame = airframe("fa18c");
++  // A1-F18AC-NFM-500, p. 58. 25% MAC, standard day, gear down.
++  for (const [lb,full,half] of [[24000,117,126],[30000,130,141],[33000,137,148],[39000,149,161]] as const) {
++    for (const [flapCommand,knots] of [[1,full],[2/3,half]] as const) {
++      const config = {gearFraction:1,flapCommand,pathRad:radians(-3)};
++      const v = approachSpeed(0,lb*.45359237,frame,radians(8.1),config);
++      expect(Math.abs(v*3600/1852-knots)).toBeLessThan(1);
++    }
++  }
++});
++
++it.each(AIRFRAME_IDS)("%s keeps keyboard flap selection independent of gear and respects travel time", id => {
++  const frame = airframe(id);
++  const flap = frame.aero.highLift;
++  const f = createFreeFlight(id);
++  const jet = f.aircraft[0]!;
++  const input = new PilotInput();
++  input.reset(0);
++  const press = (code:string) => {
++    input.setKey(code,true);
++    input.setKey(code,false);
++    const command = input.sample(FLIGHT_DT);
++    // Repeat one packet across several steps, as in online play.
++    for (let i=0;i<5;i++) stepSortie(f,command,{gear:false,brake:true});
++    return jet.flcs.flapSetting;
++  };
++  const settle = () => {
++    for (let i=0;i<=Math.ceil((flap?.strokeS ?? 0)/FLIGHT_DT);i++)
++      stepSortie(f,input.sample(FLIGHT_DT),{gear:false,brake:true});
++    return jet.flcs.flapFraction;
++  };
++  if (!flap) {
++    expect(press("KeyF")).toBeUndefined();
++    expect(settle() ?? 0).toBe(0);
++    return;
++  }
++  const takeoff = flap.intermediate ?? 1;
++  expect(jet.flcs.flapFraction).toBe(takeoff);
++  expect(press("KeyR")).toBe(0);
++  expect(jet.flcs.flapFraction).toBeCloseTo(takeoff-5*FLIGHT_DT/flap.strokeS,9);
++  expect(settle()).toBe(0);
++  expect(flapLabel(jet.flcs,flap.travelRad)).toBe("");
++  expect(press("KeyF")).toBe(takeoff);
++  expect(settle()).toBeCloseTo(takeoff,9);
++  if (flap.intermediate) {
++    expect(flapLabel(jet.flcs,flap.travelRad)).toBe("FLP 30");
++    expect(press("KeyF")).toBe(1);
++    expect(settle()).toBe(1);
++    expect(press("KeyR")).toBe(flap.intermediate);
++  }
++  expect(f.sortie.gearDown).toBe(true);
++  expect(f.finished).toBe(false);
++  const deployed = configuredAero(frame.aero,0,takeoff);
++  expect(liftCoefficient(0,deployed)).toBeGreaterThan(liftCoefficient(0,frame.aero));
++  expect(flapTarget(frame.aero,1,2*flap.fullThroughPa)).toBeLessThan(1);
++});
+diff --git a/test/mission-flight.test.ts b/test/mission-flight.test.ts
+index 5470ccf..f0c660b 100644
+--- a/test/mission-flight.test.ts
++++ b/test/mission-flight.test.ts
+@@ -4,6 +4,7 @@ import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
+ import { BASE, onRunway } from "../src/sim/airfield";
+ import { GRAVITY_MPS2 as g } from "../src/sim/atmosphere";
+ import { bodyAxes } from "../src/sim/flight-model";
++import { approachSpeed } from "../src/sim/trim";
+ import { SORTIE_HZ } from "../src/sim/runway";
+ import { createSortie, createFreeFlight, stepSortie } from "../src/sim/sortie";
+ import type { ControlInput } from "../src/sim/types";
+@@ -17,7 +18,11 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
+   const state = free ? createFreeFlight(id) : createSortie(id);
+   const jet = state.aircraft[0]!;
+   const s = state.sortie;
+-  const {flcs} = airframe(id);
++  const frame = airframe(id);
++  const {flcs,approachAlphaRad} = frame;
++  const finalSpeed = approachAlphaRad
++    ? 1.06 * approachSpeed(BASE.height,jet.massKg,frame,approachAlphaRad,
++      {gearFraction:1,flapCommand:1,pathRad:-Math.atan(.04)}) : 102;
+   const idle: ControlInput = { pitch: 0, roll: 0, yaw: 0, throttle: 0, fire: false };
+   let controls = { ...idle, throttle: 1 };
+   let brake = false;
+@@ -79,7 +84,7 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
+         const pitch = manual ? backPressure + .13*(load-1) - .16*jet.angularVelocity.y
+           : (load - 1) / (load >= 1 ? flcs.maxLoadFactor - 1 : 1 - flcs.minLoadFactor);
+ 
+-        const targetSpeed = leg === "final" ? clamp(102 + (-z-2400)*.02, 102, 165) : 165;
++        const targetSpeed = leg === "final" ? clamp(finalSpeed + (-z-2400)*(165-finalSpeed)/3000, finalSpeed, 165) : 165;
+         throttleTrim = clamp(throttleTrim + (targetSpeed - speed)*.0001, 0, .65);
+         const throttle = clamp(throttleTrim + (targetSpeed - speed)*.055, 0, 1);
+         controls = { ...idle, pitch: clamp(pitch,-1,1), roll: clamp(roll,-1,1), throttle };
+@@ -110,7 +115,13 @@ it.each(circuits)("$id completes the entire $mode circuit on pilot input alone",
+   expect(jet.velocity.length()).toBeLessThan(.1);
+   if (free) {
+     const stopped = state.tick;
+-    for (let i=0;i<3*SORTIE_HZ;i++) stepSortie(state,idle,{brake:true,gear:false});
++    // Return the selector to its takeoff detent before a second departure.
++    const half = frame.aero.highLift?.intermediate;
++    for (let i=0;i<3*SORTIE_HZ;i++) {
++      const input = half && i === 0 ? {...idle,flapStep:-1 as const} : idle;
++      stepSortie(state,input,{brake:true,gear:false});
++    }
++    if (half) expect(jet.flcs.flapFraction).toBeCloseTo(half);
+     expect(state.finished).toBe(false);
+     expect(jet.velocity.length()).toBeLessThan(.1);
+     for (let i=0;i<4*SORTIE_HZ;i++) stepSortie(state,{...idle,throttle:1},{brake:false,gear:false});
+diff --git a/test/pilot-controls.test.ts b/test/pilot-controls.test.ts
+index 2ecda7e..a6ef4c1 100644
+--- a/test/pilot-controls.test.ts
++++ b/test/pilot-controls.test.ts
+@@ -56,6 +56,45 @@ describe("touch preferences", () => {
+ });
+ 
+ describe("combined desktop controls", () => {
++  it("uses W/S for power and A/D for yaw without disturbing the mouse stick", () => {
++    const input = desktop();
++    input.setMousePosition(440,240,800,600);
++    input.setKey("KeyW",true);
++    input.setKey("KeyA",true);
++    expect(input.sample(.25)).toMatchObject({throttle:.95,yaw:-1,pitch:-.3,roll:.2});
++    input.setKey("KeyW",false);
++    input.setKey("KeyA",false);
++    input.setKey("KeyS",true);
++    input.setKey("KeyD",true);
++    expect(input.sample(.25)).toMatchObject({throttle:.85,yaw:1,pitch:-.3,roll:.2});
++    input.setKey("ArrowDown",true);
++    input.setKey("ArrowLeft",true);
++    expect(input.sample(0)).toMatchObject({pitch:1,roll:-1,yaw:1});
++  });
++
++  it("keeps a short F/R press through one sample, ignoring repeats and released controls", () => {
++    const input = desktop();
++    input.setKey("KeyF",true);
++    input.setKey("KeyF",false);
++    expect(input.sample(dt)).toMatchObject({flapStep:1,throttle:.85});
++    expect(input.sample(dt).flapStep).toBeUndefined();
++    input.setKey("KeyR",true);
++    expect(input.sample(dt)).toMatchObject({flapStep:-1,throttle:.85});
++    input.setKey("KeyR",true);
++    expect(input.sample(dt).flapStep).toBeUndefined();
++    input.setKey("KeyF",true);
++    input.releaseControls();
++    expect(input.sample(dt).flapStep).toBeUndefined();
++  });
++
++  it("resets pre-flap keyboard layouts once, then retains new bindings", () => {
++    const {flapDown,flapUp,...old} = DEFAULT_KEYS;
++    expect(readBindings({...old,noseDown:"KeyW",powerUp:"KeyR",gear:"KeyJ"})).toEqual(DEFAULT_KEYS);
++    const next = rebind(DEFAULT_KEYS,"flapDown",flapUp);
++    expect(next.flapUp).toBe(flapDown);
++    expect(readBindings(next)).toEqual(next);
++  });
++
+   it("offers one desktop choice and accepts existing saved setups and URLs", () => {
+     expect(SCHEMES.map(item => item.value)).toEqual(["desktop", "gamepad", "touch"]);
+     for (const scheme of ["keyboard","mouse","desktop"]) {
+@@ -68,17 +107,17 @@ describe("combined desktop controls", () => {
+   it("replaces just the keyed axis, even with the mouse fully opposite", () => {
+     const input = desktop();
+     input.setMousePosition(100, 370, 800, 600);
+-    input.setKey("KeyD", true);
+-    input.setKey("KeyR", true);
+-    input.setKey("KeyQ", true);
++    input.setKey(DEFAULT_KEYS.right, true);
++    input.setKey(DEFAULT_KEYS.powerUp, true);
++    input.setKey(DEFAULT_KEYS.yawLeft, true);
+     input.setKey("ShiftLeft", true);
+     const sample = input.sample(.25);
+     expect(sample).toMatchObject({roll:.25, yaw:-.25, throttle:.95});
+     expect(sample.pitch).toBeCloseTo(.35);
+-    input.setKey("KeyA", true);
++    input.setKey(DEFAULT_KEYS.left, true);
+     expect(input.sample(0).roll).toBe(0);
+-    input.setKey("KeyD", false);
+-    input.setKey("KeyA", false);
++    input.setKey(DEFAULT_KEYS.right, false);
++    input.setKey(DEFAULT_KEYS.left, false);
+     expect(input.sample(0).roll).toBe(-1);
+     input.setKey("KeyZ", true);
+     expect(input.sample(0)).toMatchObject({roll:0, pitch:0, throttle:.95});
+@@ -88,7 +127,7 @@ describe("combined desktop controls", () => {
+     const input = desktop();
+     input.setMousePosition(300, 350, 800, 600);
+     const before = input.sample(0);
+-    input.setKey("KeyD",true);
++    input.setKey(DEFAULT_KEYS.right,true);
+     input.setKey("Space",true);
+     input.setKey("KeyG",true);
+     const saved = input.saveMapStick();
+@@ -117,9 +156,9 @@ describe("combined desktop controls", () => {
+     expect(input.sample(1)).toEqual(original);
+     expect(input.consumeViewDelta()).toEqual({orbitX:167, orbitY:-53, zoom:0});
+     expect(input.consumeViewDelta()).toEqual({orbitX:0, orbitY:0, zoom:0});
+-    input.setKey("KeyW", true);
++    input.setKey(DEFAULT_KEYS.noseDown, true);
+     expect(input.sample(1)).toMatchObject({pitch:-1, roll:original.roll});
+-    input.setKey("KeyW", false);
++    input.setKey(DEFAULT_KEYS.noseDown, false);
+     input.setKey("KeyL", false);
+     expect(input.sample(0)).toEqual(original);
+     input.setMousePosition(450, 300, 800, 600);
+diff --git a/test/sortie.test.ts b/test/sortie.test.ts
+index 0dce0bd..ceb78d9 100644
+--- a/test/sortie.test.ts
++++ b/test/sortie.test.ts
+@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
+ import { Euler } from "three";
+ import { compareCleanFlight } from "./helpers/clean-flight";
+ import { bodyAxes } from "../src/sim/flight-model";
+-import { trimFlight } from "../src/sim/trim";
++import { approachSpeed, trimFlight } from "../src/sim/trim";
+ import { copySortie } from "../src/sim/flight-log";
+ import { expect, it } from "vitest";
+ import { AIRBRAKE_TICKS } from "../src/sim/config";
+@@ -12,6 +12,7 @@ import { createSortie, stepSortie } from "../src/sim/sortie";
+ import { GEAR_LAYOUT } from "../src/sim/gear-geometry";
+ import { BASE } from "../src/sim/airfield";
+ import { GEAR_TICKS, SORTIE_HZ } from "../src/sim/runway";
++import { DEFAULT_KEYS } from "../src/ui/input/bindings";
+ import { PilotInput } from "../src/ui/input/pilot-input";
+ import { readSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../src/ui/setup";
+ 
+@@ -53,13 +54,19 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
+   expect(jet.velocity.length()).toBeLessThan(.01);
+   expect(s.gearTicks).toBe(GEAR_TICKS);
+   const power = {...neutral, throttle:1};
+-  while (jet.velocity.length() < 100 && state.time < 35 && !state.finished) stepSortie(state, power, released);
++  const rotation = airframe(id).aero.highLift?.intermediate ? 78 : 100;
++  while (jet.velocity.length() < rotation && state.time < 35 && !state.finished) stepSortie(state, power, released);
+   const unrotated = copySortie(state);
+   const origin = jet.position.y;
+   let noseUp = false;
+   let airborne = false;
+   for (let i=0; i < 3 * SORTIE_HZ; i++) {
+-    stepSortie(unrotated, power, released);
++    if (!airborne) {
++      stepSortie(unrotated, power, released);
++      // A cambered wing can eventually fly off at zero pitch. Require the
++      // neutral twin to stay on its wheels through the actual liftoff.
++      expect(unrotated.sortie.phase).toBe("departure");
++    }
+     stepSortie(state, {...power, pitch: airborne ? 0 : .4}, {...released, gear: airborne && s.gearDown});
+     if (s.compression[1] === 0 && s.compression[0]! > 0) noseUp = true;
+     if (s.phase === "flight") {
+@@ -68,8 +75,7 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
+       airborne = true;
+     }
+   }
+-  expect(unrotated.sortie.phase).toBe("departure");
+-  expect(unrotated.aircraft[0]!.velocity.length()).toBeGreaterThan(100);
++  expect(unrotated.aircraft[0]!.velocity.length()).toBeGreaterThan(rotation);
+   expect(state.finished).toBe(false);
+   expect(airborne).toBe(true);
+   expect(s.gearTicks).toBe(0);
+@@ -81,8 +87,12 @@ it.each(AIRFRAME_IDS)("%s lifts off through wheel unloading and aerodynamics", i
+ function descending(id: typeof AIRFRAME_IDS[number], sink: number, direction = 1) {
+   const state = createSortie(id);
+   const jet = state.aircraft[0]!;
+-  const speed = 98;
+-  const trim = trimFlight(BASE.height+4, speed, jet.massKg, airframe(id));
++  const frame = airframe(id);
++  const config = {gearFraction:1,flapCommand:1,heightAboveGroundM:4};
++  state.sortie.flapCommand = undefined;
++  const speed = frame.approachAlphaRad
++    ? approachSpeed(BASE.height+4,jet.massKg,frame,frame.approachAlphaRad,config) : 98;
++  const trim = trimFlight(BASE.height+4, speed, jet.massKg, frame, config);
+   jet.flcs = trim.surfaces;
+   jet.position.set(BASE.x + 5, BASE.height+4, BASE.z - direction*1200);
+   jet.velocity.set(0, -sink, direction*speed);
+@@ -136,7 +146,7 @@ it("rejects a wheels-up contact", () => {
+ it("fine travel is opt-in, applies only to keys and resets with focus", () => {
+   const pilot = new PilotInput();
+   pilot.reset(0);
+-  for (const code of ["KeyR","KeyS","KeyD","KeyQ","ShiftLeft","KeyG","KeyG"]) pilot.setKey(code,true);
++  for (const code of [DEFAULT_KEYS.powerUp,DEFAULT_KEYS.noseUp,DEFAULT_KEYS.right,DEFAULT_KEYS.yawLeft,"ShiftLeft","KeyG","KeyG"]) pilot.setKey(code,true);
+   expect(pilot.sample(.5)).toMatchObject({pitch:.25,roll:.25,yaw:-.25,throttle:.2});
+   expect(pilot.groundControls().gear).toBe(true);
+   expect(pilot.groundControls().gear).toBe(false);
+@@ -156,18 +166,18 @@ it.each(AIRFRAME_IDS)("%s can reject a takeoff on keyboard and taxi in either di
+     const jet = state.aircraft[0]!;
+     const pilot = new PilotInput();
+     pilot.reset(0);
+-    pilot.setKey("KeyR",true);
++    pilot.setKey(DEFAULT_KEYS.powerUp,true);
+     let cut = 0, brakeSeconds = 0;
+     for (let tick = 0; tick < 34*SORTIE_HZ; tick++) {
+-      if (turn && pilot.touchThrottle > .25) pilot.setKey("KeyR",false);
++      if (turn && pilot.touchThrottle > .25) pilot.setKey(DEFAULT_KEYS.powerUp,false);
+       if (!cut && jet.velocity.length() > (turn ? 8 : 62)) {
+         cut = state.time;
+-        pilot.setKey("KeyR",false);
+-        pilot.setKey("KeyF",true);
++        pilot.setKey(DEFAULT_KEYS.powerUp,false);
++        pilot.setKey(DEFAULT_KEYS.powerDown,true);
+       }
+       if (cut) {
+         pilot.setKey("ShiftLeft",true);
+-        if (turn) pilot.setKey(turn < 0 ? "KeyQ" : "KeyE", state.time - cut < 1);
++        if (turn) pilot.setKey(turn < 0 ? DEFAULT_KEYS.yawLeft : DEFAULT_KEYS.yawRight, state.time - cut < 1);
+         pilot.setKey("KeyB", !turn || state.time - cut > 2);
+       }
+       stepSortie(state,pilot.sample(dt),pilot.groundControls());
+diff --git a/tools/ui-check/desktop.mjs b/tools/ui-check/desktop.mjs
+index 8771604..ba8bdf9 100644
+--- a/tools/ui-check/desktop.mjs
++++ b/tools/ui-check/desktop.mjs
+@@ -12,7 +12,9 @@ async function steer(page, base) {
+     window.lockRequests = 0;
+     HTMLElement.prototype.requestPointerLock = () => { window.lockRequests++; };
+     // Old preferences must not re-enable relative input.
+-    localStorage.setItem("dogfight.input", JSON.stringify({mouseSpringPerSecond:5}));
++    localStorage.setItem("dogfight.input", JSON.stringify({
++      mouseSpringPerSecond:5, bindings:{noseDown:"KeyW",left:"KeyA",powerUp:"KeyR",powerDown:"KeyF"},
++    }));
+   });
+   await page.goto(base + "/fly?mode=free&jet=f16c&controls=desktop");
+   await page.getByRole("button",{name:"Start flying"}).click();
+@@ -23,6 +25,19 @@ async function steer(page, base) {
+     }, [x,y], {timeout:5000});
+   };
+   await waitStick(0,0);
++  const engine = page.locator(".engine-group");
++  const indicated = async pattern => engine.locator("text").filter({hasText:pattern}).first().waitFor({timeout:6000});
++  await indicated(/^FLP 20$/);
++  await page.keyboard.press("r");
++  await indicated(/^FLP \d+\/0$/);
++  await page.keyboard.press("f");
++  await indicated(/^FLP 20$/);
++  await page.keyboard.down("w");
++  await indicated(/^THR /);
++  await page.keyboard.up("w");
++  await page.keyboard.down("s");
++  await indicated(/^IDLE$/);
++  await page.keyboard.up("s");
+   await checkTrigger(page);
+   // Store selection works before any targets are placed. Coming back
+   // to the gun must immediately accept a fresh press.
+@@ -50,8 +65,12 @@ async function steer(page, base) {
+   await waitStick(10,-5);
+   await page.keyboard.down("Shift");
+   await page.keyboard.down("a");
+-  await waitStick(-5,-5);
++  await page.waitForSelector('.stick-readout path[transform="translate(-5.25 0)"]',{state:"attached",timeout:5000});
++  await waitStick(10,-5);
+   await page.keyboard.up("a");
++  await page.keyboard.down("ArrowLeft");
++  await waitStick(-5,-5);
++  await page.keyboard.up("ArrowLeft");
+   await page.keyboard.up("Shift");
+   await waitStick(10,-5);
+   await page.mouse.move(500,300);
+diff --git a/tools/verify/README.md b/tools/verify/README.md
+index 170f3dd..ca5a430 100644
+--- a/tools/verify/README.md
++++ b/tools/verify/README.md
+@@ -117,7 +117,7 @@ exercise that implementation.
+ 
+ ## What is measured
+ 
+-- [Control tests](../../test/pilot-controls.test.ts) exercise all 441 ordered
++- [Control tests](../../test/pilot-controls.test.ts) exercise all ordered
+   pairs of key swaps, analogue input at four update rates and the return
+   from temporary camera offsets. [Touch tests](../../test/touch.test.ts)
+   check that looking around leaves the stick, rudder and throttle live.
+diff --git a/tools/verify/flight.ts b/tools/verify/flight.ts
+index 8672b98..06c18e9 100644
+--- a/tools/verify/flight.ts
++++ b/tools/verify/flight.ts
+@@ -26,7 +26,10 @@ for (const id of AIRFRAME_IDS) {
+   assert(aero.clAlpha > 0 && aero.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(aero.clZero)));
+   if (aero.highLift) {
+     const flap = aero.highLift;
+-    assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0);
++    assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0 && flap.travelRad < Math.PI/2);
++    assert(flap.cleanAtPa === undefined || flap.cleanAtPa > flap.fullThroughPa);
++    assert(flap.intermediate === undefined || (flap.intermediate > 0 && flap.intermediate < 1));
++    assert((flap.hingeExponent ?? 1) > 0 && (flap.profileCd ?? 0) >= 0);
+     assert(flap.clAlpha > 0 && flap.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(flap.clZero)));
+     for (let i=1; i<=20; i++) {
+       const wing = configuredAero(aero,1,i/20);

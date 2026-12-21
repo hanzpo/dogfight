@@ -1,0 +1,12 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+(node:60927) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (36 tests) 725ms
+
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Start at  18:02:31
+   Duration  950ms (transform 57ms, setup 0ms, collect 86ms, tests 725ms, environment 0ms, prepare 22ms)
+

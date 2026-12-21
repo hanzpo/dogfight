@@ -1,0 +1,10 @@
+/online?weapons=single 200 /assets/index-BWVkmLc-.js
+/leaderboard 200 /assets/index-BWVkmLc-.js
+/fly?mode=sortie&controls=desktop&left=rockets&right=beacon&fuel=60 200 /assets/index-BWVkmLc-.js
+/fly?weapons=single&controls=desktop 200 /assets/index-BWVkmLc-.js
+/fly?mode=sortie&controls=keyboard 200 /assets/index-BWVkmLc-.js
+/api/leaderboard 200 ok
+/api/me/matches 401 ok
+/api/health 200 ok
+/api/online/quick/status 200 ok
+Matched SHA-256 47 of 47 files, 9489592 bytes

@@ -203,6 +203,27 @@ Blender checks each half-degree of travel from −25° to +25° against
 the fixed airframe. The [viewer tests](../../test/flight-surfaces.test.ts)
 compare moving vertices before and after damage and check replay seeks.
 
+### Trailing edges
+
+The F-16C and Su-27S use one flaperon per wing. The other four flap-equipped
+jets have independent inboard flaps and outboard ailerons. Keep each panel
+on its own local `hingeAxis` with the origin on that line. The Hornet's two
+links per flap pivot below the wing and move with the slotted panel. The
+[Blender checks](studio/audit.py) sweep the panels in half-degree steps,
+including simultaneous neighbouring deflections and clearance from the tail.
+
+Check the projected area of both sides aft of the hinge against the
+[F-5E dimensions](https://ntrs.nasa.gov/api/citations/19980227417/downloads/19980227417.pdf#page=21),
+[F-16A planform](https://www.aahs-online.org/resources/e-library/fm/USAF-F16A_B-Flight-Manual.pdf#page=37),
+[MiG-29 summary](https://studylibit.com/doc/7573024/dcs-mig-29-flight-manual-en)
+and [Su-27 geometry](https://dspace.library.khai.edu/xmlui/bitstream/handle/123456789/7465/Nikolenko.pdf?isAllowed=y&sequence=1#page=22).
+The [Eagle plan view](https://drawingdatabase.com/mcdonnell-douglas-f-15-eagle/)
+helps locate the break between the two surfaces. The roll mix and hinge offsets
+are estimates. The [Su-27SK manual](https://ru.djvu.online/file/aZDrdK2pk5MFY)
+gives the differential limits at 18° flap. The [Hornet manual](https://www.vmfa251.org/pdffiles/F18-ABCD-000.pdf#page=127)
+gives 30° of aileron droop at HALF and 42° at FULL. The viewer interpolates
+with actual flap extension, including on replay.
+
 ### Studio guides
 
 The F-16C, F/A-18C, F-15C and MiG-29A guides are original sketches for comparing

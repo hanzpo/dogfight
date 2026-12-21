@@ -21,26 +21,16 @@ for (const id of AIRFRAME_IDS) {
   assert(elevatorDownRad > 0 && elevatorDownRad <= elevatorMaxRad);
   assert(initialElevatorRad > -elevatorDownRad && initialElevatorRad < elevatorMaxRad);
   // These are the hypotheses of the exact-real monotonicity lemma.
+  assert(aero.clMax > Math.abs(aero.clZero));
   assert(aero.clMaxAlphaRad > 0 && aero.clMaxAlphaRad < Math.PI/3);
-  function checkLift({clAlpha,clZero}: {clAlpha:number,clZero:number}) {
-    const {liftKnot:k,clMax,clMaxAlphaRad} = aero;
-    assert(clAlpha > 0);
-    if (k) {
-      assert(k.alphaRad > 0 && k.alphaRad < clMaxAlphaRad && k.slope > 0);
-      assert((clAlpha+k.slope)*k.alphaRad <= 3*k.deltaCl);
-    }
-    const width = clMaxAlphaRad - (k?.alphaRad ?? 0);
-    const rise = clMax - Math.abs(clZero) - (k?.deltaCl ?? 0);
-    assert((k?.slope ?? clAlpha)*width <= 3*rise);
-  }
-  checkLift(aero);
+  assert(aero.clAlpha > 0 && aero.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(aero.clZero)));
   if (aero.highLift) {
     const flap = aero.highLift;
     assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0 && flap.travelRad < Math.PI/2);
     assert(flap.cleanAtPa === undefined || flap.cleanAtPa > flap.fullThroughPa);
     assert(flap.intermediate === undefined || (flap.intermediate > 0 && flap.intermediate < 1));
     assert((flap.hingeExponent ?? 1) > 0 && (flap.profileCd ?? 0) >= 0);
-    checkLift(flap);
+    assert(flap.clAlpha > 0 && flap.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(flap.clZero)));
     for (let i=1; i<=20; i++) {
       const wing = configuredAero(aero,1,i/20);
       for (let j=-128; j<=128; j++) {

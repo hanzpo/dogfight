@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/damage-model.test.ts (29 tests) 80ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  21:04:04
+   Duration  410ms (transform 122ms, setup 0ms, collect 182ms, tests 80ms, environment 0ms, prepare 27ms)
+

@@ -1,0 +1,63 @@
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/terrain-collider.test.ts (2 tests) 744ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  743ms
+ ✓ test/combat.test.ts (5 tests) 324ms
+   ✓ standing orders > keeps flying a tactical command between decisions  319ms
+ ✓ test/snapshot.test.ts (3 tests) 1608ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  1018ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  553ms
+ ✓ test/flight-envelope.test.ts (16 tests) 126ms
+ ✓ test/server-api.test.ts (16 tests) 1699ms
+   ✓ the benchmark API > lets a caller use a paid provider with their own key  311ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  505ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  504ms
+ ✓ test/simulation.test.ts (15 tests) 1790ms
+   ✓ dogfight simulation > advances deterministically from a seed  778ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  697ms
+ ✓ test/isolation.test.ts (6 tests) 82ms
+ ✓ test/ballistics.test.ts (13 tests) 32ms
+ ✓ test/airframes.test.ts (12 tests) 92ms
+ ✓ test/asset.test.ts (60 tests) 36ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 27ms
+ ✓ test/matchmaker.test.ts (5 tests) 3ms
+ ✓ test/agents.test.ts (11 tests) 3626ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  398ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  676ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  1963ms
+ ✓ test/missiles.test.ts (20 tests) 4278ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  350ms
+   ✓ the missile > credits a kill to the missile that made it, whichever that is  321ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1495ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1136ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  514ms
+ ✓ test/replay.test.ts (5 tests) 4591ms
+   ✓ replays > records frames, events, decisions and the result  1425ms
+   ✓ replays > reproduces a match exactly from the decision log alone  1793ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1145ms
+ ✓ test/online.test.ts (10 tests) 5044ms
+   ✓ an online match > fills two seats, counts down when both are ready, and starts the same fight for both  335ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3168ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  851ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  636ms
+ ✓ test/server.test.ts (16 tests) 5489ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  770ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  507ms
+   ✓ openai-compatible provider > parses a structured response and prices it  575ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  396ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  376ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  400ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  799ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  998ms
+   ✓ jev provider > reports a distribution for all three kinds of question  312ms
+
+ Test Files  17 passed (17)
+      Tests  222 passed (222)
+   Start at  15:47:57
+   Duration  6.01s (transform 572ms, setup 0ms, collect 2.12s, tests 29.59s, environment 2ms, prepare 650ms)
+

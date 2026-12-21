@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev
+
+ ✓ test/aircraft-normals.test.ts (8 tests) 26ms
+ ✓ test/asset.test.ts (100 tests) 2072ms
+
+ Test Files  2 passed (2)
+      Tests  108 passed (108)
+   Start at  17:49:48
+   Duration  2.41s (transform 208ms, setup 0ms, collect 395ms, tests 2.10s, environment 0ms, prepare 46ms)
+

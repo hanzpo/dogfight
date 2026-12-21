@@ -1,0 +1,13 @@
+test/runway-model.test.ts(4,43): error TS2305: Module '"../src/sim/runway"' has no exported member 'liftOff'.
+test/runway-model.test.ts(4,63): error TS2305: Module '"../src/sim/runway"' has no exported member 'runwayContact'.
+test/runway-model.test.ts(19,20): error TS2554: Expected 4 arguments, but got 3.
+test/runway-model.test.ts(52,13): error TS7022: 'endpoint' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+test/sortie.test.ts(40,12): error TS2339: Property 'speed' does not exist on type 'Sortie'.
+test/sortie.test.ts(44,50): error TS2339: Property 'heading' does not exist on type 'Sortie'.
+test/sortie.test.ts(44,78): error TS2339: Property 'heading' does not exist on type 'Sortie'.
+test/sortie.test.ts(47,42): error TS2339: Property 'assist' does not exist on type 'Sortie'.
+test/sortie.test.ts(48,13): error TS2339: Property 'heading' does not exist on type 'Sortie'.
+test/sortie.test.ts(51,36): error TS2339: Property 'assist' does not exist on type 'Sortie'.
+test/sortie.test.ts(51,73): error TS2339: Property 'speed' does not exist on type 'Sortie'.
+test/sortie.test.ts(54,20): error TS2339: Property 'assist' does not exist on type 'Sortie'.
+test/sortie.test.ts(61,12): error TS2339: Property 'speed' does not exist on type 'Sortie'.

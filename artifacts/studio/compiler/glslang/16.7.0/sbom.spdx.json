@@ -1,0 +1,61 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "spdxVersion": "SPDX-2.3",
+  "name": "SBOM-SPDX-glslang-16.7.0",
+  "creationInfo": {
+    "created": "2026-12-01T23:20:08Z",
+    "creators": [
+      "Tool: https://github.com/Homebrew/brew"
+    ]
+  },
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://formulae.brew.sh/spdx/glslang-16.7.0.json",
+  "documentDescribes": [
+    "SPDXRef-Archive-glslang-src"
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-glslang",
+      "fileName": "16.7.0.tar.gz",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "68b6beb0d4575fdac61b0530a46a427993543124f751fd08954048b4bf6ec04e"
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Archive-glslang-src",
+      "name": "glslang",
+      "versionInfo": "16.7.0",
+      "filesAnalyzed": false,
+      "licenseDeclared": "NOASSERTION",
+      "builtDate": "2026-12-01T23:20:08Z",
+      "licenseConcluded": "BSD-3-Clause AND GPL-3.0-or-later AND MIT AND Apache-2.0",
+      "downloadLocation": "https://github.com/KhronosGroup/glslang/archive/refs/tags/16.7.0.tar.gz",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:brew/homebrew/core/glslang@16.7.0",
+          "referenceType": "purl"
+        }
+      ],
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "68b6beb0d4575fdac61b0530a46a427993543124f751fd08954048b4bf6ec04e"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-File-glslang",
+      "relationshipType": "PACKAGE_OF",
+      "relatedSpdxElement": "SPDXRef-Archive-glslang-src"
+    }
+  ]
+}

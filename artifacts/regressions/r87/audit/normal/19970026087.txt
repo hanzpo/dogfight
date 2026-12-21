@@ -1,0 +1,1269 @@
+NASA        Technical            Memorandum   4799
+
+
+
+
+Dynamic    Ground Effect
+for a Cranked   Arrow
+Wing Airplane
+
+
+
+
+Robert     E. Curry
+Dryden     Flight     Research    Center
+Edwards,      California
+
+
+
+
+National Aeronautics and
+Space Administration
+Office of Management
+Scientific and Technical
+Information Program
+1997
+                      DYNAMIC               GROUND              EFFECT             FOR       A CRANKED
+
+                                           ARROW             WING       AIRPLANE
+
+
+                                                           Robert E. Curry*
+                                              NASA     Dryden Flight Research       Center
+                                                        Edwards, California
+
+
+
+
+                             Abstract                                   CD               drag coefficient
+
+                                                                        CL               lift coefficient
+   Flight-determined    ground effect characteristics for an
+F-16XL airplane are presented and correlated with wind                  Cm               pitching moment coefficient                    about the
+tunnel predictions    and similar flight results from other                                  reference c.g. (FS 324)
+aircraft.   Maneuvers    were conducted     at a variety of
+                                                                        Cx               force coefficient           in X body axis, positive
+flightpath   angles. Conventional ground effect flight test                                  forward
+methods      were used, with the exception     that space
+positioning  data were obtained using the differential                  Cz               force coefficient           in Z body axis, positive
+                                                                                             down
+global positioning  system (DGPS). Accuracy     of the
+DGPS was similar to that of optical tracking methods,                   DGPS             differential       global      positioning       system
+but it was operationally      more attractive. The dynamic
+flight-determined    lift and drag coefficient     increments           FS               fuselage       station,     in.
+were measurably      lower than steady-state      wind-tunnel           GPS              global positioning                system
+predictions.    This relationship   is consistent     with the
+results    of other aircraft for which similar data are                 h                height of the wing aerodynamic                     center,
+available. Trends in the flight measured lift increments                                     above the ground, ft
+caused by ground effect as a function of flightpath angle               ILS              instrument         landing        system
+were evident     but weakly correlated.    An engineering
+model of dynamic ground effect was developed based on                   k l, k 2         constants         of linearity
+linear aerodynamic     theory  and super-positioning       of
+                                                                        n1               engine low-pressure   compressor
+flows. This model was applied to the F-16XL data set                                        rotational speed, rpm
+and to previously published data for an F-15 airplane. In
+both cases, the model provided an engineering      estimate             OGE              out of ground          effect
+of the ratio between      the steady-state   and dynamic                PCM              pulse code modulation
+data sets.
+                                                                        z/                dynamic        pressure,         lb/ft 2
+                        Nomenclature                                    S                 wing reference           area,      ft 2
+
+
+aX                acceleration   in X body axis, g's, positive          sps               sample     per second
+                     forward
+                                                                        T                 thrust, lb
+az                acceleration   in Z body axis, g's, positive          W                 gross weight,         Ib
+                     down
+                                                                        ot                angle of attack, deg
+b                 span, ft
+                                                                        7                    flightpath angle, positive              for ascending
+c.g.              center of gravity
+                                                                                                 flight, deg
+
+                                                                        5e                   elevon position,        deg
+   *Chief, Aerodynamics Branch.Member AIAA.                                                  incremental   change in drag coefficient
+   Copyright © 1997 by the American Institute of Aeronauticsand         ACD g¢
+                                                                                                 due to ground effect
+Astronautics, Inc. No copyrightis assertedin the United States under
+Title 17, U.S. Code. The U.S. Government has a royalty-free licenseto                        incremental      change         in lift coefficient      due
+exercise all rightsunder the copyright claimed herein forGovernmental    ACLg e
+                                                                                                to ground      effect
+purposes. All other rights are reserved by the copyright owner.
+
+                                                                      1
+                                              American Instituteof Aeronautics and Astronautics
+                 incremental
+                           change inpitching  moment                        however,     a distinct     difference   between       data     obtained
+                   coefficient
+                            due to ground effect about                      from    steady-state     wind-tunnel     testing    (constant     height
+                     the reference      c.g. (FS 324)                       above ground) and dynamic flight data (descending             to
+                                                                            the ground)     was documented."     This distinction      was
+                 effective   wake angle, deg
+                                                                            verified through subsequent wind-tunnel      experiments      in
+                 pitch attitude, deg                                        which the dynamic conditions of descending        flight were
+                                                                            simulated. 3-9 Recent flight testing, l°'ii has confirmed
+[iubscripts                                                                 the distinction between steady-state and dynamic data
+                                                                            and has identified trends which depend on sink rate.
+dynamic           varying height above ground            (non-zero          Although clearly documented,       a satisfactory     physical
+                     flightpath angle)
+                                                                            explanation for the dynamic effects has not been proven.
+image             refers to imaged      airplane                            This limitation   is largely because   of the difficulty
+                                                                            inherent in obtaining adequate experimental     data in a
+steady-state      constant   height    above ground
+                                                                            dynamic     situation.
+uncorrected       uncorrected    for variations      in angle-of-
+                                                                               The wind-tunnel        data in references       3-5 were obtained
+                     attack or elevon position
+                                                                            while moving the sting-mounted     model vertically toward
+                  partial derivative     with respect     to angle of       the ground plane. The data from references         6-9 were
+                     attack                                                 obtained    by moving a model horizontally        through     a
+&                                                                           static test chamber toward an inclined plane. Despite
+                  partial derivative     with respect     to elevon
+                                                                            these innovative testing concepts, their application       has
+                      position
+                                                                            been limited to low-speed       tunnels with lightweight,
+                         Introduction                                       simple    models.   In both cases,      the extraction      of
+                                                                            aerodynamic    ground effect was complicated      due to the
+   Proximity to the ground can produce significant effect                   relatively large inertial loads from the dynamic motion
+on the aerodynamic       characteristics     of any aircraft. The           of the sting and balance. Data from references 3-5 were
+primary effect tends to be an increase in lift coefficient                  limited to constant rates of descent (or sink rate) for a
+with changes in the drag and pitching moment of similar                     given run, and data from references 6-9 were limited to a
+magnitude.      A nosedown       pitching moment         generally          constant glidepath angle. During typical landings, both
+occurs, and the change in drag coefficient                may be            sink rate and glidepath angle vary continuously        during
+positive    or negative.    The ground         effect on airdata            the portion of flight influenced by ground effect.
+measurements       may be subtle but have significant effects
+on flying characteristics,     particularly    if they are used as              Although    flight testing can obtain data in a more
+an input to the flight control system. The ground effect                    realistic dynamic scenario, the measurement process is
+on stability and control derivatives are generally of less                  still challenging.    A fundamental    limitation is that the
+importance,     except perhaps for vehicles which operate                   airplane    must be operated     within a small range of
+                                                                            vertical and horizontal velocities whenever it is in close
+continuously     close to the ground. In most cases, ground
+effects are not particularly           adverse     and are easily           proximity to the ground to ensure flight safety. As the
+compensated        for by piloting         technique.    However,           airplane approaches   the ground and its flightpath flares,
+improved understanding        of the phenomenon could allow                 many parameters     (angle of attack, dynamic pressure,
+increased     confidence   and detail in the prediction            of       control surface positions)   tend to vary systematically,
+
+flying qualities that would contribute          to development        of     which complicates     the extraction     of pure aerodynamic
+more sophisticated        landing systems      or development         of     ground    effects.   These   difficulties     associated  with
+autonomous      vehicles.                                                    experimentation    added to the generally benign nature of
+                                                                             ground effects for conventional      aircraft have limited the
+   Ground effect was originally studied as a steady-state                    study of the dynamic ground effect problem.
+situation in which incremental  changes to aerodynamic
+forces and moments were determined      as a function of                        Because ground effects tend            to be more significant
+height above ground. Conventional       wind tunnels have                    for low-aspect    ratio aircraft,         the phenomenon      has
+been used to predict steady-state     ground effects, and                    received considerable   attention         in the development     of
+results have been successfully    correlated with steady-                    supersonic     transport aircraft which use slender wing
+state analytical methods.l During a series of flight tests                   configurations. 12 The sensitivity     of low-aspect-ratio
+of low-aspect     ratio aircraft beginning         in the late 1960's,       aircraft   to ground     effect was part of the motivation            for
+
+
+
+
+                                                                         2
+                                                   AmericanInstituteof Aeronautics and Astronautics
+studies in the 1960's and 70's. The current high-speed                         of the DGPS. The flight-measured        increments  in lift,
+civil transport, 13 has again motivated research into this                     drag, and pitching moment are presented and compared
+field. The increased reliance on flight simulation during                      with steady-state   wind tunnel data. The relationship
+aircraft design     and the desire   for increasingly                          between static and dynamic data are compared with that
+sophisticated flight control modes in the landing and                          of other configurations     for which similar data are
+takeoff phase also justify an increased effort in this area.                   available. Then, the lift data are examined for specific
+A particular contribution to the field would be a physical                     trends with respect to flightpath angle. Lastly, proposed
+explanation of the dynamic effects.                                            engineering   model    of dynamic     ground    effect is
+                                                                               developed and applied to the data from this study and to
+   The primary objective of the current effort is to obtain                    data from one other configuration. Use of trade names or
+a set of ground effect data with suitable detail and                           names of manufacturers      in this document    does not
+accuracy to study the dynamic nature of the problem. A                         constitute an official endorsement of such products or
+second objective is to propose an engineering model of                         manufacturers,   either expressed  or implied, by the
+the dynamic problem and evaluate an algorithm based on                         National Aeronautics and Space Administration.
+this model using flight data.
+                                                                                                      Vehicle Description
+   Flight  testing    was conducted     using an F-16XL
+airplane with a low-aspect-ratio    (1.75), cranked arrow                         The F-16XL ship 1 is a high-performance,     single-seat
+wing similar to configurations     proposed for the High                       airplane   with a cranked      arrow wing designed        for
+Speed Civil Transport program. The flight test approach                        supersonic cruise flight. The configuration   layout and a
+and data analysis      methods were similar to previous                        photograph   of the vehicle are shown in figure 1. Some
+programs    with the exception of a differential    global                     key physical properties    are summarized   in Table 1. A
+positioning system (DGPS) that was used to obtain space                        general description of the airplane      can be found in
+                                                                               references 14 and 15. During this flight test experiment,
+position information.
+                                                                               the airplane was configured with a research airdata
+   This paper   describes         the flight testing    with an                noseboom and a dummy Sidewinder missile on each
+assessment of accuracies,        particularly with regard to use               wingtip.
+
+
+
+
+                                                                                 v-aF,s
+
+
+
+                   Wat_rl.lne,     121.7
+                                     91_ [
+                                      21
+
+
+                                                                                      Fuselage    station,   in.    970441
+
+                                                         (a) General       arrangement.
+                                                Figure      1. F- 16XL research           aircraft.
+
+
+                                                                           3
+                                             American    Institute   of Aeronautics    and Astronautics
+                                                                                                                             EC95-42960-01
+                                                                      (b) In flight.
+                                                               Figure    1. Concluded.
+
+
+
+                                                                                sensors, and ground-based     wind       speed   and direction
+     Table 1. Physical            properties   of F-16XL   ship 1.
+                                                                                sensors located near the runway.
+
+Reference      area, ft 2                                     600
+                                                                                    The airplane was equipped with a GPS antenna (fig. 1)
+Reference      chord, in.                                     296.4              and an Ashtech        Z-12     unit (Ashtech,      Sunnyvale,
+                                                                                 California), 16 which stored GPS data in internal memory
+Reference      span, ft                                        32.4
+                                                                                 at a rate of 1-sample-per-second      (sps). After each flight,
+Reference      center of gravity                             FS 324              these data were downloaded        into a personal computer
+Inboard     sweep,     deg                                     70                and merged with data from a GPS ground station using
+Outboard      sweep,        deg                                50                the Ashtech Precise Differential        GPS Navigation      and
+                                                                                 Surveying,      (PNAVrM),     software. 16 This       software
+Aspect     ratio                                                 1.75
+                                                                                 computes time and space position data and then derives
+Length     overall,    ft                                       54.155           other useful parameters      such as flightpath     angle and
+Operating      weight       (zero fuel), lb                23,947                ground     speed. The PNAV software           also determines
+                                                                                 several indications of the fidelity of the solution based on
+Typical     weight     during     test maneuvers,   lb     26,500
+                                                                                 the quality of the satellite data available. In particular,
+                                                                                 PNAV estimates the root mean square uncertainty       in the
+  The airplane has inboard and outboard trailing-edge                            space position data. During the majority of the flight
+control surfaces and an outboard leading-edge  flap. In                          testing, PNAV indicated space position root mean square
+the low-speed      flight regime of this experiment,        the                  uncertainties of 0.15 to 0.3 ft. Maneuvers  in which the
+outboard leading-edge       flap was not deflected and pitch                     root mean square       exceeded   0.3 ft were discarded     from
+control   was achieved        by moving     the trailing-edge                    further analysis.
+surfaces essentially     in unison. Elevon position, _e, was
+defined as the average position          of the two inboard                         The same type of DGPS equipment         was set up at
+surfaces.                                                                        various positions on the test runway to obtain precise
+                                                                                 information   about the geometric location of the runway.
+                              Flight    Testing                                  These data were used to develop an analytical model of
+                                                                                 the runway   surface    which was combined      with the flight
+Measurements
+
+   Data for this experiment  were obtained   from the                              T"PNAV is a registered trademark of Ashtech, Incorporated,
+global positioning system (GPS), a variety of onboard                            Sunnyvale, California
+
+                                                                           4
+                                                    American Instituteof Aeronautics and Astronautics
+data to obtain the relative height of the GPS antenna of               As previously   described,   data from the DGPS was
+the airplane   to the local runway     surface. The pitch           used    to determine      geometric    altitude,     and    this
+attitude of the airplane was then used to compute the               information    was used to identify       variations     in the
+height of the aerodynamic   center of the wing.                     pressure  altitude measured     at the noseboom.    Ground
+                                                                    effects on this noseboom        measurement   produced   an
+   During many maneuvers,        the airplane main gear             error of approximately   25 ft when the airplane is on the
+touched down on the runway, and these events were used              ground. This error is consistent with the ground effect
+as an independent    check on the accuracy of the DGPS              error determined       on other noseboom        configured
+measurements.      Whenever the airplane     contacted the          aircraft. 1° Although     insignificant for most      flight
+runway and the DGPS diagnostics         indicated    a valid
+                                                                    operations,   this error would be unacceptable       as an
+solution (root mean square less than 0.3 ft), the DGPS
+                                                                    altitude measurement     for ground effect flight testing.
+measurement      was +1 ft of the expected value. This
+                                                                    Therefore, for this experiment,  ground effects are shown
+variation was considered acceptable for the experiment
+                                                                    as a function     of geometric  altitude determined   from
+and is equivalent to the accuracy of optical systems
+                                                                    the DGPS.
+which have been used for previous ground effect testing.
+As a result, the PNAV diagnostics       were felt to be a
+                                                                       The magnitude of ground effect-induced   error on the
+reliable indication  of the quality of the space position
+                                                                    noseboom measurement     of angle of attack was also
+data for all maneuvers, even when they did not include
+                                                                    examined.   The pitch attitude    and DGPS-measured
+touchdown on the runway.
+                                                                    flightpath  angle  were    combined      to provide     a
+   The most significant advantage of the DGPS for this              nonaerodynamic      measurement     of angle    of attack.
+application   is that it was available whenever the aircraft        Comparisons    of the nonaerodynamic    measurement      and
+was in flight. Use of ground-based            optical systems       the noseboom vane did not reveal a significant error due
+requires    preflight    planning     and   a labor-intensive       to ground effect. Because of the better resolution of the
+postflight analysis. With the DGPS, the airplane could              noseboom vane and inconsistencies     in the pitch attitude
+divert from other flight objectives to conduct ground               measurement,     the primary measurement      of angle of
+effect maneuvers      whenever conditions were appropriate          attack for this experiment    was the noseboom     vane. A
+without prior coordination        with ground-based   tracking      resonant frequency at 9.25 Hz was noted in the angle-of-
+services.                                                           attack vane data, and a digital notch filter was used to
+                                                                    minimize this affect in the data.
+   Data    from     an     extensive     onboard     research
+instrumentation   system were acquired       and encoded
+                                                                    Flight Test Techniques
+using a 12-bit pulse code modulation           system and
+telemetered to a ground station. Sensors included inertial             Twenty-four     maneuvers     were conducted     over the
+parameters, control surface positions, power lever angle,           course of seven flights. Before each maneuver, the pilot
+engine core rotational speeds, fuel quantities, and free-           extended the landing gear, aligned the airplane with the
+stream airdata.   The inertial  sensors which included              runway, and began a descent at a predetermined           glide
+linear accelerations,  attitudes, and angular rates oriented        slope and angle of attack. After stabilizing on the desired
+in the three body axes were located within 1 in. of the             flight conditions,  the pilot attempted    to hold the power
+airplane reference    longitudinal  center of gravity (c.g.)        constant and make minimal control surface inputs. As
+(FS 324); therefore,    no corrections   for sensor location        the airplane approached      the runway and responded        to
+were made. The majority of sensors used for this study              ground effect, the pilot continued       to hold the throttle
+were sampled at a rate of 50 sps.                                   constant and attempted     to maintain a constant angle of
+                                                                    attack using longitudinal   stick inputs. The maneuver was
+   The airplane was equipped with an airdata noseboom,              complete when the airplane touched down or the pilot
+configured    with total and static pressure transducers as         adjusted the throttle. The time history for a typical
+well as flow direction vanes for angles of attack and               maneuver (fig. 2) shows some of the maneuver set-up (in
+angles of sideslip measurements.      Because these sensors         which engine thrust level is still being adjusted) and the
+respond     to aerodynamic       flow, however,    they    are      data analysis time segment.
+susceptible    to errors induced by aerodynamic       ground
+effect and must be used with caution during ground                    The    development      of this    maneuver,    termed   a
+effect flight testing. Both angle of attack and altitude           "constant-alpha-approach,"     is described in reference  17.
+were derived    from nonaerodynamic         data sources    to     The use of constant throttle setting and nearly constant
+identify  ground    effects on the       noseboom     airdata      angle of attack eliminates    the source of many potential
+measurements.                                                      errors in the data analysis, as will be shown.
+
+
+                                                                 5
+                                          AmericanInstitute of Aeronauticsand Astronautics
+             10,000 r
+      nI ,
+      rpm
+              9,000
+
+              o,ooo
+                 I           I         I           I           I            i        I             I
+
+                 16_-
+      dog
+                 12          I         I           I          I             I        i             I          I
+                     8
+
+                     5
+
+
+                     0
+      dog
+
+
+                -5
+
+              - ?.5
+
+
+      aZ,     - 1.0
+       9
+
+
+               -.5
+
+                 20 m
+
+
+
+
+       h                                                           I_[___          Analysis segment                  _i
+       b         10                                                             OGE -_                             Touchdown
+
+
+
+
+                                       I           i
+                     0       5        10          15         20         25          30           35          40           45              50
+                                                                    Time, sac                                                        970442
+
+              Figure 2. Time history of typical    ground    effect flight test maneuver        (flight   138, maneuver        2).
+
+
+
+   An attempt was made to conduct maneuvers at a range                maneuvers,  the      airplane       flared   to level      flight    before
+of glide slope angles. The pilot used the Instrument                  touching down.
+Landing System (ILS) glide slope indicator as an aid in
+setting up the initial condition.       Figure 3 shows the              The range of flightpath angles that could be evaluated
+flightpath angle as a function of height above ground for             was limited by the obvious requirement     to touchdown
+a typical      constant-angle-of-attack      maneuver.    The         within acceptable  vertical and horizontal speed limits,
+flightpath angle is fairly constant during the descent to a           The envelope of flightpath angles used in this study
+height of about one span; however, it begins to roundout              (fig. 3) ranges from -1 ° to -3 ° at altitudes above ground
+or flare naturally as the airplane responds to the resulting          effect. However, this envelope decreases to a range of 0 °
+increase   in lift because of ground effect. On some                  to -1.9 ° at a height of one-half span.
+
+
+                                                                   6
+                                           American Institute of Aeronautics and Astronautics
+                                                                                                        _             Envelope of test maneuvers
+                                                                                                        ------        Typical landing
+
+                                 //      }                                                              .....         Typical test maneuver
+                      0
+
+
+
+                 -1
+            ?,
+           deg
+                 -2
+
+
+
+                 -3
+
+
+
+                 -4        '             I             I            I          I                    I             I             I
+                          0             .5            1.0         1.5         2.0       2.5       3.0            3.5         4.0         4.5            5.0
+                                                                                        h/b                                                    970443
+
+
+
+                          Figure      3. Flightpath        angle variation   during flight test maneuvers         and a typical     landing.
+
+
+
+
+   The time history for a typical F-16XL landing is also                                attitude to determine          height   of the wing     aerodynamic
+shown in figure 3. Unlike the test maneuvers,             the                           center above ground.
+flightpath   angle for typical     landings   tends to vary
+continuously    during final approach. However, the range                                 For each maneuver, the engine rotational speeds were
+of flightpath angles encountered     during typical landings                            monitored to determine the time from which thrust could
+is generally within the envelope of maneuvers conducted                                 be assumed to be constant. The time segment from this
+for this ground effect study.                                                           point until the airplane descended to a wing altitude of
+                                                                                        two spans above the ground was then referred to as the
+   The initial angle of attack for all maneuvers ranged                                 out-of-ground  effect (OGE) portion of the maneuver.
+from 11 o to 13 °. No maneuvers were conducted if winds
+                                                                                        The control surface positions and angles of attack were
+exceeded     5 kn in any direction.                                                     averaged during this time segment. An estimate of total
+
+Flight Data Analysis                                                                    airplane lift and drag coefficients        was obtained  from
+                                                                                        free-flight aerodynamic       data based on the averaged OGE
+   The overall approach to the analysis of the flight data                              angle-of-attack   and control surface positions. Assuming
+was to first determine the forces and moments acting on                                 that the airplane     was in a steady-state     descent, these
+the airplane      during   the stabilized    descent prior to                           aerodynamic      coefficients     were used to estimate     net
+entering ground effect. These forces and moments were                                   engine thrust as follows:
+then subtracted from the total forces and moments acting
+on the airplane as it descended into ground effect and the
+                                                                                        T = [CDoGECOS(Ot)-              CLoGESin(ot)]S?I       + Wsin(0)      (1)
+differences   attributed to the effect of ground proximity.
+The procedures        were implemented      using a series of
+                                                                                          For each maneuver,            this value of thrust    was assumed
+FORTRAN         computer     programs    which will now be
+described in greater detail.                                                            to be constant in subsequent   calculations.  Because the
+                                                                                        ground effect analysis will be determined     primarily as
+  Both the DGPS                and PCM data streams              included    time-      the difference    between  OGE and in ground          effect
+of-day information.     The DGPS data (recorded at 1-sps)                               conditions,   and because thrust is constant    during the
+was linearly     interpolated      to provide    a synchronous                          maneuvers, small errors in this thrust estimate will have
+stream    of data at the higher           sample   rate of the                          little effect on the resulting       ground    effect increments.
+telemetered    data (50-sps), and the two data sets were
+merged.     As described      earlier, the DGPS data were                                 The aerodynamic    force coefficients  on the airplane
+combined         with          the    onboard    measurement            of   pitch      were then determined    throughout   the maneuver   using
+
+
+
+                                                                                     7
+                                                             American Institute of Aeronauticsand Astronautics
+thefollowing       equations, an example of the calculation                                               The lift and drag coefficients       were then averaged
+for lift coefficient is shown in figure 4(a):                                                          during     the     out-of-ground-effect    portion     of the
+                                                                                                       maneuvers.     These averages were subtracted        from the
+                                           Wa x - T                                                    total coefficients    to yield the incremental   changes that
+                                                                                                       occurred in each axis during the maneuvers.
+                             Cx       -          S?t                                    (2)
+
+                                                                                                                                                                                             (6)
+                                       Wa z                                                                            ACLge,uncorrecre d = C L- CLoGE
+                                  CZ = S'-'_-                                           (3)
+                                                                                                                       ACD g¢, uncorrrcted = cD -- CDoGE                                     (7)
+                C L = -Czcos(a                   ) + Cxsin(ct)                          (4)
+                                                                                                          Example      data for the incremental    change  in lift
+                                                                                        (5)            coefficient is shown in figure 4(b). The average value of
+                 Co = -Cxcos(ct                  ) - Czsin(ot         )
+                                                                                                       the lift coefficient in the OGE portion of the maneuver is
+                                                                                                       centered at a value of zero, as would be expected.
+  Angular rates were always small and were therefore
+omitted from the analysis. Accelerations were measured                                                   Variations           in elevon          position        and     angle       of attack
+directly,  and   free-stream                       dynamic     pressure     was                        occurred        during each maneuver                 and tended to increase            as
+determined   from noseboom                          measurements.     Airplane
+                                                                                                       the airplane        flew through            ground         effect.     The effect      of
+weight    and inertias were estimated for each maneuver
+                                                                                                       these variations             had to be eliminated                 to determine        the
+based     on fuel tank quantities    and recent  ground
+measurements         of the airplane.                                                                  direct       influence       of ground        effect.      These       trim    changes
+
+
+
+
+                      .5 B
+
+
+
+                      .4
+
+         CL
+                                                                                                 I                                    OGE
+                      .3
+
+
+
+                      .2
+                                             I              I              I                 I             I              I             I               I                I             1
+                             0              .5             1.0            1.5           2.0              2.5             3.0           3.5            4.0              4.5            5.0
+                                                                                                         hlb                                                                       97c,444
+
+                                                                               (a) Total lift coefficient.
+
+
+
+                             .1 m
+
+
+
+
+      ACLg e,
+    uncorrected
+                      --,1        B
+
+
+
+
+                      _.=                         I              I              I                 I             I               [            I               I                I
+                                 0               .5             1.0            1.5               2.0           2.5            3.0           3.5             4.0              4.5        5.0
+                                                                                                               h/b                                                                   970445
+
+              (b) Incremental             change       in lift coefficient          caused       by ground          effect, uncorrected for 5e and tx variation.
+
+                        Figure            4. Computation             of incremental          change in lift coefficient               due to ground            effect.
+
+                                                                                        8
+                                                                 American Instituteof Aeronauticsand Astronautics
+also    serve     as an indication              of ground     effect       on the          derivatives     are        not   functions       of     ground       effect.     This
+                                                                                           simplification is not expected               to significantly effect the
+incremental        change        in    pitching     moment         caused      by
+                                                                                           results because the excursions                in 5e and particularly   a
+ground effect, ACm e"The average values of devon and                                       were quite small for all maneuvers                      (generally       less than
+angle of attack dSuring the OGE portion      of each                                       3 ° for 5e and less than 1° for ¢t).
+maneuver         were     used    as a reference            from   which       the
+                                                                                               Development                  of Dynamic            Ground         Effect
+deviations       could be measured.             Aerodynamic        derivatives
+                                                                                                                      l_ngineering          Model
+obtained        from previous         flight testing    were then used to
+extract    the effects of trim changes              during    the maneuvers                  The    dynamic    ground   effect  problem  may      be
+as follows:                                                                                approached   through the use of unsteady computational
+                                                                                           fluid dynamic methods or experimental    facilities with
+                                                                                           the ability to dynamically vary model position.    These
+  ACLg e = ACLge. uncorrected
+                                                                               (8)         methods are time consuming and expensive and may still
+                  - CLa(a        - aOGE) - CLse(Se            - 5eoGE)                     not provide a basis for developing trends due to dynamic
+                                                                                           effects. A more generic engineering      solution for the
+                                                                                           problem is desirable to support                  simulation      or other flight
+  ACm ge = ACmge. uncorrected                                                  (9)         mechanics analysis tools.
+
+                  -- Cmct( O_- _OGE) - Cmte (_e - 8eOGE)
+                                                                                              The primary characteristics    of steady-state                              ground
+                                                                                           effect can be predicted using linear aerodynamic                                theory
+A table look-up           function       was used to correct           the drag            and the principal of super-positioning, t The                                  ground
+coefficient data.
+                                                                                           plane is typically simulated by including a mirror image
+                                                                                           of the airplane in the flow field (fig 5). The resulting
+       ACDge = ACDge'unc°rrected                                              (10)         plane of symmetry provides the effective ground plane.
+                                                                                           This method can be applied to simple lifting line theory,
+                    - [CD(Ot,Se ) - CD(t_OGE,_eOGE)]
+                                                                                           vortex lattice models, or panel methods to analyze
+                                                                                           complex       configurations.
+  Again, an example of the lift coefficient calculation is
+shown in figure 4(c). The elimination of oscillations and
+                                                                                              Note that in figure 5 the downwash                     field of the real and
+deviations in the data trend (particularly   in the OGE
+                                                                                           imaginary        airplanes   converge,                  and based     on the
+portion of the maneuver) indicates that the corrections
+                                                                                           discussion      of reference  1, much                 of the effect of ground
+made for trim changes during the maneuver have been
+                                                                                           proximity results from the effect of this imaged wake on
+effective.
+                                                                                           the real airplane. The resulting steady-state ground effect
+                                                                                           on the lift coefficient can be linearly related to the free-
+   A limitation of this analysis approach  is that it
+                                                                                           stream lift coefficient.
+assumes that the control surface and angle-of-attack
+
+
+
+
+                         .2 D
+
+
+
+                          .1
+
+        ACLg e
+                          0
+                                            ,-,I                                            .....        ,-v     TM           -"        ,        ,.... wvv
+
+                        -.1
+                                           1            L              I              I             1          I              I              I              I               I
+                                           .5          1.0          1.5              2.0        2.5         3.0              3.5            4.0          4.5           5.0
+                                                                                                hlb                                                                9ro,_6
+
+                                                             (c) Corrected       ground effect increment.
+
+                                                                           Figure 4. Concluded.
+
+
+                                                                                 9
+                                                         American Institute of Aeronautics and Astronautics
+                                                                                                         Ree_
+
+
+
+
+                                                                                                                                                                                       symmetry
+                                                                                                                2h                                                                     (effective
+
+
+                                                                                                                                                                                  ground plane)
+                                                                                                                                                   _                               Free-stream
+
+                                                                                                                      _"_,.                        _                                         flow
+
+                                                                                                    Imaginary             _(_;                                                                      97o4.7
+
+
+                                                                Figure 5. Analytical modeling of steady-state ground effect.
+
+
+                                                                                                                               flightpath        of the real         airplane.         The      effective        downwash
+                               k   I   =     A   CLue,          steady-aate                                    (11)            angle        of the imaged           airplane       is reduced              by an angle          of
+                                                         CLoG        E                                                         27, so that the two wakes                 converge            symmetrically           toward
+                                                                                                                               the tilted      ground       plane     (eq.      13).
+      The   downwash                   field      for an airplane                       may    be complex,
+but     linear        aerodynamic                  theory              implies          that   an effective                                                 £image        =     e+2y                                          (13)
+downwash               angle           (e)       for the            complete             airplane        can     be
+defined      and that it is a direct                            function          of lift coefficient             as           where        7 is negative        for descending                flight.
+follows:
+                                                                                                                                    In the theoretical           model,         the imaged            downwash            angle
+                                                                                                                               can      be reduced          by    reducing         the       lift    coefficient         of    the
+                                                         CLoG         E
+                                           k_ -                                                                (12)            imaginary         airplane        as follows:
+                                             -                  £
+
+                                                                                                                                                                                                                              (14)
+      It is hypothesized that this super-position model can                                                                                            CLoGE.     image = k2(E               + 2y)
+
+be modified,               as shown                in figure                  6, to simulate            the     key
+aspects          of      the       dynamic                ground               effect      situation.          The                  Based      on characteristics              of linear        aerodynamic          theory,
+
+ground           plane         is tilted           at an            angle        of y relative            to the               it      is    further        hypothesized                that         the      constant           of
+
+
+
+
+                                                                                                                                                                                        Free-stream
+                                                                                                                                                                                            flow
+
+
+                                                                                                                                                                                        Plane of
+                                                                                                                                                                                  symmetry between
+                                                                                                                                                                                   the two effective
+                                                                                                                                                                                    wakes (effective
+                                                                                                                                                                                     ground plane)
+
+
+                                                                                                                                                                                         Free-stream
+                                                                                                                                                                                             flow
+
+
+
+                      (_lmage < O_such that Elmag e : _ + 2_
+                      Note that _ ts negative for decending flight.                                                                                                                                         970448
+
+
+
+                                                          Figure              6. Proposed        engineering              model        of dynamic         ground       effect.
+
+
+                                                                                                                          10
+                                                                                    American Institute of Aeronautics and Astronautics
+proportionality     defined        in equation            11 also applies              to the              factor may be explored      as a method       to account    for
+                                                                                                           nonelliptical    loading.) The     equation     for effective
+dynamic      situation   if C L                           is substituted           for the
+                                    OGE,        image                                                      downwash      angle for elliptically     loaded    wings and
+value of CLoGE used in the steady-state                            data as follows:                        equation 12 ate substituted                      into equation            16, which        can
+                                                                                                           be rearranged to give:
+
+             A C Lge, dynamic ----- k l CLoGE. image                                    (15)
+
+                                                                                                                           ACL¢e dynamic               = 1+           b2"-----_2_1                   (18)
+Substituting from equations                     11 and 14 and rearranging
+                                                                                                                         A C Lg¢. steady.slate                       C LoGES
+terms gives equation 16.
+
+                                                                                                                 This provides            a simple          method      to estimate              dynamic
+                              ACLce's'ea_'state'k2(E + 2"l)                              (16)               ground effect based on the flightpath angle and the
+    ACLge,     dynamic   =                   CLoGE                                                          steady-state ground effect data. Because ground effects
+                                                                                                            on induced drag coefficient and pitching moment have
+   This implies that the ground effect increment        in                                                  been simulated    using the same principles   of super-
+descending flight is the same as the steady-state ground                                                    position aerodynamic   modeling,    it is assumed that the
+effect increment for the same configuration measured at                                                     same approach could be used to predict dynamic effects
+a reduced free-stream   lift coefficient.                                                                   on these terms. This concept is encouraging          because it
+                                                                                                            would allow the use of conventional     steady-state     ground
+   Although the effective downwash        angle for a given                                                    effect prediction tools and a simple algebraic formula                                     to
+airplane    may    be difficult     to predict,   a simple                                                     predict characteristics for any dynamic condition.
+computation    for elliptically loaded wings is provided in
+reference 18.                                                                                                                        Results          and     Discussion
+
+
+                                             CLS                                                                 Force and moment                coefficient          increments,            normalized
+                                                                                         (17)
+                                             mb2                                                               to OGE lift coefficient                from an example                 maneuver         are
+
+                                                                                                               shown     in figure         7. All maneuvers                    yielded           the same
+    Considering       the approximate    nature    of  this                                                    general    trends and magnitudes.                     Ground        effect increased
+ engineering     model, it is assumed  that the effects of
+                                                                                                               lift by over 20 percent                at ground         level (hlb = 0.2). The
+ nonelliptic   loading would not induce significant errors
+ for most airplanes. (The use of the planform efficiency                                                       normalized       drag coefficient               increment            at ground        level
+
+
+
+
+                              .4-                                                                                                          _                Flight
+                                                                                                                                                            Flight    data fairing
+                                                                                                                                           --    --   --    Wind     tunnel,       ref. 15
+                              ,3    _                _
+
+
+
+
+                              ,2        --                  "',,
+
+
+
+              ACLge                                                   ,,,
+
+              CLOGE           .1 --                                         ""               ..
+
+
+
+
+                             -.1                     I               I              I                 I        I I               I               I             I               I             I
+                                    0                .2             .4            .6                 .8            1.0         1.2              1.4          1.6           1.8         2.0
+                                                                                                                   h/b                                                              970449
+
+                                                                                                   (a) Lift.
+
+ Figure 7. Force and moment                     coefficient          increments          due to ground                 effect, normalized             to OGE lift coefficient,                   flight and
+ wind-tunnel   data.
+
+                                                                                                          11
+                                                                   American      Institute        of Aeronautics       and Astronautics
+                                   .O5                                                                                                                                        Flight
+                                                                                                                                                          --                  Flight data fairing
+                                                                                                                                                          --     --    --     Wind tunnel, ref. 15
+                                   .04
+
+
+
+                                   .O3
+
+
+
+
+              ACDg e               .02
+
+
+              CLOGE                .01
+
+
+
+
+                                - .01
+                                      0                                                                                                      ! +l,ll
+                                                                                                                                                  I
+                                - .02                         I                I              I                    I                I            I               L
+                                          0               .2                .4               .6                .8                1.0           1.2             1.4                 1.6            1.8                 2.0
+                                                                                                                                 hlb                                                                         970450
+
+
+
+                                                                                                          (b)Drag.
+
+
+
+
+                                   .01
+
+
+
+
+                  ACmg e
+
+
+
+                                                                                                                                                       v vVVV
+                  CLOG E
+                                 - .01
+
+
+
+                                 - .02
+                                                              t                I              I                    I                I             I               I                 I                 I                 I
+                                                              .2            .4               .6                 .8               1.0             1.2           1.4                 1.6            1.8                 2.0
+                                                                                                                                 hlb                                                                          970451
+
+                                                                                              (c) Pitching                  moment.
+
+                                                                                              Figure           7. Concluded.
+
+
+
+
+was        also       positive            but      relatively              smaller,               AC D         I            the wind-tunnel               data        which         were        obtained            under         steady-
+                                                                                                                            state          conditions.            This             fundamental                   difference                  is
+CLoGE        = 0.03.         In pitch,          the data           consistently            indicate_lea
+                                                                                                                            consistent           with data        from        other        configurations                   for which
+nosedown             moment           increment.                   The    noise        in the       flight
+                                                                                                                            steady-state              and dynamic              lift data          are        available            (fig.     8).
+data   is caused              by    the         noise     in the          accelerometer                 and                 As      shown,        both     the        steady         and        dynamic             F-16XL                data
+angle-of-attack                vane        measurements.                       Because            the    lift                sets       fit reasonably          well        into     the overall              levels        of ground
+
+increment            is larger      than         the drag            increment,            the signal-                       effect       when       considered          as a function                 of aspect            ratio.
+
+to-noise          ratio     in this axis is significantly                          improved.
+                                                                                                                                 A subset         of the best maneuvers                         was       selected          for further
+
+   F-16XL                 wind-tunnel              data            for   the        lift    and         drag                 analysis.           Maneuvers              which             included             abrupt             control
+increments            _5 are also           shown         in figure            7. In both           cases,                   inputs        or in which           the     OGE             data    were         not      smooth             and
+                                                                                                                             consistent           were         eliminated.                The         lift     data         for      these
+the flight          maneuver             results        are        significantly           lower        than
+
+
+
+                                                                                                                       12
+                                                                           American Institute of Aeronautics and Astronautics
+                                               .5 m                                                                                             C) Stesdy-state data
+                                                                                                                                                    (wind-tunnel or analysis)
+                                                                                                                                                []        Dynamic data (dynamic
+                                                                                                                                                           wind-tunnel or flight)
+                                               •4       --
+
+                                                                                                                                                I         Range of flight data
+
+                                                                                                                                                          Flag denotes wind-tunnel
+                                                                                                                                                           data
+
+                                               .3 m                                                                                                       Solid symbols represent
+                                                                                                                                                           F-16XL data
+                                ACLg e
+
+                                CLOG E                                                                  e"
+
+
+                                                                                                                                                                            °
+                                               .2 m
+
+
+
+
+                                               °1
+
+
+
+
+                                                                                     I                            I                            i                              I                      I
+                                                 0                                   I                            2                         3                                4                       S
+                                                                                                                      Aspect ratio                                                             97o45:,
+
+Figure       8. Comparison                 of steady-state                     and       dynamic           ground          effects       for         various         configurations,            all data        at h/b = 0.3.
+(Data     from     references             2, 5, 10, I 1, and current                             study.)
+
+
+
+
+maneuvers            were             faired        by         hand         (fig.    9)         and     then               value of ACLg e/CLoGE    varies rapidly, the DGPS                                                 height
+correlated         with        trends      in flightpath                 angle          (fig.    10). The                  measurement   errors of +1 ft and the low DGPS                                                   sample
+steady-state        wind-tunnel                value           is also shown              on figure         10
+                                                                                                                           rate can also be significant,                            particularly         when       comparing
+at _' = 0. At heights                  between               0.3    and 0.4 span,                the flight
+                                                                                                                           results       from            different         maneuvers.
+data    indicate      a poorly            defined             positive         slope.
+
+
+      When     examining              the flight             data   at this level           of detail,       it                  For     the         flight      maneuvers              shown        in       figure        10,   the
+
+is important         to remember                the measurement                          noise        seen in              average         value           of CLoc, E was             0.411.       Using       this value         and
+
+the    typical     data        of figure            7. At low              altitudes            where      the             the       steady-state              wind-tunnel             data,     predictions              based    on
+
+
+
+
+                          .4 D                                                                                                                                                          Flight
+                                                                                                                                                                            .....       Wind tunnel, ref. 15
+
+
+                          .3     B                                         %
+
+
+
+
+             ACLg e
+                          ,2     --
+
+             CLOGE
+
+                          .1     --
+
+
+
+
+                                                    I                                      I                I                    t                   I
+                           0                     .1                   .2                  .3               .4                 .5                    .6                .7               .8                .9               1.0
+                                                                                                                             h/b
+                                                                                                                                                                                                                 970453
+
+
+
+
+                                                    Figure          9. Summary                  of lift coefficient              data     for several                maneuvers.
+
+
+
+                                                                                                                      13
+                                                                               American Institute of Aeronautics
+                                                                                                               and Astronautics
+                    .2 --     hlb = 0.50                                                                O    Flight
+
+
+           ACLg e                                                                                  --        Proposedmodel
+                                                                                                                      dynamic
+
+             CL      .1 --                                                            O
+                                                                                                        []   Wind tunnel
+
+                     o                            I                                            I
+                    .2 --     h/b : 0.45
+
+           _CLg e
+
+
+
+
+                     o                                                                         I
+
+
+
+
+             CL      .1                     "      l                                 0
+                     o                                                                         )
+
+           aCL_,                                                                0 0
+                     .I
+             Ck
+
+
+                      o                            I                                           I
+                     .3 --    hlb =0.30
+
+
+
+
+                      o                                I                                       I
+                     .3 --    hlb=.=0.25_
+
+
+
+           ACLg e    "?"
+
+
+                      .1
+
+
+
+                      o                                1                                       I
+                       -2                        -1                      0                     1
+                                                   Flightpath angle, deg                  970454
+
+
+Figm'c   |0. Normalized      increase in ]fit and coc_cicnt         duc to ground effect shown as a/unction            of flightpath   angle.
+
+
+
+
+                                                                       14
+                                                American Institute of Aeronautics and Astronautics
+the    dynamic          ground            effect      algorithm            proposed           in        generally     predicts    the relationship         between    the dynamic
+
+equation        18 are also           shown.           The        slope     of this line                flight and steady-state        data sets. One difference          between
+
+accurately         predicts     the overall            difference           between         the         the F-15      maneuvers       and F-16XL            testing   was that the
+
+flight and wind-tunnel               data sets for descending                   flight.                 flightpath    angle      of the F-15 airplane           was held constant
+                                                                                                        throughout      the maneuver.           During      the F-16XL         testing
+    A limited         amount        of data was obtained                      at positive               flightpath    angle was allowed           to vary. The F-15 data set
+flightpath angles.These   points were obtained when the                                                 should be less susceptible            to any effects of lag.
+airplane naturally flared during a maneuver caused by
+the additional lift from ground effect and then began to                                                  Evaluating     the proposed   engineering    model       of
+ascend. The proposed engineering   model implies that the                                               dynamic     ground effect for a significantly     different
+ground effect increment    should always increase with                                                  configuration    would be highly desirable;   particularly
+increasing    flightpath angle.  However     as seen      in                                            an airplane     with      larger     aspect     ratio   or with   different
+figure 10, the data at positive _t does not follow that
+                                                                                                        landing approach C L. Unfortunately,  data from                          other
+trend. Because of the minimal data available, it is unclear
+                                                                                                        configurations  in figure 8 were not published                            with
+whether    this          indicates a problem     in                           the flight                corresponding  flightpath angle data.
+measurement,            a flaw in the engineering                             model,  or
+possibly       the effect of lag.                                                                                             Concluding              Remarks
+
+    The      engineering            method           proposed          in     this    paper               Hight-determined           ground effect characteristics for an
+assumes        that the dynamic                effect         is a function          of the             F-16XL    airplane         have been presented    and correlated
+instantaneous          flightpath          angle. This assumption                    can be             with wind-tunnel           predictions and similar results from
+
+questioned           because        the     location          of the        wake      of an             other aircraft. Comparisons  of flight data from several
+                                                                                                        maneuvers provided consistent data, positive increments
+airplane       is a function        of its overall flightpath                  trajectory,
+                                                                                                        in lift and drag coefficients, and a nosedown                      pitching
+not just       the    instantaneous                flight     conditions.          In other             moment coefficient increment.
+words,       it is likely      that dynamic             effects      on AC L            may
+lag    the current          value     of flightpath               angle.      If lgg is a                  The same flight test technique      had been used in
+                                                                                                        previous    studies,  except    that   space    positioning
+significant        element      of the problem,                    then     the detailed
+                                                                                                        information   was obtained   from the differential     global
+dynamic         aspects       of ground              effect       will be especially                    positioning   system (DGPS)     in this experiment.       The
+difficult     to predict       for normal            aircraft landings             in which             accuracy      of the DGPS was equivalent to optical tracking
+flightpath      angle varies continuously.                                                              methods       which have been used in the past, but it was
+                                                                                                        found to be operationally            more attractive.
+    To further test the proposed                        dynamic            ground effect
+                                                                                                          The       dynamic      flight-determined   lift               and       drag
+algorithm,         the proposed             engineering            method       was also                coefficient     increments     were measurably                 lower      than
+applied       to data obtained              for an F-15 airplane.                  11 These             steady-state  wind-tunnel predictions. This relationship is
+F-15        data     were      selected            because          maneuvers          were             consistent   with the results of other aircraft for which
+
+intentionally         performed           at a variety of flightpath angles.                            similar data are available.
+
+Test data were obtained at two different approach speeds
+                                                                                                           In a closer examination  of the flight data, a poorly
+(one with flaps up and the other for flaps down).                                           The         defined   correlation of the lift coefficient  increment
+OGE         lift coefficient        was estimated                 using the average                     caused       by ground      effect    with instantaneous          flightpath
+weight of the airplane and the approach speed. Figure 11                                                angle was seen at some altitudes. The measurement
+shows the resulting data as a function of flightpath angle.                                             uncertainty at this level of detailed analysis, however, is
+                                                                                                        large because of noise in the basic acceleration, angle-
+A     steady-state          analytical             prediction         is    also     shown
+                                                                                                        of-attack measurements,    and DGPS accuracy. It is also
+(ref. 11). The proposed                     dynamic           algorithm         was         then        possible that the lift coefficient increment is not a simple
+applied using the steady-state                         ground effect           increment                function of instantaneous flightpath angle but is more
+                                                                                                        sensitive to the history of the trajectory.
+and    estimated          CLoGE.            Again,          the    proposed          method
+
+
+
+
+                                                                                                   15
+                                                                   American     Institute    of Aeronautics   and Astronautics
+                                                  .25                    o          Flight
+                                                                         []         Analysis
+                                                                   --               Proposed dynamic
+                                                  .2O                                model
+
+
+
+
+                                                  .15                                                              Flap-up
+                                                                                                                   CLOGE = 0.63
+                                   _CLg e
+
+                                  C_OE
+                                                  .10
+
+
+
+
+                                                  .O5
+
+
+
+
+                                                       0
+
+                                                  .25        --
+
+
+
+                                                                                                                   Flap_lown                                      r
+
+                                                  =o -                                                             c_o e = o.81._                                        "1
+
+
+                                      _CLg e
+
+                                   CLOGE          .10        --                                                                                         0
+                                                  .is-                                                         _                                              0
+
+
+
+                                                   o+
+                                                       o                        I                  t               I                  I                 L                                   I
+                                                       - 3.0              - 2.5              - 2.0             - 1.5             - 1.0                - .5               0                .5
+                                                                                                                       _/',deg                                                    970455
+
+                                 Figure         11. Normalized                   lift coefficient              increment             for an F-15             airplane,       h/b = 0.3.
+
+
+
+
+   An       engineering          model      of dynamic                   ground           effect       was           Laboratory,                Wright-Patterson                    AFB,           Ohio,         Oct.      1960
+
+developed           based       on linear         aerodynamic                   theory           and the               (revised        Apr.       1976).
+
+principal       of super-positioning                       of flows.          This       model         was
+                                                                                                                         2Baker,           Paul       A., Schweikhard,                   William         G., and Young,
+applied        to     the      F-16XL           data         set        and      to       previously
+                                                                                                                     William              R.,     Flight          Evaluation              of     Ground           Effect      on
+published           data      for an F-15          airplane.             In both           cases,        the
+                                                                                                                       Several Low-Aspect                      Ratio     Airplanes,             NASA           TN-D-6053,
+model         provided           an     effective            estimate               of     the         ratio
+                                                                                                                       Oct. 1970.
+between             the     steady-state            and            dynamic                data         sets.
+Obtaining           similar     data    for other           configurations                  would         be                 3Lee,      Pai-Hung,               Lan,         C.    Edward,               and     Muirhead,
+desirable,        particularly          an aircraft           with       larger          aspect        ratio           Vincent         U., An          Experimental               Investigation                of Dynamic
+or different          approach         speed.                                                                          Ground          Effect,        NASA          CR-4105,             1987.
+
+                                       References                                                                        4Chang,                Ray         Chung        and        Muirhead,                  Vincent        U.,
+                                                                                                                       "Effect        of Sink          Rate       on Ground              Effect      of Low-Aspect-
+    IMcDonnell                Douglas           Corporation,                   USAF          Stability                 Ratio         Wings,"          J. of Aircraft,             vol.     24,     no.     3, Mar.         1986,
+and     Control           DATCOM,          U.S.     Air Force                 Flight       Dynamics                    pp.     176-180.
+
+
+
+
+                                                                                                                16
+                                                                         American Institute of Aeronautics                       and Astronautics
+  5Chang, Ray Chung, "An Experimental Investigation                     Flight    Test    of an     F-15      Aircraft,      NASA          TM-4604,
+of Dynamic Ground Effect," University of Kansas PhD                     Sept. 1994.
+Dissertation, 1985.
+                                                                           12Snyder,      C. Thomas,         Drinkwater       III, Fred       J., and
+  6Kemmedy,          Guy      T.   and   Paulson,       J.W.,    Jr.,   Jones, A. David, A Piloted Simulator  Investigation  of
+Investigation of Moving-Model Technique for Measuring                   Ground Effect on the Landing Maneuver      of a Large,
+Ground Effects, NASA TM-4080,     1989.                                 Tailless,  Delta-Wing Airplane,   NASA    TN-D-6046,
+                                                                        Oct. 1970.
+  7Kemmerly,         Guy  T.,  Dynamic             Ground-Effect
+Measurements        on the F-15 STOL             and Maneuver             13Boeing   Commercial                Airplanes,    New    Airplane
+Technology Demonstrator              (S/MTD)        Configuration,      Development, High-Speed               Civil Transport Study, NASA
+NASA TP-3000, 1990.                                                     CR-4233, 1989.
+
+  Spaulson, John W., Jr., Kemmerly, Guy T., and Gilbert,                  14Hillaker, H.J.,   F-16XL    Flight   Test                       Program
+Williarn E, "Dynamic Ground Effects,' Aerodynamics     of               Overview, AIAA-83-2730,    Nov. 1, 1983.
+Combat    Aircraft  Controls  and of Ground     Effects,
+AGARD CP-465, 1990, pp. 21-1-21-12.                                        15General      Dynamics,         Fort     Worth   Division,       F-16XL
+                                                                        Final Performance    Flight Test Results  (PHASE    1),
+   9Kemmerly, G.T., Paulson, J.W., Jr., and Compton, M.,
+                                                                        400PR141,   July 31, 1985, Contract F33657-78G-004-
+"Exploratory    Evaluation   of Moving-Model     Technique
+                                                                        009.
+for Measurement      of Dynamic Ground Effects," J. of
+Aircraft, vol. 25, no. 6, June 1988, pp. 557-562.
+                                                                           16Ashtech TM     Precise         Differential     GPS       Navigation
+
+  l°Curry, Robert E., Moulton, Bryan J., and Kresse,                    (PNAV) Trajectory   Software   User's Guide, Software
+John, An In-Flight Investigation   of Ground Effect on a                Version 2.1.00-% doc. no. 600200, rev. B, May 1994.
+Forward-Swept      Wing Airplane,    NASA   TM-101708,
+                                                                           17Schweikhard,         William,           "A Method       for    In-Flight
+Sept. 1989. (Also presented       at the AGARD      Fluid
+                                                                        Measurement        of Ground        Effect on Fixed-Wing           Aircraft,"
+Dynamics     Panel Symposium      on "Aerodynamics      of
+Combat    Aircraft  Controls   and of Ground    Effects,"               J. of Aircraft,   vol. 4, no. 2, Mar-Apr.            1967, pp.101-104.
+Oct. 2-5,     1989, Madrid,    Spain.)
+                                                                           18Anderson,       John     D.,     Jr.,    Fundamentals          of Aero-
+  l lCorda,     Stephen,   Stephenson,    Mark       T., Burcham,       dynamics, McGraw-Hill                Book       Company,       New York,
+Frank W., and Curry, Robert E., Dynamic           Ground Effects        New York, 1984.
+
+
+
+
+                                                                     17
+                                               AmericanInstitute of Aeronauticsand Astronautics
+                                              REPORT                                      DOCUMENTATION                                                                                PAGE                                                                                                      Form Approved
+                                                                                                                                                                                                                                                                                                 OMB      No. 0704-0188
+
+ Pub_K:        reporting          iDu_        for   th=s    ¢oliecbon            of   mformst_on           ,s   estimated          to    average          1   hour     per      response,          mclucling        the     time    for    rev'mwbng      mstruct=ons,              mrct_=ng         exzstmg         _        sources,   g=thermg           -,n0
+
+ maintaining               the    _      mNKici,           lU_     ¢_l'tpletmg            |rid      rlwzm_'lg        the      co_14c_o_            Of   mformlt=on.             Send        commults            regarding          thiS    bur0w_      I=t_ste           or   any     other      Aspect        of   this   co#ectson     Of   mlormat_on,
+
+ mcluclzng
+         suggestionsfor rlKlucmgtf_sburcWm,
+                                          to Ws_C_ington
+                                                       Hel0Cluartlrs Sen_oes.Dtrlctomte for InlormabonOperationsand RI >otis,1215 Jef_rson [_zv_ H_wsy, Sufte1204. Arlington,
+ VA    22202..4302,               and    to   the   Offme         of   Management                  and    Buctget,          Piper'week         Re_uctK_n              Prolect       (0704-0188),               Wuhington.             DC     20503.
+
+
+
+ 1. AGENCY                       USE ONLY (Leave blank)                                                         2. REPORT I_,TE                                                                        3. REPOFrFTYPE                          AND DATES COVERED
+
+                                                                                                                     August                    1997                                                            Technical                    Memorandum
+4.TITLE             AND SUBTITLE                                                                                                                                                                                                                                 S. FUNDING                    NUMBERS
+
+
+          Dynamic Ground                                           Effect for a Cranked Arrow Wing Airplane
+
+                                                                                                                                                                                                                                                                              529-31-24-00-24-00-RPT
+ S. _II11OR(S)
+
+
+          Robert E. Curry
+
+7. PERFORMING                            ORGANIZATION                            NAME(S)                 AND ADDRESS(El;)                                                                                                                                        8. PERFORMING ORGANIZATION
+                                                                                                                                                                                                                                                                    REPORT NUMBER
+
+          NASA Dryden Flight Research                                                                           Center
+          P.O. Box 273                                                                                                                                                                                                                                                        H-2177
+          Edwards,                       California                        93523-0273
+
+ 9. SPONSORING/MONITORING                                                 AGENCY NAME(S)                                AND ADDRESS(ES)                                                                                                                          10. SPONSORING/MONITORING
+                                                                                                                                                                                                                                                                     AGENCY REPORT NUMBER
+
+
+          National Aeronautics and Space Administration
+                                                                                                                                                                                                                                                                              NASA TM-4799
+          Washington, DC 20546-0001
+
+
+ 11.SUPPLEMENTARY
+               NOTES
+
+          Presented at AIAA Atmospheric                                                                              Flight Mechanics                                           Conference,                           New Orleans,                               Louisiana,                       August                    11-13,            1997
+          as AIAA-97-3649.
+
+1211. DISTRIBUTION/AVAILABILITY                                                       STATEMENT                                                                                                                                                                  12b. DISTRIBUTION                             CODE
+
+
+
+          UnclassifiedmUnlimited
+          Subject                     Category                    02
+
+
+13. ABSTRACT                          (Maximum                   200 words)
+
+
+
+             Flight-determined ground effect characteristics for an F- 16XL airplane are presented and correlated with wind
+          tunnel predictions and similar flight results from other aircraft. Maneuvers were conducted at a variety of
+          flightpath angles. Conventional    ground effect flight test methods were used, with the exception that space
+          positioning data were obtained using the differential global positioning system (DGPS). Accuracy of the DGPS
+          was similar to that of optical tracking methods, but it was operationally    more attractive. The dynamic flight-
+          determined   lift and drag coefficient      increments    were measurably     lower than steady-state   wind-tunnel
+          predictions. This relationship is consistent with the results of other aircraft for which similar data are available.
+          Trends in the flight measured lift increments caused by ground effect as a function of flightpath angle were
+          evident but weakly correlated. An engineering model of dynamic ground effect was developed based on linear
+          aerodynamic    theory and super-positioning      of flows. This model was applied to the F-16XL data set and to
+          previously published data for an F-15 airplane. In both cases, the model provided an engineering estimate of the
+          ratio between the steady-state and dynamic data sets.
+
+
+14. SUBJECT TERMS                                                                                                                                                                                                                                                                         15. NUMBER                       OF PAGES
+                                                                                                                                                                                                                                                                                                    21
+          Aerodynamic     ground effect, Cranked                                                                                    arrow wing, Dynamic                                                        ground effect, Flight
+                                                                                                                                                                                                                                                                                          16. PRICE CODE
+          testing, Supersonic transport
+                                                                                                                                                                                                                                                                                                    AO3
+ 17. SECURITY                         CLASSIFICATION                                             18. SECURITY                      CLASSIFICATION                                              19. SECURITY                        CLASSIRCATION                                          20. UMITATION                      OF ABSTRACT
+      OF REPORT                                                                                          OFTHIS              PAGE                                                                      OF ABSTRACT
+
+          Unclassified                                                                                   Unclassified                                                                                  Unclassified                                                                                Unlimited
+NSN 7540-01-280-5500                                              AvailaDle from the NASA Center for AeroSpace tnforrna_on, 800 Elkridge Landing Road,                                                                                                                              Stan0a_ Form 298 (Roy. 2-89)
+                                                                                                                                                                                                                                                                                    _,_,_,,_ w ANS_S_dZ_-le
+                                                                  Linthicum Heights, MD 21090; (30t)621-0390                                                                                                                                                                        29_   10"2
+

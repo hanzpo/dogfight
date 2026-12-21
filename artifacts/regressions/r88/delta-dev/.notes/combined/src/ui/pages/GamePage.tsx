@@ -1,0 +1,273 @@
+import { selectionLabel } from "../../sim/loadout";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { AirframeStatus, EndFlight, useFlightEnd } from "../components/FlightEnd";
+import { FlightTools } from "../components/FlightTools";
+import { FlightMenu, LandingLog, SeriesLine } from "../components/FlightMenu";
+import { SortiePanel } from "../components/SortiePanel";
+import { TouchControls } from "../components/TouchControls";
+import { ControlOptions } from "../components/ControlOptions";
+import { StickIndicator } from "../components/StickIndicator";
+import { LoadoutEditor } from "../components/LoadoutEditor";
+import { Dialog, KeyList } from "../components/Dialog";
+import { FlightDisplay } from "../components/FlightDisplay";
+import { InstantReplay } from "../components/InstantReplay";
+import { flightBindings, IntroModal } from "../components/IntroModal";
+import { TacticalOverlay } from "../components/TacticalOverlay";
+import { ViewerCanvas } from "../components/ViewerCanvas";
+import { useCockpitAudio } from "../hooks/useCockpitAudio";
+import { useLiveMatch } from "../hooks/useLiveMatch";
+import { VIEWS, useFlightView } from "../hooks/useFlightView";
+import { useFlightDialog, type Panel } from "../hooks/useFlightDialog";
+import { EMPTY_SERIES, clockTime, emptyPractice, includeResult } from "../flightSession";
+import { introSeen, markIntroSeen, runwayMode, saveSetup, setupFromSearch, setupToSearch, toMatchSetup } from "../setup";
+import type { StartPosition } from "../../sim/flight-start";
+import { trackPoints } from "../../sim/flight-track";
+import type { DogfightViewer } from "../../viewer";
+import type { ReplayFile } from "../../sim/replay";
+import { airframe } from "../../sim/airframes";
+import { outcomeOf } from "../outcome";
+import { FlightMap } from "../components/FlightMap";
+import { FlightReview } from "../components/FlightReview";
+
+// Enter the flight with every in-flight panel loaded. Opening a map or
+// log later must not depend on an older build still being on the server.
+const PLAYER = "blue-1";
+const REPLAY_WINDOW_S = 15;
+
+interface Watching {
+  file: ReplayFile;
+  startAt: number;
+}
+
+type HeldInput = { x: number; y: number };
+
+export function GamePage() {
+  const location = useLocation();
+  return <FlightSession key={location.key} search={location.search} />;
+}
+
+function FlightSession({ search }: {search: string}) {
+  const navigate = useNavigate();
+  const setup = useMemo(() => setupFromSearch(search), [search]);
+  const match = useLiveMatch(toMatchSetup(setup));
+  const {inputRef, setPaused, paused, state, scheme} = match;
+  const input = inputRef.current;
+  const sortie = runwayMode(setup.mode);
+  const free = setup.mode === "free";
+  const quick = setup.mode === "airquake";
+  const viewer = useRef<DogfightViewer>(undefined);
+  const [series, setSeries] = useState(EMPTY_SERIES);
+  const [panel, setPanel] = useState<Exclude<Panel,"results"> | undefined>(
+    () => introSeen() || setup.scheme === "touch" ? undefined : "intro",
+  );
+  const [watching, setWatching] = useState<Watching>();
+  const held = useRef<HeldInput>(undefined);
+  const savedInput = useRef<HeldInput>(undefined);
+  const finished = state?.finished === true;
+  const end = useFlightEnd(state, PLAYER, inputRef, viewer);
+  const holding = panel !== undefined || !!watching;
+  const flying = !holding && !finished;
+  const pointerFlying = scheme === "desktop";
+
+  const hold = useCallback((next:"pause"|"map")=>{
+    held.current = inputRef.current.saveMapStick();
+    setPaused(true);
+    setPanel(next);
+  },[inputRef,setPaused]);
+  const openMenu = useCallback(()=>hold("pause"),[hold]);
+  const openMap = useCallback(()=>hold("map"),[hold]);
+  const menuMap = useCallback(()=>setPanel("pause-map"),[]);
+  const display = useFlightView({
+    viewerRef: viewer, inputRef, enabled:flying, menu:!finished, onMenu:openMenu, onMap:sortie ? openMap : undefined,
+  });
+  const {view, setView, instruments} = display;
+  const audio = useCockpitAudio(match.liveStateRef, PLAYER, flying, end.watching ? viewer : undefined);
+
+  useEffect(() => {
+    if (paused !== holding) setPaused(holding);
+  }, [holding, paused, setPaused]);
+
+  useEffect(() => {
+    if (!flying) return;
+    const hide = () => { if (document.hidden) openMenu(); };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, [flying, openMenu]);
+
+  useEffect(() => {
+    viewer.current?.setMouseSteering(pointerFlying);
+  }, [pointerFlying]);
+
+  const resume = useCallback(() => {
+    const previous = held.current;
+    held.current = undefined;
+    setPanel(undefined);
+    if (!finished) setPaused(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+    if (pointerFlying) inputRef.current.restoreMapStick(previous);
+  }, [pointerFlying, inputRef, setPaused, finished]);
+
+  const closeIntro = () => {
+    markIntroSeen();
+    resume();
+  };
+  const cancelMap = () => panel === "pause-map" ? setPanel("pause") : resume();
+  const leave = () => navigate("/");
+  const back = () => setPanel("pause");
+  const switchSetup = (next:typeof setup) => {
+    saveSetup(next);
+    navigate("/fly" + setupToSearch(next), { replace:true });
+  };
+  const restart = (start:StartPosition) => {
+    if (free && start !== setup.start) {
+      switchSetup({...setup, start, scheme});
+      return;
+    }
+    if (quick && finished) setSeries(previous => includeResult(previous,state));
+    held.current = undefined;
+    match.restart();
+    viewer.current?.beginFlight(0);
+    resume();
+  };
+  const refly = () => restart(setup.start);
+  const restore = () => {
+    held.current = savedInput.current;
+    match.restoreCheckpoint();
+    viewer.current?.beginFlight(match.liveStateRef.current?.time ?? 0);
+    resume();
+  };
+  const save = () => {
+    savedInput.current = held.current;
+    match.saveCheckpoint();
+  };
+
+  useEffect(() => {
+    if (!finished) return;
+    held.current = undefined;
+    inputRef.current.releaseControls();
+    setPanel(undefined);
+  }, [finished, inputRef]);
+
+  // In quick rounds a player can go straight from wreck inspection to the
+  // next flight. Escape still reveals a debrief and never forces a restart.
+  const nextRound = useEffectEvent(refly);
+  useEffect(()=>{
+    if (!quick || !end.watching) return;
+    const next = (event:KeyboardEvent) => {
+      if (event.code !== "Enter" || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+          event.target instanceof HTMLButtonElement) return;
+      event.preventDefault();
+      nextRound();
+    };
+    addEventListener("keydown",next);
+    return ()=>removeEventListener("keydown",next);
+  },[quick, end.watching]);
+
+  const watch = () => {
+    const file = match.replaySoFar();
+    if (!file) return;
+    const last = file.frames.at(-1)?.t ?? 0;
+    viewer.current = undefined;
+    setWatching({ file, startAt: Math.max(0, last - REPLAY_WINDOW_S) });
+  };
+
+  const outcome = end.results && state ? outcomeOf(state, PLAYER) : undefined;
+  const jets = state?.aircraft.map(aircraft => airframe(aircraft.airframe).name) ?? [];
+  const matchup = jets.join(" vs ");
+  const dialog = watching ? undefined : panel ?? (outcome ? "results" : undefined);
+  const close = dialog === "intro" ? closeIntro : dialog === "controls" ? back :
+    dialog === "loadout" || dialog === "review" ? () => setPanel(finished ? undefined : "pause") :
+    dialog === "results" ? leave : resume;
+  useFlightDialog(dialog, input, dialog === "results" ? refly : close, close, sortie ? menuMap : undefined);
+
+  if (watching) return <div className="game">
+    <InstantReplay replay={watching.file} startAt={watching.startAt} views={VIEWS} initialView={view}
+      onExit={()=>setWatching(undefined)} exitLabel={finished ? "Back to debrief" : "Back to menu"}/>
+  </div>;
+
+  const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
+  const mission = state?.sortie;
+  return <div className="game">
+    <ViewerCanvas sortie={sortie} paused={!!dialog} aftermath={end.inspection} snapshotRef={match.snapshotRef} followId={PLAYER}
+      onReady={instance => {
+        viewer.current = instance;
+        instance.setView(view);
+        instance.setMouseSteering(pointerFlying);
+      }}/>
+    {end.watching && <EndFlight scheme={scheme} onEnd={end.reveal} next={quick ? refly : undefined}/>}
+    {flying && <>
+      {instruments && <>
+        <AirframeStatus jet={state?.aircraft[0]}/>
+        <FlightDisplay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER} detailsOpen={false} />
+        {sortie ? state && mission && <SortiePanel state={state} viewer={viewer}/> :
+          <TacticalOverlay pilot={input} stateRef={match.liveStateRef} viewerRef={viewer} followId={PLAYER}/>}
+        {pointerFlying && <StickIndicator input={input}/>}
+      </>}
+      {scheme === "touch" && <TouchControls viewer={viewer} sortie={sortie} selected={mission && selectionLabel(mission.stores)} gearDown={mission?.gearDown}
+        canCycle={mission?.stores.inventory.some(entry => entry.remaining > 0)} input={input} extra={!sortie && match.weapons !== "guns"}
+        view={view} setView={setView} />}
+      <FlightTools input={input} open={openMenu} map={sortie ? openMap : undefined}
+        empty={emptyPractice(mission)}/>
+    </>}
+
+    {dialog === "intro" && <IntroModal {...briefing} open onClose={closeIntro}/>}
+    {(dialog === "map" || dialog === "pause-map") && <Dialog open onClose={cancelMap} title="Flight map" className="flight-map">
+      {mission && <FlightMap flight={mission} jet={state?.aircraft[0]} input={input} cancel={cancelMap}
+        track={state && match.track && trackPoints(match.track,state)}
+        save={(layout,reset,home)=>{
+          if (free) match.editMap(layout,reset,home);
+          resume();
+        }}
+      />}
+    </Dialog>}
+
+    {dialog === "review" && state && match.track && <Dialog open onClose={close} title="Flight log" className="flight-map">
+      <FlightReview state={state} track={match.track} back={close}
+        returnToFlight={finished ? undefined : resume}/>
+    </Dialog>}
+
+    {dialog === "loadout" && <Dialog open onClose={close} title="Loadout" className="loadout-editor">
+      <LoadoutEditor initial={{...setup, scheme, weapons:sortie ? setup.weapons : match.weapons}}
+        actionText={finished ? "Fly again" : "Apply and restart"} cancel={close} apply={switchSetup} />
+    </Dialog>}
+
+    {dialog === "controls" && <Dialog open onClose={back} title="Controls" className="flight-controls">
+      <details className="brief-keys">
+        <summary>Flight shortcuts</summary>
+        <KeyList bindings={flightBindings(briefing)} />
+      </details>
+      <ControlOptions scheme={scheme} setScheme={match.setScheme}
+        inputSettings={match.inputSettings} setInputSettings={match.setInputSettings} />
+      <div className="dialog-actions"><button className="primary large" onClick={back}>Done</button></div>
+    </Dialog>}
+
+    {dialog === "pause" && <Dialog open onClose={resume} title="Paused" className="flight-pause">
+      <FlightMenu match={match} setup={setup} display={display} audio={audio} aircraft={matchup} series={series}
+        resume={resume} openMap={menuMap} controls={()=>setPanel("controls")} loadout={()=>setPanel("loadout")}
+        replay={watch} review={()=>setPanel("review")} restart={restart} save={save} restore={restore} leave={leave}/>
+    </Dialog>}
+
+    {dialog === "results" && outcome && <Dialog open onClose={leave} title={outcome.headline} description={outcome.reason}
+      className={"results results-" + outcome.verdict} dismissible={false}>
+      <p className="results-matchup">{matchup}</p>
+      {quick && <SeriesLine score={includeResult(series,state)}/>}
+      {mission && <LandingLog log={mission.log}/>}
+      <dl className="results-stats">
+        {outcome.stats.map(stat => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}
+      </dl>
+      <div className="dialog-actions">
+        <button className="primary large" onClick={refly} data-initial-focus>
+          {quick ? "Next round" : free && setup.start === "final" ? "Retry approach" : "Fly again"}
+        </button>
+        {free && match.checkpointTime !== undefined && <button className="large" onClick={restore}>
+          Restore {clockTime(match.checkpointTime)}
+        </button>}
+        <button className="large" onClick={()=>setPanel("loadout")}>Loadout</button>
+        {mission && match.track && <button className="large" onClick={()=>setPanel("review")}>Flight log</button>}
+        {!sortie && <button className="large" onClick={watch}>Watch replay</button>}
+        <button className="quiet" onClick={leave}>Hangar</button>
+      </div>
+    </Dialog>}
+  </div>;
+}

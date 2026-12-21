@@ -1,0 +1,122 @@
+import { GearSix } from "@phosphor-icons/react";
+import { loadoutSummary } from "../loadoutSummary";
+import { ENEMY_AIRCRAFT, OPPONENTS, STARTS, type Choice, type EnemyAircraft, type Mode, type Setup } from "../setup";
+
+const ACTIVITIES = [
+  {value:"free", label:"Free flight"},
+  {value:"sortie", label:"Coastal run"},
+  {value:"airquake", label:"Air Quake"},
+  {value:"quick", label:"Online"},
+] as const;
+
+export function activity(mode:Mode) {
+  return mode === "friend" ? "quick" : mode === "training" ? "airquake" : mode;
+}
+
+export function launchLabel({mode,start}: Pick<Setup,"mode"|"start">) {
+  switch (mode) {
+    case "free":
+      return {ramp:"Taxi out", runway:"Take off", airborne:"Fly now", final:"Fly approach"}[start];
+    case "sortie": return "Fly mission";
+    case "training": return "Train";
+    case "airquake": return "Fight AI";
+    case "quick": return "Find match";
+    case "friend": return "Create room";
+  }
+}
+
+export function FlightSelector<T extends string>({name, legend, choices, value, change}: {
+  name:string;
+  legend:string;
+  choices:readonly Choice<T>[];
+  value:T;
+  change:(next:T) => void;
+}) {
+  return <fieldset className="flight-selector">
+    <legend className="visually-hidden">{legend}</legend>
+    {choices.map(choice => <label key={choice.value}>
+      <input type="radio" name={name} value={choice.value} checked={choice.value === value}
+        onChange={() => change(choice.value)} />
+      <span>{choice.label}</span>
+    </label>)}
+  </fieldset>;
+}
+
+interface Props {
+  setup: Setup;
+  update: (setup:Setup)=>void;
+  waiting?: boolean;
+  open: (dialog:"settings" | "join" | "map" | "loadout")=>void;
+  go: ()=>void;
+}
+
+export function FlightPlan({setup, update, waiting, open, go}:Props) {
+  const current = activity(setup.mode);
+  const select = (mode:Mode) => update({...setup,mode});
+  const quick = setup.mode === "quick";
+  return <section className="flight-plan" data-activity={current} aria-label="Flight setup">
+    <div className="plan-head">
+      <fieldset className="plan-modes">
+        <legend className="visually-hidden">Flight mode</legend>
+        {ACTIVITIES.map(({value,label}) => <label key={value}>
+          <input type="radio" name="mode" value={value} aria-label={label} checked={current === value}
+            onChange={() => select(value)} />
+          <span>{label}</span>
+        </label>)}
+      </fieldset>
+      <select className="plan-compact-mode" aria-label="Flight mode" value={current}
+        onChange={event=>select(event.target.value as Mode)}>
+        {ACTIVITIES.map(({value,label})=><option value={value} key={value}>{label}</option>)}
+      </select>
+      <button type="button" className="plan-controls" aria-label="Controls and settings"
+        title="Controls and settings" onClick={() => open("settings")}>
+        <GearSix size={20} aria-hidden/><span>Controls</span>
+      </button>
+    </div>
+    <div className="plan-row">
+      <div className="plan-options">
+        {current === "free" && <FlightSelector name="start" legend="Starting position" choices={STARTS}
+          value={setup.start} change={start => update({...setup,start})}/>}
+        {current === "sortie" && <p className="plan-task">Clear five objectives along the coast road and return to base.</p>}
+        {current === "airquake" && <>
+          <FlightSelector name="format" legend="AI duel format"
+            choices={[{value:"airquake",label:"Rounds"},{value:"training",label:"Training"}]}
+            value={setup.mode} change={select}/>
+          <select aria-label="AI difficulty" value={setup.opponent}
+            onChange={e => update({...setup, opponent:e.target.value as Setup["opponent"]})}>
+            {OPPONENTS.map(choice => <option key={choice.value} value={choice.value}>{choice.label} AI</option>)}
+          </select>
+          <select aria-label="Opponent aircraft" value={setup.enemyAircraft}
+            onChange={e => update({...setup, enemyAircraft:e.target.value as EnemyAircraft})}>
+            {ENEMY_AIRCRAFT.map(choice => <option key={choice.value} value={choice.value}>
+              {choice.value === "same" ? "Same jet" : choice.label}
+            </option>)}
+          </select>
+        </>}
+        {current === "quick" && <>
+          <FlightSelector name="online" legend="Multiplayer"
+            choices={[{value:"quick",label:"Quick match"}, {value:"friend",label:"Private room"}]}
+            value={setup.mode} change={select}/>
+          {quick && waiting && <span className="plan-live" role="status"><i className="live-dot"/> Pilot waiting</span>}
+        </>}
+      </div>
+      <div className="plan-actions">
+        {current === "quick" && <button type="button" className="plan-link" onClick={()=>open("join")}>
+          Join room
+        </button>}
+        {(current === "free" || current === "sortie") && <button type="button" className="plan-link" onClick={()=>open("map")}>
+          {current === "free" ? "Flight map" : "Briefing"}
+        </button>}
+        <button type="button" className="plan-link plan-loadout" aria-haspopup="dialog"
+          onClick={()=>open("loadout")}>
+          Loadout
+          <span>{loadoutSummary(setup)}</span>
+        </button>
+        <button className="primary home-fly" id="fly" aria-keyshortcuts="Enter"
+          title={setup.scheme === "gamepad" ? "Press Start to fly" : "Press Enter to fly"} onClick={go}>
+          {launchLabel(setup)}
+        </button>
+      </div>
+    </div>
+  </section>;
+}

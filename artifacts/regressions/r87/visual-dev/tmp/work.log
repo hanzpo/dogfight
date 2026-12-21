@@ -1,0 +1,23 @@
+00:00.359  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tools/models/studio/aircraft.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+f16c L Flaperon 100
+f16c R Flaperon 100
+f15c L Flap 74
+f15c L Aileron 84
+f15c R Flap 74
+f15c R Aileron 84
+f5e L Flap 95
+f5e R Flap 83
+mig29a L Flap 60
+mig29a L Aileron 60
+mig29a R Flap 60
+mig29a R Aileron 60
+su27s L Flaperon 43
+su27s R Flaperon 43
+Info: Saved as "working.blend"
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

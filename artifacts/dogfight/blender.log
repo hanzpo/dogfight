@@ -1,0 +1,182 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Airframe_Structured.011
+15:33:21 | INFO: Blender create Mesh node Exhaust_Mesh.001
+15:33:21 | INFO: Blender create Mesh node Fixed_flying_surfaces_Mesh
+15:33:21 | INFO: Blender create Mesh node Stabilator_L
+15:33:21 | INFO: Blender create Mesh node Stabilator_R
+15:33:21 | INFO: glTF import finished in 0.01s
+INFO Draco mesh compression is available, use library at /Applications/Blender.app/Contents/Resources/5.0/scripts/addons_core/io_scene_gltf2/libextern_draco.dylib
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Airframe_Structured.011
+15:33:21 | INFO: Primitives created: 2
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Exhaust_Mesh.001
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Fixed_flying_surfaces_Mesh
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Stabilator_L
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Stabilator_R
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.018280982971191406 s
+
+FINISHED f16c 928100 bytes
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Airframe.008
+15:33:21 | INFO: Blender create Mesh node Exhausts
+15:33:21 | INFO: Blender create Mesh node Stabilator_L
+15:33:21 | INFO: Blender create Mesh node Stabilator_R
+15:33:21 | INFO: glTF import finished in 0.01s
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Airframe.008
+15:33:21 | INFO: Primitives created: 4
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Exhausts
+15:33:21 | INFO: Primitives created: 2
+15:33:21 | INFO: Extracting primitive: Stabilator_L
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Stabilator_R
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.027369022369384766 s
+
+FINISHED f15c 1003044 bytes
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Aileron_L.002
+15:33:21 | INFO: Blender create Mesh node Aileron_R.002
+15:33:21 | INFO: Blender create Mesh node Wingtip_rail_L.001
+15:33:21 | INFO: Blender create Mesh node Flap_L.002
+15:33:21 | INFO: Blender create Mesh node Flap_R.002
+15:33:21 | INFO: Blender create Mesh node Rudder_L.001
+15:33:21 | INFO: Blender create Mesh node Rudder_R.001
+15:33:21 | INFO: Blender create Mesh node Stabilator_L.002
+15:33:21 | INFO: Blender create Mesh node Stabilator_R.002
+15:33:21 | INFO: glTF import finished in 0.01s
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Aileron_L.002
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Aileron_R.002
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Wingtip_rail_L.001
+15:33:21 | INFO: Primitives created: 5
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Flap_L.002
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Flap_R.002
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Rudder_L.001
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Rudder_R.001
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Stabilator_L.002
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Stabilator_R.002
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.019557714462280273 s
+
+FINISHED fa18c 936760 bytes
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Airframe Mesh.020
+15:33:21 | INFO: Blender create Mesh node Exhaust_L Mesh.016
+15:33:21 | INFO: Blender create Mesh node Stabilator_L Mesh.016
+15:33:21 | INFO: Blender create Mesh node Stabilator_R Mesh.016
+15:33:21 | INFO: glTF import finished in 0.01s
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Airframe Mesh.020
+15:33:21 | INFO: Primitives created: 3
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Exhaust_L Mesh.016
+15:33:21 | INFO: Primitives created: 2
+15:33:21 | INFO: Extracting primitive: Stabilator_L Mesh.016
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Stabilator_R Mesh.016
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.01830315589904785 s
+
+FINISHED mig29a 1008076 bytes
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Airframe
+15:33:21 | INFO: glTF import finished in 0.00s
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Airframe
+15:33:21 | INFO: Primitives created: 4
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.016343116760253906 s
+
+FINISHED su27s 997976 bytes
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Airframe
+15:33:21 | INFO: glTF import finished in 0.00s
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Airframe
+15:33:21 | INFO: Primitives created: 4
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.015647172927856445 s
+
+FINISHED m2000c 917936 bytes
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Airframe
+15:33:21 | INFO: glTF import finished in 0.00s
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Airframe
+15:33:21 | INFO: Primitives created: 4
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.015440225601196289 s
+
+FINISHED jas39c 885040 bytes
+15:33:21 | INFO: Data are loaded, start creating Blender stuff
+15:33:21 | INFO: Blender create Mesh node Airframe
+15:33:21 | INFO: glTF import finished in 0.00s
+15:33:21 | INFO: Starting glTF 2.0 export
+15:33:21 | INFO: Extracting primitive: Airframe
+15:33:21 | INFO: Primitives created: 4
+15:33:21 | INFO: Extracting primitive: Blade aerial
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Glazing seals
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Extracting primitive: Cockpit
+15:33:21 | INFO: Primitives created: 1
+15:33:21 | INFO: Finished glTF 2.0 export in 0.015816211700439453 s
+
+FINISHED f5e 915060 bytes
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

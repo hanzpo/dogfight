@@ -1,0 +1,54 @@
+Chrome {
+  gpu: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)',
+  views: [
+    {
+      label: 'coast',
+      scale: 1.5,
+      median: 16.699999999254942,
+      p95: 16.800000000745058
+    },
+    {
+      label: 'cloud',
+      scale: 1.5,
+      median: 16.699999999254942,
+      p95: 17.59999999962747
+    },
+    {
+      label: 'valley',
+      scale: 1.5,
+      median: 16.699999999254942,
+      p95: 16.799999998882413
+    }
+  ]
+}
+WebKit {
+  gpu: 'Apple GPU',
+  views: [
+    { label: 'coast', scale: 1.5, median: 17, p95: 18 },
+    { label: 'cloud', scale: 1.5, median: 17, p95: 18 },
+    { label: 'valley', scale: 1.5, median: 17, p95: 18 }
+  ]
+}
+Chromium headless shell {
+  gpu: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)',
+  views: [
+    {
+      label: 'coast',
+      scale: 0.5,
+      median: 25.699999999254942,
+      p95: 26.700000001117587
+    },
+    {
+      label: 'cloud',
+      scale: 0.5,
+      median: 18.899999998509884,
+      p95: 19.700000001117587
+    },
+    {
+      label: 'valley',
+      scale: 0.5,
+      median: 20.700000001117587,
+      p95: 21.59999999962747
+    }
+  ]
+}

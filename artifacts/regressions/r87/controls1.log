@@ -1,0 +1,36 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+(node:52570) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (15 tests) 23ms
+ ✓ test/damage-model.test.ts (42 tests) 204ms
+(node:52568) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-map.test.ts (14 tests) 200ms
+(node:52567) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-ux.test.tsx (29 tests) 537ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  470ms
+ ✓ test/online.test.ts (11 tests) 5371ms
+   ✓ an online match > keeps a held airbrake on the right aircraft through prediction and reconciliation  1461ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  2060ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  943ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  677ms
+(node:52565) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (44 tests) 9490ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  1203ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  929ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  895ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  736ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  831ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  946ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  785ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  817ms
+
+ Test Files  6 passed (6)
+      Tests  155 passed (155)
+   Start at  17:30:21
+   Duration  9.94s (transform 726ms, setup 0ms, collect 3.41s, tests 15.83s, environment 0ms, prepare 174ms)
+

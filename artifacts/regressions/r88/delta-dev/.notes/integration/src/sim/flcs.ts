@@ -63,6 +63,7 @@ export interface FlcsInputs {
   r: number;
   trueAirspeedMps: number;
   dynamicPressurePa: number;
+  /** Measured load normal to relative airflow, along the lift axis. */
   loadFactor: number;
   massKg: number;
   incidenceHoldRateRadS: number;

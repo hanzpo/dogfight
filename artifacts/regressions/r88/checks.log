@@ -1,0 +1,19 @@
+/fly?mode=free&start=airborne 200 /assets/index-DDOwEpVO.js
+/fly?mode=airquake 200 /assets/index-DDOwEpVO.js
+/fly?mode=training 200 /assets/index-DDOwEpVO.js
+/fly?mode=free 200 /assets/index-DDOwEpVO.js
+/fly?mode=sortie 200 /assets/index-DDOwEpVO.js
+/fly?mode=free&start=final 200 /assets/index-DDOwEpVO.js
+/fly?mode=sortie&controls=keyboard 200 /assets/index-DDOwEpVO.js
+/fly?mode=free&jet=su27s&controls=touch 200 /assets/index-DDOwEpVO.js
+/fly?jet=f15c&mode=free&controls=touch 200 /assets/index-DDOwEpVO.js
+/fly?controls=desktop 200 /assets/index-DDOwEpVO.js
+/online 200 /assets/index-DDOwEpVO.js
+/fly?mode=free&start=ramp 200 /assets/index-DDOwEpVO.js
+/fly?mode=free&controls=desktop 200 /assets/index-DDOwEpVO.js
+/leaderboard 200 /assets/index-DDOwEpVO.js
+/api/health 200 ok
+/api/leaderboard 200 ok
+/api/me/matches 401 ok
+/api/online/quick/status 200 ok
+Matched SHA-256 108 of 108 files, 14010228 bytes

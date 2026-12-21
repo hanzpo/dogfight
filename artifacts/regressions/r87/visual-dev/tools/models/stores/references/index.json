@@ -1,0 +1,367 @@
+{
+ "aim9m": [
+  {
+   "file": "aim9m-photo.jpg",
+   "title": "File:AIM 9M Sidewinder p1220807.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM_9M_Sidewinder_p1220807.jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "David Monniaux"
+  },
+  {
+   "file": "aim9m-drawing.jpg",
+   "title": "File:AIM-9M.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-9M.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  }
+ ],
+ "aim9p": [
+  {
+   "file": "aim9p-photo.jpg",
+   "title": "File:AIM-9P - Side View (RTAF Museum).JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-9P_-_Side_View_(RTAF_Museum).JPG",
+   "license": "CC BY-SA 4.0",
+   "author": "RoyKabanlit"
+  },
+  {
+   "file": "aim9p-drawing.jpg",
+   "title": "File:AIM-9P.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-9P.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  }
+ ],
+ "irist": [
+  {
+   "file": "irist-photo.jpg",
+   "title": "File:IRIS-T air-to-air-missile (cropped).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:IRIS-T_air-to-air-missile_(cropped).jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "Photo taken 2005-07-16 in Koblenz by Owly K"
+  },
+  {
+   "file": "irist-drawing.jpg",
+   "title": "File:Aim 2000 iris t.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Aim_2000_iris_t.jpg",
+   "license": "Public domain",
+   "author": "Aleksej fon Grozni at Serbian Wikipedia"
+  }
+ ],
+ "r60m": [
+  {
+   "file": "r60m-drawing.jpg",
+   "title": "File:AA-8 Aphid profile view drawing.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AA-8_Aphid_profile_view_drawing.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  },
+  {
+   "file": "r60m-photo.jpg",
+   "title": "File:R-60 short-range air-to-air missile in Park Patriot 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-60_short-range_air-to-air_missile_in_Park_Patriot_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Vitaly V. Kuzmin"
+  }
+ ],
+ "r73": [
+  {
+   "file": "r73-photo.jpg",
+   "title": "File:R-73 short-range air-to-air missile in Park Patriot 01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-73_short-range_air-to-air_missile_in_Park_Patriot_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Vitaly V. Kuzmin"
+  },
+  {
+   "file": "r73-photo2.jpg",
+   "title": "File:R-73.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-73.jpg",
+   "license": "Public domain",
+   "author": "RuLavan"
+  }
+ ],
+ "magic2": [
+  {
+   "file": "magic2-photo.jpg",
+   "title": "File:Matra Magic II - Aeroscopia.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Matra_Magic_II_-_Aeroscopia.jpg",
+   "license": "CC BY 4.0",
+   "author": "Duch"
+  },
+  {
+   "file": "magic2-photo2.jpg",
+   "title": "File:Matra Magic II missile.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Matra_Magic_II_missile.JPG",
+   "license": "CC BY 3.0",
+   "author": "Vishak Pillai"
+  }
+ ],
+ "aim7m": [
+  {
+   "file": "aim7m-photo.jpg",
+   "title": "File:JASDF AIM-7M Sparrow left front view at Tsuiki Air Base November 26, 2017.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:JASDF_AIM-7M_Sparrow_left_front_view_at_Tsuiki_Air_Base_November_26,_2017.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Hunini"
+  },
+  {
+   "file": "aim7m-photo2.jpg",
+   "title": "File:AIM-7 Sparrow at Eglin AFB 1988.JPEG",
+   "page": "https://commons.wikimedia.org/wiki/File:AIM-7_Sparrow_at_Eglin_AFB_1988.JPEG",
+   "license": "Public domain",
+   "author": "MSgt. Ken Hammond, USAF"
+  }
+ ],
+ "r27r": [
+  {
+   "file": "r27-photo.jpg",
+   "title": "File:Artem R-27 missile family, Kyiv, 2019.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Artem_R-27_missile_family,_Kyiv,_2019.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Zinnsoldat"
+  },
+  {
+   "file": "r27-drawing.jpg",
+   "title": "File:AA-10-Alamo.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AA-10-Alamo.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  },
+  {
+   "file": "r27-photo2.jpg",
+   "title": "File:R-27 air-to-air missiles 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-27_air-to-air_missiles_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "VoidWanderer"
+  }
+ ],
+ "r27er": [
+  {
+   "file": "r27-photo.jpg",
+   "title": "File:Artem R-27 missile family, Kyiv, 2019.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Artem_R-27_missile_family,_Kyiv,_2019.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Zinnsoldat"
+  },
+  {
+   "file": "r27-drawing.jpg",
+   "title": "File:AA-10-Alamo.png",
+   "page": "https://commons.wikimedia.org/wiki/File:AA-10-Alamo.png",
+   "license": "Public domain",
+   "author": "F l a n k e r"
+  },
+  {
+   "file": "r27-photo2.jpg",
+   "title": "File:R-27 air-to-air missiles 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:R-27_air-to-air_missiles_02.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "VoidWanderer"
+  }
+ ],
+ "super530d": [
+  {
+   "file": "super530d-drawing.jpg",
+   "title": "File:Super 530-plan.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Super_530-plan.png",
+   "license": "CC BY-SA 3.0",
+   "author": "Duch.seb"
+  },
+  {
+   "file": "super530d-photo.jpg",
+   "title": "File:Magic II and Super 530D.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Magic_II_and_Super_530D.jpg",
+   "license": "Public domain",
+   "author": "SRA GREG L. DAVIS, USAF"
+  }
+ ],
+ "aim120c": [
+  {
+   "file": "aim120c-photo.jpg",
+   "title": "File:20180328 AIM-120 Udvar-Hazy.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:20180328_AIM-120_Udvar-Hazy.jpg",
+   "license": "CC0",
+   "author": "Balon Greyjoy"
+  },
+  {
+   "file": "aim120c-photo2.jpg",
+   "title": "File:CATM 120C AMRAAM p1230119.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:CATM_120C_AMRAAM_p1230119.jpg",
+   "license": "CC BY-SA 3.0",
+   "author": "David Monniaux"
+  }
+ ],
+ "mk82": [
+  {
+   "file": "mk82-drawing.jpg",
+   "title": "File:Mk-82 profile view picture.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mk-82_profile_view_picture.jpg",
+   "license": "Public domain",
+   "author": ""
+  },
+  {
+   "file": "mk82-photo.jpg",
+   "title": "File:Mk-82 Bomb.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mk-82_Bomb.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "SBD DaunTeless"
+  }
+ ],
+ "mk82se": [
+  {
+   "file": "mk82se-photo.jpg",
+   "title": "File:Mk 82 Snake Eye at Hoi An Museum.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mk_82_Snake_Eye_at_Hoi_An_Museum.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Mztourist"
+  },
+  {
+   "file": "mk82se-photo2.jpg",
+   "title": "File:Mk. 81, Mk. 82 Bombs freigestellt.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mk._81,_Mk._82_Bombs_freigestellt.jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "Mk._81,_Mk._82_Bombs_(2834533691).jpg: Cliff from I now live in Arlington, VA (Outside Washington DC), USA\nderivative work: JasperO"
+  }
+ ],
+ "mk84": [
+  {
+   "file": "mk84-drawing.jpg",
+   "title": "File:Mk-84 xxl.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mk-84_xxl.jpg",
+   "license": "Public domain",
+   "author": ""
+  },
+  {
+   "file": "mk84-photo.jpg",
+   "title": "File:Mark-84 bomb.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mark-84_bomb.jpg",
+   "license": "Public domain",
+   "author": "STAFF SGT. LEE F. CORKRAN"
+  }
+ ],
+ "fab250": [
+  {
+   "file": "fab250-photo.jpg",
+   "title": "File:FAB-250-M62.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:FAB-250-M62.JPG",
+   "license": "CC BY-SA 4.0",
+   "author": "\u0410\u043f\u0430\u0442\u0438\u043d\u0430\u0438\u0442\u0438"
+  }
+ ],
+ "fab500": [
+  {
+   "file": "fab500-photo.jpg",
+   "title": "File:Bomb FAB-500 M62 2008 G1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bomb_FAB-500_M62_2008_G1.jpg",
+   "license": "Public domain",
+   "author": "George Chernilevsky"
+  },
+  {
+   "file": "fab500-photo2.jpg",
+   "title": "File:FAB-500 M62 aerial bomb in Park Patriot 01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:FAB-500_M62_aerial_bomb_in_Park_Patriot_01.jpg",
+   "license": "CC BY-SA 4.0",
+   "author": "Vitaly V. Kuzmin"
+  }
+ ],
+ "lau68": [
+  {
+   "file": "lau68-photo.jpg",
+   "title": "File:24th MEU operations aboard USS Iwo Jima 150107-M-WA276-052.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:24th_MEU_operations_aboard_USS_Iwo_Jima_150107-M-WA276-052.jpg",
+   "license": "Public domain",
+   "author": "Lance Cpl. Dani Zunun"
+  },
+  {
+   "file": "lau68-photo2.jpg",
+   "title": "File:USMC-11986.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:USMC-11986.jpg",
+   "license": "Public domain",
+   "author": ""
+  }
+ ],
+ "lau61": [
+  {
+   "file": "lau61-photo.jpg",
+   "title": "File:'Dusty Dogs' puts new weapons capabilities to the test 160611-N-JO245-080.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%27Dusty_Dogs%27_puts_new_weapons_capabilities_to_the_test_160611-N-JO245-080.jpg",
+   "license": "Public domain",
+   "author": "Justin Yarborough"
+  }
+ ],
+ "b8m1": [
+  {
+   "file": "b8m1-photo.jpg",
+   "title": "File:B-8.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:B-8.jpg",
+   "license": "Attribution",
+   "author": "\u0141ukasz Golowanow"
+  }
+ ],
+ "tank370": [
+  {
+   "file": "tank370-photo.jpg",
+   "title": "File:138th Expeditionary Fighter Squadron - General Dynamics F-16C Block 30C Fighting Falcon 86-0249.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:138th_Expeditionary_Fighter_Squadron_-_General_Dynamics_F-16C_Block_30C_Fighting_Falcon_86-0249.jpg",
+   "license": "Public domain",
+   "author": "United States Air Force"
+  },
+  {
+   "file": "tank370-photo2.jpg",
+   "title": "File:F-16 Fighting Falcon.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:F-16_Fighting_Falcon.jpg",
+   "license": "Public domain",
+   "author": "Staff Sgt. Cherie A. Thurlby"
+  }
+ ],
+ "ptb1150": [
+  {
+   "file": "ptb1150-photo.jpg",
+   "title": "File:Soviet MiG-29 over Alaska w drop tanks 1989.JPEG",
+   "page": "https://commons.wikimedia.org/wiki/File:Soviet_MiG-29_over_Alaska_w_drop_tanks_1989.JPEG",
+   "license": "Public domain",
+   "author": "Camera Operator: SSgt. Kevin L. Bishop, USAF"
+  }
+ ],
+ "tank1100": [
+  {
+   "file": "tank1100-photo.jpg",
+   "title": "File:JAS 39C Gripen 1 Tour de Sky Oulu 2014-08-09.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:JAS_39C_Gripen_1_Tour_de_Sky_Oulu_2014-08-09.JPG",
+   "license": "Public domain",
+   "author": "MKFI"
+  }
+ ],
+ "tank330": [
+  {
+   "file": "tank330-photo.jpg",
+   "title": "File:Flickr - Official U.S. Navy Imagery - Sailor moves an F-A-18 Hornet fuel drop tank through hangar bay..jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_Official_U.S._Navy_Imagery_-_Sailor_moves_an_F-A-18_Hornet_fuel_drop_tank_through_hangar_bay..jpg",
+   "license": "Public domain",
+   "author": "Official Navy Page from United States of America\n\nMC3 Jared Hall"
+  }
+ ],
+ "tank275": [
+  {
+   "file": "tank275-photo.jpg",
+   "title": "File:F-5E drop tank.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:F-5E_drop_tank.JPG",
+   "license": "CC BY-SA 3.0",
+   "author": "BrokenSphere"
+  },
+  {
+   "file": "tank275-photo2.jpg",
+   "title": "File:F-5 (53878388639).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:F-5_(53878388639).jpg",
+   "license": "CC BY-SA 2.0",
+   "author": "Airwolfhound from Hertfordshire, UK"
+  }
+ ],
+ "tank610": [
+  {
+   "file": "tank610-photo.jpg",
+   "title": "File:DF-ST-92-10058 (5375909950).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:DF-ST-92-10058_(5375909950).jpg",
+   "license": "Public domain",
+   "author": "US Air Force from USA"
+  }
+ ]
+}

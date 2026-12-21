@@ -1,0 +1,15 @@
+ERROR 'text/html' is not a valid JavaScript MIME type for module script 'https://dogfight.hanzpo.com/assets/index--xsMaldp.js'.
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 7500ms exceeded.
+Call log:
+[2m  - waiting for locator('#fly') to be visible[22m
+
+    at /Users/hanzp/projects/dogfight/artifacts/dogfight/design.mjs:14:54 {
+  log: [ "  - waiting for locator('#fly') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

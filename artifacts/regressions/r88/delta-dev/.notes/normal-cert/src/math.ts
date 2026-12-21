@@ -1,0 +1,33 @@
+export function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+export function radians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
+}
+
+export function degrees(radians: number): number {
+  return (radians * 180) / Math.PI;
+}
+
+export function lerp(from: number, to: number, fraction: number): number {
+  return from + (to - from) * fraction;
+}
+
+/** Find a zero of an increasing scalar residual, or the nearest bound
+ * when no zero is bracketed. Callers check feasibility in physical units. */
+export function solveIncreasing(low: number, high: number, residual: (value:number) => number, steps = 44) {
+  if (residual(low) >= 0) return low;
+  if (residual(high) <= 0) return high;
+  for (let i=0; i<steps; i++) {
+    const mid = (low+high)*.5;
+    if (residual(mid) < 0) low = mid;
+    else high = mid;
+  }
+  return (low+high)*.5;
+}
+
+/** Move toward a request by at most one step, without overshoot. */
+export function moveToward(value: number, target: number, step: number): number {
+  return value + clamp(target-value,-step,step);
+}

@@ -46,6 +46,19 @@ function slowFlight(id: AirframeId, weightOverDynamicLift: number) {
   return {jet,trim};
 }
 
+it("keeps the integrator at trim when body load differs from the one-g lift-axis demand", () => {
+  for (const id of AIRFRAME_IDS) {
+    const axis = airframe(id).flcs.pitchControl;
+    if (axis.type === "linkage" && !axis.servoTravel) continue;
+    const {jet,trim} = slowFlight(id,.4);
+    const integral = jet.flcs.alphaIntegralRad;
+    stepAircraft(jet,FLIGHT_DT,clearAir);
+    expect(jet.loadFactor,id).toBeCloseTo(Math.cos(trim.alphaRad),5);
+    expect(jet.flcs.commandedG,id).toBeCloseTo(1,12);
+    expect(jet.flcs.alphaIntegralRad,id).toBeCloseTo(integral,12);
+  }
+});
+
 it.each(AIRFRAME_IDS)("%s retains a feasible low-speed trim after the load integrator unwinds", id => {
   const {jet,trim} = slowFlight(id,1.35);
   let drift = 0;

@@ -1,0 +1,299 @@
+
+> dogfight@0.11.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev
+
+ ✓ test/agents.test.ts (11 tests) 6034ms
+   ✓ tactical autopilot > produces a usable goal direction for every manoeuvre  330ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  705ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  1385ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  3154ms
+ ✓ test/asset.test.ts (100 tests) 5953ms
+   ✓ the 'F-16C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  406ms
+   ✓ the 'F-16C' model, calibrated > settles every visible piece on an inclined plane without penetration  632ms
+   ✓ the 'F/A-18C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  479ms
+   ✓ the 'F-15C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  338ms
+   ✓ the 'MiG-29A' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  314ms
+   ✓ the 'Su-27S' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  354ms
+(node:58053) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ test/flight-start.test.ts (62 tests | 1 failed) 5925ms
+   ✓ start position > round trips 'ramp' and isolates other modes 3ms
+   ✓ start position > round trips 'runway' and isolates other modes 0ms
+   ✓ start position > round trips 'airborne' and isolates other modes 1ms
+   ✓ start position > round trips 'final' and isolates other modes 0ms
+   ✓ start position > f16c starts parked on the south stand, with the runway setup unchanged 45ms
+   ✓ start position > mig29a starts parked on the south stand, with the runway setup unchanged 61ms
+   ✓ start position > fa18c starts parked on the south stand, with the runway setup unchanged 16ms
+   ✓ start position > f15c starts parked on the south stand, with the runway setup unchanged 23ms
+   ✓ start position > su27s starts parked on the south stand, with the runway setup unchanged 43ms
+   ✓ start position > m2000c starts parked on the south stand, with the runway setup unchanged 45ms
+   ✓ start position > f5e starts parked on the south stand, with the runway setup unchanged 25ms
+   ✓ start position > jas39c starts parked on the south stand, with the runway setup unchanged 19ms
+   ✓ start position > f16c balances initial forces at all 81 selectable fuel levels for both air starts 53ms
+   ✓ start position > mig29a balances initial forces at all 81 selectable fuel levels for both air starts 60ms
+   ✓ start position > fa18c balances initial forces at all 81 selectable fuel levels for both air starts 43ms
+   ✓ start position > f15c balances initial forces at all 81 selectable fuel levels for both air starts 66ms
+   ✓ start position > su27s balances initial forces at all 81 selectable fuel levels for both air starts 64ms
+   ✓ start position > m2000c balances initial forces at all 81 selectable fuel levels for both air starts 78ms
+   ✓ start position > f5e balances initial forces at all 81 selectable fuel levels for both air starts 56ms
+   ✓ start position > jas39c balances initial forces at all 81 selectable fuel levels for both air starts 241ms
+   ✓ start position > f16c begins at a usable trim and responds freely to stick input 190ms
+   ✓ start position > mig29a begins at a usable trim and responds freely to stick input  359ms
+   ✓ start position > fa18c begins at a usable trim and responds freely to stick input 164ms
+   ✓ start position > f15c begins at a usable trim and responds freely to stick input 117ms
+   ✓ start position > su27s begins at a usable trim and responds freely to stick input 122ms
+   × start position > m2000c begins at a usable trim and responds freely to stick input 63ms
+     → expected 3.0810302256995783 to be less than 3
+   ✓ start position > f5e begins at a usable trim and responds freely to stick input 111ms
+   ✓ start position > jas39c begins at a usable trim and responds freely to stick input 110ms
+   ✓ free flight checkpoint > f16c replays identical commands exactly, including a gear reversal, brakes and the map 120ms
+   ✓ free flight checkpoint > mig29a replays identical commands exactly, including a gear reversal, brakes and the map 103ms
+   ✓ free flight checkpoint > fa18c replays identical commands exactly, including a gear reversal, brakes and the map 90ms
+   ✓ free flight checkpoint > f15c replays identical commands exactly, including a gear reversal, brakes and the map 117ms
+   ✓ free flight checkpoint > su27s replays identical commands exactly, including a gear reversal, brakes and the map 82ms
+   ✓ free flight checkpoint > m2000c replays identical commands exactly, including a gear reversal, brakes and the map 104ms
+   ✓ free flight checkpoint > f5e replays identical commands exactly, including a gear reversal, brakes and the map 74ms
+   ✓ free flight checkpoint > jas39c replays identical commands exactly, including a gear reversal, brakes and the map 107ms
+   ✓ free flight checkpoint > refuses other modes and finished flights 9ms
+   ✓ logs contact once per landing, without overwriting it on wheel chatter or a bounce 5ms
+   ✓ 'f16c' can land and brake from the final preset at 20% fuel { id: 'f16c', fuel: 20 } 121ms
+   ✓ 'f16c' can land and brake from the final preset at 60% fuel { id: 'f16c', fuel: 60 } 107ms
+   ✓ 'f16c' can land and brake from the final preset at 100% fuel { id: 'f16c', fuel: 100 } 112ms
+   ✓ 'mig29a' can land and brake from the final preset at 20% fuel { id: 'mig29a', fuel: 20 } 218ms
+   ✓ 'mig29a' can land and brake from the final preset at 60% fuel { id: 'mig29a', fuel: 60 } 107ms
+   ✓ 'mig29a' can land and brake from the final preset at 100% fuel { id: 'mig29a', fuel: 100 } 237ms
+   ✓ 'fa18c' can land and brake from the final preset at 20% fuel { id: 'fa18c', fuel: 20 } 114ms
+   ✓ 'fa18c' can land and brake from the final preset at 60% fuel { id: 'fa18c', fuel: 60 } 104ms
+   ✓ 'fa18c' can land and brake from the final preset at 100% fuel { id: 'fa18c', fuel: 100 } 131ms
+   ✓ 'f15c' can land and brake from the final preset at 20% fuel { id: 'f15c', fuel: 20 } 198ms
+   ✓ 'f15c' can land and brake from the final preset at 60% fuel { id: 'f15c', fuel: 60 } 122ms
+   ✓ 'f15c' can land and brake from the final preset at 100% fuel { id: 'f15c', fuel: 100 } 92ms
+   ✓ 'su27s' can land and brake from the final preset at 20% fuel { id: 'su27s', fuel: 20 } 121ms
+   ✓ 'su27s' can land and brake from the final preset at 60% fuel { id: 'su27s', fuel: 60 } 115ms
+   ✓ 'su27s' can land and brake from the final preset at 100% fuel { id: 'su27s', fuel: 100 } 106ms
+   ✓ 'm2000c' can land and brake from the final preset at 20% fuel { id: 'm2000c', fuel: 20 } 120ms
+   ✓ 'm2000c' can land and brake from the final preset at 60% fuel { id: 'm2000c', fuel: 60 } 130ms
+   ✓ 'm2000c' can land and brake from the final preset at 100% fuel { id: 'm2000c', fuel: 100 } 123ms
+   ✓ 'f5e' can land and brake from the final preset at 20% fuel { id: 'f5e', fuel: 20 } 114ms
+   ✓ 'f5e' can land and brake from the final preset at 60% fuel { id: 'f5e', fuel: 60 } 120ms
+   ✓ 'f5e' can land and brake from the final preset at 100% fuel { id: 'f5e', fuel: 100 } 86ms
+   ✓ 'jas39c' can land and brake from the final preset at 20% fuel { id: 'jas39c', fuel: 20 } 83ms
+   ✓ 'jas39c' can land and brake from the final preset at 60% fuel { id: 'jas39c', fuel: 60 } 77ms
+   ✓ 'jas39c' can land and brake from the final preset at 100% fuel { id: 'jas39c', fuel: 100 } 70ms
+ ✓ test/missiles.test.ts (20 tests) 7231ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  812ms
+   ✓ the missile > credits a kill to the missile that made it, whichever that is  881ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1884ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1844ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  964ms
+ ✓ test/replay.test.ts (5 tests) 7334ms
+   ✓ replays > records frames, events, decisions and the result  2531ms
+   ✓ replays > round-trips through JSON and rejects a foreign file  304ms
+   ✓ replays > reproduces a match exactly from the decision log alone  3149ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1349ms
+ ✓ test/control-laws.test.ts (62 tests) 1094ms
+ ✓ test/simulation.test.ts (15 tests) 2793ms
+   ✓ dogfight simulation > advances deterministically from a seed  1121ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  1151ms
+ ✓ test/server-api.test.ts (17 tests) 2208ms
+   ✓ the benchmark API > lets a caller use a paid provider with their own key  333ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  504ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  537ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  503ms
+ ✓ test/snapshot.test.ts (3 tests) 4562ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  2045ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  2311ms
+(node:58177) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/speedbrake.test.ts (17 tests) 1461ms
+   ✓ aircraft speedbrakes > sends a held keyboard brake through the duel, both viewer poses and a replay  894ms
+ ✓ test/weapons.test.ts (23 tests) 5400ms
+   ✓ radar missiles > locks a target on the nose and kills it with an AIM-120  1436ms
+   ✓ radar missiles > guides a semi-active missile while the launcher holds the lock  1237ms
+   ✓ radar missiles > stops guiding a semi-active missile when the launcher turns away  1717ms
+   ✓ ground attack > destroys a target with a bomb released when the CCIP pipper reaches it  421ms
+   ✓ ground attack > releases on its own over a CCRP designation and hits it  312ms
+ ✓ test/server.test.ts (16 tests) 11591ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  1755ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  680ms
+   ✓ openai-compatible provider > parses a structured response and prices it  696ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  846ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  756ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  622ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  1159ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  2557ms
+   ✓ jev provider > reports a distribution for all three kinds of question  1158ms
+   ✓ jev provider > refuses a malformed answer instead of flying it  1287ms
+(node:58189) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-surfaces.test.ts (28 tests) 1932ms
+(node:58151) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-ux.test.tsx (29 tests) 1434ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  1279ms
+ ✓ test/hangar.test.ts (21 tests) 1210ms
+ ✓ test/terrain-collider.test.ts (2 tests) 1420ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  1419ms
+ ✓ test/fracture-paint.test.ts (17 tests) 1142ms
+ ✓ test/trigger.test.ts (12 tests) 837ms
+ ✓ test/online.test.ts (11 tests) 12868ms
+   ✓ an online match > keeps a held airbrake on the right aircraft through prediction and reconciliation  3011ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  4657ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  2917ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  1783ms
+ ✓ test/loss.test.ts (8 tests) 703ms
+   ✓ scores a hard-deck forfeit with the surviving aircraft visible and original damage retained  375ms
+ ✓ test/terrain-geometry.test.ts (2 tests) 692ms
+   ✓ terrain mesh simplification > checks the shipped airfield, distant ring and every retained vertex against the original field  688ms
+ ✓ test/combat.test.ts (5 tests) 618ms
+   ✓ standing orders > keeps flying a tactical command between decisions  612ms
+ ✓ test/mission-flight.test.ts (16 tests) 13773ms
+   ✓ 'f16c' completes the entire 'mission' circuit on pilot input alone  1903ms
+   ✓ 'f16c' completes the entire 'free flight' circuit on pilot input alone  336ms
+   ✓ 'mig29a' completes the entire 'mission' circuit on pilot input alone  1069ms
+   ✓ 'fa18c' completes the entire 'mission' circuit on pilot input alone  1234ms
+   ✓ 'f15c' completes the entire 'mission' circuit on pilot input alone  933ms
+   ✓ 'f15c' completes the entire 'free flight' circuit on pilot input alone  331ms
+   ✓ 'su27s' completes the entire 'mission' circuit on pilot input alone  1186ms
+   ✓ 'su27s' completes the entire 'free flight' circuit on pilot input alone  401ms
+   ✓ 'm2000c' completes the entire 'mission' circuit on pilot input alone  1315ms
+   ✓ 'm2000c' completes the entire 'free flight' circuit on pilot input alone  501ms
+   ✓ 'f5e' completes the entire 'mission' circuit on pilot input alone  1895ms
+   ✓ 'f5e' completes the entire 'free flight' circuit on pilot input alone  455ms
+   ✓ 'jas39c' completes the entire 'mission' circuit on pilot input alone  1266ms
+   ✓ 'jas39c' completes the entire 'free flight' circuit on pilot input alone  409ms
+(node:58249) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/free-flight.test.ts (15 tests) 415ms
+ ✓ test/damage-model.test.ts (42 tests) 409ms
+ ❯ test/isolation.test.ts (6 tests | 1 failed) 125ms
+   ✓ credential isolation > never imports server code from the browser bundle 22ms
+   ✓ credential isolation > never references a provider credential from the browser bundle 6ms
+   ✓ credential isolation > keeps provider SDKs out of the browser bundle 4ms
+   ✓ credential isolation > commits no credential to a public repository 45ms
+   ✓ credential isolation > redacts every secret from anything sent to a client 2ms
+   × credential isolation > tracks no environment file but the template 46ms
+     → expected [] to deeply equal [ '.env.example' ]
+ ✓ test/chase-camera.test.ts (17 tests) 581ms
+ ✓ test/flight-envelope.test.ts (16 tests) 307ms
+ ✓ test/airfield-structures.test.ts (3 tests) 660ms
+   ✓ covers each gable right up to the eaves with only the marked doors open  623ms
+ ✓ test/aerodynamics.test.ts (33 tests) 114ms
+ ✓ test/touch.test.ts (6 tests) 189ms
+ ✓ test/ballistics.test.ts (21 tests) 180ms
+ ✓ test/wheel-contact.test.ts (35 tests) 188ms
+ ✓ test/high-lift.test.ts (3 tests) 109ms
+ ✓ test/course-contact.test.ts (3 tests) 152ms
+ ✓ test/roads.test.ts (1 test) 66ms
+(node:58320) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (15 tests) 84ms
+ ✓ test/weather.test.ts (2 tests) 64ms
+ ✓ test/propulsion-trim.test.ts (32 tests) 37ms
+ ✓ test/airframes.test.ts (12 tests) 149ms
+(node:58316) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/loadout.test.ts (26 tests) 122ms
+ ✓ test/aircraft-shadow.test.ts (12 tests) 100ms
+ ✓ test/rigid-body.test.ts (18 tests) 27ms
+ ✓ test/resolution.test.ts (15 tests) 26ms
+ ✓ test/aircraft-normals.test.ts (8 tests) 118ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 45ms
+ ✓ test/hud-cues.test.ts (4 tests) 46ms
+ ✓ test/accounts.test.ts (2 tests) 50ms
+ ✓ test/static-batch.test.ts (1 test) 22ms
+ ✓ test/matchmaker.test.ts (5 tests) 3ms
+ ✓ test/runway-model.test.ts (3 tests) 3ms
+ ✓ test/wing-details.test.ts (8 tests) 12ms
+ ✓ test/display.test.ts (5 tests) 8ms
+ ✓ test/flight-review.test.tsx (8 tests) 245ms
+(node:58258) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-map.test.ts (14 tests) 306ms
+(node:58051) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (44 tests) 20030ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  2751ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  1823ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  1563ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  1791ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  2473ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  2658ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  2440ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  1493ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  .notes/base/test/aerodynamics.test.ts [ .notes/base/test/aerodynamics.test.ts ]
+Error: Cannot find module '../math' imported from '/Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/base/src/sim/aero.ts'
+ ❯ .notes/base/src/sim/aero.ts:1:1
+      1| import { clamp, degrees, lerp, solveIncreasing } from "../math";
+       | ^
+      2| import { AERO, GEOMETRY, type AeroSpec } from "./config";
+      3| 
+
+Caused by: Error: Failed to load url ../math (resolved id: ../math) in /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/base/src/sim/aero.ts. Does the file exist?
+ ❯ loadAndTransform ../../../../node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  .notes/base/test/control-laws.test.ts [ .notes/base/test/control-laws.test.ts ]
+Error: Cannot find module '../src/math' imported from '/Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/base/test/control-laws.test.ts'
+ ❯ .notes/base/test/control-laws.test.ts:4:1
+      2| import { Euler, Vector3 } from "three";
+      3| import { expect, it } from "vitest";
+      4| import { degrees, radians } from "../src/math";
+       | ^
+      5| import { createAircraft } from "../src/sim/aircraft";
+      6| import { AIRFRAME_IDS, airframe, type AirframeId } from "../src/sim/ai…
+
+Caused by: Error: Failed to load url ../src/math (resolved id: ../src/math) in /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/base/test/aerodynamics.test.ts. Does the file exist?
+ ❯ loadAndTransform ../../../../node_modules/vite/dist/node/chunks/config.js:22739:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/flight-start.test.ts > start position > m2000c begins at a usable trim and responds freely to stick input
+AssertionError: expected 3.0810302256995783 to be less than 3
+ ❯ test/flight-start.test.ts:95:49
+     93|       const expected = start === "airborne" ? CRUISE_HEIGHT : BASE.hei…
+     94|       expect(f.finished).toBe(false);
+     95|       expect(Math.abs(jet.position.y-expected)).toBeLessThan(start ===…
+       |                                                 ^
+     96|       expect(Math.abs(jet.position.x-BASE.x)).toBeLessThan(.001);
+     97|       for (let i=0;i<SORTIE_HZ*2;i++) stepSortie(f,{...neutral,roll:1}…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/isolation.test.ts > credential isolation > tracks no environment file but the template
+AssertionError: expected [] to deeply equal [ '.env.example' ]
+
+- Expected
++ Received
+
+- [
+-   ".env.example",
+- ]
++ []
+
+ ❯ test/isolation.test.ts:97:64
+     95|   it("tracks no environment file but the template", () => {
+     96|     const tracked = execFileSync("git", ["ls-files", "-z"], { encoding…
+     97|     expect(tracked.filter((path) => /(^|\/)\.env/.test(path))).toEqual…
+       |                                                                ^
+     98|   });
+     99| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 54 passed (58)
+      Tests  2 failed | 942 passed (944)
+   Start at  17:38:11
+   Duration  20.73s (transform 1.74s, setup 0ms, collect 15.57s, tests 123.21s, environment 6ms, prepare 2.62s)
+

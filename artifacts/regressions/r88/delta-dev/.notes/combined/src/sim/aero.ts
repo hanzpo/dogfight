@@ -104,22 +104,33 @@ function separation(alpha: number, peak: number) {
   return smooth((Math.abs(alpha) - peak) / (Math.PI/3 - peak));
 }
 
-/** Hermite branches meet at the same intercept and slope. The tangent
- * at each extremum vanishes. For 0 < m <= 3 the derivative inside each
- * branch is positive, so the controller can invert the whole interval. */
+/** Cubic Hermite rise in CL, with endpoint slopes normalized by the
+ * secant. For a > 0, b >= 0 and a+b <= 3 the interior slope is positive. */
+function liftRise(angle: number, width: number, rise: number, startSlope: number, endSlope = 0) {
+  const x = angle / width;
+  const a = startSlope * width / rise;
+  const b = endSlope * width / rise;
+  return rise * (x * (a + x * (3 - 2*a - b + x * (a + b - 2))));
+}
+
+/** Match the slope on both sides of each join, reaching zero slope at
+ * each peak. The controller can invert the entire attached interval. */
 export function liftCoefficient(alphaRad: number, aero: AeroSpec = AERO): number {
   const peak = aero.clMaxAlphaRad;
   const magnitude = Math.abs(alphaRad);
-  const limit = alphaRad < 0 ? -aero.clMax : aero.clMax;
+  const sign = alphaRad < 0 ? -1 : 1;
+  const limit = sign * aero.clMax;
   if (magnitude > peak) {
     const detached = aero.clSeparated * Math.sin(2 * alphaRad);
     return lerp(limit, detached, separation(alphaRad, peak));
   }
-  const range = limit - aero.clZero;
-  const m = aero.clAlpha * peak / Math.abs(range);
-  const x = magnitude / peak;
-  const fraction = x * (m + x * (3 - 2*m + x * (m - 2)));
-  return aero.clZero + range * fraction;
+  const knot = aero.liftKnot;
+  if (knot && magnitude < knot.alphaRad) {
+    return aero.clZero + sign * liftRise(magnitude,knot.alphaRad,knot.deltaCl,aero.clAlpha,knot.slope);
+  }
+  const start = knot?.alphaRad ?? 0;
+  const base = aero.clZero + sign * (knot?.deltaCl ?? 0);
+  return base + sign * liftRise(magnitude-start,peak-start,Math.abs(limit-base),knot?.slope ?? aero.clAlpha);
 }
 
 export function alphaForLiftCoefficient(cl: number, aero: AeroSpec = AERO): number {

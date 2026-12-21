@@ -1,0 +1,4 @@
+{"pixels_per_metre": 202.4, "top": {"overlap": 0.968, "moved_along_m": 0.04}, "side": {"overlap": 0.958, "moved_along_m": 0.04}, "front": {"overlap": 0.744, "moved_along_m": 0.0}}
+{"pixels_per_metre": 195.6, "top": {"overlap": 0.976, "moved_along_m": 0.01}, "side": {"overlap": 0.962, "moved_along_m": 0.03}, "front": {"overlap": 0.834, "moved_along_m": 0.0}}
+{"pixels_per_metre": 97.3, "top": {"overlap": 0.97, "moved_along_m": 0.08}, "side": {"overlap": 0.948, "moved_along_m": 0.07}, "front": {"overlap": 0.423, "moved_along_m": 0.0}}
+{"pixels_per_metre": 42.1, "top": {"overlap": 0.979, "moved_along_m": 0.0}, "side": {"overlap": 0.934, "moved_along_m": -0.07}, "front": {"overlap": 0.721, "moved_along_m": 0.0}}

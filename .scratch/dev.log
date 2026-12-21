@@ -1,0 +1,421 @@
+
+> dogfight-bench@0.1.0 dev
+> vite
+
+
+  VITE v7.3.6  ready in 75 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+4:27:07 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:27:07 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/App.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/components/AccountMenu.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/pages/LeaderboardPage.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/pages/MatchesPage.tsx
+4:27:14 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:27:19 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+4:27:41 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:27:41 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx
+4:27:56 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/components/FlightDisplay.tsx
+4:27:56 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:28:08 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:28:08 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:28:08 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:28:08 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:28:08 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:28:36 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:28:36 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:28:48 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/ViewerCanvas.tsx
+4:28:48 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:28:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:28:55 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+4:29:18 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+4:29:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:32:15 p.m. [vite] (client) hmr update /src/style.css
+4:33:29 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:33:29 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+4:33:29 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:33:29 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:33:29 p.m. [vite] (client) hmr update /src/ui/pages/LeaderboardPage.tsx
+4:33:29 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+4:33:29 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/ViewerCanvas.tsx
+4:34:44 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:34:44 p.m. [vite] (client) hmr update /src/style.css
+4:34:44 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:34:47 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:35:24 p.m. [vite] (client) hmr update /src/style.css
+4:37:21 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:41:40 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+4:41:40 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+4:42:06 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:42:06 p.m. [vite] (client) hmr update /src/style.css
+9:05:29 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+9:06:40 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+9:07:00 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+9:07:10 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+9:07:14 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:07:14 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+9:07:16 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+9:07:36 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:34:09 p.m. [vite] (client) hmr update /src/style.css
+9:34:43 p.m. [vite] (client) hmr update /src/style.css
+9:40:24 p.m. [vite] (client) hmr update /src/ui/pages/MatchesPage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/pages/LeaderboardPage.tsx, /src/ui/pages/LivePage.tsx
+9:47:07 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/pages/LivePage.tsx
+9:47:57 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:57:29 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:57:29 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:57:42 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:58:21 p.m. [vite] (client) hmr update /src/ui/pages/LeaderboardPage.tsx
+9:58:21 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:58:34 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx
+10:03:05 p.m. [vite] (client) page reload tools/browser-feedback/.venv/lib/python3.12/site-packages/jev_ultrafast/static/index.html
+10:03:05 p.m. [vite] (client) page reload tools/browser-feedback/.venv/lib/python3.12/site-packages/jev_ultrafast/static/fixture.html
+10:03:05 p.m. [vite] (client) page reload tools/browser-feedback/.venv/lib/python3.12/site-packages/browser_harness/video-template.html
+10:03:54 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/ViewerCanvas.tsx
+10:04:36 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/ViewerCanvas.tsx
+10:04:36 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+1:22:24 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+1:22:24 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+1:22:24 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+1:22:29 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx
+1:24:40 p.m. [vite] (client) hmr update /src/ui/pages/LeaderboardPage.tsx
+1:24:40 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+2:40:05 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+2:40:05 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+2:40:05 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+2:40:13 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+11:56:46 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+11:56:52 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+11:58:28 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+11:58:28 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+11:58:40 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+11:59:51 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+12:02:28 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+12:04:57 a.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+12:05:11 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/pages/LivePage.tsx
+12:05:21 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+12:06:01 a.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+12:06:01 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:09:16 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:09:16 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:09:36 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:10:18 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:10:18 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+12:11:26 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:11:26 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:11:38 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:11:38 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:11:40 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:12:24 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+12:12:33 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+12:13:07 a.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+12:13:07 a.m. [vite] (client) hmr update /src/style.css
+12:13:28 a.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+12:13:36 a.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+12:13:36 a.m. [vite] (client) hmr update /src/style.css
+12:14:00 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+12:15:11 a.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+12:15:11 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+12:15:52 a.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+12:16:32 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+12:17:02 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+12:17:28 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+12:18:07 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+12:18:07 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+12:20:23 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+12:22:33 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+12:22:33 a.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+1:29:41 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+1:29:41 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+1:29:41 a.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+1:29:55 a.m. [vite] (client) page reload aim9-preview.html
+1:30:12 a.m. [vite] (client) page reload aim9-preview.html
+2:18:33 p.m. [vite] (client) page reload aim9-preview.html
+2:19:09 p.m. [vite] (client) page reload aim9-preview.html
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/style.css
+3:46:30 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:46:30 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx
+3:54:27 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:57:01 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+3:57:01 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+3:57:01 p.m. [vite] (client) hmr update /src/ui/App.tsx
+3:57:01 p.m. [vite] (client) page reload index.html
+3:58:28 p.m. [vite] (client) hmr update /src/style.css
+3:58:47 p.m. [vite] (client) hmr update /src/style.css
+4:00:31 p.m. [vite] (client) hmr update /src/style.css
+4:00:42 p.m. [vite] (client) hmr update /src/style.css
+4:01:54 p.m. [vite] (client) hmr update /src/style.css
+4:04:34 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:05:53 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:21:02 p.m. [vite] (client) hmr update /src/style.css
+4:24:09 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx
+4:24:09 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:24:09 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/pages/LivePage.tsx
+4:24:17 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+4:25:04 p.m. [vite] (client) hmr update /src/style.css
+4:27:11 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:51:14 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+4:51:28 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+4:51:35 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+4:51:48 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:51:48 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:52:14 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:52:14 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:53:41 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+4:53:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:54:02 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:54:13 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:54:41 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:54:41 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:55:04 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:55:04 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:55:12 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:55:42 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:55:58 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/TacticalOverlay.tsx
+4:55:58 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:56:05 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:56:13 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:56:27 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+5:02:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:02:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:02:53 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+5:03:13 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+5:03:13 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:03:22 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+5:03:45 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx
+5:03:45 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+5:04:06 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+5:04:06 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:04:06 p.m. [vite] (client) hmr update /src/style.css
+5:04:26 p.m. [vite] (client) page reload models-preview.html
+5:04:42 p.m. [vite] (client) page reload models-preview.html
+5:05:11 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:09:50 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:12:20 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/TacticalOverlay.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/style.css
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/TacticalOverlay.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:55 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/style.css
+5:16:58 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:16:58 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/style.css
+5:17:05 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:17:05 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:17:08 p.m. [vite] (client) hmr update /src/style.css
+5:17:08 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+5:17:08 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:17:08 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+5:17:08 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+5:17:08 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:17:08 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx
+5:39:56 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:39:56 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:46:24 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/ViewerCanvas.tsx
+5:46:24 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:46:55 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:47:04 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:47:14 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:47:14 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:47:27 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:47:27 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:48:34 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/ViewerCanvas.tsx
+5:49:19 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:49:46 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:50:26 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:51:02 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:54:50 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:56:08 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/ViewerCanvas.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/ViewerCanvas.tsx
+5:57:31 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:34 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx
+5:57:34 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/ViewerCanvas.tsx
+5:57:34 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:34 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:34 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+5:57:34 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+6:14:48 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+6:14:48 p.m. [vite] (client) hmr update /src/ui/components/AttractBackdrop.tsx
+6:14:48 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+6:14:48 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx
+6:15:21 p.m. [vite] (client) hmr update /src/style.css
+6:16:08 p.m. [vite] (client) hmr update /src/style.css
+6:17:05 p.m. [vite] (client) hmr update /src/style.css
+6:17:20 p.m. [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+6:17:20 p.m. [vite] (client) hmr update /src/style.css
+6:20:27 p.m. [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+6:20:27 p.m. [vite] (client) hmr update /src/style.css
+6:20:27 p.m. [vite] (client) hmr update /src/ui/components/AttractBackdrop.tsx
+6:20:27 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+6:20:27 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+6:20:27 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx
+6:20:29 p.m. [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+6:29:13 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+6:29:24 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+6:29:44 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+6:29:44 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+6:29:44 p.m. [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+6:29:44 p.m. [vite] (client) hmr update /src/ui/components/InstantReplay.tsx
+6:30:10 p.m. [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+6:30:10 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+6:30:36 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+6:30:36 p.m. [vite] (client) hmr update /src/style.css
+6:30:46 p.m. [vite] (client) hmr update /src/style.css
+6:30:51 p.m. [vite] (client) hmr update /src/style.css
+6:31:39 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+6:33:13 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+6:34:36 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) page reload index.html
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AircraftPicker.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/Silhouette.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/Silhouette.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/Silhouette.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/AircraftPicker.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/AircraftPicker.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/InstantReplay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/TacticalOverlay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/DetailsPanel.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/style.css
+9:58:43 p.m. [vite] (client) hmr update /src/ui/App.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/Dialog.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/InstantReplay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/IntroModal.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/Silhouette.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/IntroModal.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/InstantReplay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/IntroModal.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/Silhouette.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/IntroModal.tsx, /src/ui/pages/GamePage.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+9:58:43 p.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+1:25:21 a.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/Silhouette.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/HomePage.tsx
+1:25:32 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+1:25:38 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+1:25:44 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+1:26:33 a.m. [vite] (client) page reload inspect-tmp.html
+1:28:12 a.m. [vite] (client) page reload inspect-tmp.html
+1:33:41 a.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/Silhouette.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/HomePage.tsx
+1:33:41 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx
+1:33:42 a.m. [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/Silhouette.tsx, /src/ui/components/IntroModal.tsx, /src/ui/pages/HomePage.tsx
+1:33:42 a.m. [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/AttractBackdrop.tsx

@@ -1,0 +1,18 @@
+00:00.311  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tmp/working.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+f16c Flaperon_R 2.9095 2.9774
+f15c Flap_R.001 3.2346 3.3235
+f15c Aileron_R.002 2.4767 2.5054
+fa18c Aileron_R 1.3801 1.4544
+fa18c Flap_R 3.0206 3.1011
+f5e Aileron_R.001 0.8918 0.9311
+f5e Flap_R.002 1.9321 1.9545
+mig29a Flap_R.003 2.8563 3.0343
+mig29a Aileron_R.003 1.4552 1.5824
+su27s Flaperon_R.001 4.9038 4.9984
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

@@ -1,0 +1,12 @@
+/online?weapons=single 200 /assets/index-BV1ifdnL.js
+/fly?mode=free&jet=su27s&controls=touch&left=empty&right=bomb&fuel=65 200 /assets/index-BV1ifdnL.js
+/fly?weapons=single&controls=desktop 200 /assets/index-BV1ifdnL.js
+/fly?mode=free 200 /assets/index-BV1ifdnL.js
+/fly?mode=sortie&controls=keyboard 200 /assets/index-BV1ifdnL.js
+/fly?mode=sortie&controls=desktop&left=rockets&right=beacon&fuel=60 200 /assets/index-BV1ifdnL.js
+/leaderboard 200 /assets/index-BV1ifdnL.js
+/api/me/matches 401 ok
+/api/health 200 ok
+/api/leaderboard 200 ok
+/api/online/quick/status 200 ok
+Matched SHA-256 50 of 50 files, 9555709 bytes

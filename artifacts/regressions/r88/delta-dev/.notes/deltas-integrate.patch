@@ -1,0 +1,385 @@
+diff --git a/src/sim/aero.ts b/src/sim/aero.ts
+index 432cee9..ce23b6c 100644
+--- a/src/sim/aero.ts
++++ b/src/sim/aero.ts
+@@ -104,22 +104,33 @@ function separation(alpha: number, peak: number) {
+   return smooth((Math.abs(alpha) - peak) / (Math.PI/3 - peak));
+ }
+ 
+-/** Hermite branches meet at the same intercept and slope. The tangent
+- * at each extremum vanishes. For 0 < m <= 3 the derivative inside each
+- * branch is positive, so the controller can invert the whole interval. */
++/** Cubic Hermite rise in CL, with endpoint slopes normalized by the
++ * secant. For a > 0, b >= 0 and a+b <= 3 the interior slope is positive. */
++function liftRise(angle: number, width: number, rise: number, startSlope: number, endSlope = 0) {
++  const x = angle / width;
++  const a = startSlope * width / rise;
++  const b = endSlope * width / rise;
++  return rise * (x * (a + x * (3 - 2*a - b + x * (a + b - 2))));
++}
++
++/** Match the slope on both sides of each join, reaching zero slope at
++ * each peak. The controller can invert the entire attached interval. */
+ export function liftCoefficient(alphaRad: number, aero: AeroSpec = AERO): number {
+   const peak = aero.clMaxAlphaRad;
+   const magnitude = Math.abs(alphaRad);
+-  const limit = alphaRad < 0 ? -aero.clMax : aero.clMax;
++  const sign = alphaRad < 0 ? -1 : 1;
++  const limit = sign * aero.clMax;
+   if (magnitude > peak) {
+     const detached = aero.clSeparated * Math.sin(2 * alphaRad);
+     return lerp(limit, detached, separation(alphaRad, peak));
+   }
+-  const range = limit - aero.clZero;
+-  const m = aero.clAlpha * peak / Math.abs(range);
+-  const x = magnitude / peak;
+-  const fraction = x * (m + x * (3 - 2*m + x * (m - 2)));
+-  return aero.clZero + range * fraction;
++  const knot = aero.liftKnot;
++  if (knot && magnitude < knot.alphaRad) {
++    return aero.clZero + sign * liftRise(magnitude,knot.alphaRad,knot.deltaCl,aero.clAlpha,knot.slope);
++  }
++  const start = knot?.alphaRad ?? 0;
++  const base = aero.clZero + sign * (knot?.deltaCl ?? 0);
++  return base + sign * liftRise(magnitude-start,peak-start,Math.abs(limit-base),knot?.slope ?? aero.clAlpha);
+ }
+ 
+ export function alphaForLiftCoefficient(cl: number, aero: AeroSpec = AERO): number {
+diff --git a/src/sim/airframes.ts b/src/sim/airframes.ts
+index 058cd8a..f1cfda3 100644
+--- a/src/sim/airframes.ts
++++ b/src/sim/airframes.ts
+@@ -19,7 +19,10 @@ import {
+ } from "./config";
+ import { F16_REFERENCE, massProperties, stretchInertia } from "./mass-properties";
+ import { GRAVITY_MPS2, pressureAtKeas } from "./atmosphere";
+-import { F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, MIG29_LOW_SPEED_RATES, MIG29_ROLL, SU27_LOW_SPEED_RATES } from "./subsonic-rates";
++import {
++  F5_LOW_SPEED_RATES, F15_LOW_SPEED_RATES, FA18_LOW_SPEED_RATES, GRIPEN_LOW_SPEED_RATES,
++  MIG29_LOW_SPEED_RATES, MIG29_ROLL, MIRAGE_LOW_SPEED_RATES, SU27_LOW_SPEED_RATES,
++} from "./subsonic-rates";
+ import { HIT_VOLUMES, type HitVolume } from "./damage";
+ import { radians } from "../math";
+ 
+@@ -340,6 +343,17 @@ function aero(overrides: Partial<AeroSpec>): AeroSpec {
+   return { ...AERO, clZero:.09, ...overrides };
+ }
+ 
++// Polhamus, NASA TN D-3767, eq. 15. Sample the potential and vortex
++// lift and their derivative once, before breakdown becomes important.
++// https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12
++function deltaLift(clAlpha: number, kv: number) {
++  const alphaRad = radians(15);
++  const s = Math.sin(alphaRad), c = Math.cos(alphaRad);
++  const deltaCl = s*c*(clAlpha*c + kv*s);
++  const slope = clAlpha*c*(1 - 3*s*s) + kv*s*(2 - 3*s*s);
++  return {clAlpha, liftKnot:{alphaRad,deltaCl,slope}};
++}
++
+ // These schedules describe the game aircraft. Hydraulic gearing,
+ // damper gains and limited servo travel are estimates in normalized axes.
+ function linkage(servoTravel: number, gearingPa: number, damping: number): AxisControl {
+@@ -713,14 +727,16 @@ const SU27S: Airframe = {
+ /** A delta: the hardest first turn in the sky, and the fastest to bleed the speed it turned with. */
+ const M2000C: Airframe = {
+   id: "m2000c",
++  approachAlphaRad:radians(13),
+   name: "Mirage 2000C",
+   role: "First-turn delta",
+-  geometry: geometry(41, 9.13, 14.36, 5.0),
++  geometry: geometry(41, 9.13, 14.36, 5.5),
+   mass: scaledMass(7_500, 3_160, 0.6, 9.13, 14.36),
+   engine: engine(64_300, 95_100, 2.2e-5, 5.6e-5),
+   aero: aero({
++    rateTable:MIRAGE_LOW_SPEED_RATES,
+     cmAlpha:.12, cmZero:-.008, cmQ:-6.2, cmPitchCommand:.93,
+-    clAlpha: 2.95, clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
++    ...deltaLift(2.45,3.24), clMax: 1.78, clMaxAlphaRad: radians(31), clSeparated: 0.6, clZero: 0.02,
+     cd0: 0.019, waveDragPeak: 0.022, waveDragSupersonicFloor: 0.014, inducedK: inducedK(9.13, 41, 0.66),
+     alphaDepartureRad: radians(38),
+   }),
+@@ -825,14 +841,16 @@ const F5E: Airframe = {
+ /** Small and quick, the newest jet here; kept honest with a modest engine and a short magazine. */
+ const JAS39C: Airframe = {
+   id: "jas39c",
++  approachAlphaRad:radians(12),
+   name: "Gripen C",
+   role: "Precision dogfighter",
+   geometry: geometry(25.54, 8.4, 14.1, 3.8),
+   mass: scaledMass(6_800, 2_400, 0.6, 8.4, 14.1),
+   engine: engine(54_000, 80_500, 2.1e-5, 5.3e-5),
+   aero: aero({
++    rateTable:GRIPEN_LOW_SPEED_RATES,
+     cmAlpha:.15, cmZero:-.01, cmQ:-6.9, cmPitchCommand:1.09,
+-    clAlpha: 3.5, clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
++    ...deltaLift(3,3.32), clMax: 1.88, clMaxAlphaRad: radians(29), clSeparated: 0.55,
+     cd0: 0.0205, waveDragPeak: 0.024, waveDragSupersonicFloor: 0.015, inducedK: inducedK(8.4, 25.54, 0.74),
+     alphaDepartureRad: radians(36),
+   }),
+diff --git a/src/sim/config.ts b/src/sim/config.ts
+index 896a66e..9689005 100644
+--- a/src/sim/config.ts
++++ b/src/sim/config.ts
+@@ -297,6 +297,9 @@ export interface RollResponse {
+   readonly fadeRad: readonly [start:number, end:number, retention:number];
+ }
+ export type AeroSpec = Numbers<typeof AERO> & {
++  /** Optional point between zero incidence and peak lift. The change in
++   * CL mirrors about clZero, with the same per-radian slope on both sides. */
++  readonly liftKnot?: { readonly alphaRad: number; readonly deltaCl: number; readonly slope: number };
+   readonly rollResponse?: RollResponse;
+   readonly rateTable?: RateTable;
+   readonly highLift?: HighLiftSpec;
+diff --git a/src/sim/subsonic-rates.ts b/src/sim/subsonic-rates.ts
+index b442d17..917d753 100644
+--- a/src/sim/subsonic-rates.ts
++++ b/src/sim/subsonic-rates.ts
+@@ -120,3 +120,34 @@ export const MIG29_ROLL: RollResponse = {
+     [1.35, .00300, .00775],
+   ],
+ };
++
++// Body-rate derivatives estimated from the two in-game delta planforms.
++// Reference chords are 5.50 m and 3.80 m. See tools/verify/README.md
++// for the steady vortex-lattice calculation and its limitations.
++export const MIRAGE_LOW_SPEED_RATES: RateTable = {
++  fullThroughMach:.35,
++  rows:[
++    // α°    CXq     CYp     CYr      CZq     Clp     Clr     Cmq     Cnp     Cnr
++    [ -8, -.1535, -.2334,  .3274, -2.8332, -.2005, -.0202, -.8557,  .1021, -.1429],
++    [ -4, -.0769, -.1216,  .3205, -2.8342, -.2016,  .0081, -.8609,  .0641, -.1421],
++    [  0,      0, -.0093,  .3120, -2.8214, -.2017,  .0363, -.8618,  .0258, -.1406],
++    [  4,  .0769,  .1031,  .3020, -2.7949, -.2008,  .0643, -.8586, -.0126, -.1385],
++    [  8,  .1535,  .2150,  .2904, -2.7547, -.1989,  .0920, -.8512, -.0510, -.1356],
++    [ 12,  .2293,  .3259,  .2775, -2.7011, -.1961,  .1193, -.8396, -.0891, -.1322],
++    [ 16,  .3040,  .4352,  .2633, -2.6343, -.1923,  .1459, -.8240, -.1268, -.1280],
++  ],
++};
++
++export const GRIPEN_LOW_SPEED_RATES: RateTable = {
++  fullThroughMach:.35,
++  rows:[
++    // α°    CXq     CYp     CYr      CZq     Clp     Clr     Cmq     Cnp     Cnr
++    [ -8,  .0002, -.2636,  .2738, -2.8743, -.2235,  .0123, -.8030,  .0650, -.0834],
++    [ -4,  .0001, -.1742,  .2720, -2.8402, -.2218,  .0310, -.8223,  .0434, -.0828],
++    [  0,      0, -.0840,  .2689, -2.7922, -.2190,  .0495, -.8376,  .0217, -.0819],
++    [  4, -.0001,  .0067,  .2645, -2.7307, -.2151,  .0678, -.8488, -.0001, -.0805],
++    [  8, -.0002,  .0973,  .2588, -2.6558, -.2102,  .0857, -.8558, -.0220, -.0788],
++    [ 12, -.0003,  .1875,  .2519, -2.5680, -.2043,  .1033, -.8587, -.0437, -.0766],
++    [ 16, -.0005,  .2767,  .2437, -2.4676, -.1973,  .1203, -.8574, -.0652, -.0741],
++  ],
++};
+diff --git a/test/aerodynamics.test.ts b/test/aerodynamics.test.ts
+index 4ab6f39..d1270b4 100644
+--- a/test/aerodynamics.test.ts
++++ b/test/aerodynamics.test.ts
+@@ -38,6 +38,8 @@ it("samples low-speed derivatives without changing the steady polar or other air
+   // Verify that each research curve is assigned to its own airframe.
+   expect(aeroAtFlow(airframe("f15c").aero,radians(5),0,.3).cmQ).toBeCloseTo(-6.9,10);
+   expect(aeroAtFlow(airframe("fa18c").aero,radians(8),0,.3).czQ).toBeCloseTo(-3.4,10);
++  expect(aeroAtFlow(airframe("m2000c").aero,radians(12),0,.3).clP).toBeCloseTo(-.1961,10);
++  expect(aeroAtFlow(airframe("jas39c").aero,radians(12),0,.3).cmQ).toBeCloseTo(-.8587,10);
+   // NASA TP-1538, Table III. Check the pitch moment between 10 and 15
+   // degrees, including the sign and nondimensional rate convention.
+   const a = radians(12.5);
+@@ -67,6 +69,27 @@ it("converts F-16 roll damping to a dimensional torque with the TP-1538 referenc
+   expect(jet.acceleration.dot(right)*jet.massKg/force).toBeCloseTo(.0055*pHat,10);
+ });
+ 
++it.each([
++  {id:"m2000c", potential:2.45, vortex:3.24},
++  {id:"jas39c", potential:3, vortex:3.32},
++] as const)("$id tracks delta lift and preserves both tangents at the 15° join", ({id,potential,vortex}) => {
++  const {aero} = airframe(id);
++  const lift = (a:number) => liftCoefficient(a,aero);
++  const end = radians(15);
++  // NASA TN D-3767 eq. 15 up to 15°. The negative side mirrors the increment.
++  for (let i=-256; i<=256; i++) {
++    const a = end*i/256, s = Math.sin(a), c = Math.cos(a);
++    const reference = aero.clZero + potential*s*c*c + vortex*c*s*Math.abs(s);
++    assert(Math.abs(lift(a)-reference) < .0005);
++  }
++  for (const a of [-end,end]) {
++    const h = 1e-7;
++    const slope = (lift(a)-lift(a-h))/h;
++    expect(slope).toBeGreaterThan(potential);
++    expect((lift(a+h)-lift(a))/h).toBeCloseTo(slope,4);
++  }
++});
++
+ it.each(AIRFRAME_IDS)("%s has one lift intercept and a continuous, invertible attached curve", id => {
+   const { aero } = airframe(id);
+   const cl = (alpha: number) => liftCoefficient(alpha,aero);
+diff --git a/test/control-laws.test.ts b/test/control-laws.test.ts
+index 14b1a0e..dc2d60c 100644
+--- a/test/control-laws.test.ts
++++ b/test/control-laws.test.ts
+@@ -5,7 +5,7 @@ import { degrees, radians } from "../src/math";
+ import { createAircraft } from "../src/sim/aircraft";
+ import { AIRFRAME_IDS, airframe, type AirframeId } from "../src/sim/airframes";
+ import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
+-import { startInFlight } from "../src/sim/trim";
++import { startInFlight, trimFlight } from "../src/sim/trim";
+ import { FLIGHT_DT } from "../src/sim/config";
+ import { controlLaws, createFlcsState, driveAxis, pitchDemand, stepActuators, stepFlcs, type FlcsInputs } from "../src/sim/flcs";
+ import { stepAircraft } from "../src/sim/flight-model";
+@@ -86,11 +86,22 @@ it.each(AIRFRAME_IDS)("%s lifts off with a light pull without a step in pitch ra
+   expect(lightPull.climb).toBeGreaterThan(0);
+ });
+ 
+-it("leaves tail clearance to the pilot", () => {
+-  const moderate = rotate("f15c",55,.4);
++it.each(["f15c","m2000c","jas39c"] as const)("%s leaves tail clearance to the pilot", id => {
++  const moderate = rotate(id,55,.4);
+   expect(moderate.failure).toBeUndefined();
+   expect(moderate.climb).toBeGreaterThan(0);
+-  expect(rotate("f15c",55,1).failure).toBe("strike");
++  expect(rotate(id,55,1).failure).toBe("strike");
++});
++
++// The reference speeds have no published matching mass. Use representative
++// weights as an independent check of the polar, without a spawn preset.
++it.each([
++  {id:"m2000c", mass:9396, speed:140*1852/3600, alpha:13},
++  {id:"jas39c", mass:7760, speed:270/3.6, alpha:12},
++] as const)("$id trims near its nominal approach incidence", ({id,mass,speed,alpha}) => {
++  const trim = trimFlight(0,speed,mass,airframe(id),{pathRad:radians(-3),gearFraction:1});
++  expect(trim.feasible).toBe(true);
++  expect(Math.abs(degrees(trim.alphaRad)-alpha)).toBeLessThan(1);
+ });
+ 
+ it("matches MiG-29 roll trends without turning partial stick into a rate demand", () => {
+diff --git a/tools/verify/README.md b/tools/verify/README.md
+index ca5a430..941d444 100644
+--- a/tools/verify/README.md
++++ b/tools/verify/README.md
+@@ -65,8 +65,9 @@ or missing executable fails the check.
+   A separate proof
+   checks monotonic travel about the trim point between unequal stops
+   when the mechanical channel has no damper or servo input.
+-- Both attached-flow lift branches have positive slope inside their
+-  intervals, subject to the bounds checked for every aircraft. In wind
++- Each attached-flow lift interval has positive interior slope and
++  matches its endpoint tangents, subject to bounds checked for every
++  aircraft. The reference delta curve increases through 15°. In wind
+   axes, only drag does work along the relative velocity. The pitch-rate
+   reference follows from differentiating the incidence angle in rotating
+   body axes above the low-speed fade. A finite difference checks the
+@@ -242,7 +243,7 @@ separate visual rigid bodies. Neither path writes back to the match.
+ 
+ ## Estimating rates from game geometry
+ 
+-The F-5 lateral table uses an offline
++The F-5 and MiG lateral tables and the two delta rate tables use an offline
+ [vortex-lattice calculation](https://aerosandbox.readthedocs.io/en/develop/autoapi/aerosandbox/aerodynamics/aero_3D/vortex_lattice_method/index.html)
+ with AeroSandbox 4.2.10. The reference is the in-game centre of gravity.
+ The geometry uses the published spans and chords plus positions from
+@@ -259,6 +260,32 @@ F-5A's pitch derivatives, projecting the lift increment into body axes.
+ Its pressure gearing, cross inertia and the way inertia scales with
+ fuel remain estimates.
+ 
++## Delta wings at low speed
++
++The Mirage and Gripen tables use 5.50 m and 3.80 m reference chords.
++These are steady, low-speed estimates. Pitch damping is particularly
++uncertain because oscillating wind-tunnel models also respond to changing
++incidence. [NASA TP-1291, figure 32](https://ntrs.nasa.gov/api/citations/19780025107/downloads/19780025107.pdf#page=76)
++compares a related tailless wing with and without foreplanes.
++
++For lift, the same planforms with 13 × 8 panels give slopes of 2.45 and
++3.00 per radian by differencing at ±0.1°. The vortex coefficients 3.24
++and 3.32 are approximate readings from [Polhamus, figure 9](https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12).
++A cubic matches equation 15 in value and slope at 0° and 15°. The tests
++compare intermediate values to the formula. The extension to negative
++incidence mirrors the lift increment. Above 15° the model joins the
++existing peak smoothly. The canard delta is an approximation to the
++sharp delta in the paper. The polar includes the assumed net effect of
++automatic camber and trim.
++
++As a check on approach, the tests solve for incidence at representative
++masses on a 3° descent. [Dassault](https://www.dassault-aviation.com/en/defense/customer-support/operational-aircraft/mirage-2000/)
++lists 140 knots. A [Mirage pilot](https://noelsramblings.blogspot.com/2023/09/cat-iii-landing-on-mirage-2000.html)
++reports 13°. A [Czech Gripen account](https://czechairforce.com/news/alternativni-systemy-pristrojoveho-pristani-na-letounech-gripen/)
++gives 12° on a normal approach and about 270 km/h at touchdown.
++The sources omit matching masses, and touchdown speed can differ from
++approach speed. These checks constrain the scale of the estimates.
++
+ ## Unsteady pitch response
+ 
+ The Su-27 estimates use layout 1 of [Byushgens, section 8.2](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/182.webp).
+diff --git a/tools/verify/flight.ts b/tools/verify/flight.ts
+index 8672b98..2a47df1 100644
+--- a/tools/verify/flight.ts
++++ b/tools/verify/flight.ts
+@@ -21,13 +21,23 @@ for (const id of AIRFRAME_IDS) {
+   assert(elevatorDownRad > 0 && elevatorDownRad <= elevatorMaxRad);
+   assert(initialElevatorRad > -elevatorDownRad && initialElevatorRad < elevatorMaxRad);
+   // These are the hypotheses of the exact-real monotonicity lemma.
+-  assert(aero.clMax > Math.abs(aero.clZero));
+   assert(aero.clMaxAlphaRad > 0 && aero.clMaxAlphaRad < Math.PI/3);
+-  assert(aero.clAlpha > 0 && aero.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(aero.clZero)));
++  function checkLift({clAlpha,clZero}: {clAlpha:number,clZero:number}) {
++    const {liftKnot:k,clMax,clMaxAlphaRad} = aero;
++    assert(clAlpha > 0);
++    if (k) {
++      assert(k.alphaRad > 0 && k.alphaRad < clMaxAlphaRad && k.slope > 0);
++      assert((clAlpha+k.slope)*k.alphaRad <= 3*k.deltaCl);
++    }
++    const width = clMaxAlphaRad - (k?.alphaRad ?? 0);
++    const rise = clMax - Math.abs(clZero) - (k?.deltaCl ?? 0);
++    assert((k?.slope ?? clAlpha)*width <= 3*rise);
++  }
++  checkLift(aero);
+   if (aero.highLift) {
+     const flap = aero.highLift;
+     assert(flap.strokeS > 0 && flap.fullThroughPa > 0 && flap.travelRad > 0);
+-    assert(flap.clAlpha > 0 && flap.clAlpha*aero.clMaxAlphaRad <= 3*(aero.clMax-Math.abs(flap.clZero)));
++    checkLift(flap);
+     for (let i=1; i<=20; i++) {
+       const wing = configuredAero(aero,1,i/20);
+       for (let j=-128; j<=128; j++) {
+diff --git a/tools/verify/physics.ts b/tools/verify/physics.ts
+index 8207a76..188192a 100644
+--- a/tools/verify/physics.ts
++++ b/tools/verify/physics.ts
+@@ -269,20 +269,27 @@ prove("Touchdown distances and lateral deviations stay within the strip in eithe
+   `(and (<= 0 along ${2*BASE.halfLength}) (<= ${-BASE.halfWidth} right ${BASE.halfWidth})
+         (= x (- ${BASE.x} (* d right))) (= z (+ ${BASE.z} (* d (- along ${BASE.halfLength})))))`);
+ 
+-// The two branches of the attached-flow lift curve use x in [0,1].
+-// m is the slope at the origin normalized by the branch secant.
+-// verify:flight checks the bounds against every airframe definition.
+-prove("Attached lift is invertible with a horizontal tangent only at the peak", "m x", `
+-  (assert (and (< 0 m) (<= m 3) (<= 0 x 1)))
+-  (define-fun f ((t Real)) Real (* t (+ m (* t (+ (- 3 (* 2 m)) (* t (- m 2)))))))
+-  (define-fun d () Real (+ m (* 2 x (- 3 (* 2 m))) (* 3 x x (- m 2))))`,
+-  `(and (= (f 0) 0) (= (f 1) 1)
+-        (= d (* (- 1 x) (+ m (* (- 6 (* 3 m)) x))))
+-        (=> (< x 1) (> d 0)) (=> (= x 1) (= d 0)))`);
++// Polhamus eq. 15 with s = sin(|alpha|), c = cos(|alpha|).
++// This interval covers the 15° knot, including its mirrored branch.
++prove("The reference delta lift increment rises through the knot", "p v s c", `
++  (assert (and (> p 0) (>= v 0) (<= 0 s 0.5) (> c 0) (= (+ (* s s) (* c c)) 1)))
++  (define-fun d () Real (+ (* p c (- 1 (* 3 s s))) (* v s (- 2 (* 3 s s)))))`,
++  "(> d 0)");
+ 
+-// At one lift-curve branch, y is the distance from intercept to peak
+-// and m is the initial slope times the peak angle. The same peak angle
+-// on both configurations makes these linear in actual flap travel.
++// a, b are the endpoint slopes divided by the local secant. b is
++// positive at the optional intermediate knot and zero at peak lift.
++// verify:flight checks each interval of each aircraft against the bounds.
++prove("Attached lift is invertible and matches both requested tangents", "a b x", `
++  (assert (and (> a 0) (>= b 0) (<= (+ a b) 3) (<= 0 x 1)))
++  (define-fun f ((t Real)) Real (* t (+ a (* t (+ (- 3 (* 2 a) b) (* t (- (+ a b) 2)))))))
++  (define-fun d () Real (+ a (* 2 x (- 3 (* 2 a) b)) (* 3 x x (- (+ a b) 2))))`,
++  `(and (= (f 0) 0) (= (f 1) 1)
++        (= d (+ (* a (- 1 x) (- 1 x)) (* 2 (- 3 a b) x (- 1 x)) (* b x x)))
++        (=> (< x 1) (> d 0)) (=> (= x 0) (= d a)) (=> (= x 1) (= d b)))`);
++
++// y is the rise in CL over one interval, and m is the sum of the
++// endpoint slopes times the angular width. The interval geometry stays
++// fixed so that both are affine in actual flap travel.
+ prove("Every intermediate flap setting preserves the lift inversion bounds", "a b u v t", `
+   (assert (and (< 0 a) (< 0 b) (< 0 u) (< 0 v)
+                (<= u (* 3 a)) (<= v (* 3 b)) (<= 0 t 1)))

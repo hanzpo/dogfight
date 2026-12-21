@@ -1,0 +1,152 @@
+.flight-map .dialog-panel {
+  --pad-x: 24px;
+  --pad-y: 18px;
+  --pad-right: max(var(--pad-x), env(safe-area-inset-right));
+  --pad-top: max(var(--pad-y), env(safe-area-inset-top));
+  position: relative;
+  width: min(1080px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 32px));
+  display: grid; grid-template-rows: auto minmax(0,1fr);
+  padding: var(--pad-top) var(--pad-right)
+           max(var(--pad-y), env(safe-area-inset-bottom)) max(var(--pad-x), env(safe-area-inset-left));
+}
+.dialog.flight-map .dialog-title {
+  display: flex; align-items: center; min-height: 44px; margin: 0 0 14px;
+  font-size: 26px; letter-spacing: -.035em;
+}
+.map-workspace {
+  min-height: 0; display: grid; gap: 16px 22px;
+  grid-template-columns: minmax(0,1fr) 268px; grid-template-rows: minmax(0,1fr) auto;
+}
+.map-sheet { grid-row: 1 / -1; display: grid; grid-template-rows: minmax(0,1fr); min-width: 0; min-height: 0; }
+.review-workspace .map-sheet { grid-template-rows: minmax(0,1fr) auto; }
+.flight-chart {
+  position: relative; min-height: 0; isolation: isolate; overflow: hidden;
+  border-radius: var(--radius); background: var(--bg);
+}
+.chart-surface, .chart-surface > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart-surface {
+  user-select: none; -webkit-user-select: none; touch-action: none; cursor: crosshair;
+  -webkit-touch-callout: none; outline-offset: -3px;
+}
+.chart-surface > * { pointer-events: none; }
+.chart-surface:active { cursor: grabbing; }
+.chart-surface text {
+  font: 600 11px var(--mono); stroke: #101314d9; stroke-width: 3; paint-order: stroke; stroke-linejoin: round;
+}
+.chart-tools {
+  position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column;
+  border-radius: var(--radius); background: var(--glass); overflow: hidden;
+}
+.chart-tools button {
+  border-radius: 0; border: 0; background: transparent; font-size: 19px;
+  width: 44px; min-height: 44px; padding: 0;
+}
+.chart-tools button:nth-child(3) { border-top: 1px solid var(--line-strong); }
+.chart-tools button:focus-visible { outline-offset: -3px; }
+.map-edit-bar {
+  position: absolute; top: var(--pad-top); right: var(--pad-right);
+  display: flex; align-items: center; gap: 4px;
+}
+.map-edit-bar > span { margin-right: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.map-edit-bar button {
+  min-height: 44px; min-width: 44px; font-weight: 500;
+  color: var(--text-muted); background: transparent; border: none; padding-inline: 9px;
+}
+.map-edit-bar button svg, .map-actions button svg { font-size: 18px; }
+.map-sidebar { min-height: 0; min-width: 0; overflow-y: auto; }
+.map-tools { display: flex; gap: 4px; }
+.map-tools button {
+  display: flex; flex: 1; gap: 6px; flex-direction: column; min-height: 68px;
+  padding: 0; font-size: 13px; font-weight: 540; border-color: transparent;
+}
+.map-tools svg { font-size: 23px; color: #b4ecff; }
+.map-tools [data-tool="Bullseye"] svg { color: #ff936b; }
+.map-tools [data-tool="Balloon"] svg { color: #ffd580; }
+.map-tools button[aria-pressed=true] { color: var(--accent-ink); background: var(--accent); font-weight: 640; }
+.map-tools [aria-pressed=true] svg { color: inherit; }
+.map-instruction { margin: 12px 0 18px; color: var(--text-muted); line-height: 1.4; }
+.map-instruction[data-error=true] { color: var(--warn); }
+.map-selection { display: flex; gap: 6px; }
+.map-selection select { flex: 1; min-width: 0; font-size: 14px; }
+.map-selection button { min-height: 44px; width: 44px; font-size: 18px; }
+.map-height {
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  margin-top: 16px; font-size: 14px; color: var(--text-muted);
+}
+.map-height output { font-variant-numeric: tabular-nums; color: var(--text); }
+.map-height input {
+  grid-column: 1/-1; min-height: 44px; min-width: 0; padding: 0; margin: 0;
+  accent-color: var(--accent); cursor: pointer; touch-action: pan-y;
+}
+.map-switches { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line-strong); }
+.map-switches label { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
+.map-switches input { width: 17px; height: 17px; flex: none; margin: 0; min-height: 0; padding: 0; accent-color: var(--accent); }
+.map-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.map-actions button { min-width: 48px; min-height: 46px; padding-inline: 10px; font-size: 14px; }
+.map-actions .primary { flex: 1; }
+.map-actions .quiet svg { display: none; }
+
+@media(max-width: 800px), (max-height: 610px) {
+  .dialog.flight-map { max-width: 100vw; max-height: 100dvh; }
+  .flight-map .dialog-panel {
+    --pad-x: 12px;
+    --pad-y: 10px;
+    width: 100vw; height: 100dvh; max-height: 100dvh; border: none; border-radius: 0;
+  }
+  .dialog.flight-map .dialog-title { margin-bottom: 8px; font-size: 23px; }
+  .map-workspace { gap: 8px 12px; grid-template-columns: minmax(0,1fr) clamp(214px,32vw,262px); }
+  .map-tools button { min-height: 54px; gap: 4px; }
+  .map-tools svg { font-size: 20px; }
+  .map-instruction { font-size: 13px; margin: 8px 0; }
+  .map-switches { margin-top: 8px; padding-top: 4px; }
+  .map-actions button { padding-inline: 8px; }
+}
+@media (orientation:portrait) and (max-width:800px), (max-width:470px) {
+  .map-workspace {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(180px,1fr) auto auto; gap: 10px;
+  }
+  .map-sheet { grid-row: auto; }
+  .map-tools button { flex-direction: row; gap: 5px; min-height: 44px; }
+  .map-actions .quiet { padding-inline: 14px; }
+  .map-selection select { font-size: 16px; }
+  .map-edit-bar > span { font-size: 13px; }
+}
+@media (orientation:portrait) and (max-width:800px), (max-height:510px), (max-width:470px) {
+  .map-switches {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    margin-top: 5px; padding-top: 2px;
+  }
+  .map-switches label { font-size: 13px; gap: 7px; line-height: 1.18; text-wrap: balance; }
+  .map-height {
+    grid-template-columns: auto minmax(60px,1fr) 50px;
+    margin-top: 4px; gap: 8px; font-size: 13px;
+  }
+  .map-height input { grid-column: 2; grid-row: 1; }
+  .map-height output { grid-column: 3; text-align: right; }
+}
+@media (max-width:425px) {
+  .map-edit-bar > span { margin-right: 4px; }
+  .map-edit-bar button { padding-inline: 6px; }
+  .map-edit-bar button svg { display: none; }
+}
+@media(max-height:410px), (max-width:360px) {
+  .flight-map .dialog-panel { --pad-y: 6px; --pad-x: 10px; }
+  .dialog.flight-map .dialog-title { margin-bottom: 4px; font-size: 21px; }
+  .map-workspace { gap: 5px 10px; }
+  .chart-tools { right: 6px; bottom: 6px; }
+  .map-tools button { min-height: 44px; gap: 2px; font-size: 12px; }
+  .map-tools svg { font-size: 18px; }
+  .map-instruction { font-size: 12px; margin: 6px 0; }
+  .map-height { gap: 5px; font-size: 12px; }
+  .map-switches label { gap: 5px; font-size: 12px; }
+  .map-selection select { font-size: 13px; }
+  .map-actions button { min-height: 44px; padding-inline: 6px; font-size: 13px; }
+}
+@media (max-height:350px) and (orientation:landscape) {
+  .map-switches { margin-top: 0; padding-top: 0; border: none; }
+  .map-instruction { margin: 4px 0; }
+  .map-height { margin-top: 0; }
+}
+@media (max-height:310px), (max-height:500px) and (max-width:470px) {
+  .chart-tools { display: grid; grid-template-columns: repeat(2,44px); }
+}

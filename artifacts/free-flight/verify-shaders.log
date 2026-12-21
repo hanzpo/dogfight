@@ -1,0 +1,20 @@
+
+> dogfight@0.1.0 verify:shaders
+> tsx tools/verify/shaders.mjs
+
+Linked  Airframe paint
+Linked  Airframe paint damaged
+Linked  Canopy
+Linked  Canopy damaged
+Linked  Nozzle titanium
+Linked  Nozzle titanium damaged
+Linked  Burnished grooves
+Linked  Burnished grooves damaged
+Linked  Torn edges
+Linked  Exhaust
+Linked  Aircraft trail
+Linked  Airfield
+Linked  Ground
+Linked  Sea
+Linked  Clouds
+Linked  Cloud composite

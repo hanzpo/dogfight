@@ -1,0 +1,164 @@
+/* The top controls share a baseline and leave the centre of the screen clear. */
+.hud-menu, .quick-tools {
+  position: fixed;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  transition: opacity .2s;
+}
+.hud-menu {
+  width: 40px;
+  padding: 0;
+  font-size: 22px;
+}
+.quick-tools { left: 62px; display: flex; gap: 6px; }
+.quick-tools kbd { font: 500 12px var(--mono); opacity: .72; }
+.game :is(.quick-tools, .hud-menu).idle:not(:focus-within):not(:hover) { opacity: 0; pointer-events: none; }
+.game .hud-menu, .quick-tools button, .touch-flight button, .touch-lab-pause {
+  min-height: 40px;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  background: rgb(14 18 22 / 58%);
+  box-shadow: none;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+@media (hover: hover) {
+  .game .hud-menu:hover, .quick-tools button:hover { background: #191d21; }
+}
+.touch-flight {
+  --stick-size: clamp(108px, min(35vw, 36dvh), 156px);
+  --edge: clamp(12px, 3vw, 26px);
+  --action-edge: var(--edge);
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#app:has(.touch-flight) .control-indicator, .touch-flight ~ .controls { display: none; }
+#app:has(.touch-flight) #viewport { touch-action: none; }
+.touch-flight button, .touch-lab-pause, .game:has(.touch-flight) :is(.hud-menu, .quick-map) {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-look { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+.touch-flight button { font: 550 14px/1 Archivo, sans-serif; }
+.touch-flight button > * { pointer-events: none; }
+.touch-flight button:is([data-held], [aria-pressed=true]), .quick-tools button[aria-pressed=true],
+.game .hud-menu[data-held], .quick-tools button[data-held], .touch-lab-pause[data-held] {
+  background: rgb(250 250 248 / 92%);
+  color: #14171a;
+}
+.touch-view, .touch-gear, #app:has(.touch-flight) :is(.hud-menu,.quick-tools) {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+}
+#app:has(.touch-flight) .hud-menu { left: calc(10px + env(safe-area-inset-left)); width: 44px; }
+.touch-view { left: calc(64px + env(safe-area-inset-left)); }
+#app:has(.touch-flight) .quick-tools { left: calc(118px + env(safe-area-inset-left)); }
+#app:has(.touch-flight) .quick-map { width: 82px; }
+.touch-gear { right: max(12px, env(safe-area-inset-right)); width: 62px; }
+@media (orientation: landscape) and (max-width: 1100px) {
+  #app:has(.touch-flight) .quick-tools {
+    left: calc(10px + env(safe-area-inset-left));
+    top: calc(54px + max(10px, env(safe-area-inset-top)));
+  }
+  #app:has(.touch-flight) .quick-map { width: 98px; }
+}
+.touch-steering, .touch-actions {
+  position: absolute;
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+}
+.touch-steering {
+  left: max(var(--edge), env(safe-area-inset-left));
+  flex-direction: column;
+  align-items: center;
+}
+.touch-rudder { display: flex; gap: 8px; }
+.touch-rudder button { width: clamp(48px, calc(.43 * var(--stick-size)), 62px); }
+.touch-flight button.touch-stick {
+  width: var(--stick-size);
+  height: var(--stick-size);
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / 82%);
+  border-radius: 50%;
+  background: rgb(17 22 28 / 22%);
+}
+.touch-stick span {
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+}
+.touch-actions {
+  right: max(var(--action-edge), env(safe-area-inset-right));
+  align-items: flex-end;
+}
+.touch-flight[data-stick=right] .touch-steering {
+  left: auto;
+  right: max(var(--edge), env(safe-area-inset-right));
+}
+.touch-flight[data-stick=right] .touch-actions {
+  right: auto;
+  left: max(var(--action-edge), env(safe-area-inset-left));
+  flex-direction: row-reverse;
+}
+.touch-buttons { display: flex; flex-direction: column; gap: 6px; }
+.touch-buttons button { width: clamp(88px, 15vw, 100px); }
+.touch-flight button.touch-power {
+  position: relative;
+  width: 48px;
+  height: var(--stick-size);
+  background: rgb(14 18 22 / 42%);
+}
+.touch-power > span {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 35%);
+}
+.touch-power > span > span {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: inherit;
+  background: white;
+}
+.touch-power > span > span::before {
+  content: "";
+  position: absolute;
+  inset: -4px -13px auto;
+  height: 8px;
+  border-radius: 4px;
+  background: white;
+}
+#app:has(.touch-lab-pause) .touch-view { top: 62px; left: 12px; }
+.touch-lab-pause { position: fixed; top: 62px; left: 66px; padding-inline: 12px; z-index: 5; }
+
+/* Leave space between the altitude figures and the right wing on compact screens. */
+@media (orientation: landscape) and (max-width: 640px) {
+  .touch-actions { gap: 6px; --action-edge: 12px; }
+  .touch-buttons button { width: 76px; font-size: 13px; }
+  .touch-flight button.touch-power { width: 44px; }
+}
+
+/* Keep Map clear of the uppermost action on short, mirrored layouts. */
+@media (orientation: landscape) and (max-height: 350px) {
+  #app:has(.touch-flight[data-stick=right]) .quick-map { width: 44px; gap: 0; font-size: 0; }
+}

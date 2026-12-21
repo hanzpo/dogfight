@@ -1,0 +1,8 @@
+
+> dogfight-bench@0.1.0 server
+> tsx --env-file-if-exists=.env server/node.ts
+
+Dogfight Bench server on http://127.0.0.1:8787
+Viewer: served from dist
+Providers: anthropic
+Results:   Supabase

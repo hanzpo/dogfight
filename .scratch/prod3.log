@@ -1,0 +1,98 @@
+
+=== chromium ===
+live page, untouched default state
+  ok    [chromium] simulation is running
+  ok    [chromium] default live view: framing was measured
+  ok    [chromium] default live view: horizontally centred (x=0.500)
+  ok    [chromium] default live view: vertically centred (y=0.563)
+  ok    [chromium] default live view: not clipped left or right
+  ok    [chromium] default live view: not clipped top or bottom
+  ok    [chromium] default live view: aircraft is actually on screen, not a speck
+  ok    [chromium] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [chromium] canvas is the height of the window (900 vs 900)
+  ok    [chromium] backing store is a sane resolution (1200 for a 1600 px window, dpr 1)
+live page, after orbiting and zooming
+  ok    [chromium] after orbit and zoom: framing was measured
+  ok    [chromium] after orbit and zoom: horizontally centred (x=0.500)
+  ok    [chromium] after orbit and zoom: vertically centred (y=0.572)
+  ok    [chromium] after orbit and zoom: not clipped left or right
+  ok    [chromium] after orbit and zoom: not clipped top or bottom
+  ok    [chromium] after orbit and zoom: aircraft is actually on screen, not a speck
+controls
+  ok    [chromium] speed control applied (4)
+  ok    [chromium] pilot control applied (basic)
+  ok    [chromium] follow control applied (red-1)
+  ok    [chromium] pause control applied
+calibrated model
+  ok    [chromium] the model's probabilities are shown for each question (4)
+  ok    [chromium] every option gets a bar, not just the chosen one (18)
+render budget
+  ok    [chromium] submits a sane triangle count (98,506)
+  ok    [chromium] keeps draw calls low (50)
+  ok    [chromium] render scale is within its limits (0.5)
+human controls
+  ok    [chromium] control position indicator is drawn
+  ok    [chromium] stick is centred when the cursor is centred
+  ok    [chromium] cursor right deflects the stick right (19.9)
+  ok    [chromium] cursor forward pushes the stick forward (10.5)
+  ok    [chromium] right-drag moves the external camera while flying with the mouse
+  ok    [chromium] right-drag does not open the browser context menu
+  ok    [chromium] right stick right and back rolls right and pulls (22, -22)
+  ok    [chromium] right stick forward pushes (22)
+  ok    [chromium] a nudge inside the deadzone does nothing (0, 0)
+  ok    [chromium] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [chromium] airspeed, altitude and heading are displayed
+  ok    [chromium] airspeed sits on the left at mid-height (106, 450)
+  ok    [chromium] altitude sits on the right at mid-height (1249, 450)
+  ok    [chromium] heading sits across the top centre (800, 78)
+  ok    [chromium] heading scale is centred under its box (800 vs 800)
+  ok    [chromium] heading scale is on screen, not off the right edge (443 px wide)
+  ok    [chromium] throttle sits bottom-left (156, 741)
+  ok    [chromium] airspeed and altitude are not stacked on each other
+  ok    [chromium] the details panel is its own place
+  ok    [chromium] external view leaves attitude to the aircraft itself
+  ok    [chromium] cockpit view shows conformal head-up symbology
+  ok    [chromium] pitch ladder is drawn (53 segments)
+cameras
+  ok    [chromium] target track puts the bandit on the centre line (800 of 1600)
+  ok    [chromium] arena stands somewhere else entirely (3136 m)
+  ok    [chromium] arena keeps the aircraft bigger than a pixel (0.4% of the width)
+  ok    [chromium] chase stands somewhere else again (1797 m)
+  ok    [chromium] chase holds its distance while the jet is moving (63 m)
+  ok    [chromium] the wheel pulls a self-placing view in (63 m to 30 m)
+  ok    [chromium] control bar does not sit on throttle
+  ok    [chromium] control bar does not sit on stores
+  ok    [chromium] control bar does not sit on details panel
+  ok    [chromium] control bar does not sit on status strip
+  ok    [chromium] throttle does not sit on stores
+  ok    [chromium] throttle does not sit on details panel
+  ok    [chromium] throttle does not sit on status strip
+  ok    [chromium] stores does not sit on details panel
+  ok    [chromium] stores does not sit on status strip
+  ok    [chromium] details panel does not sit on status strip
+tactical overlay
+  ok    [chromium] tactical overlay fills the viewport (1600x900)
+  ok    [chromium] flight display fills the viewport (1600x900)
+  ok    [chromium] gunsight reticle is drawn
+  ok    [chromium] bandit is always indicated, on screen or off
+  ok    [chromium] shoot cue exists to be shown when a burst would connect
+leaderboard
+  ok    [chromium] leaderboard shows 5 agents
+match history and replay
+  ok    [chromium] match history shows 5 matches
+  ok    [chromium] replay is playing (0.6 / 150.0s)
+  ok    [chromium] replay view: framing was measured
+  ok    [chromium] replay view: horizontally centred (x=0.466)
+  ok    [chromium] replay view: vertically centred (y=0.588)
+  ok    [chromium] replay view: not clipped left or right
+  ok    [chromium] replay view: not clipped top or bottom
+  ok    [chromium] replay view: aircraft is actually on screen, not a speck
+  FAIL  [chromium] no console or page errors: Failed to load resource: the server responded with a status of 502 () | Failed to load resource: the server responded with a status of 502 ()
+  ok    [chromium] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [chromium] canvas is the height of the window (900 vs 900)
+  ok    [chromium] backing store is a sane resolution (2000 for a 1600 px window, dpr 1)
+
+Screenshots in artifacts/ui-check/
+
+1 check(s) failed.

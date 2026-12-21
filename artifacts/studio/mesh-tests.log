@@ -1,0 +1,14 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/damage-model.test.ts (8 tests) 38ms
+ ✓ test/asset.test.ts (84 tests) 198ms
+(node:67130) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (45 tests) 1180ms
+
+ Test Files  3 passed (3)
+      Tests  137 passed (137)
+   Start at  20:48:53
+   Duration  1.42s (transform 197ms, setup 0ms, collect 386ms, tests 1.42s, environment 0ms, prepare 60ms)
+

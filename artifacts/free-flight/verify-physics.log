@@ -1,0 +1,28 @@
+
+> dogfight@0.1.0 verify:physics
+> tsx tools/verify/physics.ts
+
+Proved  A bounded opposing impulse cannot increase kinetic energy
+Proved  Each friction update stays inside the circular grip bound
+Proved  A unilateral strut cannot pull or add mechanical power
+Proved  Static reactions support the weight and balance pitch
+Proved  f16c inertia is positive definite at every fuel fraction
+Proved  mig29a inertia is positive definite at every fuel fraction
+Proved  fa18c inertia is positive definite at every fuel fraction
+Proved  f15c inertia is positive definite at every fuel fraction
+Proved  su27s inertia is positive definite at every fuel fraction
+Proved  m2000c inertia is positive definite at every fuel fraction
+Proved  f5e inertia is positive definite at every fuel fraction
+Proved  jas39c inertia is positive definite at every fuel fraction
+Proved  Every vertex of every triangle crossing the runway is on level ground
+Proved  Neither road can cross the strip
+Proved  The paired brake update has a feasible interval
+Proved  Load cannot heal a surface, break a pristine one or overdraw health
+Proved  Heat stays between its previous value and its target and only consumes health
+Proved  Mirroring damage preserves lift and reverses the signed roll term
+Proved  Splitting off mass preserves the combined centre and inherited motion
+Proved  Opposed impulses at the same joint add no net angular momentum
+Proved  Folding a wreck strut preserves length and clears a reachable plane
+Proved  Map projection inverts placement and anchored zoom preserves a point
+Proved  A ring crossing lies on the swept segment and is counted once at a tick boundary
+Proved  Every pass through an editable ring lies inside the flight area

@@ -1,0 +1,24 @@
+
+> dogfight@0.13.0 verify:flight
+> tsx tools/verify/flight.ts
+
+f16c  5760 matching ticks including inverted flight
+mig29a  5760 matching ticks including inverted flight
+fa18c  5760 matching ticks including inverted flight
+f15c  5760 matching ticks including inverted flight
+su27s  5760 matching ticks including inverted flight
+m2000c  5760 matching ticks including inverted flight
+f5e  5760 matching ticks including inverted flight
+jas39c  5760 matching ticks including inverted flight
+46080 matching states in duel, free flight, mission and standalone dynamics
+106856 wind samples, maximum work residual 8.881784197001252e-16
+Maximum lift inversion error 1.170334718025856e-9 rad
+f16c  peak 9.40 g, 0 departures over 108 stress runs
+mig29a  peak 9.21 g, 12 departures over 108 stress runs
+fa18c  peak 7.75 g, 0 departures over 108 stress runs
+f15c  peak 9.32 g, 17 departures over 108 stress runs
+su27s  peak 9.33 g, 10 departures over 108 stress runs
+m2000c  peak 9.25 g, 0 departures over 108 stress runs
+f5e  peak 9.32 g, 11 departures over 108 stress runs
+jas39c  peak 9.26 g, 0 departures over 108 stress runs
+864 stress runs with finite state, unit orientation and bounded actuators

@@ -1,0 +1,305 @@
+# Checking flight and damage
+
+Start with `npm run test:sim` for flight-model work. It covers the rigid body,
+aerodynamics, propulsion, trim, control laws and flight envelope, plus the
+three course contact cases. Use `npm run verify:flight` for longer flight
+traces and `npm test` for the full suite. Run these from the repository
+root. None of these commands opens a browser.
+
+| Command | What it checks | Additional tools |
+| --- | --- | --- |
+| `npm test` | Fixed-step dynamics, complete mission flights, aircraft geometry, damage, network and replay behaviour | None after `npm install` |
+| `npm run verify:audio` | Audio transitions and peak levels in rendered PCM | Optional native Node audio library, see below |
+| `npm run verify:flight` | Mode agreement, lift inversion and wind-axis work | None after `npm install` |
+| `npm run verify:taxi` | Ramp to runway, steering, braking and wheel clearances on all eight aircraft | None after `npm install` |
+| `npm run verify:physics` | Exact-real properties of the equations | `z3` on PATH |
+| `npm run verify:shaders` | Compilation and linking of the GLSL ES shader pairs | `glslangValidator` on PATH or the executable named by `GLSLANG_VALIDATOR` |
+
+To install the optional audio verifier locally, run
+`npm install --prefix .scratch/verify-audio --no-save --ignore-scripts node-web-audio-api@2.3.0`.
+The verifier runs in Node. The game has no dependency on this package.
+
+## Taxi route
+
+The taxi check drives the unmodified simulation with ordinary control inputs.
+It follows the apron lead-out, both turns and the connector to runway 36,
+then brakes to a stop. The 24 runs cover 20%, 60% and full fuel. The test
+checks every wheel centre at 40 Hz and 16 points spaced around a 10 m
+circle at 4 Hz. These are sampled clearances for the tested driving path.
+The game includes no steering or throttle commands from the test.
+
+## Browser checks
+
+Run `npm run check:viewer` for local WebGL checks in Chromium and WebKit.
+The checks compare GPU coastline samples with terrain heights, move the
+camera with the wind and check the horizon. A controlled weather field
+isolates the sunlight blocked by each cloud layer, canopy reflections and
+the return to the original lighting after rewind. The shadow test checks
+six surface angles at two heights with clear glazing and opaque panels.
+The edge tests compare aircraft silhouettes
+and markings with a nine-sample reference. The last check measures the
+root mean square difference in display RGB on changed pixels. It requires
+at least a 10% improvement in both views. These checks do not measure
+frame rate or rule out all visual defects.
+
+The pavement check compares both halves of the rendered airfield to the
+wheel contact map and tests the reading direction at each holding point.
+The structure check compares all three cached shadows to independent
+renders from the sun and checks the texture dimensions.
+
+Run `npm run check:mobile` for preflight and touch interaction checks.
+Both commands need Playwright's Chromium and WebKit installations.
+
+## What is proved
+
+[physics.ts](physics.ts) uses quantifier-free nonlinear real arithmetic. Each query
+first requires a satisfiable set of assumptions. It then adds the negation of the
+claim and requires an unsatisfiable result. An unknown result, solver timeout
+or missing executable fails the check.
+
+- The reduced-authority pitch schedule increases all the way to the
+  stick stop. An actuator moving toward a bounded demand cannot overshoot
+  or exceed its travel or rate limit in one time step. The combined
+  slew and lag check assumes the bound 0 ≤ 1 − exp(−u) ≤ min(u,1) for
+  nonnegative elapsed time in units of the actuator time constant.
+  A separate proof
+  checks monotonic travel about the trim point between unequal stops
+  when the mechanical channel has no damper or servo input.
+- Each attached-flow lift interval has positive interior slope and
+  matches its endpoint tangents, subject to bounds checked for every
+  aircraft. The reference delta curve increases through 15°. In wind
+  axes, only drag does work along the relative velocity. The pitch-rate
+  reference follows from differentiating the incidence angle in rotating
+  body axes above the low-speed fade. A finite difference checks the
+  implementation against a rotating aircraft in a steady wind.
+  The additional normal force proportional to incidence rate has a unique
+  simultaneous solution for forward flow and nonpositive gain. A numerical
+  check substitutes that force back into the kinematic equation.
+- For every fuel fraction the inertia tensor and the implied matrix of
+  mass second moments are both positive definite. This checks the
+  triangle inequalities and the cross term. Each linear segment is
+  checked separately, including the inertia of the additional fuel.
+  A separate numerical test
+  stretches a set of point masses and independently sums their moments.
+  At the midpoint, the gyroscopic impulse contributes no work and
+  no change in the magnitude of angular momentum. The numerical tests
+  below check the nonlinear solve and the direction of momentum in world axes.
+- Each bounded opposing impulse cannot add kinetic energy. The tyre updates
+  stay in the grip circle, and the paired update is feasible for both the
+  rolling and bearing constraints.
+- The normal reaction is unilateral. Accounting for the spring's potential
+  energy, the continuous strut law cannot supply power. The nominal static
+  reactions support the weight and balance pitch. For the post-impact
+  visual, folding a strut preserves its length and places the axle a tyre
+  radius above the terrain plane when that position is reachable.
+- The graded area contains all terrain triangles that intersect the runway.
+  The road bounds clear the strip. The nominal approach line clears the
+  sampled terrain by at least 12 m up to the threshold, across the runway
+  width. The signed centreline offset and threshold distance stay within
+  the strip for a touchdown in either direction.
+- Grabbing the touch stick anywhere on the knob starts at neutral. The
+  initial deflection is monotone from centre to edge and the stored offset
+  always leaves enough space to reach full travel.
+- Projection and placement are inverse operations on each map axis. Zoom
+  preserves the point under the pointer when the pan limits allow it.
+  A swept ring crossing lies on the segment, includes its end and excludes
+  its start. All valid passages fit inside the free flight area.
+- The surface loss rule preserves pristine surfaces and bounds remaining
+  health. Heat stays between its target and its old value for every possible
+  exponential decay factor. Mirroring wing damage preserves lift and reverses
+  the asymmetric roll term.
+- The first-moment calculation preserves the combined centre of mass and its
+  inherited motion. Equal and opposite separation impulses applied at the same
+  point preserve angular momentum, including the orbital terms.
+
+The proofs apply to the stated real-valued equations. The TypeScript code
+uses floating point and integrates in finite time steps. Additional tests
+exercise that implementation.
+
+## What is measured
+
+- [Control tests](../../test/pilot-controls.test.ts) exercise all 441 ordered
+  pairs of key swaps, analogue input at four update rates and the return
+  from temporary camera offsets. [Touch tests](../../test/touch.test.ts)
+  check that looking around leaves the stick, rudder and throttle live.
+- [Flight interface tests](../../test/flight-ux.test.tsx) render static React
+  markup and check menu choices, keyboard shortcuts, controller transitions,
+  warnings, sound events and instrument clearances. They run the opening
+  ticks and record replay frames for all 64 Air Quake aircraft pairings.
+- The F-5 starts with an estimated 1.5° of nose-up tail trim. The
+  [landing test pilot](../../test/flight-start.test.ts) uses the pitch
+  inertia, stability slope and gearing to anticipate the response of
+  a direct linkage. All aircraft share the same touchdown thresholds.
+- [Control law tests](../../test/control-laws.test.ts) check actuator
+  reversals, anti-windup, the pitch schedule at 16 pressure-to-weight
+  ratios, and the actual pitch rate at 50 m/s after 60 simulation steps.
+  The low-speed trim check measures drift for four seconds, then checks
+  the response to forward stick on every aircraft. The liftoff check
+  measures the first 100 ms of pitch response to a sustained light pull
+  on all eight aircraft. It checks for positive climb a second later.
+  A separate F-15 check distinguishes a clean rotation from a physical
+  tailstrike. In a slow roll, jets with electronic roll commands must respond in both directions,
+  keep sideslip below half the departure threshold and stop within 10°/s
+  of zero one second after release. A three-second control trace at 60, 120 and 240 Hz must converge in
+  position, velocity, attitude and angular rate toward a 480 Hz run.
+- [Flight verification](flight.ts) includes 864 stress runs spanning six
+  speeds, three altitudes and six stick positions on each aircraft.
+  Several initial conditions cannot hold level flight. The check prints
+  peak loads and detected departures and requires finite dynamics, unit
+  quaternions and bounded actuators. A departure alone is a valid result.
+- [Propulsion and trim tests](../../test/propulsion-trim.test.ts) check
+  fuel conservation through engine shutdown, transitions across the power
+  range at multiple time steps, and trim residuals at both attainable and
+  unattainable conditions. Fuel flow uses the [TSFC definition](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/specific-fuel-consumption/)
+  with separate core and augmentation estimates. Twin engines still share
+  an aggregate thrust and fuel model.
+- [Start and checkpoint tests](../../test/flight-start.test.ts) check the
+  initial force and moment balance for 1,296 air starts. The matrix covers
+  eight jets, two positions and every selectable fuel percentage. A test
+  pilot flies 24 approaches to landing. Restored flights replay the same
+  control sequence for 600 more ticks and require exact state equality.
+- [Flight log tests](../../test/flight-review.test.tsx) simulate a two-hour
+  trace, compare instrumented and uninstrumented states, verify exact
+  touchdown samples after thinning, and check the runway paint and lights.
+- [Loadout tests](../../test/loadout.test.ts) round-trip all 128 combinations
+  of aircraft and mission stations through the setup URL and check restart
+  isolation. [Cue tests](../../test/hud-cues.test.ts) check clipping at six
+  viewport sizes, all 360 integer connector angles and independence of the
+  navigation symbol from the selected item. These geometry and state tests
+  cannot measure perceived colour, text readability or pointer capture.
+- [Free flight](../../test/free-flight.test.ts) checks in-place edits and
+  independent snapshots, all 360 integer ring headings and a full layout
+  batched into three instanced meshes. [Chart checks](../../test/flight-map.test.ts)
+  compare the chart with both terrain triangles in each editable cell and
+  cover pointer transforms, pinch zoom, labels, controller input and storage.
+  The circuit tests also land all eight jets, stop, then take off and climb
+  again in the same session.
+- [Runway state tests](../../test/runway-model.test.ts) cover all 2,460
+  gear combinations and exhaust the reachable graph, including reversals.
+  [Wheel tests](../../test/wheel-contact.test.ts) check impulse energy
+  including wheel spin, terrain gradients and contact geometry.
+- [Mission flights](../../test/mission-flight.test.ts) fly all eight jets from
+  rest through takeoff, the route and landing. Merely passing the objectives
+  cannot give credit. The pilot, route and control inputs exist only in the tests.
+  [Course tests](../../test/course-contact.test.ts) cover misses, damage to
+  the touched part and mission completion after recovery.
+  [Sortie checks](../../test/sortie.test.ts)
+  compare the full clean aircraft state in mission, free flight and the
+  actual duel loop against the standalone step. [Flight verification](flight.ts)
+  runs 30 seconds at an initial 10 km and 18 seconds starting at 6 km.
+  Each trace passes through inverted flight. The 46,080 comparisons per
+  mode use exact equality. This checks consistency across modes. A game
+  can be consistent across modes and still have inaccurate aircraft data.
+- [Rigid-body checks](../../test/rigid-body.test.ts) compare free fall and
+  symmetric-top precession with their analytic solutions. A ten-second
+  tumble at 120 Hz must conserve spin energy and world angular momentum
+  within a relative error of 1e-9 for every aircraft. The
+  [midpoint principle](https://mujoco.readthedocs.io/en/3.8.0/computation/index.html#gemidpoint)
+  applies to free motion with fixed inertia. Aerodynamic moments can do
+  work, and a contact impulse changes both linear and angular momentum.
+  [Aerodynamic checks](../../test/aerodynamics.test.ts) cover the zero-angle
+  intercept, inverse lift, flow reversal and moving air. They also check
+  that each tabulated rate derivative is reproduced at its sample angles
+  and leaves the zero-rate polar unchanged. The flight verifier
+  samples 106,856 combinations of aircraft, incidence and sideslip and
+  checks the work done by the simulated forces.
+- [Asset tests](../../test/asset.test.ts) measure the GLBs. They check that
+  cutting the airframe preserves skin area and material coordinates. The
+  retained collision hull follows the skin and exposed torn edges in all
+  eight combinations of left wing, right wing and vertical tail loss. The convex hull distance bounds clearance error to 5 cm against
+  any single plane, in any attitude. A separate drop test measures every visible
+  fragment vertex against an inclined surface after settling.
+- [Damage tests](../../test/damage-model.test.ts) check progressive failure,
+  power loss, fire, flight after pilot loss, recoil, frame-rate independence,
+  trail lifetime, camera framing, restart and the choice to open the result. [Network
+  tests](../../test/online.test.ts) send messages through JSON with delay and
+  jitter, then check both seats and the rematch.
+- [Audio checks](audio.mjs) render the actual mixer with repeatable input
+  noise at 44.1 and 48 kHz. They check engine shutdown, ring airflow, a single onset
+  during a held cue, external airflow, contact, peak levels and silence
+  on the results screen. They cannot assess the perceived sound on a
+  particular speaker or headset.
+- [shaders.mjs](shaders.mjs) collects Three's expanded shader text and invokes
+  an offline compiler. It renames Three's private `average` helper in the
+  compiler input to avoid a reserved name in glslang. These checks cannot
+  measure device frame time, blending, layout or input feel.
+
+## Model limits
+
+The runway solver uses the existing six-degree-of-freedom integrator and
+adds wheel loads and tyre impulses. The handling of strut reactions and
+accumulated impulses draws on [JSBSim's ground-contact model](https://jsbsim-team.github.io/jsbsim/classJSBSim_1_1FGLGear.html)
+and [Box2D's discussion of projected Gauss–Seidel](https://box2d.org/posts/2024/02/solver2d/).
+The strut dimensions, grip, damage response and fragment masses are game
+estimates. The damage model tracks sections. The mark within each section
+is a visual approximation. A loose piece uses scalar rotational inertia,
+projected area for drag and a local terrain plane. Sharp terrain changes
+within a fragment's footprint can exceed the single-plane bound.
+
+The score, event log and replay stop at the authoritative last tick.
+Inspection then runs on its own clock. An intact disabled aircraft continues
+with copied flight state and neutral stick and pedals. Broken pieces have
+separate visual rigid bodies. Neither path writes back to the match.
+
+## Estimating rates from game geometry
+
+The F-5 and MiG lateral tables and the two delta rate tables use an offline
+[vortex-lattice calculation](https://aerosandbox.readthedocs.io/en/develop/autoapi/aerosandbox/aerodynamics/aero_3D/vortex_lattice_method/index.html)
+with AeroSandbox 4.2.10. The reference is the in-game centre of gravity.
+The geometry uses the published spans and chords plus positions from
+the Blender mesh. Each surface uses ten spanwise panels per section and
+six chordwise panels, with the wake parallel to the aircraft centreline.
+At each angle, central differences use ±0.001 in each nondimensional
+body rate, normalized by span for roll and yaw and mean aerodynamic
+chord for pitch, divided by twice airspeed.
+
+These estimates apply to attached flow. The calculation omits the body,
+viscosity, vortex breakdown and time-dependent flow. It underpredicted
+pitch damping on the three reference aircraft. The F-5 uses the related
+F-5A's pitch derivatives, projecting the lift increment into body axes.
+Its pressure gearing, cross inertia and the way inertia scales with
+fuel remain estimates.
+
+## Delta wings at low speed
+
+The Mirage and Gripen tables use 5.50 m and 3.80 m reference chords.
+These are steady, low-speed estimates. Pitch damping is particularly
+uncertain because oscillating wind-tunnel models also respond to changing
+incidence. [NASA TP-1291, figure 32](https://ntrs.nasa.gov/api/citations/19780025107/downloads/19780025107.pdf#page=76)
+compares a related tailless wing with and without foreplanes.
+
+For lift, the same planforms with 13 × 8 panels give slopes of 2.45 and
+3.00 per radian by differencing at ±0.1°. The vortex coefficients 3.24
+and 3.32 are approximate readings from [Polhamus, figure 9](https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12).
+A cubic matches equation 15 in value and slope at 0° and 15°. The tests
+compare intermediate values to the formula. The extension to negative
+incidence mirrors the lift increment. Above 15° the model joins the
+existing peak smoothly. The canard delta is an approximation to the
+sharp delta in the paper. The polar includes the assumed net effect of
+automatic camber and trim.
+
+As a check on approach, the tests solve for incidence at representative
+masses on a 3° descent. [Dassault](https://www.dassault-aviation.com/en/defense/customer-support/operational-aircraft/mirage-2000/)
+lists 140 knots. A [Mirage pilot](https://noelsramblings.blogspot.com/2023/09/cat-iii-landing-on-mirage-2000.html)
+reports 13°. A [Czech Gripen account](https://czechairforce.com/news/alternativni-systemy-pristrojoveho-pristani-na-letounech-gripen/)
+gives 12° on a normal approach and about 270 km/h at touchdown.
+The sources omit matching masses, and touchdown speed can differ from
+approach speed. These checks constrain the scale of the estimates.
+
+## Unsteady pitch response
+
+The Su-27 estimates use layout 1 of [Byushgens, section 8.2](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/182.webp).
+The [rate conventions](https://djvu.online/jpg/i/M/m/iMmRyaMyx3gMa/198.webp)
+use chord divided by speed for pitch, so the pitch derivatives double
+for this solver's normalization. Normal force and yaw change signs with
+the body-axis convention. The scan of the normal-force derivative due to
+incidence rate is unclear, so the estimate uses 1.5 in source units.
+
+The pitch oscillation includes both body rotation and changing incidence.
+The fitted pitch-rate column subtracts the separate incidence contribution
+so the simulation counts it once. Near zero speed the incidence derivative
+fades with the squared longitudinal speed. The force calculation uses
+acceleration in the current step, before tyre impulses. The profile assumes
+steady wind within the step, neutral static stability at low Mach, and a
+positive product of inertia in the scaled model. The lateral curves are
+effective damping estimates. They omit a separate sideslip-rate response.

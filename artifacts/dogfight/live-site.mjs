@@ -1,0 +1,37 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({channel:'chrome'});
+try{
+const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+page.setDefaultTimeout(12000);
+const errors=[];
+page.on("pageerror",e=>errors.push(e.message));
+page.on("console",m=>{if(m.type()==="error")errors.push(m.text().slice(0,150))});
+const base="https://dogfight.hanzpo.com";
+await page.goto(base);
+await page.getByRole('button',{name:"Sign in",exact:true}).tap();
+await page.getByRole('button',{name:"Play as a guest"}).tap();
+await page.locator('.account-name').waitFor();
+await page.reload();
+await page.locator('.account-name').tap();
+assert(await page.evaluate(async()=>(await(await fetch('/api/me')).json()).account.anonymous));
+await page.getByRole('button',{name:"Sign out",exact:true}).tap();
+await page.getByRole('button',{name:"Sign in",exact:true}).waitFor();
+assert.equal(await page.evaluate(async()=>(await(await fetch('/api/me')).json()).account),null);
+await page.locator("input[value=training]").check();
+await page.locator("#fly").tap();
+await page.getByRole("button",{name:"Start",exact:true}).tap();
+await page.locator('.touch-stick').waitFor();
+await page.waitForTimeout(1750);
+await page.screenshot({path:"artifacts/dogfight/live-mobile.png",scale:"css"});
+await page.goto(base+"/");
+await page.getByRole('button',{name:"Sign in",exact:true}).tap();
+await page.route("https://accounts.google.com/**",r=>r.fulfill({status:200,body:"Identity provider"}));
+const redirect=page.waitForResponse(r=>r.url().startsWith("https://auth.hanzpo.com/login?"));
+await page.getByText("Continue with Google").tap();
+const res=await redirect;
+assert.equal(new URL(res.url()).searchParams.get("return"),base+"/");
+assert.equal(new URL(res.headers().location).origin,"https://accounts.google.com");
+console.log("Live guest cookie, logout, mobile and Google redirect passed",errors);
+assert.equal(errors.length,0);
+}finally{await browser.close()}

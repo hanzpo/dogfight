@@ -1,0 +1,40 @@
+
+> dogfight@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 4767 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 0.88 kB │ gzip:   0.46 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff    18.89 kB
+dist/assets/b612-mono-latin-700-normal-wbdMaN5I.woff2          18.98 kB
+dist/assets/b612-mono-latin-400-normal-BDgzQEaT.woff2          19.05 kB
+dist/assets/barlow-condensed-latin-800-italic-B5BpsPSY.woff    20.56 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2   22.31 kB
+dist/assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2   23.78 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2    40.40 kB
+dist/assets/archivo-latin-standard-normal-DY7AcnAa.woff2       90.10 kB
+dist/assets/index-BS-dmiSx.css                                 47.30 kB │ gzip:  11.05 kB
+dist/assets/react-QrJB6ZM8.js                                  50.26 kB │ gzip:  17.75 kB
+dist/assets/three-6U4fXA8g.js                                 565.14 kB │ gzip: 144.19 kB
+dist/assets/index-CCHWTvtQ.js                                 693.84 kB │ gzip: 215.16 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.56s

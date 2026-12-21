@@ -1,0 +1,128 @@
+t=  0 rng  8000 aot  179 ata    1 miss    25 | lead_pursuit      4.0g  58% shoot   8%
+t=  1 rng  7499 aot  178 ata    2 miss    30 | lead_pursuit      5.0g  60% shoot   7%
+t=  2 rng  6997 aot  178 ata    2 miss    33 | lead_pursuit      5.1g  61% shoot   8%
+t=  3 rng  6491 aot  178 ata    2 miss    39 | lead_pursuit      5.0g  62% shoot   6%
+t=  4 rng  5982 aot  178 ata    2 miss    48 | lead_pursuit      5.0g  61% shoot   6%
+t=  5 rng  5469 aot  177 ata    3 miss    59 | lead_pursuit      5.1g  64% shoot   7%
+t=  6 rng  4953 aot  177 ata    3 miss    16 | break_left        7.5g  65% shoot  53%
+t=  7 rng  4436 aot  177 ata   20 miss  1034 | lead_pursuit      6.8g  86% shoot  33%
+t=  8 rng  3922 aot  177 ata    4 miss   129 | lead_pursuit      5.8g  65% shoot  32%
+t=  9 rng  3404 aot  178 ata    3 miss    92 | lead_pursuit      5.6g  63% shoot  34%
+t= 10 rng  2881 aot  178 ata    2 miss    51 | break_left        7.7g  69% shoot  26%
+t= 11 rng  2354 aot  178 ata   21 miss   657 | lead_pursuit      6.9g  82% shoot  45%
+t= 12 rng  1832 aot  178 ata    4 miss    90 | break_left        8.0g  83% shoot  27%
+t= 13 rng  1307 aot  178 ata   30 miss   514 | lead_pursuit      7.0g  84% shoot  29%
+t= 14 rng   791 aot  178 ata   12 miss   127 | break_left        8.1g  87% shoot  20%
+t= 15 rng   281 aot  177 ata   55 miss   191 | lead_pursuit      7.4g  93% shoot  28%
+t= 16 rng   268 aot   63 ata  165 miss   367 | lead_pursuit      6.7g  92% shoot  20%
+t= 17 rng   732 aot   19 ata  146 miss  1235 | lead_pursuit      6.5g  93% shoot  16%
+t= 18 rng  1200 aot   41 ata  131 miss  1874 | lead_pursuit      6.2g  94% shoot   2%
+t= 19 rng  1600 aot   58 ata  118 miss  2131 | lead_pursuit      6.3g  94% shoot   3%
+t= 20 rng  1897 aot   74 ata  104 miss  2147 | lead_pursuit      6.7g  93% shoot  26%
+t= 21 rng  2076 aot   89 ata   88 miss  1932 | lead_pursuit      6.6g  95% shoot  13%
+t= 22 rng  2123 aot  105 ata   74 miss  1615 | lead_pursuit      6.4g  95% shoot  18%
+t= 23 rng  2038 aot  121 ata   59 miss  1256 | lead_pursuit      6.4g  94% shoot  19%
+t= 24 rng  1836 aot  132 ata   45 miss   860 | lead_pursuit      6.5g  95% shoot  39%
+t= 25 rng  1541 aot  144 ata   30 miss   466 | lead_pursuit      6.6g  92% shoot  37%
+t= 26 rng  1170 aot  156 ata   15 miss   141 | lead_pursuit      6.9g  93% shoot  29%
+t= 27 rng   749 aot  167 ata    8 miss    43 | lead_pursuit      6.3g  89% shoot  30%
+t= 28 rng   299 aot  174 ata    4 miss     6 | lead_pursuit      6.2g  89% shoot  82% FIRE
+t= 29 rng   170 aot    7 ata  151 miss   243 | lead_pursuit      6.3g  92% shoot  25%
+t= 30 rng   629 aot   25 ata  147 miss   927 | lead_pursuit      6.2g  93% shoot  38%
+t= 31 rng  1064 aot   41 ata  140 miss  1524 | lead_pursuit      6.0g  91% shoot   3%
+t= 32 rng  1458 aot   57 ata  134 miss  1910 | lead_pursuit      5.7g  91% shoot   2%
+t= 33 rng  1798 aot   71 ata  129 miss  2085 | climb             7.8g  92% shoot   4%
+t= 34 rng  2094 aot   76 ata  145 miss  2346 | climb             7.9g  95% shoot   3%
+t= 35 rng  2392 aot   86 ata  156 miss  2423 | climb             6.7g  93% shoot   4%
+t= 36 rng  2681 aot   95 ata  162 miss  2395 | lead_pursuit      6.5g  94% shoot   4%
+t= 37 rng  2963 aot   71 ata  152 miss  4241 | lead_pursuit      5.7g  92% shoot   4%
+t= 38 rng  3282 aot   60 ata  145 miss  4743 | lead_pursuit      5.8g  90% shoot   4%
+t= 39 rng  3618 aot   79 ata  138 miss  3601 | climb             7.5g  93% shoot   4%
+t= 40 rng  3912 aot   93 ata  150 miss  3390 | climb             7.5g  95% shoot   2%
+t= 41 rng  4203 aot   78 ata  163 miss  5162 | climb             7.6g  95% shoot   3%
+t= 42 rng  4527 aot  100 ata  175 miss  3502 | climb             6.4g  94% shoot   3%
+t= 43 rng  4809 aot  117 ata  176 miss  3230 | lead_pursuit      5.5g  95% shoot   3%
+t= 44 rng  5048 aot  106 ata  168 miss  4981 | lead_pursuit      5.1g  92% shoot   3%
+t= 45 rng  5268 aot  129 ata  159 miss  3422 | lead_pursuit      5.0g  92% shoot   3%
+t= 46 rng  5420 aot  148 ata  151 miss  3468 | lead_pursuit      4.9g  93% shoot   4%
+t= 47 rng  5507 aot  166 ata  144 miss  3824 | lead_pursuit      5.0g  93% shoot   3%
+t= 48 rng  5548 aot  169 ata  138 miss  4046 | lead_pursuit      5.3g  92% shoot   3%
+t= 49 rng  5560 aot  170 ata  133 miss  4106 | lead_pursuit      5.5g  92% shoot   3%
+t= 50 rng  5545 aot  169 ata  127 miss  4108 | lead_pursuit      5.8g  93% shoot   3%
+t= 51 rng  5503 aot  168 ata  121 miss  4067 | lead_pursuit      5.6g  93% shoot   3%
+t= 52 rng  5431 aot  167 ata  115 miss  3998 | lead_pursuit      5.6g  93% shoot   3%
+t= 53 rng  5330 aot  166 ata  110 miss  3903 | lead_pursuit      5.7g  93% shoot   3%
+t= 54 rng  5200 aot  164 ata  105 miss  3782 | lead_pursuit      5.6g  93% shoot   3%
+t= 55 rng  5039 aot  163 ata  100 miss  3635 | lead_pursuit      5.8g  92% shoot   3%
+t= 56 rng  4849 aot  161 ata   95 miss  3434 | lead_pursuit      5.7g  93% shoot   3%
+t= 57 rng  4628 aot  160 ata   91 miss  3174 | lead_pursuit      6.2g  93% shoot   3%
+t= 58 rng  4377 aot  158 ata   85 miss  2837 | lead_pursuit      5.9g  93% shoot   3%
+t= 59 rng  4093 aot  156 ata   80 miss  2495 | lead_pursuit      6.3g  94% shoot  30%
+t= 60 rng  3780 aot  153 ata   74 miss  2189 | lead_pursuit      6.4g  93% shoot  28%
+t= 61 rng  3437 aot  149 ata   68 miss  1937 | lead_pursuit      6.1g  92% shoot  26%
+t= 62 rng  3065 aot  152 ata   63 miss  1700 | lead_pursuit      6.3g  93% shoot  22%
+t= 63 rng  2655 aot  157 ata   57 miss  1458 | lead_pursuit      6.2g  93% shoot  29%
+t= 64 rng  2207 aot  161 ata   53 miss  1187 | lead_pursuit      6.5g  94% shoot  31%
+t= 65 rng  1729 aot  165 ata   48 miss   906 | break_left        8.3g  93% shoot  35%
+t= 66 rng  1225 aot  169 ata   43 miss   609 | break_left        8.3g  94% shoot  37%
+t= 67 rng   706 aot  174 ata   43 miss   374 | lead_pursuit      7.2g  93% shoot  45%
+t= 68 rng   247 aot  156 ata   79 miss   196 | lead_pursuit      7.3g  94% shoot  36%
+t= 69 rng   466 aot   51 ata  172 miss   753 | lead_pursuit      5.5g  93% shoot   3%
+t= 70 rng  1005 aot   32 ata  157 miss  3051 | lead_pursuit      5.5g  94% shoot   4%
+t= 71 rng  1557 aot   26 ata  149 miss  3556 | lead_pursuit      5.5g  93% shoot   4%
+t= 72 rng  2105 aot   23 ata  142 miss  4229 | lead_pursuit      5.3g  94% shoot   4%
+t= 73 rng  2638 aot   30 ata  136 miss  4510 | lead_pursuit      5.1g  94% shoot   3%
+t= 74 rng  3129 aot   46 ata  131 miss  4194 | lead_pursuit      5.1g  95% shoot   2%
+t= 75 rng  3541 aot   62 ata  124 miss  3996 | lead_pursuit      4.3g  96% shoot   3%
+t= 76 rng  3856 aot   78 ata  119 miss  3656 | lead_pursuit      4.4g  95% shoot   3%
+t= 77 rng  4067 aot   94 ata  113 miss  3200 | lead_pursuit      4.8g  94% shoot   3%
+t= 78 rng  4170 aot  111 ata  106 miss  2711 | lead_pursuit      4.9g  95% shoot   3%
+t= 79 rng  4165 aot  128 ata  100 miss  2287 | lead_pursuit      5.8g  94% shoot  39%
+t= 80 rng  4059 aot  147 ata   93 miss  2048 | lead_pursuit      6.3g  95% shoot  43%
+t= 81 rng  3868 aot  152 ata   86 miss  2294 | lead_pursuit      6.4g  96% shoot  44%
+t= 82 rng  3622 aot  153 ata   79 miss  2301 | lead_pursuit      6.3g  95% shoot  37%
+t= 83 rng  3339 aot  150 ata   73 miss  2122 | lead_pursuit      6.3g  94% shoot  35%
+t= 84 rng  3027 aot  149 ata   67 miss  1867 | lead_pursuit      6.0g  94% shoot  30%
+t= 85 rng  2682 aot  154 ata   62 miss  1622 | lead_pursuit      5.8g  93% shoot  32%
+t= 86 rng  2301 aot  159 ata   57 miss  1369 | lead_pursuit      6.3g  91% shoot  25%
+t= 87 rng  1892 aot  163 ata   53 miss  1096 | lead_pursuit      6.7g  93% shoot  19%
+t= 88 rng  1458 aot  166 ata   50 miss   828 | break_left        8.4g  95% shoot  35%
+t= 89 rng  1031 aot  169 ata   72 miss   765 | lead_pursuit      6.8g  91% shoot  37%
+
+winner red-1 (time limit, decided on points) after 90s
+{
+ "blue-1": {
+  "info": {
+   "name": "jev/jev-latest",
+   "provider": "jev",
+   "model": "jev-latest",
+   "policyVersion": "primitives-2",
+   "schema": "tactical"
+  },
+  "decisions": 90,
+  "failures": 0,
+  "timeouts": 0,
+  "averageLatencyMs": 175.09691249999992,
+  "maxLatencyMs": 355.882208,
+  "costUsd": 0,
+  "inputTokens": 130482,
+  "outputTokens": 16266
+ },
+ "red-1": {
+  "info": {
+   "name": "energy-fighter",
+   "provider": "scripted",
+   "model": "energy-fighter",
+   "policyVersion": "1",
+   "schema": "tactical"
+  },
+  "decisions": 90,
+  "failures": 0,
+  "timeouts": 0,
+  "averageLatencyMs": 0.2760796111110349,
+  "maxLatencyMs": 4.880917000000011,
+  "costUsd": 0,
+  "inputTokens": 0,
+  "outputTokens": 0
+ }
+}

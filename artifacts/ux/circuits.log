@@ -1,0 +1,13 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/mission-flight.test.ts (16 tests) 1435ms
+(node:327) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-start.test.ts (53 tests) 1340ms
+
+ Test Files  2 passed (2)
+      Tests  69 passed (69)
+   Start at  23:17:35
+   Duration  1.77s (transform 171ms, setup 0ms, collect 337ms, tests 2.78s, environment 0ms, prepare 61ms)
+

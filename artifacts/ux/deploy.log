@@ -1,0 +1,51 @@
+🌀 Building list of assets...
+✨ Read 56 files from the assets directory /Users/hanzp/projects/dogfight/dist
+🌀 Starting asset upload...
+🌀 Found 25 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /assets/X.es-xm-mqO16.js
++ /assets/useReplayPlayback-BJtmGQ4W.js
++ /assets/replay-DWjz7Vfq.js
++ /assets/GamePage-DFePc7d1.js
++ /assets/LivePage-0MsdzLS9.js
++ /assets/telemetry-D7Fdiw-y.js
++ /assets/index-DvREf3uO.js
++ /assets/three-renderer-2Hm_3mya.js
++ /assets/HangarScene-IJSWobqZ.js
++ /assets/FlightReview-CV90Z0pf.js
++ /assets/DetailsPanel-dsvD63Wy.js
++ /assets/useLiveMatch-BmQaYHGs.js
++ /assets/FlightMap-Bn_qoE7g.js
++ /assets/OnlinePage-QymHJKR-.js
++ /assets/usePilotInput-DXHZ_Wzs.js
++ /assets/ViewerCanvas-DfzPbhW3.js
++ /assets/ArrowUUpLeft.es-DLu9SaXN.js
++ /assets/ReplayPage-D00REPvS.js
++ /assets/LoadoutEditor-BgwK2ZdP.js
++ /assets/outcome-C18sV8YG.js
++ /assets/FlightChart-JRbUGYux.js
++ /assets/sortie-CDVe3874.js
++ /assets/index-Cra8Vq7D.css
++ /assets/three-core-mP1fweb6.js
+Uploaded 8 of 25 assets
+Uploaded 16 of 25 assets
+Uploaded 25 of 25 assets
+✨ Success! Uploaded 25 files (28 already uploaded) (1.09 sec)
+
+Total Upload: 2006.57 KiB / gzip: 373.47 KiB
+Worker Startup Time: 21 ms
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  
+env.ROOMS (MatchRoomObject)                                 Durable Object            
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            
+env.RESULTS (ResultsObject)                                 Durable Object            
+env.ASSETS                                                  Assets                    
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      
+
+Uploaded dogfight (4.53 sec)
+Deployed dogfight triggers (2.02 sec)
+  dogfight.hanzpo.com (custom domain)
+Current Version ID: ae6a0e64-55d4-4a61-ae80-f50e1bced01c

@@ -1,0 +1,56 @@
+
+=== chromium ===
+live page, untouched default state
+  ok    [chromium] simulation is running
+  ok    [chromium] default live view: the aircraft is near the middle of the frame (0.52, 0.53)
+  ok    [chromium] default live view: the aircraft is on screen whole, and is not a speck
+  ok    [chromium] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [chromium] canvas is the height of the window (900 vs 900)
+  ok    [chromium] backing store is a sane resolution (2400 for a 1600 px window, dpr 1)
+controls
+  ok    [chromium] speed control applied (4)
+  ok    [chromium] pilot control applied (basic)
+  ok    [chromium] follow control applied (red-1)
+  ok    [chromium] pause control applied
+render budget
+  ok    [chromium] submits a sane triangle count (90,876)
+  ok    [chromium] keeps draw calls low (50)
+  ok    [chromium] render scale is within its limits (1.5)
+human controls
+  ok    [chromium] control position indicator is drawn
+  ok    [chromium] stick is centred when the cursor is centred
+  ok    [chromium] cursor right deflects the stick right (19.9)
+  ok    [chromium] cursor forward pushes the stick forward (10.5)
+  ok    [chromium] right-drag moves the external camera while flying with the mouse
+  ok    [chromium] right-drag does not open the browser context menu
+  ok    [chromium] right stick right and back rolls right and pulls (22, -22)
+  ok    [chromium] right stick forward pushes (22)
+  ok    [chromium] a nudge inside the deadzone does nothing (0, 0)
+  ok    [chromium] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [chromium] airspeed sits left of centre at mid-height (451, 450)
+  ok    [chromium] altitude sits level with it on the right (1153, 450)
+  ok    [chromium] heading sits across the bottom of the box (800, 722)
+  ok    [chromium] heading scale is centred on its box (800, 398 px)
+  ok    [chromium] engine readout sits in the lower right of the box (1147, 698)
+  ok    [chromium] external view leaves attitude to the aircraft itself
+  ok    [chromium] cockpit view shows conformal head-up symbology
+  ok    [chromium] pitch ladder is drawn (50 segments)
+  ok    [chromium] the flight path marker leaves with the cockpit view
+cameras
+  ok    [chromium] target track puts the bandit on the centre line (825 of 1600)
+  ok    [chromium] arena stands somewhere else entirely (3213 m)
+  ok    [chromium] arena keeps the aircraft bigger than a pixel (0.6% of the width)
+  ok    [chromium] chase stands somewhere else again (2307 m)
+  ok    [chromium] chase holds its distance while the jet is moving (62 m)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at zoomed (/Users/hanzp/projects/dogfight/artifacts/dogfight/hardware.ts:524:14)
+    at async <anonymous> (/Users/hanzp/projects/dogfight/artifacts/dogfight/hardware.ts:533:29) {
+  log: []
+}
+
+Node.js v26.14.0

@@ -1,0 +1,4 @@
+Dogfight server on http://127.0.0.1:8787
+Viewer: served from dist
+Providers: none (scripted agents only)
+Results:   SQLite at data/dogfight.sqlite

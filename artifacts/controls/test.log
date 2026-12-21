@@ -1,0 +1,78 @@
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/simulation.test.ts (15 tests) 1406ms
+   ✓ dogfight simulation > advances deterministically from a seed  600ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  530ms
+ ✓ test/asset.test.ts (100 tests) 1888ms
+(node:87571) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (45 tests) 2149ms
+ ✓ test/server-api.test.ts (17 tests) 2233ms
+   ✓ the benchmark API > lets a caller use a paid provider with their own key  342ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  504ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  534ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  503ms
+ ✓ test/combat.test.ts (5 tests) 278ms
+ ✓ test/terrain-collider.test.ts (2 tests) 537ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  536ms
+ ✓ test/snapshot.test.ts (3 tests) 1349ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  735ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  568ms
+ ✓ test/agents.test.ts (11 tests) 3089ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  305ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  505ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  1708ms
+ ✓ test/damage-model.test.ts (41 tests) 167ms
+ ✓ test/wheel-contact.test.ts (35 tests) 96ms
+ ✓ test/flight-envelope.test.ts (16 tests) 130ms
+ ✓ test/mission-flight.test.ts (8 tests) 1207ms
+ ✓ test/isolation.test.ts (6 tests) 64ms
+ ✓ test/airframes.test.ts (12 tests) 76ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 24ms
+ ✓ test/ballistics.test.ts (13 tests) 28ms
+(node:87639) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (11 tests) 24ms
+ ✓ test/hud-cues.test.ts (6 tests) 33ms
+ ✓ test/runway-model.test.ts (3 tests) 5ms
+(node:87646) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (3 tests) 4ms
+ ✓ test/missiles.test.ts (20 tests) 3800ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1085ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1140ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  612ms
+ ✓ test/matchmaker.test.ts (5 tests) 2ms
+ ✓ test/accounts.test.ts (2 tests) 24ms
+ ✓ test/display.test.ts (3 tests) 2ms
+(node:87608) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/loadout.test.ts (24 tests) 38ms
+ ✓ test/replay.test.ts (5 tests) 4206ms
+   ✓ replays > records frames, events, decisions and the result  1067ms
+   ✓ replays > reproduces a match exactly from the decision log alone  1688ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1270ms
+ ✓ test/online.test.ts (10 tests) 4723ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  2953ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  935ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  513ms
+ ✓ test/server.test.ts (16 tests) 5038ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  550ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  390ms
+   ✓ openai-compatible provider > parses a structured response and prices it  394ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  391ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  413ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  436ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  903ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  953ms
+
+ Test Files  28 passed (28)
+      Tests  444 passed (444)
+   Start at  22:20:22
+   Duration  5.51s (transform 723ms, setup 0ms, collect 3.30s, tests 32.62s, environment 2ms, prepare 902ms)
+

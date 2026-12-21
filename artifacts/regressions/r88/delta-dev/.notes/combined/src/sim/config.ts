@@ -297,6 +297,9 @@ export interface RollResponse {
   readonly fadeRad: readonly [start:number, end:number, retention:number];
 }
 export type AeroSpec = Numbers<typeof AERO> & {
+  /** Optional point between zero incidence and peak lift. The change in
+   * CL mirrors about clZero, with the same per-radian slope on both sides. */
+  readonly liftKnot?: { readonly alphaRad: number; readonly deltaCl: number; readonly slope: number };
   readonly rollResponse?: RollResponse;
   readonly rateTable?: RateTable;
   readonly highLift?: HighLiftSpec;

@@ -1,0 +1,17 @@
+
+> dogfight@0.1.0 check:online
+> tsx tools/online/smoke.ts http://127.0.0.1:8788
+
+{
+  room: 'WNYF7',
+  players: 'Alpha (su27s) vs Bravo (f5e)',
+  serverTicks: 990,
+  expectedTicksAbout: 960,
+  snapshotsPerPlayerPerSecond: 21,
+  averageSnapshotKB: 3.8,
+  longestGapBetweenSnapshotsMs: 56,
+  roundTripMs: 13,
+  leadTicks: 6.9,
+  roundsInTheAir: 92
+}
+Online play works.

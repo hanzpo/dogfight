@@ -1,0 +1,14 @@
+{
+  "top": {
+    "path": "/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-top.png",
+    "pixels_per_metre": 80
+  },
+  "side": {
+    "path": "/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-side.png",
+    "pixels_per_metre": 80
+  },
+  "front": {
+    "path": "/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-front.png",
+    "pixels_per_metre": 80
+  }
+}

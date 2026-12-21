@@ -1,0 +1,327 @@
+import { GRAVITY_MPS2 } from "./atmosphere";
+import { alphaForLiftCoefficient, liftCoefficient as liftCoefficientAt } from "./aero";
+import { F16_FLIGHT, FLCS, type AxisControl, type FlcsSpec, type FlightSpec, type SurfaceSpec } from "./config";
+import { clamp, lerp, moveToward } from "../math";
+
+export interface SurfaceCommands {
+  pitch: number;
+  roll: number;
+  yaw: number;
+}
+
+export interface FlcsState extends SurfaceCommands {
+  /** Neutral elevator displacement of a trimmed mechanical linkage. */
+  pitchDatum: number;
+  /** High-lift actuator position, stored separately from wheel or gear state. */
+  flapFraction?: number;
+  /** Fixed elevator trim for a start inside ground effect. */
+  pitchBias?: number;
+  /** Low-speed neutral incidence if trimmed away from the default schedule. */
+  slowTrimAlphaRad?: number;
+  /** Filtered wheel switch for the elevator command path. */
+  wheelBlend?: number;
+  pitchWashout: number;
+  alphaIntegralRad: number;
+  commandedAlphaRad: number;
+  yawWashout: number;
+  departed: boolean;
+  commandedG: number;
+  limiterActive: boolean;
+}
+
+export function createFlcsState(surfaces?: SurfaceSpec): FlcsState {
+  const datum = surfaces
+    ? clamp((surfaces.initialElevatorRad ?? 0) / surfaces.elevatorMaxRad,pitchMinimum(surfaces),1)
+    : 0;
+  return {
+    pitch: datum,
+    roll: 0,
+    yaw: 0,
+    pitchDatum: datum,
+    pitchWashout: 0,
+    alphaIntegralRad: 0,
+    commandedAlphaRad: 0,
+    yawWashout: 0,
+    departed: false,
+    commandedG: 1,
+    limiterActive: false,
+  };
+}
+
+export interface FlcsInputs {
+  weightOnWheels?: boolean;
+  gearFraction?: number;
+  pitchStick: number;
+  rollStick: number;
+  yawPedal: number;
+  alphaRad: number;
+  betaRad: number;
+  p: number;
+  q: number;
+  r: number;
+  trueAirspeedMps: number;
+  dynamicPressurePa: number;
+  loadFactor: number;
+  massKg: number;
+  incidenceHoldRateRadS: number;
+  pitchCouplingNm: number;
+}
+
+export function gainSchedule(dynamicPressurePa: number, flcs: FlcsSpec = FLCS): number {
+  return clamp(flcs.referenceQ / Math.max(dynamicPressurePa, flcs.minGainScheduleQ), 0.25, 2.5);
+}
+
+/** Convert a pilot demand into a reachable command. At cruise, the stick
+ * requests load. As dynamic pressure falls, distribute the remaining lift
+ * across the travel instead of mapping the whole aft range to the stop.
+ * The rational response is monotone, bounded and exactly linear for k=1. */
+export function pitchDemand(
+  stick: number, liftPerWeight: number, flight: FlightSpec, slowTrimAlphaRad = flight.flcs.slowTrimAlphaRad,
+) {
+  const { aero, flcs } = flight;
+  const aft = stick >= 0;
+  const alphaStop = aft ? flcs.alphaLimitRad : -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
+  const clStop = liftCoefficientAt(alphaStop,aero);
+  const clTrim = liftCoefficientAt(slowTrimAlphaRad,aero);
+  const speedLimited = liftPerWeight*clTrim <= 1;
+  const level = speedLimited ? clTrim : 1/liftPerWeight;
+  const gLimit = aft ? flcs.maxLoadFactor : flcs.minLoadFactor;
+  const limit = Math.abs(liftPerWeight*clStop) < Math.abs(gLimit) ? clStop : gLimit/liftPerWeight;
+  const range = Math.abs(limit-level) * liftPerWeight;
+  const reserve = clamp((liftPerWeight*clTrim - .8)/.45,0,1);
+  const gradient = clamp(Math.abs(gLimit-1) / Math.max(range,1e-6),1,6);
+  const k = lerp(1,gradient,reserve*reserve*(3-2*reserve));
+  // Preserve the small-signal g gradient into the flare. Above the knee,
+  // match the linear segment's derivative and reach the limit at full stick.
+  const knee = .6;
+  const x = k * Math.abs(stick);
+  const tail = (k - 1) / ((1-knee)*(k-knee));
+  const fraction = x <= knee ? x : knee + (x-knee) / (1+tail*(x-knee));
+  const cl = lerp(level,limit,fraction);
+  const loadReserve = Math.abs(liftPerWeight*clStop/gLimit) - 1;
+  return {
+    goalG:cl*liftPerWeight, speedLimited,
+    alpha: speedLimited && stick === 0 ? slowTrimAlphaRad : alphaForLiftCoefficient(cl,aero),
+    loadAuthority:clamp(loadReserve,0,1),
+  };
+}
+
+// The actuator state is proportional to actual displacement. Both
+// directions use the same radians per unit, including across neutral.
+export function pitchMinimum(surfaces: SurfaceSpec) {
+  return -(surfaces.elevatorDownRad ?? surfaces.elevatorMaxRad) / surfaces.elevatorMaxRad;
+}
+
+function equilibriumPitch(alpha: number, qHat: number, { aero }: FlightSpec) {
+  return -(aero.cmZero + aero.cmAlpha * alpha + aero.cmQ * qHat) / aero.cmPitchCommand;
+}
+
+/** Initialize the same zero-rate solution that the neutral control law sees. */
+export function trimFlcs(alpha: number, qbar: number, massKg: number, flight: FlightSpec, groundCm = 0) {
+  const liftPerWeight = qbar * flight.geometry.wingAreaM2 / (massKg * GRAVITY_MPS2);
+  const reference = pitchDemand(0,liftPerWeight,flight);
+  const state = createFlcsState();
+  if (flight.aero.highLift) state.flapFraction = flight.aero.flapFraction ?? 0;
+  if (groundCm) state.pitchBias = -groundCm / flight.aero.cmPitchCommand;
+  state.pitch = clamp(equilibriumPitch(alpha,0,flight) + (state.pitchBias ?? 0),pitchMinimum(flight.surfaces),1);
+  state.pitchDatum = state.pitch;
+  state.commandedAlphaRad = alpha;
+  // In the incidence regime the load integrator must be free to unwind.
+  // Store the trimmed neutral point in the stick schedule itself. As speed
+  // rises, the ordinary one-g branch takes over without a mode switch.
+  if (reference.speedLimited) {
+    // A failed trim against the stop must leave the aft stick usable.
+    if (alpha < flight.flcs.alphaLimitRad) state.slowTrimAlphaRad = alpha;
+  } else {
+    const limit = flight.flcs.alphaIntegralLimitRad;
+    state.alphaIntegralRad = clamp(alpha-reference.alpha,-limit,limit);
+  }
+  return state;
+}
+
+/** A mechanical channel retains its stick path and rate damper. The
+ * augmentation servo cannot displace the linkage beyond its own travel. */
+export function driveAxis(
+  axis: AxisControl, command: number, stick: number, rate: number, pressure: number, datum = 0,
+) {
+  if (axis.type === "command") return clamp(command,-1,1);
+  const pilot = datum + stick * axis.gearingPa / (axis.gearingPa+pressure);
+  const damper = rate * axis.damping;
+  if (axis.damperOnly) return clamp(pilot - clamp(damper,-axis.servoTravel,axis.servoTravel),-1,1);
+  const lever = pilot - damper;
+  return clamp(lever + clamp(command-lever,-axis.servoTravel,axis.servoTravel),-1,1);
+}
+
+function longitudinal(
+  state: FlcsState, input: FlcsInputs, flight: FlightSpec, speed: number, schedule: number, dt: number,
+) {
+  const { flcs, geometry } = flight;
+  state.pitchWashout += (input.q - state.pitchWashout) * -Math.expm1(-dt/1.2);
+  const rate = input.q - state.pitchWashout;
+  const lower = pitchMinimum(flight.surfaces);
+  const datum = state.pitchDatum ?? 0;
+  // Map each half of the mechanical stick to the physical travel left
+  // on that side of trim. The damper still acts on surface displacement.
+  const lever = input.pitchStick * (input.pitchStick < 0 ? datum-lower : 1-datum);
+  const drive = (command:number) => Math.max(lower,driveAxis(flcs.pitchControl,command,lever,rate,
+    input.dynamicPressurePa,datum));
+  if (flcs.pitchControl.type === "linkage" && flcs.pitchControl.servoTravel === 0) {
+    state.limiterActive = false;
+    state.alphaIntegralRad = 0;
+    state.commandedG = input.loadFactor;
+    state.commandedAlphaRad = input.alphaRad;
+    return drive(0);
+  }
+  const liftPerWeight = input.dynamicPressurePa * geometry.wingAreaM2 / (input.massKg * GRAVITY_MPS2);
+  const demand = pitchDemand(input.pitchStick,liftPerWeight,flight,state.slowTrimAlphaRad);
+  const min = -flcs.alphaLimitRad * flcs.negativeAlphaLimitFraction;
+  const max = flcs.alphaLimitRad;
+  const raw = demand.alpha + state.alphaIntegralRad;
+  const target = clamp(raw,min,max);
+  state.commandedAlphaRad = target;
+  state.commandedG = demand.goalG;
+  state.limiterActive = !input.weightOnWheels && (raw >= max-1e-7 || raw <= min+1e-7);
+
+  // Measured load feedback supplements the incidence loop. Convert its
+  // error into an equivalent change of incidence using the local pressure.
+  const error = demand.goalG - input.loadFactor;
+  const liftSlope = liftPerWeight * flight.aero.clAlpha;
+  const tracking = 1 / (1 + (error / 1.5)**2);
+  // With no lift in reserve, asking for more g as lift falls past
+  // stall would introduce positive feedback. Incidence takes priority.
+  const feedbackAngle = error / Math.max(8,liftSlope);
+  const blend = demand.loadAuthority * clamp(Math.abs(input.pitchStick)*3,0,1);
+  const gain = flcs.alphaTrackingGain * lerp(1,flcs.approachPitchGain,input.gearFraction ?? 0);
+  const qCommand = input.incidenceHoldRateRadS + gain * (target-input.alphaRad)
+    + blend * flcs.loadFeedbackGain * feedbackAngle;
+  // A rolling aircraft can pitch with zero aerodynamic pitching moment.
+  // Request the extra elevator needed to oppose that moment, scheduling
+  // down the compensation where dynamic pressure gives little authority.
+  const pitchScale = Math.max(input.dynamicPressurePa,flcs.minGainScheduleQ)
+    * geometry.wingAreaM2 * geometry.meanChordM * flight.aero.cmPitchCommand;
+  const pitchTrim = equilibriumPitch(input.alphaRad,qCommand * geometry.meanChordM/(2*speed),flight)
+    + input.pitchCouplingNm / pitchScale;
+  const feedback = flcs.pitchRateGain * schedule;
+  const damping = flcs.pitchRateDamping * rate;
+  // As the nose wheel unloads, the main gear reaction still resists
+  // rotation. Dampen the transient rate in the direct elevator path.
+  const ground = input.pitchStick + equilibriumPitch(0,0,flight) - feedback*(input.q+rate);
+  const air = pitchTrim + feedback * (qCommand - input.q) + (state.pitchBias ?? 0);
+  // Only filter the switch for command mixing. Use one centre-to-stop
+  // actuator transit as the filter time constant in both directions.
+  // Contact impulses, wheel loads and indicated gear state stay immediate.
+  const onWheels = input.weightOnWheels ? 1 : 0;
+  const tau = flight.surfaces.elevatorMaxRad / flight.surfaces.elevatorRateRadS;
+  const previous = state.wheelBlend ?? onWheels;
+  state.wheelBlend = lerp(previous,onWheels,-Math.expm1(-dt/tau));
+  const request = lerp(air,ground,state.wheelBlend) - damping;
+
+  const actual = drive(request);
+  const stop = (raw >= max && error > 0) || (raw <= min && error < 0) || ((request-actual)*error > 1e-10);
+  if (input.weightOnWheels || state.departed || demand.speedLimited) {
+    state.alphaIntegralRad *= Math.exp(-dt/.5);
+  } else if (!stop) {
+    state.alphaIntegralRad = clamp(state.alphaIntegralRad + flcs.alphaIntegralGain*tracking*error*dt*.01,
+      -flcs.alphaIntegralLimitRad,flcs.alphaIntegralLimitRad);
+  }
+  return actual;
+}
+
+function lateral(
+  state: FlcsState, input: FlcsInputs, flight: FlightSpec, speed: number, schedule: number, dt: number,
+) {
+  const { aero, flcs, geometry } = flight;
+  const halfSpan = geometry.referenceSpanM / (2 * speed);
+  const pHat = input.p * halfSpan;
+  const rHat = input.r * halfSpan;
+  const fade = clamp(1 - .65 * (Math.abs(input.alphaRad) - flcs.rollAlphaFadeStartRad)
+    / (flcs.alphaLimitRad - flcs.rollAlphaFadeStartRad), .35, 1);
+  // Both push and pull can exhaust the yaw authority during a roll.
+  const loadLimit = 1 - flcs.loadedRollReduction * Math.abs(input.pitchStick);
+  const gearLimit = lerp(1,flcs.approachRollFraction,input.gearFraction ?? 0);
+  // Leave yaw authority to arrest growing sideslip in a loaded roll.
+  // Only reduce the requested rate. External moments can still exceed it.
+  const slip = clamp((Math.abs(input.betaRad)/aero.betaDepartureRad-.12)/.6,0,1);
+  const used = clamp((Math.abs(state.yaw)-.35)/.55,0,1);
+  const yawMargin = 1 - .7 * slip * used;
+  // Schedule the rate demand with equivalent airspeed. Keep the same
+  // low-pressure floor as the gain schedule so the stick works at rest.
+  const pressure = clamp(input.dynamicPressurePa,flcs.minGainScheduleQ,flcs.referenceQ);
+  const speedRatio = Math.sqrt(pressure/flcs.referenceQ);
+  const rollRate = input.rollStick * flcs.maxRollRateRadS * fade * loadLimit * gearLimit * speedRatio;
+  const pCommand = rollRate * Math.cos(input.alphaRad) * yawMargin * (state.departed ? .3 : 1);
+  const rollTrim = -(aero.clP*pCommand*halfSpan + aero.clBeta*input.betaRad + aero.clR*rHat) / aero.clRollCommand;
+  let roll = driveAxis(flcs.rollControl,rollTrim + flcs.rollRateGain * schedule * (pCommand-input.p),
+    input.rollStick,input.p,input.dynamicPressurePa);
+
+  const range = flight.surfaces.aileronSchedule;
+  if (range) {
+    const [start,end,retention] = range;
+    const t = clamp((input.alphaRad-start)/(end-start),0,1);
+    const travel = lerp(1,retention,t*t*(3-2*t));
+    roll = clamp(roll,-travel,travel);
+  }
+
+  // A roll about the stability axis requires r = p tan(alpha). Start the
+  // rudder with the roll request. The physical damper and its washout
+  // still sense the actual rates, including any external disturbances.
+  const slope = flcs.coordinationGain * Math.tan(clamp(input.alphaRad,-.6,.6));
+  const yawError = input.r - slope*input.p;
+  state.yawWashout += (yawError-state.yawWashout) * -Math.expm1(-dt/1.5);
+  const betaCommand = -input.yawPedal * flcs.maxCommandedSideslipRad;
+  const yawTrim = -(aero.cnBeta*betaCommand + aero.cnP*pHat + aero.cnR*rHat + aero.cnRollCommand*roll) / aero.cnYawCommand;
+  const yawDemand = clamp(yawTrim,-1,1) + flcs.sideslipGain * schedule * (input.betaRad-betaCommand)
+    + flcs.yawDamperGain * schedule * (slope*pCommand - input.r + state.yawWashout);
+  const yaw = driveAxis(flcs.yawControl,yawDemand,input.yawPedal,yawError-state.yawWashout,input.dynamicPressurePa);
+  return {roll,yaw};
+}
+
+/** Control laws may update controller memory, never aircraft motion. */
+export function controlLaws(
+  state: FlcsState, input: FlcsInputs, dt: number, flight: FlightSpec = F16_FLIGHT,
+): SurfaceCommands {
+  const { aero, flcs } = flight;
+  const schedule = gainSchedule(input.dynamicPressurePa,flcs);
+  const speed = Math.max(input.trueAirspeedMps,30);
+  if (Math.abs(input.alphaRad) > aero.alphaDepartureRad || Math.abs(input.betaRad) > aero.betaDepartureRad) {
+    state.departed = true;
+  } else if (Math.abs(input.alphaRad) < .35 && Math.abs(input.betaRad) < .17 && Math.abs(input.r) < .5) {
+    state.departed = false;
+  }
+  const pitch = longitudinal(state,input,flight,speed,schedule,dt);
+  const {roll,yaw} = lateral(state,input,flight,speed,schedule,dt);
+  return {pitch,roll,yaw};
+}
+
+/**
+ * Exact step with a held demand. Far from the target the actuator slews
+ * at its rate limit. Once the remaining error is rate × tau it follows
+ * a first-order response, even if the transition falls within this step.
+ */
+function actuate(value: number, target: number, rate: number, dt: number, tau = 0) {
+  if (dt === 0 || rate === 0 || value === target) return value;
+  if (tau === 0) return moveToward(value,target,rate*dt);
+  const error = target - value;
+  const lineTime = Math.max(0, Math.abs(error)/rate - tau);
+  if (lineTime >= dt) return moveToward(value,target,rate*dt);
+  const remaining = Math.min(Math.abs(error), rate*tau);
+  return target - Math.sign(error)*remaining*Math.exp(-(dt-lineTime)/tau);
+}
+
+/** Every control architecture drives the same rate- and travel-limited actuators. */
+export function stepActuators(
+  state: SurfaceCommands, wanted: SurfaceCommands, dt: number, surfaces: FlightSpec["surfaces"],
+) {
+  const { actuatorLag } = surfaces;
+  state.pitch = actuate(state.pitch,clamp(wanted.pitch,pitchMinimum(surfaces),1),
+    surfaces.elevatorRateRadS/surfaces.elevatorMaxRad,dt,actuatorLag?.pitch);
+  state.roll = actuate(state.roll,clamp(wanted.roll,-1,1),
+    surfaces.aileronRateRadS/surfaces.aileronMaxRad,dt,actuatorLag?.roll);
+  state.yaw = actuate(state.yaw,clamp(wanted.yaw,-1,1),
+    surfaces.rudderRateRadS/surfaces.rudderMaxRad,dt,actuatorLag?.yaw);
+}
+
+export function stepFlcs(state: FlcsState, input: FlcsInputs, dt: number, flight: FlightSpec = F16_FLIGHT): FlcsState {
+  stepActuators(state,controlLaws(state,input,dt,flight),dt,flight.surfaces);
+  return state;
+}

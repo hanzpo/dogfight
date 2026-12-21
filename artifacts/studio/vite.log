@@ -1,0 +1,843 @@
+4:37:26 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v7.3.6  ready in 72 ms
+
+  ➜  Local:   http://127.0.0.1:5199/
+4:38:30 PM [vite] http proxy error: /api/me
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2162:7)
+4:42:14 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:44:50 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+4:44:50 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:03:01 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:06:57 PM [vite] (client) page reload artifacts/studio/review.html
+5:09:44 PM [vite] (client) page reload artifacts/studio/review.html
+5:09:54 PM [vite] (client) page reload artifacts/studio/review.html
+5:11:19 PM [vite] (client) hmr update /src/style.css
+5:11:19 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx
+5:12:22 PM [vite] (client) page reload artifacts/studio/review.html
+5:12:32 PM [vite] (client) page reload artifacts/studio/review.html
+5:16:54 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx
+5:16:54 PM [vite] (client) page reload src/main.tsx
+5:16:54 PM [vite] (client) hmr update /src/style.css
+5:17:23 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:18:34 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:18:34 PM [vite] (client) hmr update /src/style.css
+5:19:54 PM [vite] (client) page reload artifacts/studio/review.html
+5:20:04 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx
+5:20:04 PM [vite] (client) hmr update /src/style.css
+5:25:34 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:25:34 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx
+5:25:34 PM [vite] (client) hmr update /src/style.css
+5:25:34 PM [vite] (client) hmr update /src/style.css
+5:25:34 PM [vite] (client) hmr update /src/style.css
+5:25:34 PM [vite] (client) hmr update /src/style.css
+5:28:46 PM [vite] (client) hmr update /src/ui/components/Su27Instruments.tsx
+5:28:46 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx
+5:28:46 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:28:46 PM [vite] (client) hmr update /src/style.css
+5:29:50 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:30:23 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+5:30:23 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+5:30:23 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:30:23 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:30:23 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:30:23 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx
+5:30:23 PM [vite] (client) hmr update /src/style.css
+5:32:02 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/ViewerCanvas.tsx
+5:32:44 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:32:44 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:32:44 PM [vite] (client) hmr update /src/hangar.css
+5:32:44 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx
+5:32:44 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:32:44 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx
+5:33:54 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:35:01 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+5:35:01 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:35:01 PM [vite] (client) hmr update /src/ui/components/TouchControls.tsx
+5:35:01 PM [vite] (client) hmr update /src/ui/components/IntroModal.tsx
+5:35:01 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:35:18 PM [vite] (client) hmr update /src/hangar.css
+5:35:36 PM [vite] (client) ✨ new dependencies optimized: three/examples/jsm/utils/BufferGeometryUtils.js
+5:35:36 PM [vite] (client) ✨ optimized dependencies changed. reloading
+5:36:26 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:37:36 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:37:36 PM [vite] (client) hmr update /src/hangar.css
+5:37:36 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:37:36 PM [vite] (client) hmr update /src/ui/components/SortiePanel.tsx
+5:37:36 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:37:36 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:37:36 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:39:51 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:39:51 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+5:39:51 PM [vite] (client) hmr update /src/hangar.css
+5:39:51 PM [vite] (client) hmr update /src/ui/components/IntroModal.tsx
+5:39:51 PM [vite] (client) hmr update /src/ui/components/SortiePanel.tsx
+5:39:51 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+5:39:51 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:44:19 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:44:59 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:44:59 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:44:59 PM [vite] (client) hmr update /src/ui/components/SortiePanel.tsx
+5:44:59 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:44:59 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx
+5:44:59 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:44:59 PM [vite] (client) hmr update /src/ui/components/TouchControls.tsx
+5:49:00 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:49:00 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/online/OnlineFlight.tsx
+5:49:00 PM [vite] (client) hmr update /src/ui/components/SortiePanel.tsx
+5:49:00 PM [vite] (client) hmr update /src/ui/components/IntroModal.tsx
+5:49:22 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx
+5:49:22 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx
+5:50:50 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx
+5:57:00 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:59:53 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx
+5:59:53 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+5:59:53 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx
+6:02:00 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+6:02:00 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+6:02:00 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+6:03:14 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+6:03:14 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:12:33 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:13:27 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:15:37 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:15:37 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:15:37 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+8:15:37 PM [vite] (client) hmr update /src/ui/components/SortiePanel.tsx
+8:18:49 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx
+8:18:49 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:18:49 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:18:49 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:22:46 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/online/Lobby.tsx
+8:22:46 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+8:22:46 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:23:22 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/online/Lobby.tsx
+8:23:22 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/InstantReplay.tsx
+8:23:22 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:23:22 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+8:24:08 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+8:24:08 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+8:24:08 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx
+8:24:08 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:24:08 PM [vite] (client) hmr update /src/hangar.css
+8:28:45 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+8:28:45 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+8:28:45 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/components/TouchControls.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:28:45 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:29:14 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:31:29 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:31:51 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:31:51 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+8:31:51 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+8:40:34 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:43:18 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:43:18 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:45:30 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:46:18 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:46:18 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/InstantReplay.tsx
+8:46:18 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+8:46:18 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx
+8:46:18 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx
+8:46:18 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+8:46:18 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+8:48:15 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:48:15 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:48:15 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:49:43 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx
+8:49:43 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightDisplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/components/online/Lobby.tsx
+8:52:21 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx
+8:52:21 PM [vite] (client) hmr update /src/ui/pages/OnlinePage.tsx
+8:52:21 PM [vite] (client) hmr update /src/ui/pages/OnlinePage.tsx
+8:52:21 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+8:52:21 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+8:52:21 PM [vite] (client) hmr update /src/hangar.css
+8:53:01 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:53:52 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+8:56:21 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:56:21 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+8:59:16 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:00:26 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:02:56 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:02:56 PM [vite] (client) hmr update /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+9:04:04 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+9:04:04 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:07:21 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+9:07:21 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+9:07:21 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:07:21 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx
+9:07:21 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:07:21 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx, /src/ui/components/DetailsPanel.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/SortiePanel.tsx, /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx
+9:14:48 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:14:48 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:17:17 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:17:17 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx
+9:22:35 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/IntroModal.tsx, /src/ui/components/online/OnlineFlight.tsx
+9:22:35 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx
+9:22:35 PM [vite] (client) hmr update /src/ui/pages/LivePage.tsx
+9:22:35 PM [vite] (client) hmr update /src/ui/components/online/OnlineFlight.tsx
+9:22:35 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:25:03 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx
+9:25:03 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/OnlinePage.tsx, /src/ui/components/AttractBackdrop.tsx
+9:28:05 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+9:28:36 PM [vite] (client) hmr update /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/components/online/OnlineFlight.tsx
+9:31:03 PM [vite] vite.config.ts changed, restarting server...
+9:31:03 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx
+9:31:03 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/pages/OnlinePage.tsx
+9:31:03 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+9:31:03 PM [vite] (client) hmr update /src/ui/pages/OnlinePage.tsx
+9:31:03 PM [vite] server restarted.
+9:33:21 PM [vite] (client) page reload index.html
+2:09:54 AM [vite] (client) page reload artifacts/regressions/f15/ref/walk.html
+2:35:14 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+2:35:14 AM [vite] (client) hmr update /src/flight-plan.css
+2:35:14 AM [vite] (client) hmr update /src/hangar.css
+2:36:48 AM [vite] (client) hmr update /src/flight-plan.css
+2:36:48 AM [vite] (client) hmr update /src/hangar.css
+2:39:29 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+2:39:29 AM [vite] (client) hmr update /src/hangar.css
+2:45:59 AM [vite] (client) hmr update /src/touch.css
+2:53:58 AM [vite] (client) hmr update /src/touch.css
+2:58:40 AM [vite] (client) hmr update /src/style.css
+3:06:02 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+3:06:02 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+3:06:44 AM [vite] (client) hmr update /src/flight-menu.css
+3:20:12 AM [vite] (client) hmr update /src/ui/App.tsx
+3:20:12 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+3:20:12 AM [vite] (client) hmr update /src/hangar.css
+3:26:18 AM [vite] (client) hmr update /src/map.css
+3:27:46 AM [vite] (client) hmr update /src/map.css
+3:27:46 AM [vite] (client) hmr update /src/flight-plan.css
+3:28:01 AM [vite] (client) hmr update /src/flight-menu.css
+3:58:12 AM [vite] (client) page reload artifacts/regressions/ref/f16commons.html
+5:24:53 AM [vite] (client) page reload artifacts/regressions/ref/tiger716488.html
+5:24:53 AM [vite] (client) page reload artifacts/regressions/ref/tiger844390.html
+6:22:20 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+6:22:20 AM [vite] (client) hmr update /src/ui/components/ChoiceGroup.tsx
+6:22:20 AM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx
+6:22:20 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+6:22:58 AM [vite] (client) hmr update /src/touch.css
+6:22:58 AM [vite] (client) hmr update /src/flight.css
+6:22:58 AM [vite] (client) hmr update /src/flight-menu.css
+6:22:58 AM [vite] (client) hmr update /src/hangar.css
+6:24:09 AM [vite] (client) hmr update /src/flight-menu.css
+6:47:19 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+6:55:59 AM [vite] (client) page reload artifacts/regressions/ref/suwalk.html
+6:56:42 AM [vite] (client) page reload artifacts/regressions/ref/sudomke.html
+6:56:43 AM [vite] (client) page reload artifacts/regressions/ref/sudomke.html
+7:15:30 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+7:32:21 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+7:34:11 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+7:34:11 AM [vite] (client) hmr update /src/hangar.css
+7:59:49 AM [vite] (client) page reload artifacts/regressions/ref/mi-ipms.html
+8:28:15 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+8:57:57 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+11:03:10 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+11:05:12 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+11:11:09 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+11:11:34 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+11:11:34 AM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+11:14:27 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+11:15:47 AM [vite] (client) hmr update /src/flight-plan.css
+11:16:49 AM [vite] (client) hmr update /src/flight-plan.css
+11:17:42 AM [vite] (client) hmr update /src/flight-plan.css
+11:17:42 AM [vite] (client) hmr update /src/hangar.css
+11:26:22 AM [vite] (client) hmr update /src/map.css
+11:27:53 AM [vite] (client) hmr update /src/map.css
+1:24:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+1:38:28 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+1:38:57 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx
+1:38:57 PM [vite] (client) hmr update /src/touch.css
+1:40:01 PM [vite] (client) hmr update /src/flight.css
+1:41:12 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+1:50:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+1:50:27 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx
+1:50:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+1:50:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+1:56:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+1:56:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+1:56:48 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx
+1:56:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:04:11 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:09:12 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:09:12 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:09:12 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+2:14:17 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+2:14:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:14:51 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+2:16:10 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+2:16:10 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+2:19:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:19:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:22:31 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:25:10 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:25:10 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:26:15 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:27:30 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:31:37 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:34:04 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:45:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+2:45:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:45:51 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx
+2:45:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:50:02 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+2:51:38 PM [vite] (client) hmr update /src/flight.css
+2:53:07 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+3:20:19 PM [vite] (client) page reload artifacts/regressions/r73/mid.html
+3:22:10 PM [vite] (client) page reload artifacts/regressions/r73/mid.html
+3:33:33 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+3:33:33 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:49:44 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+3:49:44 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:54:27 PM [vite] (client) page reload artifacts/regressions/r77/lab/.venv/lib/python3.12/site-packages/matplotlib/backends/web_backend/all_figures.html
+3:54:27 PM [vite] (client) page reload artifacts/regressions/r77/lab/.venv/lib/python3.12/site-packages/matplotlib/backends/web_backend/ipython_inline_figure.html
+3:54:27 PM [vite] (client) page reload artifacts/regressions/r77/lab/.venv/lib/python3.12/site-packages/matplotlib/backends/web_backend/single_figure.html
+3:54:42 PM [vite] (client) page reload artifacts/regressions/r77/eastern/migbook.html
+4:16:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:16:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:20:08 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:23:03 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:23:03 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:32:11 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:32:11 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:33:56 PM [vite] (client) page reload artifacts/regressions/r78/dist/index.html
+4:34:41 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:34:41 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:36:10 PM [vite] (client) page reload artifacts/regressions/r78/tiger/acgsc.html
+4:36:10 PM [vite] (client) page reload artifacts/regressions/r78/tiger/acgsc.html
+4:36:13 PM [vite] (client) page reload artifacts/regressions/r79/dist/index.html
+4:37:45 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:38:31 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:39:30 PM [vite] (client) page reload artifacts/regressions/r80/dist/index.html
+4:39:36 PM [vite] (client) page reload artifacts/regressions/r78/tiger/acgsc.html
+4:39:58 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:40:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:40:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:42:09 PM [vite] (client) page reload artifacts/regressions/r81/dist/index.html
+4:43:46 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:43:46 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+4:44:05 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:45:21 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+4:45:54 PM [vite] (client) page reload artifacts/regressions/r82/dist/index.html
+4:45:54 PM [vite] (client) page reload artifacts/regressions/r82/dist/index.html
+4:54:49 PM [vite] (client) page reload artifacts/regressions/r83/deltas/mig29.html
+4:54:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:55:33 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/style.css
+4:57:48 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:57:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:58:44 PM [vite] (client) page reload artifacts/regressions/r83/dist/index.html
+4:58:44 PM [vite] (client) page reload artifacts/regressions/r83/dist/index.html
+5:00:45 PM [vite] (client) page reload artifacts/regressions/r83/deltas/ws.html
+5:00:45 PM [vite] (client) page reload artifacts/regressions/r83/deltas/ws.html
+5:03:29 PM [vite] (client) page reload artifacts/regressions/r84/su.html
+5:08:07 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:11:10 PM [vite] (client) page reload artifacts/regressions/r84/dist/index.html
+5:15:04 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:15:04 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:15:04 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:15:20 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf.html
+5:15:20 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf.html
+5:15:40 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf2.html
+5:15:40 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf3.html
+5:15:40 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf2.html
+5:15:40 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf3.html
+5:15:40 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf4.html
+5:15:41 PM [vite] (client) page reload artifacts/regressions/r85/eastern/sf4.html
+5:17:54 PM [vite] (client) page reload artifacts/regressions/r85/dist/index.html
+5:18:38 PM [vite] (client) page reload artifacts/regressions/r85/eastern/s27av.html
+5:19:25 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:19:25 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:19:25 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/library/app/app.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/library/debug/async.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/library/tests/embed.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/library/debug/examples.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/library/debug/index.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/viewer/index.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/library/debug/sync.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/library/tests/tests.html
+5:19:31 PM [vite] (client) page reload artifacts/regressions/r85/eastern/package/extension/viewer.html
+5:25:18 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:25:18 PM [vite] (client) hmr update /src/flight.css
+5:25:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:25:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:25:29 PM [vite] (client) page reload artifacts/regressions/r85/eastern/virtuab.in-sky.su.html
+5:25:42 PM [vite] (client) page reload artifacts/regressions/r85ff/dist/index.html
+5:26:55 PM [vite] (client) page reload artifacts/regressions/r86/dist/index.html
+5:27:10 PM [vite] (client) page reload artifacts/regressions/r86/dist/index.html
+5:27:10 PM [vite] (client) page reload artifacts/regressions/r86/dist-prior/index.html
+5:27:37 PM [vite] (client) page reload artifacts/regressions/r86/dist/index.html
+5:28:35 PM [vite] (client) page reload artifacts/regressions/r85/eastern/book1.html
+5:29:58 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx
+5:29:58 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:29:58 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:29:58 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:30:21 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx
+5:30:21 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:34:19 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:34:19 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:34:19 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:34:19 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:34:19 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:34:37 PM [vite] (client) page reload artifacts/regressions/r88/delta-dev/index.html
+5:34:37 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:35:13 PM [vite] (client) page reload artifacts/regressions/r87/visual-dev/index.html
+5:35:13 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:36:05 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:37:25 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:37:25 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:37:25 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:37:25 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:37:48 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:37:48 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:40:01 PM [vite] (client) page reload artifacts/regressions/r88/delta-dev/.notes/integration/index.html
+5:40:01 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/integration/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:40:46 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+5:42:20 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:42:20 PM [vite] (client) page reload artifacts/regressions/r88/delta-dev/.notes/combined/index.html
+5:42:21 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/combined/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:42:34 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/normal-only/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:43:24 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/normal-cert/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:43:24 PM [vite] (client) page reload artifacts/regressions/r88/delta-dev/.notes/normal-cert/index.html
+5:43:43 PM [vite] (client) page reload artifacts/regressions/r87/dist/index.html
+5:44:10 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:44:10 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:44:43 PM [vite] (client) page reload artifacts/regressions/r88/dist/index.html
+5:44:56 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:44:56 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:44:56 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:44:56 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:44:56 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:46:07 PM [vite] (client) page reload artifacts/regressions/r89/dist/index.html
+5:48:32 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:48:32 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:48:32 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:48:32 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:49:04 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:49:04 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+5:50:10 PM [vite] (client) page reload .claude/worktrees/agent-a6a4c9f2546406659/index.html
+5:50:10 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a6a4c9f2546406659/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:50:27 PM [vite] (client) page reload .claude/worktrees/agent-a6c9c9b3dfe755ba3/index.html
+5:50:27 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a6c9c9b3dfe755ba3/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:50:43 PM [vite] (client) page reload artifacts/regressions/r90/dist/index.html
+5:58:17 PM [vite] (client) page reload .claude/worktrees/agent-a6c9c9b3dfe755ba3/dist/index.html
+5:58:40 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:58:40 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:58:55 PM [vite] (client) page reload artifacts/regressions/r90ff/dist/index.html
+5:59:32 PM [vite] (client) page reload .claude/worktrees/agent-a6c9c9b3dfe755ba3/dist/index.html
+5:59:32 PM [vite] (client) page reload .claude/worktrees/agent-a6c9c9b3dfe755ba3/dist/index.html
+5:59:49 PM [vite] (client) page reload artifacts/regressions/r91/dist/index.html
+6:00:13 PM [vite] (client) page reload .claude/worktrees/agent-a6c9c9b3dfe755ba3/dist/index.html
+6:00:14 PM [vite] (client) page reload .claude/worktrees/agent-a6c9c9b3dfe755ba3/dist/index.html
+6:03:19 PM [vite] (client) page reload .claude/worktrees/agent-a6a4c9f2546406659/dist/index.html
+6:05:46 PM [vite] (client) page reload artifacts/regressions/look.html
+6:07:19 PM [vite] (client) page reload .claude/worktrees/agent-af66db9178d3338ab/index.html
+6:07:20 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-af66db9178d3338ab/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+6:07:47 PM [vite] (client) page reload .claude/worktrees/agent-a7b4c6e504f58a3d3/index.html
+6:07:47 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a7b4c6e504f58a3d3/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+6:07:50 PM [vite] (client) page reload .claude/worktrees/agent-a7b4c6e504f58a3d3/index.html
+6:07:50 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a7b4c6e504f58a3d3/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+6:08:05 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+6:08:05 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:08:05 PM [vite] (client) hmr update /src/style.css
+6:08:05 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:08:05 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:10:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:10:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+6:10:27 PM [vite] (client) hmr update /src/hangar.css
+6:10:43 PM [vite] (client) page reload .claude/worktrees/agent-aa6bfd49e0ce74e47/index.html
+6:10:43 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-aa6bfd49e0ce74e47/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+6:13:29 PM [vite] (client) hmr update /src/hangar.css
+6:14:00 PM [vite] (client) hmr update /src/flight.css
+6:16:40 PM [vite] (client) page reload artifacts/regressions/r92/dist/index.html
+6:17:37 PM [vite] (client) page reload artifacts/regressions/j10-merge/index.html
+6:17:37 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/artifacts/regressions/j10-merge/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+6:18:57 PM [vite] (client) page reload artifacts/regressions/r93/dist/index.html
+6:22:07 PM [vite] (client) page reload artifacts/regressions/r94/dist/index.html
+6:25:35 PM [vite] (client) page reload artifacts/regressions/r95/dist/index.html
+6:33:03 PM [vite] (client) page reload .claude/worktrees/agent-aa6bfd49e0ce74e47/dist/index.html
+6:33:11 PM [vite] (client) page reload .claude/worktrees/agent-a592c0e0bf5adbf95/index.html
+6:33:11 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a592c0e0bf5adbf95/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+6:41:03 PM [vite] (client) page reload artifacts/regressions/r96/dist/index.html
+6:44:51 PM [vite] (client) hmr update /src/map.css
+6:44:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:44:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:44:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+6:44:51 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:44:51 PM [vite] (client) hmr update /src/style.css
+6:45:36 PM [vite] (client) hmr update /src/hangar.css
+6:45:36 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+6:45:36 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+6:45:59 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+6:46:35 PM [vite] (client) page reload artifacts/regressions/r96ff/dist/index.html
+7:02:36 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:03:45 PM [vite] (client) page reload artifacts/regressions/r97/dist/index.html
+7:07:39 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:07:39 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:11:55 PM [vite] (client) page reload artifacts/regressions/r98/dist/index.html
+7:12:10 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:12:32 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:14:53 PM [vite] (client) page reload artifacts/regressions/r99/dist/index.html
+7:17:28 PM [vite] (client) page reload .claude/worktrees/agent-a592c0e0bf5adbf95/dist/index.html
+7:21:27 PM [vite] (client) hmr update /src/hangar.css
+7:21:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+7:21:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+7:21:27 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+7:21:27 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:21:31 PM [vite] (client) page reload .claude/worktrees/agent-a8fc72a85b1bd22bc/index.html
+7:21:31 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a8fc72a85b1bd22bc/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+7:23:09 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:23:09 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:23:09 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:23:16 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/index.html
+7:23:16 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a2e66a073b65c2c55/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+7:23:44 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:23:44 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:23:44 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:28:14 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:28:14 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:28:14 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:29:40 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:29:40 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:29:40 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:30:13 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:30:13 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:30:13 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:32:20 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:33:14 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:44:44 PM [vite] (client) page reload artifacts/regressions/r100/dist/index.html
+7:44:44 PM [vite] (client) page reload artifacts/regressions/r100/dist/index.html
+7:44:47 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:46:04 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:46:04 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:46:25 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:46:25 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:46:38 PM [vite] (client) page reload .claude/worktrees/agent-a8fc72a85b1bd22bc/dist/index.html
+7:46:58 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:46:59 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:48:16 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:48:17 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:49:20 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:49:21 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:50:46 PM [vite] (client) page reload artifacts/regressions/r101/dist/index.html
+7:51:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:51:50 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:51:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:53:50 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:53:50 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:54:20 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:54:20 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:54:20 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:54:48 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:54:48 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:55:30 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:55:30 PM [vite] (client) page reload .claude/worktrees/agent-a2e66a073b65c2c55/dist/index.html
+7:56:13 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+7:56:13 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:56:30 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:57:19 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:57:19 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:57:19 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:58:12 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:58:29 PM [vite] (client) page reload artifacts/regressions/r101ff/dist/index.html
+8:00:04 PM [vite] (client) page reload artifacts/regressions/r102/dist/index.html
+8:00:16 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+8:00:16 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+8:00:16 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+8:01:30 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+8:03:20 PM [vite] (client) page reload artifacts/regressions/r103/dist/index.html
+8:03:20 PM [vite] (client) page reload artifacts/regressions/r103/dist/index.html
+8:05:10 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:11:44 PM [vite] (client) hmr update /src/flight.css
+9:11:44 PM [vite] (client) hmr update /src/map.css
+9:11:44 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+9:11:44 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+9:11:44 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:14:26 PM [vite] (client) page reload artifacts/regressions/r104/dist/index.html
+9:15:19 PM [vite] (client) page reload .claude/worktrees/agent-a4fc993dbe89c6717/index.html
+9:15:19 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a4fc993dbe89c6717/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+9:15:29 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:15:29 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:15:29 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+9:15:29 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:15:29 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+9:15:29 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+9:16:44 PM [vite] (client) page reload .claude/worktrees/agent-afbf8ef427a70827b/index.html
+9:16:44 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-afbf8ef427a70827b/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+9:16:51 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+9:20:26 PM [vite] (client) page reload artifacts/regressions/r105/dist/index.html
+9:20:27 PM [vite] (client) page reload artifacts/regressions/r105/dist/index.html
+9:21:18 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:23:31 PM [vite] (client) hmr update /src/hangar.css
+9:24:28 PM [vite] (client) page reload artifacts/regressions/r106/dist/index.html
+9:26:53 PM [vite] (client) page reload artifacts/regressions/r105ff/dist/index.html
+9:29:24 PM [vite] (client) hmr update /src/hangar.css
+9:31:04 PM [vite] (client) page reload artifacts/regressions/r107/dist/index.html
+9:34:38 PM [vite] (client) hmr update /src/touch.css
+9:35:33 PM [vite] (client) page reload artifacts/regressions/r108/dist/index.html
+9:45:26 PM [vite] (client) page reload .claude/worktrees/agent-a4fc993dbe89c6717/dist/index.html
+9:48:37 PM [vite] (client) hmr update /src/flight.css
+9:48:37 PM [vite] (client) hmr update /src/map.css
+9:48:37 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:48:37 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+9:48:37 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+9:48:37 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+9:48:37 PM [vite] (client) hmr update /src/touch.css
+9:48:37 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+9:53:05 PM [vite] (client) page reload artifacts/regressions/r109/dist/index.html
+10:05:00 PM [vite] (client) page reload artifacts/regressions/r109/paint/map.html
+10:05:34 PM [vite] (client) page reload artifacts/regressions/r110/dist/index.html
+10:06:20 PM [vite] (client) hmr update /src/map.css
+10:09:23 PM [vite] (client) page reload .claude/worktrees/agent-a7a26bc2c48fe80e4/index.html
+10:09:23 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a7a26bc2c48fe80e4/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+10:12:26 PM [vite] (client) page reload artifacts/regressions/r111/test.html
+10:14:25 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+10:15:59 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:15:59 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:16:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:16:50 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+10:16:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+10:18:15 PM [vite] (client) hmr update /src/touch.css
+10:19:11 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:19:12 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:19:12 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:19:12 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:20:18 PM [vite] (client) page reload artifacts/regressions/r111/preview/index.html
+10:23:28 PM [vite] (client) page reload .claude/worktrees/agent-afbf8ef427a70827b/dist/index.html
+10:24:41 PM [vite] (client) hmr update /src/flight-plan.css
+10:24:41 PM [vite] (client) hmr update /src/touch.css
+10:25:39 PM [vite] (client) page reload artifacts/regressions/r111/preview/index.html
+10:25:40 PM [vite] (client) page reload artifacts/regressions/r111/preview/index.html
+10:26:35 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:26:35 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:26:35 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:26:35 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:26:45 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:27:20 PM [vite] (client) hmr update /src/touch.css
+10:27:24 PM [vite] (client) page reload artifacts/regressions/r111/preview/index.html
+10:27:24 PM [vite] (client) page reload artifacts/regressions/r111/preview/index.html
+10:28:42 PM [vite] (client) page reload artifacts/regressions/r111/dist/index.html
+10:34:37 PM [vite] (client) page reload artifacts/regressions/r112/dist/index.html
+10:38:09 PM [vite] (client) hmr update /src/flight.css
+10:38:09 PM [vite] (client) hmr update /src/hangar.css
+10:38:09 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:38:09 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+10:38:09 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+10:38:09 PM [vite] (client) hmr update /src/style.css
+10:38:09 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx
+10:38:09 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:38:09 PM [vite] (client) page reload .claude/worktrees/agent-adaaf67b522953108/index.html
+10:38:09 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-adaaf67b522953108/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+10:39:44 PM [vite] (client) page reload artifacts/regressions/r113/dist/index.html
+10:42:08 PM [vite] (client) page reload artifacts/regressions/r112ff/dist/index.html
+10:46:16 PM [vite] (client) page reload artifacts/regressions/r114/dist/index.html
+10:48:46 PM [vite] (client) page reload artifacts/regressions/r115/preview/index.html
+10:49:07 PM [vite] (client) page reload .claude/worktrees/agent-adaaf67b522953108/dist/index.html
+10:50:07 PM [vite] (client) hmr update /src/touch.css
+10:50:10 PM [vite] (client) page reload artifacts/regressions/r115/preview/index.html
+10:50:10 PM [vite] (client) page reload artifacts/regressions/r115/preview/index.html
+10:51:04 PM [vite] (client) page reload artifacts/regressions/r115/dist/index.html
+10:51:13 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:51:13 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+10:51:13 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx
+10:51:13 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+10:51:13 PM [vite] (client) page reload artifacts/regressions/r115/dist/index.html
+10:51:13 PM [vite] (client) page reload artifacts/regressions/r115/base-9c28595/dist/index.html
+10:51:32 PM [vite] (client) page reload artifacts/regressions/r115/dist/index.html
+10:51:32 PM [vite] (client) page reload artifacts/regressions/r115/dist/index.html
+10:52:07 PM [vite] (client) page reload artifacts/regressions/r116/ref/9676910.html
+10:52:08 PM [vite] (client) page reload artifacts/regressions/r116/ref/6325344.html
+10:52:08 PM [vite] (client) page reload artifacts/regressions/r116/ref/6325344.html
+10:52:08 PM [vite] (client) page reload artifacts/regressions/r116/ref/5308831.html
+10:52:08 PM [vite] (client) page reload artifacts/regressions/r116/ref/5308831.html
+10:52:08 PM [vite] (client) page reload artifacts/regressions/r116/ref/9517141.html
+10:52:08 PM [vite] (client) page reload artifacts/regressions/r116/ref/9517141.html
+10:54:13 PM [vite] (client) page reload artifacts/regressions/r114ff/dist/index.html
+10:54:43 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/index.html
+10:54:43 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a8fa3b308988fb506/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+10:58:43 PM [vite] (client) page reload artifacts/regressions/r116/test.html
+11:00:45 PM [vite] (client) page reload artifacts/regressions/r115ff/dist/index.html
+11:00:55 PM [vite] (client) page reload artifacts/regressions/r116/test.html
+11:03:07 PM [vite] (client) page reload artifacts/regressions/r116/dist/index.html
+11:04:05 PM [vite] (client) page reload .claude/worktrees/agent-a7a26bc2c48fe80e4/dist/index.html
+11:09:36 PM [vite] (client) page reload artifacts/regressions/r117/dist/index.html
+11:09:54 PM [vite] (client) page reload artifacts/regressions/r116ff/dist/index.html
+11:15:56 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+11:15:56 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+11:15:59 PM [vite] (client) page reload artifacts/regressions/r118/preview/index.html
+11:17:04 PM [vite] (client) page reload artifacts/regressions/r118/dist/index.html
+11:21:26 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/dist/index.html
+11:23:37 PM [vite] (client) page reload artifacts/regressions/r119/dist/index.html
+11:23:39 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/dist/index.html
+11:23:40 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/dist/index.html
+11:25:19 PM [vite] (client) page reload artifacts/regressions/r111/preview/index.html
+11:25:19 PM [vite] (client) page reload artifacts/regressions/r115/preview/index.html
+11:25:19 PM [vite] (client) page reload artifacts/regressions/r118/preview/index.html
+11:28:26 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/dist/index.html
+11:28:26 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/dist/index.html
+11:32:57 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/dist/index.html
+11:32:57 PM [vite] (client) page reload .claude/worktrees/agent-a8fa3b308988fb506/dist/index.html
+11:36:50 PM [vite] (client) page reload src/main.tsx
+11:36:50 PM [vite] (client) hmr update /src/ui/App.tsx
+11:36:50 PM [vite] (client) hmr update /src/ui/components/FlightPlan.tsx
+11:36:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+11:36:50 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+11:39:58 PM [vite] (client) page reload artifacts/regressions/r120/test.html
+11:41:02 PM [vite] (client) page reload artifacts/regressions/r120/dist/index.html
+11:47:52 PM [vite] (client) hmr update /src/flight.css
+11:57:35 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+11:57:35 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+11:57:35 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+11:57:35 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+11:57:35 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+11:59:02 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+12:01:30 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+12:01:30 AM [vite] (client) hmr update /src/touch.css
+12:02:40 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+12:03:03 AM [vite] (client) page reload artifacts/regressions/r121/preview/index.html
+12:10:00 AM [vite] (client) page reload artifacts/regressions/r121/dist/index.html
+12:13:07 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+12:14:34 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+12:19:31 AM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+12:19:31 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+12:19:41 AM [vite] (client) hmr update /src/touch.css
+12:41:06 AM [vite] (client) page reload .claude/worktrees/agent-aed7448c4f09f3e28/index.html
+12:41:06 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-aed7448c4f09f3e28/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+12:41:29 AM [vite] (client) page reload .claude/worktrees/agent-aa8f6e4fdc6bd7851/index.html
+12:41:29 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-aa8f6e4fdc6bd7851/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+1:53:15 AM [vite] (client) page reload .claude/worktrees/agent-aed7448c4f09f3e28/dist/index.html
+1:53:35 AM [vite] (client) page reload .claude/worktrees/agent-aa8f6e4fdc6bd7851/dist/index.html
+1:54:32 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+1:54:32 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+1:54:32 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+2:11:32 AM [vite] (client) page reload .claude/worktrees/agent-a3cd02d4ed2299fe3/index.html
+2:11:32 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a3cd02d4ed2299fe3/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+2:11:50 AM [vite] (client) page reload .claude/worktrees/agent-a4e23abc2f43707e7/index.html
+2:11:50 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a4e23abc2f43707e7/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+2:12:15 AM [vite] (client) hmr update /src/style.css
+3:06:46 AM [vite] (client) page reload .claude/worktrees/agent-a3cd02d4ed2299fe3/dist/index.html
+3:16:25 AM [vite] (client) page reload .claude/worktrees/agent-a3cd02d4ed2299fe3/dist/index.html
+3:16:25 AM [vite] (client) page reload .claude/worktrees/agent-a3cd02d4ed2299fe3/dist/index.html
+3:19:50 AM [vite] (client) page reload .claude/worktrees/agent-a4e23abc2f43707e7/dist/index.html
+3:19:53 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:19:53 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:19:53 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:20:33 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:20:33 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:20:33 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:25:37 AM [vite] (client) page reload .claude/worktrees/agent-aeb0bdebeff39510f/index.html
+3:25:37 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-aeb0bdebeff39510f/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+3:34:42 AM [vite] (client) page reload .claude/worktrees/agent-a3cd02d4ed2299fe3/dist/index.html
+3:34:42 AM [vite] (client) page reload .claude/worktrees/agent-a3cd02d4ed2299fe3/dist/index.html
+3:35:13 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:35:13 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:35:13 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:35:13 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:35:13 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:41:18 AM [vite] (client) page reload .claude/worktrees/agent-a0598bed34a490c95/index.html
+3:41:18 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a0598bed34a490c95/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+3:49:50 AM [vite] (client) page reload .claude/worktrees/agent-aeb0bdebeff39510f/dist/index.html
+3:51:38 AM [vite] (client) page reload .claude/worktrees/agent-aeb0bdebeff39510f/dist/index.html
+3:51:38 AM [vite] (client) page reload .claude/worktrees/agent-aeb0bdebeff39510f/dist/index.html
+3:52:15 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:52:15 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:52:15 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+3:52:44 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+3:58:08 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/index.html
+3:58:08 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-af6f89ef340f95d6e/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+4:22:30 AM [vite] (client) page reload .claude/worktrees/agent-a0598bed34a490c95/dist/index.html
+4:24:24 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+4:24:24 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+4:30:17 AM [vite] (client) page reload .claude/worktrees/agent-a0598bed34a490c95/dist/index.html
+4:30:17 AM [vite] (client) page reload .claude/worktrees/agent-a0598bed34a490c95/dist/index.html
+4:33:12 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+4:33:12 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+4:46:27 AM [vite] (client) page reload .claude/worktrees/agent-a0598bed34a490c95/dist/index.html
+4:46:27 AM [vite] (client) page reload .claude/worktrees/agent-a0598bed34a490c95/dist/index.html
+4:47:18 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+4:47:18 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+4:47:31 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+4:47:31 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+4:47:31 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+4:47:31 AM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+4:47:43 AM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/AircraftPicker.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:10:50 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+5:10:51 AM [vite] (client) page reload .claude/worktrees/agent-af6f89ef340f95d6e/dist/index.html
+5:19:00 AM [vite] (client) page reload .claude/worktrees/agent-afd3b1b52469dcae8/index.html
+5:19:00 AM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-afd3b1b52469dcae8/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:46:19 AM [vite] (client) page reload .claude/worktrees/agent-afd3b1b52469dcae8/dist/index.html
+12:36:10 PM [vite] (client) page reload .claude/worktrees/agent-ab0cb2ab40aebdb8e/index.html
+12:36:10 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-ab0cb2ab40aebdb8e/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+12:36:25 PM [vite] (client) page reload .claude/worktrees/agent-ae9c7656edf061f8f/index.html
+12:36:25 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-ae9c7656edf061f8f/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+12:45:22 PM [vite] (client) page reload .claude/worktrees/agent-ab0cb2ab40aebdb8e/dist/index.html
+12:46:31 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+1:25:40 PM [vite] (client) page reload .claude/worktrees/agent-ae9c7656edf061f8f/dist/index.html
+2:29:44 PM [vite] (client) page reload .claude/worktrees/agent-ae9c7656edf061f8f/dist/index.html
+2:29:45 PM [vite] (client) page reload .claude/worktrees/agent-ae9c7656edf061f8f/dist/index.html
+4:03:42 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+4:03:42 PM [vite] (client) hmr update /src/style.css
+4:45:14 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+4:45:14 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:45:14 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:45:14 PM [vite] (client) hmr update /src/ui/components/LoadoutEditor.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx
+4:51:17 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/index.html
+4:51:17 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/index.html
+4:51:17 PM [vite] changed tsconfig file detected: /Users/hanzp/projects/dogfight/.claude/worktrees/agent-a96efb1e256ac0a48/tsconfig.json - Clearing cache and forcing full-reload to ensure TypeScript is compiled with updated config values.
+5:06:56 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:08:09 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:08:09 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:09:54 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:09:54 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:16:42 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:16:43 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:19:01 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:19:02 PM [vite] (client) page reload .claude/worktrees/agent-a96efb1e256ac0a48/dist/index.html
+5:19:44 PM [vite] (client) hmr update /src/touch.css
+5:19:44 PM [vite] (client) hmr update /src/ui/components/ControlOptions.tsx, /src/ui/pages/HomePage.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+5:19:44 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx, /src/ui/components/ControlOptions.tsx, /src/ui/components/FlightPlan.tsx, /src/ui/components/LoadoutEditor.tsx
+7:59:22 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:59:22 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:59:22 PM [vite] (client) hmr update /src/style.css
+7:59:40 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+7:59:40 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+10:03:17 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+10:03:17 PM [vite] (client) hmr update /src/ui/components/AircraftPicker.tsx
+10:03:17 PM [vite] (client) hmr update /src/style.css

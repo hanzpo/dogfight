@@ -1,5 +1,6 @@
 import { Group, Mesh, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
+import { radians } from "../src/math";
 import { AIRFRAME_IDS, airframe } from "../src/sim/airframes";
 import { ReplayRecorder, parseReplay } from "../src/sim/replay";
 import { neutralMerge } from "../src/sim/scenario";
@@ -172,7 +173,7 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
     };
     let time = 0;
     for (const pitch of [-1, 1, .31, 0, -.46]) {
-      jet.surfaces = { pitch, roll: .46 - .52 * pitch, yaw: -.93 * pitch };
+      jet.surfaces = { pitch, roll: .46 - .52 * pitch, yaw: -.93 * pitch, flapFraction: (pitch + 1) / 2 };
       update(jet.surfaces);
       damage.update(jet, time += .04, false);
       model.updateMatrixWorld(true);
@@ -182,10 +183,11 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
         match("Rudder_L");
         match("Rudder_R");
       }
-      if (id === "f5e" || id === "fa18c") {
-        const reversed = id === "fa18c";
-        match("Aileron_L", sections.parts.get(reversed ? "left" : "right")!);
-        match("Aileron_R", sections.parts.get(reversed ? "right" : "left")!);
+      for (const panel of ["Flap", "Flaperon", "Aileron"]) {
+        if (!skin.getObjectByName(panel + "_L")) continue;
+        const reversed = frame.modelYawDeg === 180;
+        match(panel + "_L", sections.parts.get(reversed ? "left" : "right")!);
+        match(panel + "_R", sections.parts.get(reversed ? "right" : "left")!);
       }
     }
     const mesh = fragment.getObjectByName(names[1])!;
@@ -214,7 +216,7 @@ describe.each(AIRFRAME_IDS)("%s pitch surfaces", id => {
   });
 });
 
-describe.each(["f5e", "fa18c"] as const)("%s ailerons", id => {
+describe.each(["f5e", "fa18c", "f15c", "mig29a"] as const)("%s ailerons", id => {
   it("rolls in opposite directions about the two wing hinges independently of pitch and yaw", async () => {
     const frame = airframe(id);
     const model = await aircraftModel(id);
@@ -225,9 +227,12 @@ describe.each(["f5e", "fa18c"] as const)("%s ailerons", id => {
       const pivot = part.getWorldPosition(new Vector3());
       // From the inboard and outboard ends, independent of the exported axis.
       const side = Math.sign(pivot.x);
-      const axis = id === "fa18c"
-        ? new Vector3(1, -.06 * side, -.075 * side).normalize()
-        : new Vector3(1, 0, -.0915 * side).normalize();
+      const axis = {
+        fa18c: new Vector3(1, -.06 * side, -.075 * side),
+        f5e: new Vector3(1, 0, -.0915 * side),
+        f15c: new Vector3(2.063, -.139 * side, -.44526 * side),
+        mig29a: new Vector3(1.46, -.038 * side, -.49617 * side),
+      }[id].normalize();
       const pos = part.geometry.getAttribute("position");
       const vertices = Array.from({ length: pos.count }, (_, i) => {
         const point = new Vector3().fromBufferAttribute(pos, i);
@@ -259,6 +264,76 @@ describe.each(["f5e", "fa18c"] as const)("%s ailerons", id => {
     update();
     for (const { part } of panels) expect(part.quaternion.w).toBe(1);
   });
+});
+
+// Independent measurements of the two hinge ends in the editable model.
+it.each([
+  ["f16c",  "Flaperon", 20, 2.84223, -.034, -.31],
+  ["f15c",  "Flap",     30, 1.948, -.111, -.42047],
+  ["fa18c", "Flap",     45, 1, -.05235, -.13708],
+  ["f5e",   "Flap",     20, 1.385, 0, -.12675],
+  ["mig29a","Flap",     25, 1.92, -.066, -.6525],
+  ["su27s", "Flaperon", 18, 2.98, -.221, -1.24538],
+] as const)("%s hinges both trailing edges through their actual flap travel", async (id, name, travel, dx, dy, dz) => {
+  const model = await aircraftModel(id);
+  const update = mountFlightSurfaces(model, airframe(id))!;
+  model.updateMatrixWorld(true);
+  const panels = ["L", "R"].map(suffix => {
+    const part = model.getObjectByName(name + "_" + suffix) as Mesh;
+    const pivot = part.getWorldPosition(new Vector3());
+    const side = Math.sign(pivot.x);
+    const axis = new Vector3(dx, dy * side, dz * side).normalize();
+    const attr = part.geometry.getAttribute("position");
+    const points = Array.from({ length: attr.count }, (_, i) => new Vector3().fromBufferAttribute(attr, i));
+    const edge = points.reduce((a, b) =>
+      a.clone().applyMatrix4(part.matrixWorld).z < b.clone().applyMatrix4(part.matrixWorld).z ? a : b);
+    return { part, pivot, axis, edge, rest: edge.clone().applyMatrix4(part.matrixWorld) };
+  });
+  for (const flapFraction of [0, .25, 2/3, 1, .3]) {
+    update({ pitch: 1, roll: 0, yaw: -1, flapFraction });
+    model.updateMatrixWorld(true);
+    for (const { part, pivot, axis, edge, rest } of panels) {
+      const expected = rest.clone().sub(pivot).applyAxisAngle(axis, -radians(travel) * flapFraction).add(pivot);
+      expect(part.getWorldPosition(new Vector3()).distanceTo(pivot)).toBeLessThan(1e-7);
+      expect(edge.clone().applyMatrix4(part.matrixWorld).distanceTo(expected)).toBeLessThan(1e-6);
+    }
+    if (id === "fa18c") {
+      const droop = model.getObjectByName("Aileron_R")!.quaternion;
+      expect(2 * Math.acos(droop.w)).toBeCloseTo(radians(flapFraction === 1 ? 42 : 45 * flapFraction), 6);
+    }
+  }
+  if (name === "Flaperon") {
+    update({ pitch: 0, roll: 1, yaw: 0, flapFraction: 1 });
+    const angles = panels.map(({ part }) => Math.sign(part.quaternion.x) * 2 * Math.acos(part.quaternion.w));
+    expect(Math.min(...angles)).toBeCloseTo(radians(id === "su27s" ? -34 : -20), 6);
+    expect(Math.max(...angles)).toBeCloseTo(radians(id === "su27s" ? 9 : 1.5), 6);
+  }
+});
+
+it("shows actuator travel between key presses and across replay seeks, including old tracks", () => {
+  const state = createFreeFlight("fa18c");
+  const recorder = new ReplayRecorder({ ...neutralMerge, airframes: { "blue-1": "fa18c" } }, {});
+  const pilot = new PilotInput();
+  pilot.reset(0);
+  const capture = () => {
+    const measured = state.aircraft[0]!.flcs.flapFraction!;
+    expect(snapshotFromMatch(state).aircraft[0]!.surfaces!.flapFraction).toBe(measured);
+    recorder.captureNow(state);
+    return measured;
+  };
+  const start = capture();
+  pilot.setKey("KeyR", true);
+  for (let i = 0; i < SORTIE_HZ; i++) stepSortie(state, pilot.sample(1 / SORTIE_HZ), {gear:false, brake:true});
+  const end = capture();
+  expect(end).toBeGreaterThan(0);
+  expect(end).toBeLessThan(start);
+  const replay = parseReplay(recorder.toJSON());
+  const time = replay.frames.at(-1)!.t;
+  const flap = (t: number) => sampleAt(replay, t)!.aircraft[0]!.surfaces!.flapFraction;
+  expect(flap(time)).toBeCloseTo(end, 3);
+  expect(flap(time / 2)).toBeCloseTo((start + end) / 2, 3);
+  for (const frame of replay.frames) delete frame.aircraft[0]!.flap;
+  expect(flap(time / 2)).toBe(0);
 });
 
 describe("Hornet rudders", () => {

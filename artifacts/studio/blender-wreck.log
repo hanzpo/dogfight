@@ -1,0 +1,83 @@
+21:23:33 | INFO: Data are loaded, start creating Blender stuff
+21:23:33 | INFO: Blender create Mesh node Airframe.001
+21:23:33 | INFO: Blender create Mesh node Blade aerial.001
+21:23:33 | INFO: Blender create Mesh node Canopy frame.001
+21:23:33 | INFO: Blender create Mesh node Cockpit.001
+21:23:33 | INFO: Blender create Mesh node Exhaust_Mesh.001
+21:23:33 | INFO: Blender create Mesh node Fittings
+21:23:33 | INFO: Blender create Mesh node Stabilator_L.001
+21:23:33 | INFO: Blender create Mesh node Stabilator_R.001
+21:23:33 | INFO: glTF import finished in 0.01s
+/Users/hanzp/projects/dogfight/artifacts/studio/wreck-check.py:12: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  lining.use_nodes=True
+/Users/hanzp/projects/dogfight/artifacts/studio/wreck-check.py:25: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not mat.get('is_set') and mat.use_nodes:
+/Users/hanzp/projects/dogfight/artifacts/studio/wreck-check.py:57: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world.use_nodes=True
+00:02.006  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-f16c.png'
+21:23:35 | INFO: Data are loaded, start creating Blender stuff
+21:23:35 | INFO: Blender create Mesh node Airframe.006
+21:23:35 | INFO: Blender create Mesh node Blade aerial.007
+21:23:35 | INFO: Blender create Mesh node Canopy frame.007
+21:23:35 | INFO: Blender create Mesh node Cockpit.007
+21:23:35 | INFO: glTF import finished in 0.01s
+00:03.633  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-su27s.png'
+21:23:37 | INFO: Data are loaded, start creating Blender stuff
+21:23:37 | INFO: Blender create Mesh node Airframe.004
+21:23:37 | INFO: Blender create Mesh node Blade aerial.005
+21:23:37 | INFO: Blender create Mesh node Canopy frame.005
+21:23:37 | INFO: Blender create Mesh node Cockpit.005
+21:23:37 | INFO: glTF import finished in 0.01s
+00:05.278  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-m2000c.png'
+21:23:38 | INFO: Data are loaded, start creating Blender stuff
+21:23:38 | INFO: Blender create Mesh node Aileron_L
+21:23:38 | INFO: Blender create Mesh node Aileron_R
+21:23:38 | INFO: Blender create Mesh node Airframe_Static
+21:23:38 | INFO: Blender create Mesh node Blade aerial.003
+21:23:38 | INFO: Blender create Mesh node Canopy frame.003
+21:23:38 | INFO: Blender create Mesh node Cockpit.003
+21:23:38 | INFO: Blender create Mesh node Flap_L
+21:23:38 | INFO: Blender create Mesh node Flap_R
+21:23:38 | INFO: Blender create Mesh node Rudder_L
+21:23:38 | INFO: Blender create Mesh node Rudder_R
+21:23:38 | INFO: Blender create Mesh node Stabilator_L.002
+21:23:38 | INFO: Blender create Mesh node Stabilator_R.002
+21:23:38 | INFO: glTF import finished in 0.01s
+00:06.820  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-fa18c.png'
+21:23:40 | INFO: Data are loaded, start creating Blender stuff
+21:23:40 | INFO: Blender create Mesh node Airframe
+21:23:40 | INFO: Blender create Mesh node Blade aerial
+21:23:40 | INFO: Blender create Mesh node Canopy frame
+21:23:40 | INFO: Blender create Mesh node Cockpit
+21:23:40 | INFO: Blender create Mesh node Exhausts
+21:23:40 | INFO: Blender create Mesh node Stabilator_L
+21:23:40 | INFO: Blender create Mesh node Stabilator_R
+21:23:40 | INFO: glTF import finished in 0.01s
+00:08.421  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-f15c.png'
+21:23:42 | INFO: Data are loaded, start creating Blender stuff
+21:23:42 | INFO: Blender create Mesh node Airframe.003
+21:23:42 | INFO: Blender create Mesh node Blade aerial.004
+21:23:42 | INFO: Blender create Mesh node Canopy frame.004
+21:23:42 | INFO: Blender create Mesh node Cockpit.004
+21:23:42 | INFO: glTF import finished in 0.01s
+00:09.946  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-jas39c.png'
+21:23:43 | INFO: Data are loaded, start creating Blender stuff
+21:23:43 | INFO: Blender create Mesh node Airframe.002
+21:23:43 | INFO: Blender create Mesh node Blade aerial.002
+21:23:43 | INFO: Blender create Mesh node Canopy frame.002
+21:23:43 | INFO: Blender create Mesh node Cockpit.002
+21:23:43 | INFO: glTF import finished in 0.01s
+00:11.613  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-f5e.png'
+21:23:45 | INFO: Data are loaded, start creating Blender stuff
+21:23:45 | INFO: Blender create Mesh node Airframe.005
+21:23:45 | INFO: Blender create Mesh node Blade aerial.006
+21:23:45 | INFO: Blender create Mesh node Canopy frame.006
+21:23:45 | INFO: Blender create Mesh node Cockpit.006
+21:23:45 | INFO: Blender create Mesh node Exhaust_L Mesh.016
+21:23:45 | INFO: Blender create Mesh node Stabilator_L.003
+21:23:45 | INFO: Blender create Mesh node Stabilator_R.003
+21:23:45 | INFO: glTF import finished in 0.02s
+00:13.844  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/wreck-mig29a.png'
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

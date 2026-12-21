@@ -1,0 +1,9 @@
+src/sim/config.ts
+src/sim/aero.ts
+src/sim/airframes.ts
+src/sim/subsonic-rates.ts
+tools/verify/flight.ts
+tools/verify/physics.ts
+tools/verify/README.md
+test/aerodynamics.test.ts
+test/control-laws.test.ts

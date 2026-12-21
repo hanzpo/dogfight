@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/flight-review.test.tsx (6 tests) 59ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  23:30:26
+   Duration  764ms (transform 99ms, setup 0ms, collect 557ms, tests 59ms, environment 0ms, prepare 22ms)
+

@@ -1,0 +1,387 @@
+"""Check the editable aircraft meshes in Blender. Use --views to also render drawing overlays."""
+from math import radians, sin
+from pathlib import Path
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+
+class Shell:
+    """A connected region in world space, including its authored attachment."""
+    def __init__(self, obj, index, vertices, triangles):
+        self.obj = obj
+        self.index = index
+        self.vertices = vertices
+        self.triangles = triangles
+        self.tree = BVHTree.FromPolygons(vertices, triangles, all_triangles=True, epsilon=1e-4)
+
+    def moved(self, origin, rotation, offset):
+        points = [offset + rotation @ (v - origin) for v in self.vertices]
+        return Shell(self.obj, self.index, points, self.triangles)
+
+    def clipped(self, distance):
+        """Retain the render triangles outside an allowed joint, including partial faces."""
+        points, faces = [], []
+        offsets = [distance(p) for p in self.vertices]
+        for triangle in self.triangles:
+            start = len(points)
+            for j, b in enumerate(triangle):
+                a = triangle[j-1]
+                da, db = offsets[a], offsets[b]
+                if da * db < 0:
+                    points.append(self.vertices[a].lerp(self.vertices[b], da / (da-db)))
+                if db >= 0:
+                    points.append(self.vertices[b])
+            for k in range(start+2, len(points)):
+                faces.append([start, k-1, k])
+        if not faces:
+            raise ValueError(f"{self.obj.name} has no surface outside the hinge")
+        return Shell(self.obj, self.index, points, faces)
+
+
+def check_wing_panels(group, parts):
+    """Sweep each hinged wing section about the axis stored with its mesh."""
+    layout = {"m2000c": ("Elevon", 2), "f5e": ("Aileron", 1), "fa18c": ("Aileron", 1)}
+    if group.name not in layout:
+        return
+    name, expected = layout[group.name]
+    facing = -1 if group.name == "fa18c" else 1
+    panels = [p for p in parts if p.obj.name.startswith(name + "_")]
+    for side in ("L", "R"):
+        halves = [p for p in panels if p.obj.name.split(".")[0] == f"{name}_{side}"]
+        if len({p.obj for p in halves}) != 1 or len(halves) != expected:
+            raise ValueError(f"{group.name} needs {expected} panel(s) on {name}_{side}")
+        if expected == 2 and halves[0].tree.overlap(halves[1].tree):
+            raise ValueError(f"Separate the two panels on {name}_{side}")
+    body = max(parts, key=lambda p: len(p.triangles))
+    fixed = [p for p in parts if p is not body and p not in panels]
+    for panel in panels:
+        obj = panel.obj
+        if any(abs(obj.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
+            raise ValueError(f"Apply rotation and scale to {obj.name} before export")
+        origin = obj.matrix_world.translation
+        axis = Vector(obj["hingeAxis"]).normalized()
+        if axis.x * facing < .9:
+            raise ValueError(f"Invalid hinge on {obj.name}")
+        chord = Vector((-axis.y, axis.x, 0)).normalized()
+        blade = panel.clipped(lambda p: (p-origin).dot(chord) - .035)
+        # Bound independent movement by the distance to each hinge.
+        # The chord axis points aft in unrotated model space.
+        for other in fixed:
+            if not other.obj.name.startswith("Stabilator_"):
+                continue
+            anchor = other.obj.matrix_world.translation
+            # The Hornet's ailerons are entirely outboard of the tail.
+            # A tail rotating about its X axis retains its exact span.
+            def reach(v):
+                return 2 * (v-origin).cross(axis).length * sin(radians(12.5))
+            inside = min(abs(v.x) - reach(v) for v in panel.vertices)
+            if inside > max(abs(v.x) for v in other.vertices):
+                continue
+            limit = min(anchor.y * facing - (v-anchor).yz.length for v in other.vertices)
+            rear = max(v.y * facing + reach(v) for v in panel.vertices)
+            if rear >= limit:
+                raise ValueError(f"Overlapping travel of {obj.name} and {other.obj.name}")
+        for step in range(-50, 51):
+            angle = step / 2
+            rot = Matrix.Rotation(radians(angle), 3, axis)
+            pose = panel.moved(origin, rot, origin)
+            if any(v.x * origin.x <= 0 for v in pose.vertices):
+                raise ValueError(f"{obj.name} crosses the centreline at {angle} degrees")
+            if not pose.tree.overlap(body.tree):
+                raise ValueError(f"{obj.name} detached at {angle} degrees")
+            if blade.moved(origin, rot, origin).tree.overlap(body.tree):
+                raise ValueError(f"{obj.name} crosses the wing away from the hinge at {angle} degrees")
+            for part in fixed:
+                if pose.tree.overlap(part.tree):
+                    raise ValueError(f"{obj.name} touches {part.obj.name} at {angle} degrees")
+
+
+def check_yaw_surfaces(group, parts):
+    """Check the rudders against the fin, fuselage and moving tailplanes."""
+    if group.name != "fa18c":
+        return
+    panels = [p for p in parts if p.obj.name.startswith("Rudder_")]
+    if {p.obj.name.split(".")[0] for p in panels} != {"Rudder_L", "Rudder_R"} or len(panels) != 2:
+        raise ValueError(f"{group.name} needs two rudders")
+    body = max(parts, key=lambda p: len(p.triangles))
+    moving = [p for p in parts if p.obj.name.startswith("Stabilator_")]
+    # Blender +Y is forward on this aircraft. The projected chord runs
+    # aft in the plane normal to each canted rotation axis.
+    for panel in panels:
+        obj = panel.obj
+        if any(abs(obj.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
+            raise ValueError(f"Apply rotation and scale to {obj.name} before export")
+        origin = obj.matrix_world.translation
+        axis = Vector(obj["hingeAxis"]).normalized()
+        if axis.z < .8 or axis.x * origin.x <= 0:
+            raise ValueError(f"Invalid rudder hinge on {obj.name}")
+        aft = Vector((0, -1, 0))
+        chord = (aft - axis * aft.dot(axis)).normalized()
+        blade = panel.clipped(lambda p: (p-origin).dot(chord) - .03)
+        fixed = [p for p in parts if p not in panels+moving]
+        # Precompute every pitch pose on this side. The two control inputs
+        # are independent. A pitch rotation leaves X unchanged.
+        tail = next(p for p in moving if p.obj.matrix_world.translation.x * origin.x > 0)
+        anchor = tail.obj.matrix_world.translation
+        poses = [tail.moved(anchor, Matrix.Rotation(radians(i/2), 3, "X"), anchor)
+                 for i in range(-50, 51)]
+        for step in range(-60, 61):
+            angle = step / 2
+            rotation = Matrix.Rotation(radians(angle), 3, axis)
+            pose = panel.moved(origin, rotation, origin)
+            outer = blade.moved(origin, rotation, origin)
+            if any(v.x * origin.x <= 0 for v in pose.vertices):
+                raise ValueError(f"{obj.name} crosses the centreline at {angle} degrees")
+            if not pose.tree.overlap(body.tree):
+                raise ValueError(f"{obj.name} detached from the fin at {angle} degrees")
+            for i, other in enumerate(poses):
+                if pose.tree.overlap(other.tree):
+                    raise ValueError(f"{obj.name} touches {tail.obj.name} at {angle} and {(i-50)/2} degrees")
+            for part in fixed:
+                if outer.tree.overlap(part.tree):
+                    raise ValueError(f"{obj.name} crosses {part.obj.name} outside the joint at {angle} degrees")
+
+
+def check_speedbrake(group, parts):
+    """Sweep each linkage through the same positions as viewer/speedbrake.ts."""
+    assembly = next((o for o in group.all_objects if o.name.startswith("SpeedbrakeAssembly")), None)
+    if not assembly:
+        return
+    suffix = assembly.name.removeprefix("SpeedbrakeAssembly")
+    children = {o.name: o for o in assembly.children}
+    fixed = [p for p in parts if p.obj.parent != assembly]
+    moving = [p for p in parts if p.obj.parent == assembly]
+    skin = max(fixed, key=lambda p: len(p.triangles))
+    linkages = []
+    count = assembly.get("actuators", 1)
+
+    def members(obj):
+        # The long shells are barrels and rods. Ignore small collars,
+        # pins and saddles when checking their sliding clearances.
+        def length(part):
+            return max((point - part.vertices[0]).length_squared for point in part.vertices)
+        return set(sorted((p for p in moving if p.obj == obj), key=length, reverse=True)[:count])
+
+    for name, field, sign in (("Speedbrake", "travelDegrees", 1), ("SpeedbrakeLower", "lowerTravelDegrees", -1)):
+        if sign == -1 and name + suffix not in children:
+            continue
+        panel, sleeve, rod = [children[name + part + suffix] for part in ("", "Sleeve", "Ram")]
+        origins = [o.matrix_world.translation for o in (panel, sleeve, rod)]
+        travel = assembly.get(field, 45 if sign == 1 else 0)
+        if not 0 < sign * travel <= 90:
+            raise ValueError(f"Invalid {field} on {group.name}")
+        linkages.append((panel, sleeve, rod, origins, radians(travel), members(sleeve), members(rod)))
+
+    ticks = 102  # AIRBRAKE_TICKS in src/sim/runway.ts
+    for tick in range(ticks + 1):
+        pose, doors = [], []
+        for panel, sleeve, rod, (hinge, base, pin), travel, barrels, pistons in linkages:
+            tilt = Matrix.Rotation(travel * tick / ticks, 3, 'X')
+            pickup = hinge + tilt @ (pin - hinge)
+            turn = (pin - base).rotation_difference(pickup - base).to_matrix()
+            transforms = {panel: (hinge, tilt, hinge), sleeve: (base, turn, base), rod: (pin, turn, pickup)}
+            pieces = {p: p.moved(*transforms[p.obj]) for p in moving if p.obj in transforms}
+            pose.extend(pieces.values())
+            door = max((q for p, q in pieces.items() if p.obj == panel), key=lambda p: len(p.triangles))
+            tubes = [pieces[p] for p in barrels]
+            rams = [pieces[p] for p in pistons]
+            for part in [door, *tubes, *rams]:
+                if skin.tree.overlap(part.tree):
+                    raise ValueError(f"{part.obj.name} intersects the skin on tick {tick}")
+            if any(door.tree.overlap(p.tree) for p in [*doors, *tubes, *rams]):
+                raise ValueError(f"{panel.name} brake collision on tick {tick}")
+            doors.append(door)
+            if (not tubes or len(tubes) != count or len(rams) != count or
+                    any(sum(bool(t.tree.overlap(r.tree)) for r in rams) != 1 for t in tubes) or
+                    any(sum(bool(t.tree.overlap(r.tree)) for t in tubes) != 1 for r in rams)):
+                raise ValueError(f"{panel.name} linkage disconnected on tick {tick}")
+        check_assembly(group, fixed + pose, f" at brake tick {tick}")
+
+
+def check_assembly(group, parts, position=""):
+    """Every independent shell must touch the airframe, directly or through a neighbour."""
+    if not parts:
+        raise ValueError(f"Empty aircraft collection {group.name}")
+
+    # Start at the largest shell. Following the intersections transitively
+    # allows a flap to touch only its hinge and a visor to touch only a helmet.
+    anchor = max(range(len(parts)), key=lambda i: len(parts[i].triangles))
+    remaining = set(range(len(parts))) - {anchor}
+    stack = [anchor]
+    while stack and remaining:
+        tree = parts[stack.pop()].tree
+        joined = {i for i in remaining if tree.overlap(parts[i].tree)}
+        stack.extend(joined)
+        remaining -= joined
+    if remaining:
+        detached = ", ".join(f"{parts[i].obj.name} (face {parts[i].index})" for i in sorted(remaining))
+        raise ValueError(f"{group.name} has detached geometry{position}: {detached}")
+
+
+def check_pitch_surfaces(group, parts):
+    """Sweep each all-moving pair through the simulated pitch limits."""
+    panels = [p for p in parts if p.obj.name.startswith(("Stabilator_", "Canard_"))]
+    if not panels and group.name == "m2000c":
+        return
+    prefix = "Canard" if group.name == "jas39c" else "Stabilator"
+    if sorted(panel.obj.name.split(".")[0] for panel in panels) != [f"{prefix}_L", f"{prefix}_R"]:
+        raise ValueError(f"{group.name} needs a single shell per {prefix} with L and R suffixes")
+    body = max(parts, key=lambda p: len(p.triangles))
+    moving = panels + [p for p in parts if p.obj.name.startswith("Speedbrake")]
+    fixed = [p for p in parts if p is not body and p not in moving]
+    for panel in panels:
+        obj = panel.obj
+        if any(abs(obj.matrix_local[i][j] - int(i == j)) > 1e-6 for i in range(3) for j in range(3)):
+            raise ValueError(f"Apply rotation and scale to {obj.name} before export")
+        origin = obj.matrix_world.translation
+        # Rotation about X leaves the span coordinate invariant. The left and
+        # right sweeps and any moving dorsal panel must have disjoint spans.
+        side = 1 if origin.x > 0 else -1
+        root = min(side * p.x for p in panel.vertices)
+        blade = panel.clipped(lambda p: side * p.x - root - .16)
+        for other in moving:
+            if other is not panel and max(side * p.x for p in other.vertices) >= root:
+                raise ValueError(f"{panel.obj.name} overlaps the span of {other.obj.name}")
+        for step in range(-50, 51):
+            angle = step / 2
+            rotation = Matrix.Rotation(radians(angle), 3, "X")
+            pose = panel.moved(origin, rotation, origin)
+            contact = pose.tree.overlap(body.tree)
+            if not contact:
+                raise ValueError(f"{panel.obj.name} detached at {angle} degrees")
+            if blade.moved(origin, rotation, origin).tree.overlap(body.tree):
+                raise ValueError(f"{panel.obj.name} crosses the skin outside its root at {angle} degrees")
+            for part in fixed:
+                if pose.tree.overlap(part.tree):
+                    raise ValueError(f"{panel.obj.name} touches {part.obj.name} at {angle} degrees")
+
+
+def check_canopy(group):
+    """Check the exported triangles, including the pilot and seat inside the glass."""
+    def surface(prefix, glass=False):
+        obj = next(o for o in group.all_objects if o.type == "MESH" and o.name.startswith(prefix))
+        mesh = obj.data
+        triangles = [tuple(f.vertices) for f in mesh.loop_triangles
+                     if not glass or mesh.materials[f.material_index].name.split(".")[0] == "Canopy"]
+        if not triangles:
+            raise ValueError(f"{obj.name} has no {'glass' if glass else 'cockpit'} faces")
+        return BVHTree.FromPolygons([obj.matrix_world @ v.co for v in mesh.vertices],
+                                    triangles, all_triangles=True)
+
+    overlaps = surface("Airframe", glass=True).overlap(surface("Cockpit"))
+    if overlaps:
+        raise ValueError(f"{group.name} cockpit crosses the canopy at {len(overlaps)} triangle pairs")
+
+
+def check_shading(obj):
+    # Check the actual render triangles. Welding an inspection copy can hide
+    # collapsed bevels and changes how split normals meet at an edge.
+    data = obj.data
+    corners = data.corner_normals
+    points = [v.co for v in data.vertices]
+    for tri in data.loop_triangles:
+        a, b, c = [points[i] for i in tri.vertices]
+        longest = max((b - a).length, (c - b).length, (a - c).length)
+        if 2 * tri.area <= longest * 1e-6:
+            raise ValueError(f"{obj.name} face {tri.polygon_index} collapses at render precision")
+        # Keep each corner within 60 degrees of the face. This also bounds
+        # the interpolated normal away from zero throughout the triangle.
+        normal = tri.normal
+        for i in tri.loops:
+            if not normal.dot(corners[i].vector) >= .5:
+                raise ValueError(f"{obj.name} face {tri.polygon_index} has a grazing or reversed normal at loop {i}")
+
+
+def audit(obj, parts):
+    check_shading(obj)
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    try:
+        # Join split UV/normal vertices in the inspection copy only.
+        bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=1e-5)
+        bmesh.ops.triangulate(mesh, faces=list(mesh.faces))
+        mesh.faces.ensure_lookup_table()
+        islands = {}
+        for face in mesh.faces:
+            if face in islands:
+                continue
+            stack = [face]
+            while stack:
+                current = stack.pop()
+                if current in islands:
+                    continue
+                islands[current] = face
+                stack.extend(neighbor for edge in current.edges for neighbor in edge.link_faces
+                             if neighbor not in islands)
+
+        # Separate components intentionally meet, for example the visor and helmet.
+        tree = BVHTree.FromBMesh(mesh)
+        crossings = 0
+        for i, j in tree.overlap(tree):
+            if i >= j:
+                continue
+            a, b = mesh.faces[i], mesh.faces[j]
+            if islands[a] == islands[b] and set(a.verts).isdisjoint(b.verts):
+                crossings += 1
+        # The interior lining ends at the canopy rim.
+        bad_edges = sum(not e.is_contiguous and not (e.is_boundary and obj.name.startswith("Cockpit"))
+                        for e in mesh.edges)
+        slivers = sum(face.calc_area() < 1e-10 for face in mesh.faces)
+        if crossings or bad_edges or slivers:
+            raise ValueError(f"{obj.name} has {crossings} intersections, {bad_edges} bad edges, "
+                             f"{slivers} degenerate triangles")
+        # Preserve the artist's split normals and animation pivots in the file.
+        # Only the inspection copy is welded, triangulated and in world space.
+        shells = {}
+        for face, root in islands.items():
+            shells.setdefault(root, []).append(face)
+        for root, faces in shells.items():
+            connected = dict.fromkeys(v for f in faces for v in f.verts)
+            indices = {v: i for i, v in enumerate(connected)}
+            vertices = [obj.matrix_world @ v.co for v in indices]
+            triangles = [[indices[v] for v in f.verts] for f in faces]
+            parts.append(Shell(obj, root.index, vertices, triangles))
+        return len(mesh.faces)
+    finally:
+        mesh.free()
+
+
+scene = bpy.context.scene
+for group in scene.collection.children:
+    if group.name.startswith("REF"):
+        continue
+    # A hidden collection can have stale (identity) world matrices on load.
+    hidden = group.hide_viewport
+    try:
+        group.hide_viewport = False
+        bpy.context.view_layer.update()
+        parts = []
+        count = sum(audit(obj, parts) for obj in group.all_objects if obj.type == "MESH")
+        check_canopy(group)
+        check_pitch_surfaces(group, parts)
+        check_wing_panels(group, parts)
+        check_yaw_surfaces(group, parts)
+        check_speedbrake(group, parts)
+    finally:
+        group.hide_viewport = hidden
+        bpy.context.view_layer.update()
+    check_assembly(group, parts)
+    print(f"Checked {group.name} ({count} triangles, {len(parts)} connected shells)")
+
+if "--views" in sys.argv:
+    models = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(models))
+    from jetkit import render_views
+
+    output = models.parents[1] / "artifacts" / "studio"
+    output.mkdir(parents=True, exist_ok=True)
+    for jet in ("f5e", "jas39c", "su27s", "m2000c"):
+        for group in scene.collection.children:
+            group.hide_render = group.hide_viewport = group.name != jet
+        bpy.context.view_layer.update()
+        body = next(o for o in bpy.data.collections[jet].objects if o.name.startswith("Airframe"))
+        render_views(body, str(output), jet)

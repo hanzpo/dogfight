@@ -1,0 +1,23 @@
+00:00.307  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tools/models/studio/aircraft.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+f16c False 6157 4938 attrs ['position', '.select_vert', '.edge_verts', '.select_edge', 'sharp_edge', 'material_index', '.select_poly', 'sharp_face', '.uv_select_face', '.corner_vert', '.corner_edge', 'UVMap', '.uv_select_vert', '.uv_select_edge'] ['UVMap'] world [(1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0)]
+nm 0 flat 436 ngons 729
+f15c False 7398 6821 attrs ['position', '.select_vert', '.edge_verts', '.select_edge', 'sharp_edge', 'material_index', '.select_poly', 'sharp_face', '.uv_select_face', '.corner_vert', '.corner_edge', 'UVMap', '.uv_select_vert', '.uv_select_edge'] ['UVMap'] world [(1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0)]
+nm 0 flat 757 ngons 954
+fa18c False 7742 5670 attrs ['position', '.select_vert', '.edge_verts', '.select_edge', 'sharp_edge', 'material_index', '.select_poly', 'sharp_face', '.uv_select_face', '.corner_vert', '.corner_edge', 'UVMap', '.uv_select_vert', '.uv_select_edge'] ['UVMap'] world [(1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0)]
+nm 0 flat 1347 ngons 2482
+Aileron_R (4.715000152587891, -3.6962499618530273, 0.02250000089406967) [-1.0, 0.075, 0.06] False
+Flap_R (2.5999999046325684, -3.4749999046325684, 0.14000000059604645) [] False
+f5e False 5979 3964 attrs ['position', '.select_vert', '.edge_verts', '.select_edge', 'sharp_edge', 'material_index', '.select_poly', 'sharp_face', '.uv_select_face', '.corner_vert', '.corner_edge', 'UVMap', '.uv_select_vert', '.uv_select_edge'] ['UVMap'] world [(1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0)]
+nm 0 flat 649 ngons 1621
+Aileron_R.001 (2.622999906539917, 2.7221944332122803, 0.05999999865889549) [1.0, 0.0915, 0.0] False
+mig29a False 8511 7679 attrs ['position', '.select_vert', '.edge_verts', '.select_edge', 'sharp_edge', 'material_index', '.select_poly', 'sharp_face', '.uv_select_face', '.corner_vert', '.corner_edge', 'UVMap', '.uv_select_vert', '.uv_select_edge'] ['UVMap'] world [(1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0)]
+nm 0 flat 890 ngons 1299
+su27s False 9763 7625 attrs ['position', '.select_vert', '.edge_verts', '.select_edge', 'sharp_edge', 'material_index', '.select_poly', 'sharp_face', '.uv_select_face', '.corner_vert', '.corner_edge', 'UVMap', '.uv_select_vert', '.uv_select_edge'] ['UVMap'] world [(1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0)]
+nm 0 flat 1224 ngons 2257
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

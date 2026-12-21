@@ -1,0 +1,44 @@
+🌀 Building list of assets...
+✨ Read 50 files from the assets directory /Users/hanzp/projects/dogfight/dist
+🌀 Starting asset upload...
+🌀 Found 18 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /assets/ReplayPage-B_sdd0Kv.js
++ /assets/useLiveMatch-BqQOCloh.js
++ /assets/GamePage-CQVQ7F96.js
++ /assets/OnlinePage-CHyFlH6J.js
++ /assets/index-CF8duUeU.css
++ /assets/HangarScene-C72LTHy-.js
++ /assets/useReplayPlayback-CojpknNZ.js
++ /assets/replay-k9VOHEWd.js
++ /assets/Silhouette-qg4uV4Xz.js
++ /assets/telemetry-DnohpC99.js
++ /assets/index-BWVkmLc-.js
++ /assets/outcome-CEqr0BVF.js
++ /assets/LoadoutEditor-DQdWJ9Ec.js
++ /assets/DetailsPanel-guEkCTRR.js
++ /assets/LivePage--dpOxhTa.js
++ /assets/usePilotInput-DrTVWv27.js
++ /assets/ViewerCanvas-BfaQTieS.js
+Uploaded 6 of 18 assets
+Uploaded 12 of 18 assets
+Uploaded 18 of 18 assets
+✨ Success! Uploaded 18 files (29 already uploaded) (2.41 sec)
+
+Total Upload: 2006.57 KiB / gzip: 373.47 KiB
+Worker Startup Time: 56 ms
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  
+env.ROOMS (MatchRoomObject)                                 Durable Object            
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            
+env.RESULTS (ResultsObject)                                 Durable Object            
+env.ASSETS                                                  Assets                    
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      
+
+Uploaded dogfight (7.59 sec)
+Deployed dogfight triggers (1.32 sec)
+  dogfight.hanzpo.com (custom domain)
+Current Version ID: b6f0c317-57bc-418f-9fe2-49155bdb4d1d

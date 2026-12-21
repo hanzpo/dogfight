@@ -1,0 +1,38 @@
+quick, private host, join, switch jet, ready and leave passed
+320 [
+  [ 'topbar topbar-home', 0 ],
+  [ 'home', 0 ],
+  [ 'home-setup', 0 ],
+  [ 'home-options', 0 ]
+]
+375 [
+  [ 'topbar topbar-home', 0 ],
+  [ 'home', 0 ],
+  [ 'home-setup', 0 ],
+  [ 'home-options', 0 ]
+]
+500 [
+  [ 'topbar topbar-home', 0 ],
+  [ 'home', 0 ],
+  [ 'home-setup', 0 ],
+  [ 'home-options', 0 ]
+]
+770 [
+  [ 'topbar topbar-home', 0 ],
+  [ 'home', 0 ],
+  [ 'home-setup', 0 ],
+  [ 'home-options', 0 ]
+]
+1024 [
+  [ 'topbar topbar-home', 0 ],
+  [ 'home', 0 ],
+  [ 'home-setup', 0 ],
+  [ 'home-options', 0 ]
+]
+1280 [
+  [ 'topbar topbar-home', 0 ],
+  [ 'home', 0 ],
+  [ 'home-setup', 0 ],
+  [ 'home-options', 0 ]
+]
+Training passed, errors []

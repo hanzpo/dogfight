@@ -1,0 +1,98 @@
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/server-api.test.ts (17 tests) 2364ms
+   ✓ the benchmark API > lets a caller use a paid provider with their own key  363ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  503ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  540ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  505ms
+ ✓ test/asset.test.ts (100 tests) 2653ms
+(node:9588) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (45 tests) 2816ms
+ ✓ test/mission-flight.test.ts (16 tests) 2919ms
+   ✓ 'f16c' completes the entire 'mission' circuit on pilot input alone  381ms
+   ✓ 'su27s' completes the entire 'free flight' circuit on pilot input alone  302ms
+ ✓ test/agents.test.ts (11 tests) 4147ms
+   ✓ tactical autopilot > produces a usable goal direction for every manoeuvre  457ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  414ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  647ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  2216ms
+ ✓ test/simulation.test.ts (15 tests) 1802ms
+   ✓ dogfight simulation > advances deterministically from a seed  639ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  756ms
+ ✓ test/snapshot.test.ts (3 tests) 1667ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  955ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  644ms
+(node:9655) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-ux.test.tsx (27 tests) 532ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  470ms
+ ✓ test/missiles.test.ts (20 tests) 4864ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  372ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1393ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1421ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  698ms
+ ✓ test/combat.test.ts (5 tests) 354ms
+   ✓ standing orders > keeps flying a tactical command between decisions  352ms
+ ✓ test/terrain-collider.test.ts (2 tests) 650ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  649ms
+ ✓ test/damage-model.test.ts (41 tests) 156ms
+ ✓ test/wheel-contact.test.ts (35 tests) 89ms
+ ✓ test/replay.test.ts (5 tests) 5390ms
+   ✓ replays > records frames, events, decisions and the result  1437ms
+   ✓ replays > reproduces a match exactly from the decision log alone  2196ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1484ms
+ ✓ test/flight-envelope.test.ts (16 tests) 176ms
+(node:9652) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-start.test.ts (53 tests) 2287ms
+ ✓ test/hud-cues.test.ts (6 tests) 21ms
+ ✓ test/isolation.test.ts (6 tests) 67ms
+ ✓ test/airframes.test.ts (12 tests) 72ms
+(node:9667) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-map.test.ts (11 tests) 256ms
+ ✓ test/ballistics.test.ts (13 tests) 33ms
+(node:9715) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (12 tests) 37ms
+(node:9669) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/free-flight.test.ts (15 tests) 223ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 36ms
+ ✓ test/accounts.test.ts (2 tests) 29ms
+ ✓ test/runway-model.test.ts (3 tests) 2ms
+ ✓ test/display.test.ts (3 tests) 4ms
+(node:9726) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (3 tests) 4ms
+ ✓ test/matchmaker.test.ts (5 tests) 3ms
+ ✓ test/online.test.ts (10 tests) 6107ms
+   ✓ an online match > fills two seats, counts down when both are ready, and starts the same fight for both  416ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3452ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1268ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  906ms
+ ✓ test/flight-review.test.tsx (7 tests) 79ms
+(node:9682) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/loadout.test.ts (24 tests) 41ms
+ ✓ test/server.test.ts (16 tests) 6616ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  901ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  584ms
+   ✓ openai-compatible provider > parses a structured response and prices it  570ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  484ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  523ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  551ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  1027ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  1351ms
+
+ Test Files  33 passed (33)
+      Tests  566 passed (566)
+   Start at  01:49:12
+   Duration  7.32s (transform 1.27s, setup 0ms, collect 8.22s, tests 46.49s, environment 4ms, prepare 1.33s)
+

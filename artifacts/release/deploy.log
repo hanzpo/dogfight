@@ -1,0 +1,45 @@
+🌀 Building list of assets...
+✨ Read 48 files from the assets directory /Users/hanzp/projects/dogfight/dist
+🌀 Starting asset upload...
+🌀 Found 19 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /assets/ReplayPage-f4cmEsGV.js
++ /assets/DetailsPanel-pp-8iL-7.js
++ /assets/LivePage-BcMfb_Jq.js
++ /assets/OnlinePage-KRJS-x5o.js
++ /assets/ViewerCanvas-BsBURb_U.js
++ /assets/three-renderer-BQSr6qyJ.js
++ /assets/HangarScene-BcB2r2wd.js
++ /assets/useReplayPlayback-CJFLIeUQ.js
++ /assets/useLiveMatch-CFJfBjcA.js
++ /assets/telemetry-LtL2vsmt.js
++ /assets/index-D5rzZm1c.css
++ /assets/three-core-BlyUef7m.js
++ /assets/outcome-DjfszHqS.js
++ /assets/replay-xnwK_A_s.js
++ /assets/GamePage-ByeKu8A0.js
++ /assets/simulation-Cm9Wmw2Q.js
++ /assets/index-DLrl_Ujl.js
++ /assets/react-_-wbOtcB.js
+Uploaded 6 of 19 assets
+Uploaded 12 of 19 assets
+Uploaded 19 of 19 assets
+✨ Success! Uploaded 19 files (26 already uploaded) (2.24 sec)
+
+Total Upload: 2006.21 KiB / gzip: 373.37 KiB
+Worker Startup Time: 31 ms
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  
+env.ROOMS (MatchRoomObject)                                 Durable Object            
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            
+env.RESULTS (ResultsObject)                                 Durable Object            
+env.ASSETS                                                  Assets                    
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      
+
+Uploaded dogfight (8.47 sec)
+Deployed dogfight triggers (1.03 sec)
+  dogfight.hanzpo.com (custom domain)
+Current Version ID: 9123d3aa-9bb2-435b-9922-cd50c9ce0825

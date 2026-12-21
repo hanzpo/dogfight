@@ -1,0 +1,12 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+(node:83816) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (11 tests) 14ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  22:04:34
+   Duration  220ms (transform 45ms, setup 0ms, collect 69ms, tests 14ms, environment 0ms, prepare 22ms)
+

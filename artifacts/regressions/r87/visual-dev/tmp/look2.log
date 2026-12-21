@@ -1,0 +1,28 @@
+00:00.493  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tmp/working.blend"
+00:00.677  render           | Saved: 'tmp/f15c-aft.png'
+00:00.709  render           | Saved: 'tmp/f15c-lower.png'
+00:00.747  render           | Saved: 'tmp/f15c-stow.png'
+00:00.809  render           | Saved: 'tmp/f16c-aft.png'
+00:00.855  render           | Saved: 'tmp/f16c-lower.png'
+00:00.892  render           | Saved: 'tmp/f16c-stow.png'
+00:00.950  render           | Saved: 'tmp/fa18c-aft.png'
+00:00.983  render           | Saved: 'tmp/fa18c-lower.png'
+00:01.024  render           | Saved: 'tmp/fa18c-stow.png'
+00:01.061  render           | Saved: 'tmp/fa18c-side.png'
+00:01.119  render           | Saved: 'tmp/f5e-aft.png'
+00:01.148  render           | Saved: 'tmp/f5e-lower.png'
+00:01.184  render           | Saved: 'tmp/f5e-stow.png'
+00:01.239  render           | Saved: 'tmp/mig29a-aft.png'
+00:01.272  render           | Saved: 'tmp/mig29a-lower.png'
+00:01.317  render           | Saved: 'tmp/mig29a-stow.png'
+00:01.366  render           | Saved: 'tmp/su27s-aft.png'
+00:01.404  render           | Saved: 'tmp/su27s-lower.png'
+00:01.440  render           | Saved: 'tmp/su27s-stow.png'
+00:01.473  render           | Saved: 'tmp/su27s-side.png'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

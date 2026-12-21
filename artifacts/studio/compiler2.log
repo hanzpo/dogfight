@@ -1,0 +1,52 @@
+
+> dogfight@0.1.0 verify:shaders
+> tsx tools/verify/shaders.mjs
+
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Airframe paint
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Airframe paint damaged
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Canopy
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Canopy damaged
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Nozzle titanium
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Nozzle titanium damaged
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Burnished grooves
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Burnished grooves damaged
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Torn edges
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Exhaust
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Aircraft trail
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Airfield
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Ground
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Sea
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Clouds
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.vert
+/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/dogfight-glsl-QGVkO2/flight.frag
+Linked  Cloud composite

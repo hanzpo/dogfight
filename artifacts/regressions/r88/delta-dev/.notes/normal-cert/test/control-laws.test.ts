@@ -5,7 +5,7 @@ import { degrees, radians } from "../src/math";
 import { createAircraft } from "../src/sim/aircraft";
 import { AIRFRAME_IDS, airframe, type AirframeId } from "../src/sim/airframes";
 import { atmosphere, GRAVITY_MPS2 } from "../src/sim/atmosphere";
-import { startInFlight, trimFlight } from "../src/sim/trim";
+import { startInFlight } from "../src/sim/trim";
 import { FLIGHT_DT } from "../src/sim/config";
 import { controlLaws, createFlcsState, driveAxis, pitchDemand, stepActuators, stepFlcs, type FlcsInputs } from "../src/sim/flcs";
 import { stepAircraft } from "../src/sim/flight-model";
@@ -99,22 +99,11 @@ it.each(AIRFRAME_IDS)("%s lifts off with a light pull without a step in pitch ra
   expect(lightPull.climb).toBeGreaterThan(0);
 });
 
-it.each(["f15c","m2000c","jas39c"] as const)("%s leaves tail clearance to the pilot", id => {
-  const moderate = rotate(id,55,.4);
+it("leaves tail clearance to the pilot", () => {
+  const moderate = rotate("f15c",55,.4);
   expect(moderate.failure).toBeUndefined();
   expect(moderate.climb).toBeGreaterThan(0);
-  expect(rotate(id,55,1).failure).toBe("strike");
-});
-
-// The reference speeds have no published matching mass. Use representative
-// weights as an independent check of the polar, without a spawn preset.
-it.each([
-  {id:"m2000c", mass:9396, speed:140*1852/3600, alpha:13},
-  {id:"jas39c", mass:7760, speed:270/3.6, alpha:12},
-] as const)("$id trims near its nominal approach incidence", ({id,mass,speed,alpha}) => {
-  const trim = trimFlight(0,speed,mass,airframe(id),{pathRad:radians(-3),gearFraction:1});
-  expect(trim.feasible).toBe(true);
-  expect(Math.abs(degrees(trim.alphaRad)-alpha)).toBeLessThan(1);
+  expect(rotate("f15c",55,1).failure).toBe("strike");
 });
 
 it("matches MiG-29 roll trends without turning partial stick into a rate demand", () => {

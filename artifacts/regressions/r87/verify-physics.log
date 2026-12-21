@@ -1,0 +1,46 @@
+
+> dogfight@0.12.0 verify:physics
+> tsx tools/verify/physics.ts
+
+Proved  A trimmed linkage is monotone between asymmetric tail stops
+Proved  A stick press starts neutral on the knob, increases monotonically and reaches full travel
+Proved  A bounded opposing impulse cannot increase kinetic energy
+Proved  Each friction update stays inside the circular grip bound
+Proved  A unilateral strut cannot pull or add mechanical power
+Proved  Static reactions support the weight and balance pitch
+Proved  f16c has realizable inertia in fuel interval 1
+Proved  mig29a has realizable inertia in fuel interval 1
+Proved  fa18c has realizable inertia in fuel interval 1
+Proved  fa18c has realizable inertia in fuel interval 2
+Proved  f15c has realizable inertia in fuel interval 1
+Proved  f15c has realizable inertia in fuel interval 2
+Proved  f15c has realizable inertia in fuel interval 3
+Proved  f15c has realizable inertia in fuel interval 4
+Proved  su27s has realizable inertia in fuel interval 1
+Proved  m2000c has realizable inertia in fuel interval 1
+Proved  f5e has realizable inertia in fuel interval 1
+Proved  jas39c has realizable inertia in fuel interval 1
+Proved  A culled seabed triangle lies below the entire beach overlap
+Proved  Every vertex of every triangle crossing the runway is on level ground
+Proved  Roads clear the full runway by at least 100 metres
+Proved  The paired brake update has a feasible interval
+Proved  Load cannot heal a surface, break a pristine one or overdraw health
+Proved  Heat stays between its previous value and its target and only consumes health
+Proved  Mirroring damage preserves lift and reverses the signed roll term
+Proved  Splitting off mass preserves the combined centre and inherited motion
+Proved  Opposed impulses at the same joint add no net angular momentum
+Proved  Folding a wreck strut preserves length and clears a reachable plane
+Proved  Map projection inverts placement and anchored zoom preserves a point
+Proved  A ring crossing lies on the swept segment and is counted once at a tick boundary
+Proved  Every pass through an editable ring lies inside the flight area
+Proved  The nominal coastal approach clears the terrain by at least 12 m to the threshold
+Proved  Touchdown distances and lateral deviations stay within the strip in either direction
+Proved  Attached lift is invertible with a horizontal tangent only at the peak
+Proved  Every intermediate flap setting preserves the lift inversion bounds
+Proved  The midpoint gyroscopic impulse changes neither spin energy nor momentum magnitude
+Proved  Incidence rate includes both the flight path and roll/yaw coupling
+Proved  The unsteady normal force has a unique incidence rate in forward flight
+Proved  Only drag does work along the relative airflow
+Proved  The reduced-authority stick response is strictly increasing and reaches exactly full travel
+Proved  A surface can change from rate limiting to lag inside one step
+Proved  A surface update respects rate and travel, and never overshoots the demand

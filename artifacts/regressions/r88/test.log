@@ -1,0 +1,147 @@
+
+> dogfight@0.13.0 test
+> vitest run --dir test
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/snapshot.test.ts (3 tests) 2219ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  1237ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  915ms
+ ✓ test/weapons.test.ts (23 tests) 2669ms
+   ✓ radar missiles > locks a target on the nose and kills it with an AIM-120  822ms
+   ✓ radar missiles > guides a semi-active missile while the launcher holds the lock  649ms
+   ✓ radar missiles > stops guiding a semi-active missile when the launcher turns away  796ms
+ ✓ test/asset.test.ts (100 tests) 3499ms
+ ✓ test/agents.test.ts (11 tests) 3668ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  314ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  586ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  2147ms
+ ✓ test/replay.test.ts (5 tests) 4536ms
+   ✓ replays > records frames, events, decisions and the result  1188ms
+   ✓ replays > reproduces a match exactly from the decision log alone  2127ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1044ms
+ ✓ test/missiles.test.ts (20 tests) 4646ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  314ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1338ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1458ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  714ms
+ ✓ test/simulation.test.ts (15 tests) 1859ms
+   ✓ dogfight simulation > advances deterministically from a seed  879ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  620ms
+ ✓ test/terrain-collider.test.ts (2 tests) 659ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  658ms
+(node:68663) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-surfaces.test.ts (28 tests) 902ms
+ ✓ test/server-api.test.ts (17 tests) 2097ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  504ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  532ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  504ms
+(node:68661) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-ux.test.tsx (29 tests) 549ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  447ms
+ ✓ test/hangar.test.ts (21 tests) 646ms
+(node:68682) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/speedbrake.test.ts (17 tests) 591ms
+   ✓ aircraft speedbrakes > sends a held keyboard brake through the duel, both viewer poses and a replay  373ms
+ ✓ test/server.test.ts (16 tests) 6599ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  667ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  464ms
+   ✓ openai-compatible provider > parses a structured response and prices it  433ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  461ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  470ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  586ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  946ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  1504ms
+   ✓ jev provider > reports a distribution for all three kinds of question  491ms
+   ✓ jev provider > refuses a malformed answer instead of flying it  529ms
+ ✓ test/fracture-paint.test.ts (17 tests) 648ms
+ ✓ test/trigger.test.ts (12 tests) 627ms
+ ✓ test/terrain-geometry.test.ts (2 tests) 477ms
+   ✓ terrain mesh simplification > checks the shipped airfield, distant ring and every retained vertex against the original field  473ms
+ ✓ test/chase-camera.test.ts (17 tests) 346ms
+ ✓ test/loss.test.ts (8 tests) 507ms
+ ✓ test/combat.test.ts (5 tests) 405ms
+   ✓ standing orders > keeps flying a tactical command between decisions  399ms
+ ✓ test/airfield-structures.test.ts (3 tests) 262ms
+(node:68705) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/free-flight.test.ts (15 tests) 225ms
+ ✓ test/airframes.test.ts (12 tests) 106ms
+ ✓ test/damage-model.test.ts (42 tests) 222ms
+ ✓ test/ballistics.test.ts (21 tests) 113ms
+ ✓ test/wheel-contact.test.ts (35 tests) 122ms
+ ✓ test/flight-envelope.test.ts (16 tests) 235ms
+ ✓ test/online.test.ts (11 tests) 8233ms
+   ✓ an online match > keeps a held airbrake on the right aircraft through prediction and reconciliation  1622ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3509ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1557ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  1251ms
+ ✓ test/isolation.test.ts (6 tests) 184ms
+ ✓ test/control-laws.test.ts (59 tests) 901ms
+ ✓ test/touch.test.ts (6 tests) 87ms
+(node:68740) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/high-lift.test.ts (13 tests) 178ms
+(node:68759) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (18 tests) 44ms
+ ✓ test/course-contact.test.ts (3 tests) 88ms
+(node:68657) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-start.test.ts (62 tests) 5194ms
+(node:68757) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/loadout.test.ts (26 tests) 66ms
+(node:68715) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-map.test.ts (14 tests) 331ms
+ ✓ test/aircraft-shadow.test.ts (12 tests) 32ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 31ms
+ ✓ test/flight-review.test.tsx (8 tests) 228ms
+ ✓ test/roads.test.ts (1 test) 35ms
+ ✓ test/aerodynamics.test.ts (32 tests) 71ms
+ ✓ test/weather.test.ts (2 tests) 39ms
+ ✓ test/aircraft-normals.test.ts (8 tests) 100ms
+ ✓ test/rigid-body.test.ts (18 tests) 40ms
+ ✓ test/hud-cues.test.ts (4 tests) 26ms
+ ✓ test/propulsion-trim.test.ts (32 tests) 36ms
+ ✓ test/static-batch.test.ts (1 test) 23ms
+ ✓ test/resolution.test.ts (15 tests) 20ms
+ ✓ test/accounts.test.ts (2 tests) 34ms
+ ✓ test/matchmaker.test.ts (5 tests) 3ms
+ ✓ test/runway-model.test.ts (3 tests) 10ms
+ ✓ test/display.test.ts (5 tests) 6ms
+ ✓ test/wing-details.test.ts (8 tests) 11ms
+ ✓ test/mission-flight.test.ts (16 tests) 8680ms
+   ✓ 'f16c' completes the entire 'mission' circuit on pilot input alone  991ms
+   ✓ 'mig29a' completes the entire 'mission' circuit on pilot input alone  880ms
+   ✓ 'fa18c' completes the entire 'mission' circuit on pilot input alone  719ms
+   ✓ 'fa18c' completes the entire 'free flight' circuit on pilot input alone  312ms
+   ✓ 'f15c' completes the entire 'mission' circuit on pilot input alone  875ms
+   ✓ 'su27s' completes the entire 'mission' circuit on pilot input alone  1052ms
+   ✓ 'su27s' completes the entire 'free flight' circuit on pilot input alone  333ms
+   ✓ 'm2000c' completes the entire 'mission' circuit on pilot input alone  1032ms
+   ✓ 'm2000c' completes the entire 'free flight' circuit on pilot input alone  416ms
+   ✓ 'f5e' completes the entire 'mission' circuit on pilot input alone  559ms
+   ✓ 'jas39c' completes the entire 'mission' circuit on pilot input alone  524ms
+(node:68619) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (44 tests) 12227ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  1254ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  1163ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  1321ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  1057ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  1432ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  1392ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  1461ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  1132ms
+
+ Test Files  56 passed (56)
+      Tests  953 passed (953)
+   Start at  17:44:10
+   Duration  12.63s (transform 1.19s, setup 0ms, collect 9.01s, tests 76.39s, environment 5ms, prepare 1.69s)
+

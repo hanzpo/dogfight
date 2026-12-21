@@ -1,0 +1,35 @@
+00:00.480  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tools/models/studio/aircraft.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+f5e near
+ x=0.768 y=2.528 z=0.1439 (+83.9 mm), th=253.4, TE=4.533 chord=2.005
+ x=0.774 y=2.529 z=0.0600 (+0.0 mm), th=85.5, TE=4.534 chord=2.005
+ x=0.792 y=2.532 z=0.0600 (-0.0 mm), th=85.0, TE=3.347 chord=0.815
+ x=0.816 y=2.537 z=0.0600 (-0.0 mm), th=84.5, TE=3.347 chord=0.810
+ x=0.839 y=2.541 z=0.0600 (-0.0 mm), th=84.0, TE=3.346 chord=0.805
+ x=0.863 y=2.546 z=0.0600 (-0.0 mm), th=83.4, TE=3.346 chord=0.800
+ x=0.881 y=2.549 z=0.0600 (+0.0 mm), th=83.0, TE=3.344 chord=0.795
+ x=0.887 y=2.550 z=0.0600 (+0.0 mm), th=82.9, TE=3.345 chord=0.795
+f15c tail
+ x=5.810 y=5.068 z=-0.2377 (+1.3 mm), th=59.0, TE=5.668 chord=0.600
+ x=5.826 y=5.071 z=-0.2390 (+0.6 mm), th=58.8, TE=5.661 chord=0.590
+ x=5.874 y=5.082 z=-0.2435 (-2.3 mm), th=54.3, TE=5.612 chord=0.530
+ x=5.938 y=5.096 z=-0.2496 (-6.2 mm), th=48.3, TE=5.546 chord=0.450
+ x=6.002 y=5.109 z=-0.2556 (-10.0 mm), th=42.4, TE=5.479 chord=0.370
+ x=6.066 y=5.123 z=-0.2613 (-13.5 mm), th=37.3, TE=5.413 chord=0.290
+ x=6.114 y=5.134 z=-0.2649 (-15.4 mm), th=31.3, TE=5.364 chord=0.230
+ x=6.130 y=5.137 z=-0.2660 (-16.0 mm), th=28.8, TE=5.347 chord=0.210
+f15c root
+ x=1.932 y=4.230 z=-0.0072 (-2.2 mm), th=127.5, TE=6.235 chord=2.005
+ x=1.937 y=4.231 z=-0.0073 (-2.1 mm), th=127.6, TE=6.236 chord=2.005
+ x=1.952 y=4.234 z=-0.0077 (-1.9 mm), th=128.1, TE=6.239 chord=2.005
+ x=1.972 y=4.239 z=-0.0081 (-1.5 mm), th=128.7, TE=6.244 chord=2.005
+ x=1.992 y=4.243 z=-0.0087 (-1.3 mm), th=129.4, TE=5.843 chord=1.600
+ x=2.012 y=4.248 z=-0.0093 (-1.1 mm), th=130.1, TE=5.318 chord=1.070
+ x=2.027 y=4.251 z=-0.0099 (-1.1 mm), th=130.4, TE=5.316 chord=1.065
+ x=2.032 y=4.252 z=-0.0100 (-1.0 mm), th=130.5, TE=5.317 chord=1.065
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

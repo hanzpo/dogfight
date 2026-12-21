@@ -1,0 +1,7 @@
+/fly?mode=sortie&controls=keyboard 200 /assets/index-DLrl_Ujl.js
+/leaderboard 200 /assets/index-DLrl_Ujl.js
+/api/me/matches 401 ok
+/api/health 200 ok
+/api/online/quick/status 200 ok
+/api/leaderboard 200 ok
+Matched SHA-256 45 of 45 files, 9448060 bytes

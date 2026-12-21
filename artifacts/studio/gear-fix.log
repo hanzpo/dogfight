@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/wheel-contact.test.ts (35 tests) 49ms
+ ✓ test/damage-model.test.ts (31 tests) 85ms
+
+ Test Files  2 passed (2)
+      Tests  66 passed (66)
+   Start at  21:15:16
+   Duration  460ms (transform 162ms, setup 0ms, collect 284ms, tests 135ms, environment 0ms, prepare 66ms)
+

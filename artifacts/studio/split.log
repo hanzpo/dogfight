@@ -1,0 +1,10 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/asset.test.ts (84 tests) 158ms
+
+ Test Files  1 passed (1)
+      Tests  84 passed (84)
+   Start at  20:26:56
+   Duration  394ms (transform 36ms, setup 0ms, collect 80ms, tests 158ms, environment 0ms, prepare 28ms)
+

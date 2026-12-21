@@ -1,0 +1,23 @@
+00:00.305  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tmp/working.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+f16c Flaperon_R {}
+f15c Flap_R.001 {}
+f15c Aileron_R.002 {}
+fa18c Aileron_R {}
+fa18c Flap_L {'detached': (-45.0, 0.0, 91, None), 'Flap_L': (-45.0, 0.0, 182, (-1.845, -3.42, 0.164)), 'Airframe_Static': (-18.0, 0.0, 37, (-2.979, -3.528, 0.1))}
+fa18c Flap_L {'detached': (-45.0, 0.0, 91, None), 'Airframe_Static': (-45.0, 0.0, 94, (-1.866, -3.361, 0.103)), 'Flap_L': (-39.5, 0.0, 80, (-2.248, -3.571, 0.131))}
+fa18c Flap_L {'detached': (-45.0, 0.0, 91, None), 'Airframe_Static': (-45.0, 0.0, 100, (-3.167, -3.54, 0.043)), 'Flap_L': (-27.0, 0.0, 55, (-2.248, -3.571, 0.131))}
+fa18c Flap_R {'detached': (-45.0, 0.0, 91, None), 'Flap_R': (-45.0, 0.0, 182, (1.813, -3.431, 0.137)), 'Airframe_Static': (-18.0, 0.0, 37, (2.979, -3.541, 0.111))}
+fa18c Flap_R {'detached': (-45.0, 0.0, 91, None), 'Airframe_Static': (-45.0, 0.0, 94, (1.866, -3.361, 0.103)), 'Flap_R': (-39.5, 0.0, 80, (2.248, -3.571, 0.131))}
+fa18c Flap_R {'detached': (-45.0, 0.0, 91, None), 'Airframe_Static': (-45.0, 0.0, 100, (3.167, -3.54, 0.043)), 'Flap_R': (-27.0, 0.0, 55, (2.248, -3.571, 0.131))}
+f5e Aileron_R.001 {}
+f5e Flap_R.002 {}
+mig29a Flap_R.003 {}
+mig29a Aileron_R.003 {}
+su27s Flaperon_R.001 {}
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

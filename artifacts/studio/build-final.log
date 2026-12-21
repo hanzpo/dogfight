@@ -1,0 +1,54 @@
+
+> dogfight@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 4777 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                        0.88 kB │ gzip:   0.46 kB
+dist/assets/tomorrow-latin-500-normal-DsnaWnE_.woff2                   7.61 kB
+dist/assets/oxanium-latin-500-normal-tnlOn7Ka.woff2                    9.04 kB
+dist/assets/chakra-petch-latin-500-normal-BR1ody1F.woff2               9.96 kB
+dist/assets/oxanium-latin-500-normal-BsTRBkab.woff                     9.99 kB
+dist/assets/share-tech-mono-latin-400-normal-15MgdvEM.woff            10.24 kB
+dist/assets/tomorrow-latin-500-normal-DfGNC87j.woff                   10.36 kB
+dist/assets/electrolize-latin-400-normal-DH2aMH81.woff                11.79 kB
+dist/assets/rajdhani-latin-600-normal-Dx02qI2_.woff                   12.09 kB
+dist/assets/chakra-petch-latin-500-normal-CnUQnZ4D.woff               13.41 kB
+dist/assets/share-tech-mono-latin-400-normal-CCqdbj5z.woff2           13.50 kB
+dist/assets/rajdhani-latin-600-normal-CXCVEoA9.woff2                  15.73 kB
+dist/assets/electrolize-latin-400-normal-RRVgdOY_.woff2               16.68 kB
+dist/assets/ibm-plex-sans-condensed-latin-500-normal-BLe87hIu.woff    18.78 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff           18.89 kB
+dist/assets/b612-mono-latin-700-normal-wbdMaN5I.woff2                 18.98 kB
+dist/assets/b612-mono-latin-400-normal-BDgzQEaT.woff2                 19.05 kB
+dist/assets/ibm-plex-sans-condensed-latin-500-normal-BqaLkUoX.woff2   19.95 kB
+dist/assets/barlow-condensed-latin-800-italic-B5BpsPSY.woff           20.56 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2          22.31 kB
+dist/assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2          23.78 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2           40.40 kB
+dist/assets/archivo-latin-standard-normal-DY7AcnAa.woff2              90.10 kB
+dist/assets/index-CrDAq5MQ.css                                        58.82 kB │ gzip:  13.53 kB
+dist/assets/react-QrJB6ZM8.js                                         50.26 kB │ gzip:  17.75 kB
+dist/assets/three-DTu0CNgg.js                                        564.81 kB │ gzip: 144.15 kB
+dist/assets/index-BHCxV-e7.js                                        703.38 kB │ gzip: 218.90 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.52s

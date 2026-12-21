@@ -1,0 +1,194 @@
+
+> dogfight@0.12.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/combined
+
+ ✓ test/asset.test.ts (100 tests) 7786ms
+   ✓ the 'F-16C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  431ms
+   ✓ the 'F-16C' model, calibrated > settles every visible piece on an inclined plane without penetration  467ms
+   ✓ the 'F/A-18C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  537ms
+   ✓ the 'F-15C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  540ms
+   ✓ the 'F-15C' model, calibrated > settles every visible piece on an inclined plane without penetration  346ms
+   ✓ the 'MiG-29A' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  470ms
+   ✓ the 'MiG-29A' model, calibrated > settles every visible piece on an inclined plane without penetration  344ms
+   ✓ the 'F-5E' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  322ms
+   ✓ the 'Su-27S' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  468ms
+   ✓ the 'Su-27S' model, calibrated > settles every visible piece on an inclined plane without penetration  314ms
+   ✓ the 'Mirage 2000C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  539ms
+   ✓ the 'Mirage 2000C' model, calibrated > settles every visible piece on an inclined plane without penetration  308ms
+   ✓ the 'Gripen C' model, calibrated > bounds contact error to 5 cm in all seven damaged configurations  656ms
+ ✓ test/agents.test.ts (11 tests) 8163ms
+   ✓ tactical autopilot > produces a usable goal direction for every manoeuvre  368ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  734ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  1415ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  4638ms
+   ✓ scripted baselines > converts a tight gun solution into hits  552ms
+ ✓ test/missiles.test.ts (20 tests) 10153ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  624ms
+   ✓ the missile > credits a kill to the missile that made it, whichever that is  747ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  2870ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  3082ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  1582ms
+   ✓ flares > drop away from the jet and burn out  442ms
+ ✓ test/replay.test.ts (5 tests) 10323ms
+   ✓ replays > records frames, events, decisions and the result  2740ms
+   ✓ replays > round-trips through JSON and rejects a foreign file  427ms
+   ✓ replays > reproduces a match exactly from the decision log alone  5036ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  2119ms
+(node:65117) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-start.test.ts (62 tests) 11533ms
+   ✓ start position > f16c begins at a usable trim and responds freely to stick input  336ms
+   ✓ 'mig29a' can land and brake from the final preset at 60% fuel { id: 'mig29a', fuel: 60 }  313ms
+   ✓ 'mig29a' can land and brake from the final preset at 100% fuel { id: 'mig29a', fuel: 100 }  318ms
+   ✓ 'fa18c' can land and brake from the final preset at 20% fuel { id: 'fa18c', fuel: 20 }  337ms
+   ✓ 'fa18c' can land and brake from the final preset at 60% fuel { id: 'fa18c', fuel: 60 }  449ms
+   ✓ 'fa18c' can land and brake from the final preset at 100% fuel { id: 'fa18c', fuel: 100 }  403ms
+   ✓ 'f15c' can land and brake from the final preset at 60% fuel { id: 'f15c', fuel: 60 }  311ms
+   ✓ 'f15c' can land and brake from the final preset at 100% fuel { id: 'f15c', fuel: 100 }  305ms
+   ✓ 'su27s' can land and brake from the final preset at 20% fuel { id: 'su27s', fuel: 20 }  350ms
+   ✓ 'm2000c' can land and brake from the final preset at 20% fuel { id: 'm2000c', fuel: 20 }  318ms
+   ✓ 'm2000c' can land and brake from the final preset at 60% fuel { id: 'm2000c', fuel: 60 }  312ms
+   ✓ 'f5e' can land and brake from the final preset at 20% fuel { id: 'f5e', fuel: 20 }  359ms
+   ✓ 'jas39c' can land and brake from the final preset at 60% fuel { id: 'jas39c', fuel: 60 }  333ms
+ ✓ test/server-api.test.ts (17 tests) 2267ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  505ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  534ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  503ms
+ ✓ test/snapshot.test.ts (3 tests) 5865ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  3101ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  2537ms
+ ✓ test/control-laws.test.ts (63 tests) 2147ms
+ ✓ test/simulation.test.ts (15 tests) 4306ms
+   ✓ dogfight simulation > advances deterministically from a seed  1586ms
+   ✓ dogfight simulation > forfeits a match for leaving the arena  310ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  2000ms
+ ✓ test/server.test.ts (16 tests) 14693ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  1391ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  1067ms
+   ✓ openai-compatible provider > parses a structured response and prices it  1054ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  906ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  904ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  1116ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  2481ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  3093ms
+   ✓ jev provider > reports a distribution for all three kinds of question  1203ms
+   ✓ jev provider > refuses a malformed answer instead of flying it  1428ms
+(node:66515) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-surfaces.test.ts (28 tests) 2245ms
+ ✓ test/weapons.test.ts (23 tests) 7095ms
+   ✓ radar missiles > locks a target on the nose and kills it with an AIM-120  2209ms
+   ✓ radar missiles > guides a semi-active missile while the launcher holds the lock  1583ms
+   ✓ radar missiles > stops guiding a semi-active missile when the launcher turns away  2150ms
+   ✓ ground attack > destroys a target with a bomb released when the CCIP pipper reaches it  497ms
+   ✓ ground attack > releases on its own over a CCRP designation and hits it  339ms
+   ✓ ground attack > leaves a bomb released too low unarmed  306ms
+ ✓ test/terrain-collider.test.ts (2 tests) 2086ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  2085ms
+ ✓ test/fracture-paint.test.ts (17 tests) 1670ms
+ ✓ test/trigger.test.ts (12 tests) 1417ms
+   ✓ f16c accepts a one-tick tap and a held trigger with no selection  312ms
+(node:66541) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/speedbrake.test.ts (17 tests) 1709ms
+   ✓ aircraft speedbrakes > sends a held keyboard brake through the duel, both viewer poses and a replay  1128ms
+ ✓ test/hangar.test.ts (21 tests) 1964ms
+   ✓ hangar camera > keeps all f16c vertices in the stage throughout an orbit  320ms
+ ✓ test/chase-camera.test.ts (17 tests) 959ms
+ ✓ test/loss.test.ts (8 tests) 1291ms
+   ✓ scores a hard-deck forfeit with the surviving aircraft visible and original damage retained  631ms
+   ✓ does not report two intact aircraft as mutual destruction  430ms
+ ✓ test/combat.test.ts (5 tests) 935ms
+   ✓ standing orders > keeps flying a tactical command between decisions  926ms
+ ✓ test/terrain-geometry.test.ts (2 tests) 1399ms
+   ✓ terrain mesh simplification > checks the shipped airfield, distant ring and every retained vertex against the original field  1396ms
+ ✓ test/airfield-structures.test.ts (3 tests) 861ms
+   ✓ covers each gable right up to the eaves with only the marked doors open  727ms
+(node:66535) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-ux.test.tsx (29 tests) 2259ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  2017ms
+ ✓ test/online.test.ts (11 tests) 19051ms
+   ✓ an online match > keeps a held airbrake on the right aircraft through prediction and reconciliation  3868ms
+   ✓ an online match > fills two seats, counts down when both are ready, and starts the same fight for both  458ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  7690ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  3631ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  3163ms
+ ✓ test/flight-envelope.test.ts (16 tests) 682ms
+(node:66631) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/free-flight.test.ts (15 tests) 782ms
+   ✓ practice objects > batches 32 objects in three draws and keeps transforms and bounds valid after an edit  475ms
+ ✓ test/airframes.test.ts (12 tests) 483ms
+ ✓ test/wheel-contact.test.ts (35 tests) 291ms
+ ✓ test/damage-model.test.ts (42 tests) 617ms
+ ✓ test/isolation.test.ts (6 tests) 188ms
+ ✓ test/ballistics.test.ts (21 tests) 361ms
+ ✓ test/aerodynamics.test.ts (34 tests) 166ms
+ ✓ test/aircraft-normals.test.ts (8 tests) 64ms
+ ✓ test/touch.test.ts (6 tests) 153ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 65ms
+ ✓ test/course-contact.test.ts (3 tests) 122ms
+(node:66699) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/loadout.test.ts (26 tests) 126ms
+ ✓ test/roads.test.ts (1 test) 44ms
+(node:66776) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (18 tests) 78ms
+ ✓ test/aircraft-shadow.test.ts (12 tests) 69ms
+ ✓ test/accounts.test.ts (2 tests) 33ms
+ ✓ test/flight-review.test.tsx (8 tests) 250ms
+ ✓ test/propulsion-trim.test.ts (32 tests) 59ms
+ ✓ test/weather.test.ts (2 tests) 40ms
+(node:66637) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-map.test.ts (14 tests) 358ms
+ ✓ test/resolution.test.ts (15 tests) 17ms
+ ✓ test/static-batch.test.ts (1 test) 19ms
+ ✓ test/rigid-body.test.ts (18 tests) 35ms
+ ✓ test/hud-cues.test.ts (4 tests) 38ms
+ ✓ test/matchmaker.test.ts (5 tests) 3ms
+ ✓ test/runway-model.test.ts (3 tests) 7ms
+ ✓ test/wing-details.test.ts (8 tests) 8ms
+ ✓ test/display.test.ts (5 tests) 6ms
+ ✓ test/mission-flight.test.ts (16 tests) 21993ms
+   ✓ 'f16c' completes the entire 'mission' circuit on pilot input alone  1891ms
+   ✓ 'f16c' completes the entire 'free flight' circuit on pilot input alone  557ms
+   ✓ 'mig29a' completes the entire 'mission' circuit on pilot input alone  1839ms
+   ✓ 'mig29a' completes the entire 'free flight' circuit on pilot input alone  465ms
+   ✓ 'fa18c' completes the entire 'mission' circuit on pilot input alone  1806ms
+   ✓ 'fa18c' completes the entire 'free flight' circuit on pilot input alone  590ms
+   ✓ 'f15c' completes the entire 'mission' circuit on pilot input alone  1971ms
+   ✓ 'f15c' completes the entire 'free flight' circuit on pilot input alone  614ms
+   ✓ 'su27s' completes the entire 'mission' circuit on pilot input alone  1910ms
+   ✓ 'su27s' completes the entire 'free flight' circuit on pilot input alone  655ms
+   ✓ 'm2000c' completes the entire 'mission' circuit on pilot input alone  2394ms
+   ✓ 'm2000c' completes the entire 'free flight' circuit on pilot input alone  802ms
+   ✓ 'f5e' completes the entire 'mission' circuit on pilot input alone  2735ms
+   ✓ 'f5e' completes the entire 'free flight' circuit on pilot input alone  824ms
+   ✓ 'jas39c' completes the entire 'mission' circuit on pilot input alone  2491ms
+   ✓ 'jas39c' completes the entire 'free flight' circuit on pilot input alone  448ms
+(node:66795) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/high-lift.test.ts (13 tests) 284ms
+(node:65114) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (44 tests) 24861ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  2899ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  2452ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  2976ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  2649ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  2712ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  4014ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  3533ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  1219ms
+
+ Test Files  56 passed (56)
+      Tests  959 passed (959)
+   Start at  17:42:27
+   Duration  25.80s (transform 1.92s, setup 0ms, collect 19.67s, tests 174.48s, environment 5ms, prepare 3.40s)
+

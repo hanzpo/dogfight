@@ -1,0 +1,14 @@
+00:00.315  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tmp/working.blend"
+00:00.436  render           | Saved: 'tmp/f16c-max.png'
+00:00.458  render           | Saved: 'tmp/f16c-rise.png'
+00:00.490  render           | Saved: 'tmp/fa18c-max.png'
+00:00.507  render           | Saved: 'tmp/fa18c-rise.png'
+00:00.541  render           | Saved: 'tmp/su27s-max.png'
+00:00.557  render           | Saved: 'tmp/su27s-rise.png'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

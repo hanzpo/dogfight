@@ -1,0 +1,35 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ❯ test/damage-model.test.ts (8 tests | 1 failed) 29ms
+   ✓ matching wing damage produces opposite roll and yaw and less lift 2ms
+   ✓ only weakened structure can fail under sustained load 1ms
+   ✓ engine heat builds over time and cools after fuel exhaustion without repairing damage 1ms
+   × persists local damage across network restoration and replay, including the final frame 2ms
+     → Cannot read properties of undefined (reading 'seed')
+   ✓ a local physical loss never shows results without an explicit reveal 1ms
+   ✓ a disabled aircraft carries momentum intact to impact, then sheds parts and settles 12ms
+   ✓ damage shown in flight can be reversed by a corrected network snapshot 2ms
+   ✓ slow gear collapses leave a hull, and a fast breakup is independent of frame rate 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/damage-model.test.ts > persists local damage across network restoration and replay, including the final frame
+TypeError: Cannot read properties of undefined (reading 'seed')
+ ❯ new DogfightSimulation src/sim/simulation.ts:142:34
+    140|     this.recordDecisions = settings.recordDecisions ?? true;
+    141|     this.state = createNeutralMerge(config);
+    142|     this.rng = new Random(config.seed);
+       |                                  ^
+    143|     this.missileRng = new Random(mixSeed(config.seed ^ 0x5a17_f0c5));
+    144|     for (const aircraft of this.state.aircraft) {
+ ❯ test/damage-model.test.ts:68:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  20:30:15
+   Duration  331ms (transform 107ms, setup 0ms, collect 160ms, tests 29ms, environment 0ms, prepare 26ms)
+

@@ -1,0 +1,99 @@
+
+=== chromium ===
+2026-12-11T21:30:10.522Z pw:browser <launching> /Users/hanzp/Library/Caches/ms-playwright/chromium-1243/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/lm/9nv7xm0977z211py0d5bz1j00000gn/T/playwright_chromiumdev_profile-VShw2l --remote-debugging-pipe --no-startup-window
+2026-12-11T21:30:10.523Z pw:browser <launched> pid=39116
+2026-12-11T21:30:12.440Z pw:browser [pid=39116][err] [39125:364850:1211/163012.439956:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.442Z pw:browser [pid=39116][err] [39125:364929:1211/163012.442035:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.443Z pw:browser [pid=39116][err] [39125:364850:1211/163012.443181:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.443Z pw:browser [pid=39116][err] [39125:364929:1211/163012.443294:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.443Z pw:browser [pid=39116][err] [39125:364850:1211/163012.443547:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.444Z pw:browser [pid=39116][err] [39125:364929:1211/163012.443601:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.444Z pw:browser [pid=39116][err] [39125:364850:1211/163012.443864:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.444Z pw:browser [pid=39116][err] [39125:364929:1211/163012.443931:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.444Z pw:browser [pid=39116][err] [39125:364850:1211/163012.444016:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:30:12.444Z pw:browser [pid=39116][err] [39125:364929:1211/163012.444131:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+live page, untouched default state
+2026-12-11T21:30:14.701Z pw:browser [pid=39116][err] [39116:364835:1211/163014.701130:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+  ok    [chromium] simulation is running
+  ok    [chromium] default live view: the aircraft is near the middle of the frame (0.52, 0.53)
+  ok    [chromium] default live view: the aircraft is on screen whole, and is not a speck
+  ok    [chromium] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [chromium] canvas is the height of the window (900 vs 900)
+  ok    [chromium] backing store is a sane resolution (2400 for a 1600 px window, dpr 1)
+controls
+2026-12-11T21:30:20.629Z pw:browser [pid=39116][err] [39151:365316:1211/163020.628852:ERROR:sandbox/mac/system_services.cc:31] SetApplicationIsDaemon: Error Domain=NSOSStatusErrorDomain Code=-50 "paramErr: error in user parameter list" (-50)
+  ok    [chromium] speed control applied (4)
+  ok    [chromium] pilot control applied (basic)
+  ok    [chromium] follow control applied (red-1)
+  ok    [chromium] pause control applied
+render budget
+  ok    [chromium] submits a sane triangle count (90,876)
+  ok    [chromium] keeps draw calls low (50)
+  ok    [chromium] render scale is within its limits (1.5)
+human controls
+  ok    [chromium] control position indicator is drawn
+  ok    [chromium] stick is centred when the cursor is centred
+  ok    [chromium] cursor right deflects the stick right (19.9)
+  ok    [chromium] cursor forward pushes the stick forward (10.5)
+  ok    [chromium] right-drag moves the external camera while flying with the mouse
+  ok    [chromium] right-drag does not open the browser context menu
+  ok    [chromium] right stick right and back rolls right and pulls (22, -22)
+  ok    [chromium] right stick forward pushes (22)
+  ok    [chromium] a nudge inside the deadzone does nothing (0, 0)
+  ok    [chromium] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [chromium] airspeed sits left of centre at mid-height (451, 450)
+  ok    [chromium] altitude sits level with it on the right (1153, 450)
+  ok    [chromium] heading sits across the bottom of the box (800, 722)
+  ok    [chromium] heading scale is centred on its box (800, 398 px)
+  ok    [chromium] engine readout sits in the lower right of the box (1147, 698)
+  ok    [chromium] external view leaves attitude to the aircraft itself
+  ok    [chromium] cockpit view shows conformal head-up symbology
+  ok    [chromium] pitch ladder is drawn (50 segments)
+  ok    [chromium] the flight path marker leaves with the cockpit view
+cameras
+  ok    [chromium] target track puts the bandit on the centre line (825 of 1600)
+  ok    [chromium] arena stands somewhere else entirely (3209 m)
+  ok    [chromium] arena keeps the aircraft bigger than a pixel (0.6% of the width)
+  ok    [chromium] chase stands somewhere else again (2231 m)
+  ok    [chromium] chase holds its distance while the jet is moving (62 m)
+2026-12-11T21:30:40.120Z pw:browser [pid=39116][err] [39116:364835:1211/163040.120748:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+  ok    [chromium] the wheel pulls the free view in (37 m to 18 m)
+  ok    [chromium] the wheel pulls the chase view in (62 m to 30 m)
+  ok    [chromium] the wheel pulls the track view in (194 m to 94 m)
+  ok    [chromium] the wheel pulls the arena view in (1149 m to 640 m)
+  ok    [chromium] the wheel narrows the cockpit's field of view (55° to 27°)
+  ok    [chromium] widescreen: nothing overlaps
+  ok    [chromium] 1280x720: nothing overlaps
+  ok    [chromium] 900x650: nothing overlaps
+  ok    [chromium] 500x800: nothing overlaps
+tactical overlay
+  ok    [chromium] tactical overlay fills the viewport (1600x900)
+  ok    [chromium] flight display fills the viewport (1600x900)
+  ok    [chromium] gunsight reticle is drawn
+  ok    [chromium] bandit is always indicated, on screen or off
+  ok    [chromium] shoot cue exists to be shown when a burst would connect
+leaderboard
+2026-12-11T21:31:03.337Z pw:browser [pid=39116][err] [39125:364850:1211/163103.337661:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+2026-12-11T21:31:03.337Z pw:browser [pid=39116][err] [39125:364929:1211/163103.337718:ERROR:ui/display/mac/cv_display_link_mac.mm:195] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+  ok    [chromium] leaderboard shows 2 agents
+match history and replay
+  ok    [chromium] match history shows 2 matches
+  ok    [chromium] replay is playing (0.6 / 46.5s)
+  ok    [chromium] replay view: the aircraft is near the middle of the frame (0.50, 0.48)
+  ok    [chromium] replay view: the aircraft is on screen whole, and is not a speck
+  ok    [chromium] no console or page errors
+  ok    [chromium] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [chromium] canvas is the height of the window (900 vs 900)
+  ok    [chromium] backing store is a sane resolution (2000 for a 1600 px window, dpr 1)
+2026-12-11T21:31:04.781Z pw:browser [pid=39116] <gracefully close start>
+2026-12-11T21:31:04.787Z pw:browser [pid=39116][err] [39116:364849:1211/163104.786859:ERROR:base/process/process_mac.cc:53] task_policy_set TASK_CATEGORY_POLICY: (os/kern) invalid argument (4)
+2026-12-11T21:31:04.787Z pw:browser [pid=39116][err] [39116:364849:1211/163104.786869:ERROR:base/process/process_mac.cc:98] task_policy_set TASK_SUPPRESSION_POLICY: (os/kern) invalid argument (4)
+2026-12-11T21:31:04.839Z pw:browser [pid=39116] <process did exit: exitCode=0, signal=null>
+2026-12-11T21:31:04.839Z pw:browser [pid=39116] starting temporary directories cleanup
+2026-12-11T21:31:04.845Z pw:browser [pid=39116] finished temporary directories cleanup
+2026-12-11T21:31:04.845Z pw:browser [pid=39116] <gracefully close end>
+
+Screenshots in artifacts/ui-check/
+
+All UI checks passed.

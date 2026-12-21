@@ -1,0 +1,32 @@
+00:00.325  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/studio/base.blend"
+00:01.335  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef15c-three.jpg'
+00:01.352  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef15c-six.jpg'
+00:01.371  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef15c-plan.jpg'
+00:01.386  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef16c-three.jpg'
+00:01.399  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef16c-six.jpg'
+00:01.416  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef16c-plan.jpg'
+00:01.428  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef5e-three.jpg'
+00:01.442  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef5e-six.jpg'
+00:01.458  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforef5e-plan.jpg'
+00:01.473  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforefa18c-three.jpg'
+00:01.487  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforefa18c-six.jpg'
+00:01.506  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforefa18c-plan.jpg'
+00:01.518  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforejas39c-three.jpg'
+00:01.532  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforejas39c-six.jpg'
+00:01.547  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforejas39c-plan.jpg'
+00:01.559  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforem2000c-three.jpg'
+00:01.573  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforem2000c-six.jpg'
+00:01.590  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforem2000c-plan.jpg'
+00:01.604  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforemig29a-three.jpg'
+00:01.618  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforemig29a-six.jpg'
+00:01.634  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforemig29a-plan.jpg'
+00:01.649  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforesu27s-three.jpg'
+00:01.662  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforesu27s-six.jpg'
+00:01.678  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/beforesu27s-plan.jpg'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

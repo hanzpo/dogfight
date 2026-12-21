@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Top row: sliding leaf, door pocket and plain siding. -->
+  <defs>
+    <pattern id="ribs" patternUnits="userSpaceOnUse" width="8" height="32">
+      <path fill="#636561" opacity=".28" d="M0 0h2v32H0z"/>
+      <path fill="#fff" opacity=".47" d="M2 0h1.3v32H2z"/>
+    </pattern>
+    <pattern id="sheet" patternUnits="userSpaceOnUse" width="64" height="64">
+      <path fill="#191e20" opacity=".1" d="M0 0h2v64H0zM16 0h22v64H16z" />
+      <path fill="url(#ribs)" d="M0 0h64v64H0z"/>
+      <g fill="#44484a" opacity=".7"><circle cx="1" cy="3" r=".7"/><circle cx="33" cy="3" r=".7"/></g>
+    </pattern>
+    <pattern id="vents" patternUnits="userSpaceOnUse" width="30" height="4">
+      <rect width="30" height="4" fill="#494f51"/><rect y="2" width="30" height="2" fill="#949da2"/>
+    </pattern>
+    <linearGradient id="glass" x2=".13" y2="1">
+      <stop stop-color="#222d35"/><stop offset=".11" stop-color="#6d8490"/>
+      <stop offset=".48" stop-color="#8ba0a7"/><stop offset=".55" stop-color="#4f6064"/>
+      <stop offset="1" stop-color="#3e484c"/>
+    </linearGradient>
+    <linearGradient id="eave" x2="0" y2="1">
+      <stop stop-color="#141d26" stop-opacity=".9"/>
+      <stop offset=".079" stop-color="#172430" stop-opacity=".48"/>
+      <stop offset=".087" stop-color="#263136" stop-opacity=".13"/>
+      <stop offset=".3" stop-color="#172024" stop-opacity="0"/>
+      <stop offset=".82" stop-color="#483f30" stop-opacity="0"/>
+      <stop offset=".986" stop-color="#483f30" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#1b1713" stop-opacity=".64"/>
+    </linearGradient>
+    <linearGradient id="aluminium" x2=".18" y2="1">
+      <stop stop-color="#aab2b3"/><stop offset=".31" stop-color="#c7caca"/><stop offset=".67" stop-color="#bfc1be"/>
+      <stop offset="1" stop-color="#aaaba9"/>
+    </linearGradient>
+    <g id="personnel">
+      <rect x="-3" y="4" width="26" height="46" fill="#272d2e" opacity=".4"/>
+      <rect width="25" height="50" fill="#393f45"/>
+      <rect x="2" y="2" width="21" height="47" fill="#acb5b9"/>
+      <rect x="5" y="7" width="15" height="18" fill="#414849"/>
+      <rect x="6" y="8" width="13" height="16" fill="url(#glass)"/>
+      <path stroke="#bbc6c6" d="M5 16h15M12 7v18"/>
+      <path stroke="#3b4346" stroke-width="2" d="M4 29h5"/>
+      <path stroke="#8f9698" stroke-width="5" d="M2 46h21"/>
+    </g>
+    <g id="window">
+      <rect x="-2" y="3" width="48" height="31" fill="#293135" opacity=".3"/>
+      <rect width="46" height="31" fill="#2f3539"/>
+      <rect x="2" y="2" width="42" height="26" fill="url(#glass)"/>
+      <path stroke="#c7ced0" stroke-width="2" d="M23 2v26M2 15h42M-1 31h48"/>
+    </g>
+  </defs>
+  <rect width="1024" height="1024" fill="#acb0ac"/>
+  <rect width="248" height="288" fill="#b8bdbd"/>
+  <rect x="256" width="200" height="288" fill="#516275"/>
+  <rect x="480" width="544" height="288" fill="#d1d0c8"/>
+  <rect width="1024" height="288" fill="url(#sheet)"/>
+  <g transform="translate(12 16)">
+    <path fill="#79848a" d="M0 162h224v2H0zM0 237h224v11H0z"/>
+    <path fill="#373b3d" d="M0 0h5v248H0zM219 0h5v248h-5zM0 244h224v4H0z"/>
+    <path stroke="#e6b345" stroke-width="4" d="M8 0v244m208 0V0"/>
+    <path stroke="#dde0de" stroke-width="2" d="M11 1v242m202 0V1"/>
+    <use xlink:href="#window" x="33" y="92"/><use xlink:href="#window" x="89" y="92"/><use xlink:href="#window" x="145" y="92"/>
+    <rect x="178" y="203" width="24" height="16" fill="#d3d4c9" stroke="#4c5155"/>
+    <rect x="180" y="205" width="20" height="4" fill="#a04129"/>
+    <path stroke="#435056" stroke-width="1.5" d="M182 212h16m-16 3h14"/>
+    <rect width="224" height="248" fill="url(#eave)"/>
+  </g>
+  <g transform="translate(268 16)">
+    <path fill="#434c55" d="M0 236h168v28H0z"/>
+    <path fill="#777a76" d="M0 255h168v9H0z"/>
+    <rect x="91" y="206" width="33" height="34" fill="url(#vents)" stroke="#24313b" stroke-width="2"/>
+    <use xlink:href="#personnel" x="28" y="214"/>
+    <path fill="none" stroke="#adb2b3" stroke-width="2" d="M82 261V109h29V30"/>
+    <rect x="74" y="204" width="14" height="19" fill="#aeb3b2" stroke="#40474b"/>
+    <path stroke="#dbd7bb" stroke-width="3" d="M28 207h25"/>
+    <rect width="168" height="264" fill="url(#eave)"/>
+  </g>
+  <!-- The three roof bays have folded standing seams, frosted roof lights and flashed edges. -->
+  <defs>
+    <pattern id="flashing" width="12" height="48" patternUnits="userSpaceOnUse">
+      <path stroke="#3c4242" stroke-width="1.8" opacity=".62" d="M1 0v48"/>
+      <path stroke="#fff" stroke-width="1.6" opacity=".45" d="M3 0v48"/>
+    </pattern>
+    <g id="skylight">
+      <rect x="-5" y="6" width="47" height="168" fill="#52575a" opacity=".6"/>
+      <rect width="43" height="164" fill="#667882" stroke="#d0d0c6" stroke-width="3"/>
+      <path stroke="#99a9ab" stroke-width="8" d="M9 5v154M21 5v154M33 5v154"/>
+      <path stroke="#e1e6e9" opacity=".46" d="M15 5v154M27 5v154"/>
+      <path stroke="#52575a" stroke-width="3" d="M1 53h41M1 108h41"/>
+      <path stroke="#c9cfd0" stroke-width="1.5" d="M1 52h41M1 107h41"/>
+    </g>
+    <g id="wallBay">
+      <path fill="#90958e" d="M0 213h166v83H0z"/>
+      <path fill="#646969" d="M0 222h166v6H0z"/>
+      <path fill="#5e6664" d="M0 284h166v12H0z"/>
+      <use xlink:href="#window" x="6" y="64"/>
+      <use xlink:href="#window" x="58" y="64"/>
+      <use xlink:href="#window" x="110" y="64"/>
+      <path stroke="#40494d" stroke-width="3" d="M162 0v294"/>
+      <path stroke="#caccbe" stroke-width="1.8" d="M164 0v292"/>
+    </g>
+  </defs>
+  <rect y="300" width="560" height="380" fill="url(#aluminium)"/>
+  <rect y="300" width="560" height="380" fill="url(#flashing)"/>
+  <path opacity=".28" stroke="#555" stroke-width="1.5" d="M0 395h560M0 506h560M0 617h560"/>
+  <use xlink:href="#skylight" x="125" y="394"/>
+  <use xlink:href="#skylight" x="388" y="394"/>
+  <rect y="691" width="533" height="333" fill="#c8c9be"/>
+  <rect y="691" width="533" height="333" fill="url(#sheet)"/>
+  <g transform="translate(16 708)">
+    <use xlink:href="#wallBay"/><use xlink:href="#wallBay" x="166"/><use xlink:href="#wallBay" x="332"/>
+    <use xlink:href="#personnel" x="230" y="246"/>
+    <rect width="498" height="296" fill="url(#eave)"/>
+  </g>
+  <!-- Control room windows, shaft, white paint swatch and stencilled bay identifiers. -->
+  <defs>
+    <linearGradient id="cab" x2=".21" y2="1">
+      <stop stop-color="#293f52"/><stop offset=".1" stop-color="#567284"/>
+      <stop offset=".45" stop-color="#3b5465"/><stop offset=".76" stop-color="#273b49"/><stop offset="1" stop-color="#142533"/>
+    </linearGradient>
+  </defs>
+  <rect x="580" y="308" width="252" height="180" fill="url(#cab)"/>
+  <path fill="#dcecf1" opacity=".27" d="M592 382l48-4 55 3 49-7 23 1 49-6v16l-50 3-19-4-60 6-44-4-51 7z"/>
+  <path fill="#a6b1ae" opacity=".15" d="M604 463l42-120 8-3-40 123zM649 465l47-132 26-4-45 136z"/>
+  <path fill="#12191e" opacity=".69" d="M592 441h11v-10h24v10h17v-19h29v19h36v-15h34v15h44v-21h23v21h6v25H592z"/>
+  <path stroke="#222d31" stroke-width="6" d="M704 320v150"/>
+  <path stroke="#bfcccb" stroke-width="1.4" d="M707 320v150"/>
+  <path fill="#deddd1" d="M562 505h222v519H562z"/>
+  <g transform="translate(578 521)">
+    <rect width="190" height="484" fill="url(#eave)"/>
+    <path stroke="#908c7c" stroke-width="2" d="M0 94h190M0 188h190M0 282h190M0 376h190M12 0v484M178 0v484"/>
+    <path stroke="#f1efea" stroke-width="2" d="M0 96h190M0 190h190M0 284h190M0 378h190M14 0v484M180 0v484"/>
+    <path fill="#313c46" d="M32 0h48v415H32z"/>
+    <path fill="url(#glass)" d="M35 40h42v45H35zM35 134h42v45H35zM35 228h42v45H35zM35 322h42v45H35z"/>
+    <use xlink:href="#personnel" x="44" y="434"/>
+    <path fill="url(#vents)" d="M108 402h42v28h-42zM108 52h42v28h-42z"/>
+  </g>
+  <rect x="864" y="316" width="160" height="160" fill="#fff"/>
+  <rect x="802" y="502" width="222" height="522" fill="#414f5e"/>
+  <rect x="802" y="502" width="222" height="522" fill="url(#ribs)" opacity=".57"/>
+  <g stroke="#eff0e7" stroke-width="10" fill="none" stroke-linejoin="bevel">
+    <path transform="translate(822 530)" d="M22 22L40 6V86M22 86h38"/>
+    <path transform="translate(924 530)" d="M13 27v-9L24 6h32l11 12v15l-8 9L22 63l-9 12v11h54"/>
+    <path transform="translate(822 650)" d="M11 17L22 6h34l11 11v17L56 45H25m30 0l12 11v19L56 86H22L11 75"/>
+    <path transform="translate(924 650)" d="M55 90V6h-5L11 61h60"/>
+    <path transform="translate(822 770)" d="M65 6H15v37h39l12 12v20L55 86H23L12 75"/>
+    <path transform="translate(924 770)" d="M63 16L53 6H30L13 25v49l12 12h30l12-12V54L55 42H13"/>
+    <path transform="translate(822 890)" d="M13 23V6h54v6L29 88"/>
+  </g>
+</svg>

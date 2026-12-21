@@ -1,0 +1,109 @@
+
+> dogfight@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 4770 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 0.88 kB │ gzip:   0.45 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff    18.89 kB
+dist/assets/b612-mono-latin-700-normal-wbdMaN5I.woff2          18.98 kB
+dist/assets/b612-mono-latin-400-normal-BDgzQEaT.woff2          19.05 kB
+dist/assets/barlow-condensed-latin-800-italic-B5BpsPSY.woff    20.56 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2   22.31 kB
+dist/assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2   23.78 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2    40.40 kB
+dist/assets/archivo-latin-standard-normal-DY7AcnAa.woff2       90.10 kB
+dist/assets/index-CBedJIjB.css                                 65.24 kB │ gzip:  20.73 kB
+dist/assets/react-QrJB6ZM8.js                                  50.26 kB │ gzip:  17.75 kB
+dist/assets/three-DTu0CNgg.js                                 564.81 kB │ gzip: 144.15 kB
+dist/assets/index-Cdgaq7Rx.js                                 703.70 kB │ gzip: 218.99 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.92s
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/terrain-collider.test.ts (2 tests) 915ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  914ms
+ ✓ test/combat.test.ts (5 tests) 410ms
+   ✓ standing orders > keeps flying a tactical command between decisions  404ms
+ ✓ test/flight-envelope.test.ts (16 tests) 214ms
+ ✓ test/snapshot.test.ts (3 tests) 2258ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  1321ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  839ms
+ ✓ test/simulation.test.ts (15 tests) 2304ms
+   ✓ dogfight simulation > advances deterministically from a seed  921ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  925ms
+ ✓ test/server-api.test.ts (17 tests) 2356ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  510ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  559ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  504ms
+ ✓ test/isolation.test.ts (6 tests) 110ms
+ ✓ test/airframes.test.ts (12 tests) 98ms
+ ✓ test/asset.test.ts (60 tests) 83ms
+ ✓ test/ballistics.test.ts (13 tests) 47ms
+ ✓ test/accounts.test.ts (2 tests) 49ms
+(node:51678) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (2 tests) 3ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 32ms
+ ✓ test/matchmaker.test.ts (5 tests) 7ms
+ ✓ test/display.test.ts (2 tests) 4ms
+ ✓ test/agents.test.ts (11 tests) 4689ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  445ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  759ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  2801ms
+ ✓ test/missiles.test.ts (20 tests) 5507ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  402ms
+   ✓ the missile > credits a kill to the missile that made it, whichever that is  427ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  2026ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1420ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  658ms
+ ✓ test/replay.test.ts (5 tests) 5630ms
+   ✓ replays > records frames, events, decisions and the result  1520ms
+   ✓ replays > reproduces a match exactly from the decision log alone  2454ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1457ms
+ ✓ test/online.test.ts (10 tests) 6144ms
+   ✓ an online match > fills two seats, counts down when both are ready, and starts the same fight for both  361ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3906ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1057ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  750ms
+ ✓ test/server.test.ts (16 tests) 6908ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  933ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  686ms
+   ✓ openai-compatible provider > parses a structured response and prices it  788ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  687ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  496ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  487ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  945ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  1166ms
+   ✓ jev provider > reports a distribution for all three kinds of question  330ms
+   ✓ jev provider > refuses a malformed answer instead of flying it  334ms
+
+ Test Files  20 passed (20)
+      Tests  229 passed (229)
+   Start at  17:19:09
+   Duration  7.62s (transform 618ms, setup 0ms, collect 2.79s, tests 37.77s, environment 2ms, prepare 981ms)
+

@@ -1,0 +1,70 @@
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/terrain-collider.test.ts (2 tests) 1075ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  1072ms
+ ✓ test/combat.test.ts (5 tests) 391ms
+   ✓ standing orders > keeps flying a tactical command between decisions  388ms
+ ✓ test/flight-envelope.test.ts (16 tests) 181ms
+ ✓ test/snapshot.test.ts (3 tests) 2191ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  1371ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  751ms
+ ✓ test/server-api.test.ts (17 tests) 2329ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  509ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  546ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  504ms
+ ✓ test/simulation.test.ts (15 tests) 2305ms
+   ✓ dogfight simulation > advances deterministically from a seed  984ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  852ms
+ ✓ test/ballistics.test.ts (13 tests) 31ms
+ ✓ test/airframes.test.ts (12 tests) 76ms
+ ✓ test/isolation.test.ts (6 tests) 68ms
+ ✓ test/asset.test.ts (60 tests) 47ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 50ms
+ ✓ test/accounts.test.ts (2 tests) 31ms
+ ✓ test/display.test.ts (2 tests) 6ms
+(node:38968) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (2 tests) 2ms
+ ✓ test/matchmaker.test.ts (5 tests) 2ms
+ ✓ test/agents.test.ts (11 tests) 4683ms
+   ✓ tactical autopilot > produces a usable goal direction for every manoeuvre  419ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  447ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  815ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  2620ms
+ ✓ test/missiles.test.ts (20 tests) 5412ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  442ms
+   ✓ the missile > credits a kill to the missile that made it, whichever that is  460ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1859ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1362ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  634ms
+ ✓ test/replay.test.ts (5 tests) 5601ms
+   ✓ replays > records frames, events, decisions and the result  1569ms
+   ✓ replays > reproduces a match exactly from the decision log alone  2408ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1386ms
+ ✓ test/online.test.ts (10 tests) 6021ms
+   ✓ an online match > fills two seats, counts down when both are ready, and starts the same fight for both  421ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3751ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1007ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  772ms
+ ✓ test/server.test.ts (16 tests) 6788ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  956ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  626ms
+   ✓ openai-compatible provider > parses a structured response and prices it  616ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  779ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  512ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  466ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  914ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  1215ms
+   ✓ jev provider > reports a distribution for all three kinds of question  327ms
+   ✓ jev provider > refuses a malformed answer instead of flying it  328ms
+
+ Test Files  20 passed (20)
+      Tests  229 passed (229)
+   Start at  16:29:28
+   Duration  7.57s (transform 794ms, setup 0ms, collect 3.70s, tests 37.29s, environment 2ms, prepare 1.26s)
+

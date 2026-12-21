@@ -1,0 +1,17 @@
+/fly?mode=training 200 /assets/index-DvREf3uO.js
+/fly?mode=sortie 200 /assets/index-DvREf3uO.js
+/fly?mode=free&jet=su27s&controls=touch&left=empty&right=bomb&fuel=65 200 /assets/index-DvREf3uO.js
+/fly?mode=airquake 200 /assets/index-DvREf3uO.js
+/fly?mode=free&start=final 200 /assets/index-DvREf3uO.js
+/fly?mode=free&start=airborne 200 /assets/index-DvREf3uO.js
+/fly?mode=free 200 /assets/index-DvREf3uO.js
+/leaderboard 200 /assets/index-DvREf3uO.js
+/online?weapons=single 200 /assets/index-DvREf3uO.js
+/fly?weapons=single&controls=desktop 200 /assets/index-DvREf3uO.js
+/fly?mode=sortie&controls=desktop&left=rockets&right=beacon&fuel=60 200 /assets/index-DvREf3uO.js
+/fly?mode=sortie&controls=keyboard 200 /assets/index-DvREf3uO.js
+/api/me/matches 401 ok
+/api/health 200 ok
+/api/leaderboard 200 ok
+/api/online/quick/status 200 ok
+Matched SHA-256 53 of 53 files, 9599409 bytes

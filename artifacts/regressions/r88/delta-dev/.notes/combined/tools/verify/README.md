@@ -65,8 +65,9 @@ or missing executable fails the check.
   A separate proof
   checks monotonic travel about the trim point between unequal stops
   when the mechanical channel has no damper or servo input.
-- Both attached-flow lift branches have positive slope inside their
-  intervals, subject to the bounds checked for every aircraft. In wind
+- Each attached-flow lift interval has positive interior slope and
+  matches its endpoint tangents, subject to bounds checked for every
+  aircraft. The reference delta curve increases through 15°. In wind
   axes, only drag does work along the relative velocity. The pitch-rate
   reference follows from differentiating the incidence angle in rotating
   body axes above the low-speed fade. A finite difference checks the
@@ -140,7 +141,7 @@ exercise that implementation.
   the response to forward stick on every aircraft. The liftoff check
   measures the first 100 ms of pitch response to a sustained light pull
   on all eight aircraft. It checks for positive climb a second later.
-  A separate F-15 check distinguishes a clean rotation from a physical
+  The F-15 and both deltas distinguish a clean rotation from a physical
   tailstrike. In a slow roll, jets with electronic roll commands must respond in both directions,
   keep sideslip below half the departure threshold and stop within 10°/s
   of zero one second after release. A three-second control trace at 60, 120 and 240 Hz must converge in
@@ -246,7 +247,7 @@ separate visual rigid bodies. Neither path writes back to the match.
 
 ## Estimating rates from game geometry
 
-The F-5 lateral table uses an offline
+The F-5 and MiG lateral tables and the two delta rate tables use an offline
 [vortex-lattice calculation](https://aerosandbox.readthedocs.io/en/develop/autoapi/aerosandbox/aerodynamics/aero_3D/vortex_lattice_method/index.html)
 with AeroSandbox 4.2.10. The reference is the in-game centre of gravity.
 The geometry uses the published spans and chords plus positions from
@@ -262,6 +263,32 @@ pitch damping on the three reference aircraft. The F-5 uses the related
 F-5A's pitch derivatives, projecting the lift increment into body axes.
 Its pressure gearing, cross inertia and the way inertia scales with
 fuel remain estimates.
+
+## Delta wings at low speed
+
+The Mirage and Gripen tables use 5.50 m and 3.80 m reference chords.
+These are steady, low-speed estimates. Pitch damping is particularly
+uncertain because oscillating wind-tunnel models also respond to changing
+incidence. [NASA TP-1291, figure 32](https://ntrs.nasa.gov/api/citations/19780025107/downloads/19780025107.pdf#page=76)
+compares a related tailless wing with and without foreplanes.
+
+For lift, the same planforms with 13 × 8 panels give slopes of 2.45 and
+3.00 per radian by differencing at ±0.1°. The vortex coefficients 3.24
+and 3.32 are approximate readings from [Polhamus, figure 9](https://ntrs.nasa.gov/api/citations/19670003842/downloads/19670003842.pdf#page=12).
+A cubic matches equation 15 in value and slope at 0° and 15°. The tests
+compare intermediate values to the formula. The extension to negative
+incidence mirrors the lift increment. Above 15° the model joins the
+existing peak smoothly. The canard delta is an approximation to the
+sharp delta in the paper. The polar includes the assumed net effect of
+automatic camber and trim.
+
+As a check on approach, the tests solve for incidence at representative
+masses on a 3° descent. [Dassault](https://www.dassault-aviation.com/en/defense/customer-support/operational-aircraft/mirage-2000/)
+lists 140 knots. A [Mirage pilot](https://noelsramblings.blogspot.com/2023/09/cat-iii-landing-on-mirage-2000.html)
+reports 13°. A [Czech Gripen account](https://czechairforce.com/news/alternativni-systemy-pristrojoveho-pristani-na-letounech-gripen/)
+gives 12° on a normal approach and about 270 km/h at touchdown.
+The sources omit matching masses, and touchdown speed can differ from
+approach speed. These checks constrain the scale of the estimates.
 
 ## Unsteady pitch response
 

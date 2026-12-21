@@ -1,0 +1,18 @@
+
+ ⛅️ wrangler 4.171.0 (update available 4.173.1)
+───────────────────────────────────────────────
+✨ Read 17 files from the assets directory /Users/hanzp/projects/dogfight/dist
+Total Upload: 2743.16 KiB / gzip: 515.60 KiB
+Your Worker has access to the following bindings:
+Binding                                                                               Resource                  
+env.ROOMS (MatchRoomObject)                                                           Durable Object            
+env.MATCHMAKER (MatchmakerObject)                                                     Durable Object            
+env.ASSETS                                                                            Assets                    
+env.SUPABASE_URL ("https://gwvlpiadxhmghrnjbrll.supabase...")                         Environment Variable      
+env.SUPABASE_ANON_KEY ("sb_publishable_SjQ3x3Ph9SOlAxtzb1XF-A...")                    Environment Variable      
+env.DOGFIGHT_ALLOW_SERIES ("false")                                                   Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                                                 Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                                                   Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")                                         Environment Variable      
+
+--dry-run: exiting now.

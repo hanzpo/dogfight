@@ -1,0 +1,13 @@
+
+> dogfight@0.1.0 verify:flight
+> tsx tools/verify/flight.ts
+
+f16c  3600 matching ticks including inverted flight
+mig29a  3600 matching ticks including inverted flight
+fa18c  3600 matching ticks including inverted flight
+f15c  3600 matching ticks including inverted flight
+su27s  3600 matching ticks including inverted flight
+m2000c  3600 matching ticks including inverted flight
+f5e  3600 matching ticks including inverted flight
+jas39c  3600 matching ticks including inverted flight
+28800 identical clean-flight states against ad71574c0475300bac08d90d1a71c5daed082084

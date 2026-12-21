@@ -1,0 +1,42 @@
+
+> dogfight@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 4711 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 0.84 kB │ gzip:  0.45 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff    18.89 kB
+dist/assets/b612-mono-latin-700-normal-wbdMaN5I.woff2          18.98 kB
+dist/assets/b612-mono-latin-400-normal-BDgzQEaT.woff2          19.05 kB
+dist/assets/barlow-condensed-latin-800-italic-B5BpsPSY.woff    20.56 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2   22.31 kB
+dist/assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2   23.78 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2    40.40 kB
+dist/assets/archivo-latin-standard-normal-DY7AcnAa.woff2       90.10 kB
+dist/assets/index-DOuTBg_k.css                                 87.87 kB │ gzip: 27.00 kB
+dist/assets/HangarScene-Cv6jgIDP.js                             1.17 kB │ gzip:  0.71 kB
+dist/assets/X.es-CRt3Ktuf.js                                    1.95 kB │ gzip:  0.66 kB
+dist/assets/outcome-B4HD7BCk.js                                 4.15 kB │ gzip:  1.61 kB
+dist/assets/ReplayPage-BB0PnTdf.js                              4.39 kB │ gzip:  1.75 kB
+dist/assets/useReplayPlayback-Ch9w_Ydt.js                       4.46 kB │ gzip:  2.12 kB
+dist/assets/DetailsPanel-CSN_R_Gq.js                            5.93 kB │ gzip:  2.08 kB
+dist/assets/LoadoutEditor-BfAvhGv5.js                           6.06 kB │ gzip:  2.33 kB
+dist/assets/useLiveMatch-DlZv6NK-.js                            7.47 kB │ gzip:  3.25 kB
+dist/assets/replay-C5r0wQ9n.js                                  7.55 kB │ gzip:  2.60 kB
+dist/assets/GamePage-CxS76gl-.js                               18.70 kB │ gzip:  7.34 kB
+dist/assets/Silhouette-qg4uV4Xz.js                             22.70 kB │ gzip:  8.90 kB
+dist/assets/LivePage-BQRcYD1F.js                               26.03 kB │ gzip:  7.90 kB
+dist/assets/OnlinePage-DWxyoufZ.js                             27.54 kB │ gzip:  9.45 kB
+dist/assets/sortie-RcQcOzwO.js                                 27.90 kB │ gzip: 11.75 kB
+dist/assets/telemetry-BiEk7uY_.js                              38.38 kB │ gzip: 13.86 kB
+dist/assets/FlightMap-C-XVluBn.js                              42.06 kB │ gzip: 13.86 kB
+dist/assets/usePilotInput-C7zLWXrE.js                          52.84 kB │ gzip: 18.41 kB
+dist/assets/index-BV1ifdnL.js                                 125.24 kB │ gzip: 38.52 kB
+dist/assets/ViewerCanvas-o1AaJZ1Y.js                          158.63 kB │ gzip: 49.67 kB
+dist/assets/three-core-gSBFOs5U.js                            244.92 kB │ gzip: 68.11 kB
+dist/assets/react-_-wbOtcB.js                                 260.53 kB │ gzip: 82.77 kB
+dist/assets/three-renderer-DcJ7Rj7m.js                        324.29 kB │ gzip: 77.99 kB
+✓ built in 2.36s

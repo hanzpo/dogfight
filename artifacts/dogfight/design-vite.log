@@ -1,0 +1,27 @@
+
+> dogfight@0.1.0 dev
+> vite --host 127.0.0.1 --port 5199 --strictPort
+
+4:16:11 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v7.3.6  ready in 83 ms
+
+  ➜  Local:   http://127.0.0.1:5199/
+4:20:55 PM [vite] (client) hmr update /src/hangar.css
+4:24:27 PM [vite] (client) hmr update /src/hangar.css
+4:24:27 PM [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+4:24:27 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:24:44 PM [vite] (client) hmr update /src/style.css
+4:26:09 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/OnlinePage.tsx
+4:26:09 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/OnlinePage.tsx
+4:26:09 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:26:09 PM [vite] (client) hmr update /src/style.css
+4:28:16 PM [vite] (client) hmr update /src/style.css
+4:28:16 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx, /src/ui/components/TacticalOverlay.tsx
+4:28:16 PM [vite] (client) hmr update /src/ui/components/TacticalOverlay.tsx
+4:28:16 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx
+4:28:16 PM [vite] (client) hmr update /src/ui/pages/HomePage.tsx
+4:28:16 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/OnlinePage.tsx
+4:29:19 PM [vite] (client) hmr update /src/ui/components/ViewerCanvas.tsx, /src/ui/components/AttractBackdrop.tsx, /src/ui/pages/ReplayPage.tsx, /src/ui/components/InstantReplay.tsx, /src/ui/pages/GamePage.tsx, /src/ui/pages/LivePage.tsx, /src/ui/pages/OnlinePage.tsx
+4:29:19 PM [vite] (client) hmr update /src/ui/components/HangarScene.tsx
+4:29:19 PM [vite] (client) hmr update /src/ui/components/FlightDisplay.tsx

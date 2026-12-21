@@ -1,0 +1,28 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+(node:59911) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (18 tests) 20ms
+(node:59912) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/high-lift.test.ts (13 tests) 103ms
+(node:59910) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-ux.test.tsx (29 tests) 408ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  354ms
+ ✓ test/mission-flight.test.ts (16 tests) 4871ms
+   ✓ 'f16c' completes the entire 'mission' circuit on pilot input alone  507ms
+   ✓ 'mig29a' completes the entire 'mission' circuit on pilot input alone  504ms
+   ✓ 'fa18c' completes the entire 'mission' circuit on pilot input alone  462ms
+   ✓ 'f15c' completes the entire 'mission' circuit on pilot input alone  471ms
+   ✓ 'su27s' completes the entire 'mission' circuit on pilot input alone  471ms
+   ✓ 'm2000c' completes the entire 'mission' circuit on pilot input alone  477ms
+   ✓ 'f5e' completes the entire 'mission' circuit on pilot input alone  470ms
+   ✓ 'jas39c' completes the entire 'mission' circuit on pilot input alone  465ms
+
+ Test Files  4 passed (4)
+      Tests  76 passed (76)
+   Start at  17:40:31
+   Duration  5.17s (transform 354ms, setup 0ms, collect 1.20s, tests 5.40s, environment 0ms, prepare 89ms)
+

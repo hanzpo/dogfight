@@ -1,0 +1,16 @@
+Chrome {
+  frames: 361,
+  median: 16.699999999999818,
+  p95: 16.700000000000728,
+  scale: '1.50',
+  triangles: '82188',
+  draws: '45'
+}
+WebKit {
+  frames: 361,
+  median: 17,
+  p95: 18,
+  scale: '1.50',
+  triangles: '82188',
+  draws: '45'
+}

@@ -1,0 +1,19 @@
+// Maximum distance to the convex hull, in metres. A linear functional
+// (signed clearance above a plane) has the same extrema on a mesh as on
+// its convex hull. By Cauchy-Schwarz the two directed distances bound
+// clearance error for every pitch and bank, including inverted attitudes.
+function maxGap(from: Vector3[], to: Vector3[]) {
+  const hull = new ConvexHull().setFromPoints(to);
+  const faces = hull.faces.map(({edge}) => new Triangle(
+    edge.vertex.point, edge.next.vertex.point, edge.prev.vertex.point,
+  ));
+  const closest = new Vector3();
+  let worst = 0;
+  for (const p of from) {
+    if (hull.containsPoint(p)) continue;
+    let d = Infinity;
+    for (const f of faces) d = Math.min(d, p.distanceToSquared(f.closestPointToPoint(p, closest)));
+    worst = Math.max(worst, d);
+  }
+  return Math.sqrt(worst);
+}

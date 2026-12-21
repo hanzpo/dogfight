@@ -1,0 +1,303 @@
+
+=== chromium ===
+live page, untouched default state
+  ok    [chromium] simulation is running
+  ok    [chromium] default live view: the aircraft is near the middle of the frame (0.52, 0.53)
+  ok    [chromium] default live view: the aircraft is on screen whole, and is not a speck
+  ok    [chromium] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [chromium] canvas is the height of the window (900 vs 900)
+  ok    [chromium] backing store is a sane resolution (1200 for a 1600 px window, dpr 1)
+controls
+  ok    [chromium] speed control applied (4)
+  ok    [chromium] pilot control applied (basic)
+  ok    [chromium] follow control applied (red-1)
+  ok    [chromium] pause control applied
+accounts and ranked matches
+  ok    [chromium] the 'not counted' notice is something you can act on
+  ok    [chromium] it opens the sign-in menu
+  ok    [chromium] signed in as a guest (Guest)
+  ok    [chromium] the match is ranked once signed in (Ranked)
+  ok    [chromium] the finished match reports a result (Recorded · attach an account to rank)
+  ok    [chromium] the result was recorded (Recorded · attach an account to rank)
+  ok    [chromium] the match appears under the player's own history (1)
+render budget
+  ok    [chromium] submits a sane triangle count (86,954)
+  ok    [chromium] keeps draw calls low (46)
+  ok    [chromium] render scale is within its limits (1)
+human controls
+  ok    [chromium] control position indicator is drawn
+  ok    [chromium] stick is centred when the cursor is centred
+  ok    [chromium] cursor right deflects the stick right (19.9)
+  ok    [chromium] cursor forward pushes the stick forward (10.5)
+  ok    [chromium] right-drag moves the external camera while flying with the mouse
+  ok    [chromium] right-drag does not open the browser context menu
+  ok    [chromium] right stick right and back rolls right and pulls (22, -22)
+  ok    [chromium] right stick forward pushes (22)
+  ok    [chromium] a nudge inside the deadzone does nothing (0, 0)
+  ok    [chromium] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [chromium] airspeed sits on the left at mid-height (106, 450)
+  ok    [chromium] altitude sits on the right at mid-height (1249, 450)
+  ok    [chromium] heading sits across the top centre (800, 78)
+  ok    [chromium] heading scale is centred under its box and on screen (800, 443 px)
+  ok    [chromium] throttle sits bottom-left (156, 723)
+  ok    [chromium] external view leaves attitude to the aircraft itself
+  ok    [chromium] cockpit view shows conformal head-up symbology
+  ok    [chromium] pitch ladder is drawn (53 segments)
+cameras
+  ok    [chromium] target track puts the bandit on the centre line (800 of 1600)
+  ok    [chromium] arena stands somewhere else entirely (1598 m)
+  ok    [chromium] arena keeps the aircraft bigger than a pixel (0.8% of the width)
+  ok    [chromium] chase stands somewhere else again (1121 m)
+  ok    [chromium] chase holds its distance while the jet is moving (63 m)
+  ok    [chromium] the wheel pulls the free view in (38 m to 19 m)
+  ok    [chromium] the wheel pulls the chase view in (63 m to 31 m)
+  ok    [chromium] the wheel pulls the track view in (159 m to 77 m)
+  ok    [chromium] the wheel pulls the arena view in (1145 m to 642 m)
+  ok    [chromium] the wheel narrows the cockpit's field of view (55° to 27°)
+  ok    [chromium] widescreen: nothing overlaps
+  ok    [chromium] 1280x720: nothing overlaps
+  ok    [chromium] 900x650: nothing overlaps
+  ok    [chromium] 500x800: nothing overlaps
+tactical overlay
+  ok    [chromium] tactical overlay fills the viewport (1600x900)
+  ok    [chromium] flight display fills the viewport (1600x900)
+  ok    [chromium] gunsight reticle is drawn
+  ok    [chromium] bandit is always indicated, on screen or off
+  ok    [chromium] shoot cue exists to be shown when a burst would connect
+leaderboard
+  ok    [chromium] leaderboard shows 5 agents
+match history and replay
+  ok    [chromium] match history shows 5 matches
+  ok    [chromium] replay is playing (0.7 / 116.8s)
+  ok    [chromium] replay view: the aircraft is near the middle of the frame (0.52, 0.54)
+  ok    [chromium] replay view: the aircraft is on screen whole, and is not a speck
+  ok    [chromium] no console or page errors
+  ok    [chromium] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [chromium] canvas is the height of the window (900 vs 900)
+  ok    [chromium] backing store is a sane resolution (1600 for a 1600 px window, dpr 1)
+
+=== chromium@2x ===
+live page, untouched default state
+  ok    [chromium@2x] simulation is running
+  ok    [chromium@2x] default live view: the aircraft is near the middle of the frame (0.52, 0.53)
+  ok    [chromium@2x] default live view: the aircraft is on screen whole, and is not a speck
+  ok    [chromium@2x] canvas is the width of the window (1600 vs 1600, dpr 2)
+  ok    [chromium@2x] canvas is the height of the window (900 vs 900)
+  ok    [chromium@2x] backing store is a sane resolution (1600 for a 1600 px window, dpr 2)
+controls
+  ok    [chromium@2x] speed control applied (4)
+  ok    [chromium@2x] pilot control applied (basic)
+  ok    [chromium@2x] follow control applied (red-1)
+  ok    [chromium@2x] pause control applied
+render budget
+  ok    [chromium@2x] submits a sane triangle count (81,178)
+  ok    [chromium@2x] keeps draw calls low (44)
+  ok    [chromium@2x] render scale is within its limits (0.5)
+human controls
+  ok    [chromium@2x] control position indicator is drawn
+  ok    [chromium@2x] stick is centred when the cursor is centred
+  ok    [chromium@2x] cursor right deflects the stick right (19.9)
+  ok    [chromium@2x] cursor forward pushes the stick forward (10.5)
+  ok    [chromium@2x] right-drag moves the external camera while flying with the mouse
+  ok    [chromium@2x] right-drag does not open the browser context menu
+  ok    [chromium@2x] right stick right and back rolls right and pulls (22, -22)
+  ok    [chromium@2x] right stick forward pushes (22)
+  ok    [chromium@2x] a nudge inside the deadzone does nothing (0, 0)
+  ok    [chromium@2x] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [chromium@2x] airspeed sits on the left at mid-height (106, 450)
+  ok    [chromium@2x] altitude sits on the right at mid-height (1249, 450)
+  ok    [chromium@2x] heading sits across the top centre (800, 78)
+  ok    [chromium@2x] heading scale is centred under its box and on screen (800, 443 px)
+  ok    [chromium@2x] throttle sits bottom-left (156, 723)
+  ok    [chromium@2x] external view leaves attitude to the aircraft itself
+  ok    [chromium@2x] cockpit view shows conformal head-up symbology
+  ok    [chromium@2x] pitch ladder is drawn (53 segments)
+cameras
+  ok    [chromium@2x] target track puts the bandit on the centre line (800 of 1600)
+  ok    [chromium@2x] arena stands somewhere else entirely (3408 m)
+  ok    [chromium@2x] arena keeps the aircraft bigger than a pixel (0.4% of the width)
+  ok    [chromium@2x] chase stands somewhere else again (2521 m)
+  ok    [chromium@2x] chase holds its distance while the jet is moving (63 m)
+  ok    [chromium@2x] the wheel pulls the free view in (38 m to 26 m)
+  ok    [chromium@2x] the wheel pulls the chase view in (63 m to 44 m)
+  ok    [chromium@2x] the wheel pulls the track view in (160 m to 112 m)
+  ok    [chromium@2x] the wheel pulls the arena view in (1151 m to 852 m)
+  ok    [chromium@2x] the wheel narrows the cockpit's field of view (55° to 38°)
+  ok    [chromium@2x] widescreen: nothing overlaps
+  ok    [chromium@2x] 1280x720: nothing overlaps
+  ok    [chromium@2x] 900x650: nothing overlaps
+  ok    [chromium@2x] 500x800: nothing overlaps
+tactical overlay
+  ok    [chromium@2x] tactical overlay fills the viewport (1600x900)
+  ok    [chromium@2x] flight display fills the viewport (1600x900)
+  ok    [chromium@2x] gunsight reticle is drawn
+  ok    [chromium@2x] bandit is always indicated, on screen or off
+  note  [chromium@2x] bandit stayed off screen during sampling
+  ok    [chromium@2x] shoot cue exists to be shown when a burst would connect
+leaderboard
+  ok    [chromium@2x] leaderboard shows 5 agents
+match history and replay
+  ok    [chromium@2x] match history shows 5 matches
+  ok    [chromium@2x] replay is playing (0.6 / 116.8s)
+  ok    [chromium@2x] replay view: the aircraft is near the middle of the frame (0.50, 0.52)
+  ok    [chromium@2x] replay view: the aircraft is on screen whole, and is not a speck
+  ok    [chromium@2x] no console or page errors
+  ok    [chromium@2x] canvas is the width of the window (1600 vs 1600, dpr 2)
+  ok    [chromium@2x] canvas is the height of the window (900 vs 900)
+  ok    [chromium@2x] backing store is a sane resolution (1600 for a 1600 px window, dpr 2)
+
+=== webkit ===
+live page, untouched default state
+  ok    [webkit] simulation is running
+  ok    [webkit] default live view: the aircraft is near the middle of the frame (0.52, 0.53)
+  ok    [webkit] default live view: the aircraft is on screen whole, and is not a speck
+  ok    [webkit] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [webkit] canvas is the height of the window (900 vs 900)
+  ok    [webkit] backing store is a sane resolution (2400 for a 1600 px window, dpr 1)
+controls
+  ok    [webkit] speed control applied (4)
+  ok    [webkit] pilot control applied (basic)
+  ok    [webkit] follow control applied (red-1)
+  ok    [webkit] pause control applied
+accounts and ranked matches
+  ok    [webkit] the 'not counted' notice is something you can act on
+  ok    [webkit] it opens the sign-in menu
+  ok    [webkit] signed in as a guest (Guest)
+  ok    [webkit] the match is ranked once signed in (Ranked)
+  ok    [webkit] the finished match reports a result (Recorded · attach an account to rank)
+  ok    [webkit] the result was recorded (Recorded · attach an account to rank)
+  ok    [webkit] the match appears under the player's own history (1)
+render budget
+  ok    [webkit] submits a sane triangle count (86,954)
+  ok    [webkit] keeps draw calls low (46)
+  ok    [webkit] render scale is within its limits (1.5)
+human controls
+  ok    [webkit] control position indicator is drawn
+  ok    [webkit] stick is centred when the cursor is centred
+  ok    [webkit] cursor right deflects the stick right (19.9)
+  ok    [webkit] cursor forward pushes the stick forward (10.5)
+  ok    [webkit] right-drag moves the external camera while flying with the mouse
+  ok    [webkit] right-drag does not open the browser context menu
+  ok    [webkit] right stick right and back rolls right and pulls (22, -22)
+  ok    [webkit] right stick forward pushes (22)
+  ok    [webkit] a nudge inside the deadzone does nothing (0, 0)
+  ok    [webkit] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [webkit] airspeed sits on the left at mid-height (106, 450)
+  ok    [webkit] altitude sits on the right at mid-height (1249, 450)
+  ok    [webkit] heading sits across the top centre (800, 77)
+  ok    [webkit] heading scale is centred under its box and on screen (800, 443 px)
+  ok    [webkit] throttle sits bottom-left (156, 724)
+  ok    [webkit] external view leaves attitude to the aircraft itself
+  ok    [webkit] cockpit view shows conformal head-up symbology
+  ok    [webkit] pitch ladder is drawn (53 segments)
+cameras
+  ok    [webkit] target track puts the bandit on the centre line (800 of 1600)
+  ok    [webkit] arena stands somewhere else entirely (1527 m)
+  ok    [webkit] arena keeps the aircraft bigger than a pixel (0.8% of the width)
+  ok    [webkit] chase stands somewhere else again (1105 m)
+  ok    [webkit] chase holds its distance while the jet is moving (63 m)
+  ok    [webkit] the wheel pulls the free view in (38 m to 19 m)
+  ok    [webkit] the wheel pulls the chase view in (63 m to 31 m)
+  ok    [webkit] the wheel pulls the track view in (197 m to 96 m)
+  ok    [webkit] the wheel pulls the arena view in (1145 m to 640 m)
+  ok    [webkit] the wheel narrows the cockpit's field of view (55° to 27°)
+  ok    [webkit] widescreen: nothing overlaps
+  ok    [webkit] 1280x720: nothing overlaps
+  ok    [webkit] 900x650: nothing overlaps
+  ok    [webkit] 500x800: nothing overlaps
+tactical overlay
+  ok    [webkit] tactical overlay fills the viewport (1600x900)
+  ok    [webkit] flight display fills the viewport (1600x900)
+  ok    [webkit] gunsight reticle is drawn
+  ok    [webkit] bandit is always indicated, on screen or off
+  note  [webkit] bandit stayed off screen during sampling
+  ok    [webkit] shoot cue exists to be shown when a burst would connect
+leaderboard
+  ok    [webkit] leaderboard shows 5 agents
+match history and replay
+  ok    [webkit] match history shows 36 matches
+  ok    [webkit] replay is playing (0.6 / 46.4s)
+  ok    [webkit] replay view: the aircraft is near the middle of the frame (0.50, 0.49)
+  ok    [webkit] replay view: the aircraft is on screen whole, and is not a speck
+  ok    [webkit] no console or page errors
+  ok    [webkit] canvas is the width of the window (1600 vs 1600, dpr 1)
+  ok    [webkit] canvas is the height of the window (900 vs 900)
+  ok    [webkit] backing store is a sane resolution (2000 for a 1600 px window, dpr 1)
+
+=== webkit@2x ===
+live page, untouched default state
+  ok    [webkit@2x] simulation is running
+  ok    [webkit@2x] default live view: the aircraft is near the middle of the frame (0.52, 0.53)
+  ok    [webkit@2x] default live view: the aircraft is on screen whole, and is not a speck
+  ok    [webkit@2x] canvas is the width of the window (1600 vs 1600, dpr 2)
+  ok    [webkit@2x] canvas is the height of the window (900 vs 900)
+  ok    [webkit@2x] backing store is a sane resolution (3200 for a 1600 px window, dpr 2)
+controls
+  ok    [webkit@2x] speed control applied (4)
+  ok    [webkit@2x] pilot control applied (basic)
+  ok    [webkit@2x] follow control applied (red-1)
+  ok    [webkit@2x] pause control applied
+render budget
+  ok    [webkit@2x] submits a sane triangle count (86,954)
+  ok    [webkit@2x] keeps draw calls low (46)
+  ok    [webkit@2x] render scale is within its limits (1)
+human controls
+  ok    [webkit@2x] control position indicator is drawn
+  ok    [webkit@2x] stick is centred when the cursor is centred
+  ok    [webkit@2x] cursor right deflects the stick right (19.9)
+  ok    [webkit@2x] cursor forward pushes the stick forward (10.5)
+  ok    [webkit@2x] right-drag moves the external camera while flying with the mouse
+  ok    [webkit@2x] right-drag does not open the browser context menu
+  ok    [webkit@2x] right stick right and back rolls right and pulls (22, -22)
+  ok    [webkit@2x] right stick forward pushes (22)
+  ok    [webkit@2x] a nudge inside the deadzone does nothing (0, 0)
+  ok    [webkit@2x] leaving mouse control returns the stick to centre
+flight instruments
+  ok    [webkit@2x] airspeed sits on the left at mid-height (106, 450)
+  ok    [webkit@2x] altitude sits on the right at mid-height (1249, 450)
+  ok    [webkit@2x] heading sits across the top centre (800, 77)
+  ok    [webkit@2x] heading scale is centred under its box and on screen (800, 443 px)
+  ok    [webkit@2x] throttle sits bottom-left (156, 724)
+  ok    [webkit@2x] external view leaves attitude to the aircraft itself
+  ok    [webkit@2x] cockpit view shows conformal head-up symbology
+  ok    [webkit@2x] pitch ladder is drawn (53 segments)
+cameras
+  ok    [webkit@2x] target track puts the bandit on the centre line (800 of 1600)
+  ok    [webkit@2x] arena stands somewhere else entirely (2760 m)
+  ok    [webkit@2x] arena keeps the aircraft bigger than a pixel (0.4% of the width)
+  ok    [webkit@2x] chase stands somewhere else again (1783 m)
+  ok    [webkit@2x] chase holds its distance while the jet is moving (65 m)
+  ok    [webkit@2x] the wheel pulls the free view in (38 m to 19 m)
+  ok    [webkit@2x] the wheel pulls the chase view in (66 m to 32 m)
+  ok    [webkit@2x] the wheel pulls the track view in (200 m to 97 m)
+  ok    [webkit@2x] the wheel pulls the arena view in (1152 m to 643 m)
+  ok    [webkit@2x] the wheel narrows the cockpit's field of view (55° to 27°)
+  ok    [webkit@2x] widescreen: nothing overlaps
+  ok    [webkit@2x] 1280x720: nothing overlaps
+  ok    [webkit@2x] 900x650: nothing overlaps
+  ok    [webkit@2x] 500x800: nothing overlaps
+tactical overlay
+  ok    [webkit@2x] tactical overlay fills the viewport (1600x900)
+  ok    [webkit@2x] flight display fills the viewport (1600x900)
+  ok    [webkit@2x] gunsight reticle is drawn
+  ok    [webkit@2x] bandit is always indicated, on screen or off
+  note  [webkit@2x] bandit stayed off screen during sampling
+  ok    [webkit@2x] shoot cue exists to be shown when a burst would connect
+leaderboard
+  ok    [webkit@2x] leaderboard shows 5 agents
+match history and replay
+  ok    [webkit@2x] match history shows 36 matches
+  ok    [webkit@2x] replay is playing (0.6 / 46.4s)
+  ok    [webkit@2x] replay view: the aircraft is near the middle of the frame (0.50, 0.53)
+  ok    [webkit@2x] replay view: the aircraft is on screen whole, and is not a speck
+  ok    [webkit@2x] no console or page errors
+  ok    [webkit@2x] canvas is the width of the window (1600 vs 1600, dpr 2)
+  ok    [webkit@2x] canvas is the height of the window (900 vs 900)
+  ok    [webkit@2x] backing store is a sane resolution (2400 for a 1600 px window, dpr 2)
+
+Screenshots in artifacts/ui-check/
+
+All UI checks passed.

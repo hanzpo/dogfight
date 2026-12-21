@@ -1,0 +1,5 @@
+for (const id of ['m2000c','jas39c']) for (const fuel of [20,60,100])for (const speed of [45,55,65,75,85]) {
+const picks=[.05,.08,.1,.14,.18,.22,.28,.35,.4,.45,.5,.6];
+const runs=picks.map(stick=>({...launch(id,stick,speed,fuel,false),stick}));
+console.log(id,fuel,speed,'firstFail',runs.find(x=>x.fail)?.stick ?? 'none','lightGap',Math.min(...runs.filter(x=>x.stick<=.22).map(x=>x.gap)).toFixed(1),'maxRise',Math.max(...runs.filter(x=>x.stick<=.22).map(x=>x.rise)).toFixed(2),'minClimb',Math.min(...runs.filter(x=>x.stick<=.22).map(x=>x.climb)).toFixed(1));
+}

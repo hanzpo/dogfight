@@ -1,0 +1,142 @@
+00:00.297  blend            | Read blend: "/Users/hanzp/projects/dogfight/tools/models/studio/aircraft.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+Info: Saved as "aircraft.blend"
+INFO Draco mesh compression is available, use library at /Applications/Blender.app/Contents/Resources/5.0/scripts/addons_core/io_scene_gltf2/libextern_draco.dylib
+16:55:17 | INFO: Starting glTF 2.0 export
+16:55:17 | INFO: Extracting primitive: Airframe
+16:55:17 | INFO: Primitives created: 4
+16:55:17 | INFO: Extracting primitive: Blade aerial
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Canopy frame
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Cockpit
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Exhausts
+16:55:17 | INFO: Primitives created: 5
+16:55:17 | INFO: Extracting primitive: Stabilator_L
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Stabilator_R
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Finished glTF 2.0 export in 0.023130178451538086 s
+
+Exported f15c 1076844
+16:55:17 | INFO: Starting glTF 2.0 export
+16:55:17 | INFO: Extracting primitive: Airframe.001
+16:55:17 | INFO: Primitives created: 4
+16:55:17 | INFO: Extracting primitive: Blade aerial.001
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Canopy frame.001
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Cockpit.001
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Exhaust_Mesh.001
+16:55:17 | INFO: Primitives created: 4
+16:55:17 | INFO: Extracting primitive: Fittings
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Stabilator_L.001
+16:55:17 | INFO: Primitives created: 1
+16:55:17 | INFO: Extracting primitive: Stabilator_R.001
+16:55:17 | INFO: Primitives created: 1
+16:55:18 | INFO: Finished glTF 2.0 export in 0.02922821044921875 s
+
+Exported f16c 902360
+16:55:18 | INFO: Starting glTF 2.0 export
+16:55:18 | INFO: Extracting primitive: Airframe.002
+16:55:18 | INFO: Primitives created: 7
+16:55:18 | INFO: Extracting primitive: Blade aerial.002
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Canopy frame.002
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Cockpit.002
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Finished glTF 2.0 export in 0.017892122268676758 s
+
+Exported f5e 885860
+16:55:18 | INFO: Starting glTF 2.0 export
+16:55:18 | INFO: Extracting primitive: Aileron_L
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Aileron_R
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Airframe_Static
+16:55:18 | INFO: Primitives created: 8
+16:55:18 | INFO: Extracting primitive: Blade aerial.003
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Canopy frame.003
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Cockpit.003
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Flap_L
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Flap_R
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Rudder_L
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Rudder_R
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Stabilator_L.002
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Stabilator_R.002
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Finished glTF 2.0 export in 0.023550987243652344 s
+
+Exported fa18c 919968
+16:55:18 | INFO: Starting glTF 2.0 export
+16:55:18 | INFO: Extracting primitive: Airframe.003
+16:55:18 | INFO: Primitives created: 7
+16:55:18 | INFO: Extracting primitive: Blade aerial.004
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Canopy frame.004
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Cockpit.004
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Finished glTF 2.0 export in 0.017787694931030273 s
+
+Exported jas39c 823260
+16:55:18 | INFO: Starting glTF 2.0 export
+16:55:18 | INFO: Extracting primitive: Airframe.004
+16:55:18 | INFO: Primitives created: 7
+16:55:18 | INFO: Extracting primitive: Blade aerial.005
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Canopy frame.005
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Cockpit.005
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Finished glTF 2.0 export in 0.017281055450439453 s
+
+Exported m2000c 844496
+16:55:18 | INFO: Starting glTF 2.0 export
+16:55:18 | INFO: Extracting primitive: Airframe.005
+16:55:18 | INFO: Primitives created: 3
+16:55:18 | INFO: Extracting primitive: Blade aerial.006
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Canopy frame.006
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Cockpit.006
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Exhaust_L Mesh.016
+16:55:18 | INFO: Primitives created: 5
+16:55:18 | INFO: Extracting primitive: Stabilator_L.003
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Stabilator_R.003
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Finished glTF 2.0 export in 0.02176189422607422 s
+
+Exported mig29a 1065276
+16:55:18 | INFO: Starting glTF 2.0 export
+16:55:18 | INFO: Extracting primitive: Airframe.006
+16:55:18 | INFO: Primitives created: 7
+16:55:18 | INFO: Extracting primitive: Blade aerial.007
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Canopy frame.007
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Extracting primitive: Cockpit.007
+16:55:18 | INFO: Primitives created: 1
+16:55:18 | INFO: Finished glTF 2.0 export in 0.018853187561035156 s
+
+Exported su27s 946916
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

@@ -1,0 +1,125 @@
+
+> dogfight@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 4777 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                        0.88 kB │ gzip:   0.46 kB
+dist/assets/tomorrow-latin-500-normal-DsnaWnE_.woff2                   7.61 kB
+dist/assets/oxanium-latin-500-normal-tnlOn7Ka.woff2                    9.04 kB
+dist/assets/chakra-petch-latin-500-normal-BR1ody1F.woff2               9.96 kB
+dist/assets/oxanium-latin-500-normal-BsTRBkab.woff                     9.99 kB
+dist/assets/share-tech-mono-latin-400-normal-15MgdvEM.woff            10.24 kB
+dist/assets/tomorrow-latin-500-normal-DfGNC87j.woff                   10.36 kB
+dist/assets/electrolize-latin-400-normal-DH2aMH81.woff                11.79 kB
+dist/assets/rajdhani-latin-600-normal-Dx02qI2_.woff                   12.09 kB
+dist/assets/chakra-petch-latin-500-normal-CnUQnZ4D.woff               13.41 kB
+dist/assets/share-tech-mono-latin-400-normal-CCqdbj5z.woff2           13.50 kB
+dist/assets/rajdhani-latin-600-normal-CXCVEoA9.woff2                  15.73 kB
+dist/assets/electrolize-latin-400-normal-RRVgdOY_.woff2               16.68 kB
+dist/assets/ibm-plex-sans-condensed-latin-500-normal-BLe87hIu.woff    18.78 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff           18.89 kB
+dist/assets/b612-mono-latin-700-normal-wbdMaN5I.woff2                 18.98 kB
+dist/assets/b612-mono-latin-400-normal-BDgzQEaT.woff2                 19.05 kB
+dist/assets/ibm-plex-sans-condensed-latin-500-normal-BqaLkUoX.woff2   19.95 kB
+dist/assets/barlow-condensed-latin-800-italic-B5BpsPSY.woff           20.56 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2          22.31 kB
+dist/assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2          23.78 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2           40.40 kB
+dist/assets/archivo-latin-standard-normal-DY7AcnAa.woff2              90.10 kB
+dist/assets/index-CrDAq5MQ.css                                        58.82 kB │ gzip:  13.53 kB
+dist/assets/react-QrJB6ZM8.js                                         50.26 kB │ gzip:  17.75 kB
+dist/assets/three-DTu0CNgg.js                                        564.81 kB │ gzip: 144.15 kB
+dist/assets/index-shp8GLME.js                                        703.38 kB │ gzip: 218.90 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.42s
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/terrain-collider.test.ts (2 tests) 923ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  920ms
+ ✓ test/combat.test.ts (5 tests) 489ms
+   ✓ standing orders > keeps flying a tactical command between decisions  483ms
+ ✓ test/flight-envelope.test.ts (16 tests) 184ms
+ ✓ test/snapshot.test.ts (3 tests) 2137ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  1239ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  821ms
+ ✓ test/simulation.test.ts (15 tests) 2283ms
+   ✓ dogfight simulation > advances deterministically from a seed  1014ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  804ms
+ ✓ test/server-api.test.ts (17 tests) 2441ms
+   ✓ the benchmark API > lets a caller use a paid provider with their own key  323ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  505ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  539ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  503ms
+ ✓ test/isolation.test.ts (6 tests) 63ms
+ ✓ test/airframes.test.ts (12 tests) 73ms
+ ✓ test/asset.test.ts (60 tests) 61ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 38ms
+ ✓ test/ballistics.test.ts (13 tests) 38ms
+ ✓ test/accounts.test.ts (2 tests) 43ms
+ ✓ test/display.test.ts (2 tests) 3ms
+(node:46534) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (2 tests) 4ms
+ ✓ test/matchmaker.test.ts (5 tests) 2ms
+ ✓ test/agents.test.ts (11 tests) 4524ms
+   ✓ tactical autopilot > produces a usable goal direction for every manoeuvre  347ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  425ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  865ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  2471ms
+ ✓ test/missiles.test.ts (20 tests) 5589ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  410ms
+   ✓ the missile > credits a kill to the missile that made it, whichever that is  471ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1866ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1367ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  716ms
+ ✓ test/replay.test.ts (5 tests) 5761ms
+   ✓ replays > records frames, events, decisions and the result  1575ms
+   ✓ replays > reproduces a match exactly from the decision log alone  2262ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1679ms
+ ✓ test/online.test.ts (10 tests) 6240ms
+   ✓ an online match > fills two seats, counts down when both are ready, and starts the same fight for both  454ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3595ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1161ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  942ms
+ ✓ test/server.test.ts (16 tests) 6978ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  948ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  665ms
+   ✓ openai-compatible provider > parses a structured response and prices it  639ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  588ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  468ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  487ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  967ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  1493ms
+   ✓ jev provider > reports a distribution for all three kinds of question  351ms
+   ✓ jev provider > refuses a malformed answer instead of flying it  319ms
+
+ Test Files  20 passed (20)
+      Tests  229 passed (229)
+   Start at  17:05:10
+   Duration  7.70s (transform 684ms, setup 0ms, collect 2.70s, tests 37.87s, environment 2ms, prepare 961ms)
+

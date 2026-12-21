@@ -1,0 +1,48 @@
+🌀 Building list of assets...
+✨ Read 53 files from the assets directory /Users/hanzp/projects/dogfight/dist
+🌀 Starting asset upload...
+🌀 Found 22 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /assets/outcome-B4HD7BCk.js
++ /assets/DetailsPanel-CSN_R_Gq.js
++ /assets/replay-C5r0wQ9n.js
++ /assets/OnlinePage-DWxyoufZ.js
++ /assets/FlightMap-C-XVluBn.js
++ /assets/index-BV1ifdnL.js
++ /assets/three-renderer-DcJ7Rj7m.js
++ /assets/HangarScene-Cv6jgIDP.js
++ /assets/ReplayPage-BB0PnTdf.js
++ /assets/LoadoutEditor-BfAvhGv5.js
++ /assets/GamePage-CxS76gl-.js
++ /assets/sortie-RcQcOzwO.js
++ /assets/usePilotInput-C7zLWXrE.js
++ /assets/ViewerCanvas-o1AaJZ1Y.js
++ /assets/X.es-CRt3Ktuf.js
++ /assets/useReplayPlayback-Ch9w_Ydt.js
++ /assets/useLiveMatch-DlZv6NK-.js
++ /assets/LivePage-BQRcYD1F.js
++ /assets/telemetry-BiEk7uY_.js
++ /assets/index-DOuTBg_k.css
++ /assets/three-core-gSBFOs5U.js
+Uploaded 7 of 22 assets
+Uploaded 14 of 22 assets
+Uploaded 22 of 22 assets
+✨ Success! Uploaded 22 files (28 already uploaded) (1.50 sec)
+
+Total Upload: 2006.57 KiB / gzip: 373.47 KiB
+Worker Startup Time: 20 ms
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  
+env.ROOMS (MatchRoomObject)                                 Durable Object            
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            
+env.RESULTS (ResultsObject)                                 Durable Object            
+env.ASSETS                                                  Assets                    
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      
+
+Uploaded dogfight (7.33 sec)
+Deployed dogfight triggers (2.23 sec)
+  dogfight.hanzpo.com (custom domain)
+Current Version ID: cc52e604-3ec5-4286-8b42-44fcdcf2f743

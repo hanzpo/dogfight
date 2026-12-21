@@ -1,0 +1,21 @@
+chromium {
+  simStatus: 'running',
+  follow: 'blue-1',
+  timeScale: '1',
+  bluePilot: 'human',
+  view: 'free',
+  simTime: '5.125',
+  frameMs: '16.67',
+  renderScale: '1.50',
+  drawCalls: '47',
+  triangles: '87964',
+  camera: '18.000,6009.194,-2732.916',
+  fov: '55.00',
+  subjectScreenX: '0.5174',
+  subjectScreenY: '0.5303',
+  subjectMinX: '0.4291',
+  subjectMaxX: '0.6058',
+  subjectMinY: '0.4676',
+  subjectMaxY: '0.5930',
+  subjectDistance: '36.6'
+}

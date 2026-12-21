@@ -1,0 +1,22 @@
+{
+  time: 223.6,
+  metres: 31231.145857771477,
+  cursor: {
+    x: -4093.115071430718,
+    z: -8092.592189328907,
+    altitude: 419.6465156223453,
+    time: 138.632
+  },
+  landing: {
+    landings: 1,
+    airborne: false,
+    last: {
+      time: 203.26666666666668,
+      sinkMps: 3.7343849709307504,
+      speedMps: 100.2253962098397,
+      runway: '18',
+      fromThresholdM: 240.1897055168597,
+      rightOfCentreM: -1.6179546946659684e-7
+    }
+  }
+}

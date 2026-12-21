@@ -1,0 +1,32 @@
+
+> dogfight@0.12.0 test
+> vitest run test/aerodynamics.test.ts test/control-laws.test.ts test/flight-start.test.ts test/flight-envelope.test.ts test/high-lift.test.ts test/mission-flight.test.ts test/propulsion-trim.test.ts
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight/artifacts/regressions/r88/delta-dev/.notes/normal-cert
+
+ ✓ test/propulsion-trim.test.ts (32 tests) 21ms
+ ✓ test/aerodynamics.test.ts (32 tests) 45ms
+ ✓ test/flight-envelope.test.ts (16 tests) 200ms
+(node:68218) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/high-lift.test.ts (13 tests) 149ms
+ ✓ test/control-laws.test.ts (59 tests) 497ms
+(node:68215) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-start.test.ts (62 tests) 2776ms
+ ✓ test/mission-flight.test.ts (16 tests) 5288ms
+   ✓ 'f16c' completes the entire 'mission' circuit on pilot input alone  618ms
+   ✓ 'mig29a' completes the entire 'mission' circuit on pilot input alone  507ms
+   ✓ 'fa18c' completes the entire 'mission' circuit on pilot input alone  501ms
+   ✓ 'f15c' completes the entire 'mission' circuit on pilot input alone  519ms
+   ✓ 'su27s' completes the entire 'mission' circuit on pilot input alone  504ms
+   ✓ 'm2000c' completes the entire 'mission' circuit on pilot input alone  481ms
+   ✓ 'f5e' completes the entire 'mission' circuit on pilot input alone  462ms
+   ✓ 'jas39c' completes the entire 'mission' circuit on pilot input alone  505ms
+
+ Test Files  7 passed (7)
+      Tests  230 passed (230)
+   Start at  17:43:24
+   Duration  5.62s (transform 500ms, setup 0ms, collect 1.24s, tests 8.98s, environment 0ms, prepare 235ms)
+

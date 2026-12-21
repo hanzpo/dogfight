@@ -1,0 +1,24 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+(node:83131) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (2 tests) 2ms
+ ✓ test/mission-flight.test.ts (8 tests) 705ms
+(node:83129) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (45 tests) 1292ms
+ ✓ test/replay.test.ts (5 tests) 2905ms
+   ✓ replays > records frames, events, decisions and the result  728ms
+   ✓ replays > reproduces a match exactly from the decision log alone  1198ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  857ms
+ ✓ test/online.test.ts (10 tests) 3155ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  1749ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  693ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  511ms
+
+ Test Files  5 passed (5)
+      Tests  70 passed (70)
+   Start at  21:56:38
+   Duration  3.53s (transform 293ms, setup 0ms, collect 633ms, tests 8.06s, environment 0ms, prepare 137ms)
+

@@ -1,0 +1,44 @@
+00:00.407  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/studio/master.blend"
+00:00.600  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-top.png'
+00:00.666  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-top-shaded.png'
+00:00.698  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-side.png'
+00:00.738  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-side-shaded.png'
+00:00.757  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-front.png'
+00:00.777  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-front-shaded.png'
+00:00.852  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-quarter.png'
+00:00.926  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-rear.png'
+00:01.003  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-under.png'
+00:01.052  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-top.png'
+00:01.113  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-top-shaded.png'
+00:01.151  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-side.png'
+00:01.195  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-side-shaded.png'
+00:01.212  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-front.png'
+00:01.238  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-front-shaded.png'
+00:01.306  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-quarter.png'
+00:01.390  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-rear.png'
+00:01.473  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-under.png'
+00:01.507  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-top.png'
+00:01.563  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-top-shaded.png'
+00:01.596  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-side.png'
+00:01.632  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-side-shaded.png'
+00:01.652  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-front.png'
+00:01.674  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-front-shaded.png'
+00:01.748  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-quarter.png'
+00:01.823  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-rear.png'
+00:01.903  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-under.png'
+00:02.011  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-top.png'
+00:02.154  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-top-shaded.png'
+00:02.206  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-side.png'
+00:02.287  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-side-shaded.png'
+00:02.324  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-front.png'
+00:02.369  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-front-shaded.png'
+00:02.441  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-quarter.png'
+00:02.512  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-rear.png'
+00:02.594  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-under.png'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

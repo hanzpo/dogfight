@@ -1,0 +1,21 @@
+00:01.067  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/studio/fin.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+INFO Draco mesh compression is available, use library at /Applications/Blender.app/Contents/Resources/5.0/scripts/addons_core/io_scene_gltf2/libextern_draco.dylib
+17:08:49 | INFO: Starting glTF 2.0 export
+17:08:49 | INFO: Extracting primitive: Airframe.006
+17:08:49 | INFO: Primitives created: 7
+17:08:49 | INFO: Extracting primitive: Blade aerial.007
+17:08:49 | INFO: Primitives created: 1
+17:08:49 | INFO: Extracting primitive: Canopy frame.007
+17:08:49 | INFO: Primitives created: 1
+17:08:49 | INFO: Extracting primitive: Cockpit.007
+17:08:49 | INFO: Primitives created: 1
+17:08:49 | INFO: Finished glTF 2.0 export in 0.13385415077209473 s
+
+Exported su27s 997464
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

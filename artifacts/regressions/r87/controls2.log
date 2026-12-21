@@ -1,0 +1,81 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/damage-model.test.ts (42 tests) 378ms
+ ✓ artifacts/regressions/r87/visual-dev/test/damage-model.test.ts (42 tests) 422ms
+ ✓ artifacts/regressions/r88/delta-dev/test/damage-model.test.ts (42 tests) 325ms
+(node:55424) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/pilot-controls.test.ts (18 tests) 59ms
+(node:55426) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ artifacts/regressions/r87/visual-dev/test/pilot-controls.test.ts (15 tests) 46ms
+(node:55428) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ artifacts/regressions/r88/delta-dev/test/pilot-controls.test.ts (15 tests) 46ms
+(node:55395) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-ux.test.tsx (29 tests) 839ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  735ms
+(node:55391) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ artifacts/regressions/r87/visual-dev/test/flight-ux.test.tsx (29 tests) 858ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  756ms
+(node:55392) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ artifacts/regressions/r88/delta-dev/test/flight-ux.test.tsx (29 tests) 851ms
+   ✓ hangar > shortens only the approach for every Air Quake pairing and records a replayable round  746ms
+ ✓ artifacts/regressions/r87/visual-dev/test/online.test.ts (11 tests) 8200ms
+   ✓ an online match > keeps a held airbrake on the right aircraft through prediction and reconciliation  2331ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3315ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1198ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  989ms
+ ✓ artifacts/regressions/r88/delta-dev/test/online.test.ts (11 tests) 7972ms
+   ✓ an online match > keeps a held airbrake on the right aircraft through prediction and reconciliation  2099ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3344ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1342ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  908ms
+ ✓ test/online.test.ts (11 tests) 8749ms
+   ✓ an online match > keeps a held airbrake on the right aircraft through prediction and reconciliation  2758ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3379ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  1356ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  930ms
+(node:55393) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/sortie.test.ts (44 tests) 13197ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  2116ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  1403ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  1386ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  1290ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  1213ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  1306ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  987ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  904ms
+(node:55430) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ artifacts/regressions/r87/visual-dev/test/sortie.test.ts (44 tests) 12106ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  1589ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  1408ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  1280ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  1179ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  1294ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  1085ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  904ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  932ms
+(node:55433) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ artifacts/regressions/r88/delta-dev/test/sortie.test.ts (44 tests) 11911ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  1486ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  1438ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  1235ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  1126ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  1272ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  1055ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  915ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  930ms
+
+ Test Files  15 passed (15)
+      Tests  426 passed (426)
+   Start at  17:36:11
+   Duration  14.50s (transform 3.36s, setup 0ms, collect 12.84s, tests 65.96s, environment 2ms, prepare 742ms)
+

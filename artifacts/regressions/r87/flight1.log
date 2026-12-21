@@ -1,0 +1,254 @@
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/airframes.test.ts (12 tests) 69ms
+ ✓ test/flight-envelope.test.ts (16 tests) 299ms
+ ✓ test/wheel-contact.test.ts (35 tests) 116ms
+ ✓ test/rigid-body.test.ts (18 tests) 56ms
+ ✓ test/high-lift.test.ts (3 tests) 96ms
+ ✓ test/aerodynamics.test.ts (31 tests) 156ms
+(node:57788) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/free-flight.test.ts (15 tests) 409ms
+   ✓ practice objects > batches 32 objects in three draws and keeps transforms and bounds valid after an edit  330ms
+ ✓ test/propulsion-trim.test.ts (32 tests) 62ms
+ ✓ test/control-laws.test.ts (58 tests) 1275ms
+(node:57786) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/flight-surfaces.test.ts (28 tests) 1170ms
+(node:57785) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ test/flight-start.test.ts (62 tests | 3 failed) 4343ms
+   ✓ start position > round trips 'ramp' and isolates other modes 2ms
+   ✓ start position > round trips 'runway' and isolates other modes 0ms
+   ✓ start position > round trips 'airborne' and isolates other modes 0ms
+   ✓ start position > round trips 'final' and isolates other modes 0ms
+   ✓ start position > f16c starts parked on the south stand, with the runway setup unchanged 27ms
+   ✓ start position > mig29a starts parked on the south stand, with the runway setup unchanged 14ms
+   ✓ start position > fa18c starts parked on the south stand, with the runway setup unchanged 25ms
+   ✓ start position > f15c starts parked on the south stand, with the runway setup unchanged 16ms
+   ✓ start position > su27s starts parked on the south stand, with the runway setup unchanged 60ms
+   ✓ start position > m2000c starts parked on the south stand, with the runway setup unchanged 17ms
+   ✓ start position > f5e starts parked on the south stand, with the runway setup unchanged 14ms
+   ✓ start position > jas39c starts parked on the south stand, with the runway setup unchanged 53ms
+   ✓ start position > f16c balances initial forces at all 81 selectable fuel levels for both air starts 84ms
+   ✓ start position > mig29a balances initial forces at all 81 selectable fuel levels for both air starts 47ms
+   ✓ start position > fa18c balances initial forces at all 81 selectable fuel levels for both air starts 75ms
+   ✓ start position > f15c balances initial forces at all 81 selectable fuel levels for both air starts 32ms
+   ✓ start position > su27s balances initial forces at all 81 selectable fuel levels for both air starts 32ms
+   ✓ start position > m2000c balances initial forces at all 81 selectable fuel levels for both air starts 59ms
+   ✓ start position > f5e balances initial forces at all 81 selectable fuel levels for both air starts 37ms
+   ✓ start position > jas39c balances initial forces at all 81 selectable fuel levels for both air starts 28ms
+   ✓ start position > f16c begins at a usable trim and responds freely to stick input 141ms
+   ✓ start position > mig29a begins at a usable trim and responds freely to stick input 149ms
+   ✓ start position > fa18c begins at a usable trim and responds freely to stick input 110ms
+   ✓ start position > f15c begins at a usable trim and responds freely to stick input 150ms
+   ✓ start position > su27s begins at a usable trim and responds freely to stick input 91ms
+   ✓ start position > m2000c begins at a usable trim and responds freely to stick input 100ms
+   ✓ start position > f5e begins at a usable trim and responds freely to stick input 73ms
+   ✓ start position > jas39c begins at a usable trim and responds freely to stick input 70ms
+   ✓ free flight checkpoint > f16c replays identical commands exactly, including a gear reversal, brakes and the map 114ms
+   ✓ free flight checkpoint > mig29a replays identical commands exactly, including a gear reversal, brakes and the map 64ms
+   ✓ free flight checkpoint > fa18c replays identical commands exactly, including a gear reversal, brakes and the map 64ms
+   ✓ free flight checkpoint > f15c replays identical commands exactly, including a gear reversal, brakes and the map 80ms
+   ✓ free flight checkpoint > su27s replays identical commands exactly, including a gear reversal, brakes and the map 87ms
+   ✓ free flight checkpoint > m2000c replays identical commands exactly, including a gear reversal, brakes and the map 67ms
+   ✓ free flight checkpoint > f5e replays identical commands exactly, including a gear reversal, brakes and the map 58ms
+   ✓ free flight checkpoint > jas39c replays identical commands exactly, including a gear reversal, brakes and the map 57ms
+   ✓ free flight checkpoint > refuses other modes and finished flights 0ms
+   ✓ logs contact once per landing, without overwriting it on wheel chatter or a bounce 0ms
+   × 'f16c' can land and brake from the final preset at 20% fuel { id: 'f16c', fuel: 20 } 120ms
+     → expected 2.5405361664647037 to be less than 2.2
+   × 'f16c' can land and brake from the final preset at 60% fuel { id: 'f16c', fuel: 60 } 102ms
+     → expected 2.7748697554078126 to be less than 2.2
+   × 'f16c' can land and brake from the final preset at 100% fuel { id: 'f16c', fuel: 100 } 99ms
+     → expected 2.9867366918898433 to be less than 2.2
+   ✓ 'mig29a' can land and brake from the final preset at 20% fuel { id: 'mig29a', fuel: 20 } 97ms
+   ✓ 'mig29a' can land and brake from the final preset at 60% fuel { id: 'mig29a', fuel: 60 } 116ms
+   ✓ 'mig29a' can land and brake from the final preset at 100% fuel { id: 'mig29a', fuel: 100 } 113ms
+   ✓ 'fa18c' can land and brake from the final preset at 20% fuel { id: 'fa18c', fuel: 20 } 108ms
+   ✓ 'fa18c' can land and brake from the final preset at 60% fuel { id: 'fa18c', fuel: 60 } 90ms
+   ✓ 'fa18c' can land and brake from the final preset at 100% fuel { id: 'fa18c', fuel: 100 } 97ms
+   ✓ 'f15c' can land and brake from the final preset at 20% fuel { id: 'f15c', fuel: 20 } 101ms
+   ✓ 'f15c' can land and brake from the final preset at 60% fuel { id: 'f15c', fuel: 60 } 106ms
+   ✓ 'f15c' can land and brake from the final preset at 100% fuel { id: 'f15c', fuel: 100 } 92ms
+   ✓ 'su27s' can land and brake from the final preset at 20% fuel { id: 'su27s', fuel: 20 } 103ms
+   ✓ 'su27s' can land and brake from the final preset at 60% fuel { id: 'su27s', fuel: 60 } 93ms
+   ✓ 'su27s' can land and brake from the final preset at 100% fuel { id: 'su27s', fuel: 100 } 92ms
+   ✓ 'm2000c' can land and brake from the final preset at 20% fuel { id: 'm2000c', fuel: 20 } 88ms
+   ✓ 'm2000c' can land and brake from the final preset at 60% fuel { id: 'm2000c', fuel: 60 } 79ms
+   ✓ 'm2000c' can land and brake from the final preset at 100% fuel { id: 'm2000c', fuel: 100 } 82ms
+   ✓ 'f5e' can land and brake from the final preset at 20% fuel { id: 'f5e', fuel: 20 } 73ms
+   ✓ 'f5e' can land and brake from the final preset at 60% fuel { id: 'f5e', fuel: 60 } 76ms
+   ✓ 'f5e' can land and brake from the final preset at 100% fuel { id: 'f5e', fuel: 100 } 71ms
+   ✓ 'jas39c' can land and brake from the final preset at 20% fuel { id: 'jas39c', fuel: 20 } 89ms
+   ✓ 'jas39c' can land and brake from the final preset at 60% fuel { id: 'jas39c', fuel: 60 } 80ms
+   ✓ 'jas39c' can land and brake from the final preset at 100% fuel { id: 'jas39c', fuel: 100 } 72ms
+ ❯ test/mission-flight.test.ts (16 tests | 2 failed) 7160ms
+   ✓ 'f16c' completes the entire 'mission' circuit on pilot input alone  1412ms
+   ✓ 'f16c' completes the entire 'free flight' circuit on pilot input alone  309ms
+   ✓ 'mig29a' completes the entire 'mission' circuit on pilot input alone  816ms
+   ✓ 'mig29a' completes the entire 'free flight' circuit on pilot input alone 209ms
+   × 'fa18c' completes the entire 'mission' circuit on pilot input alone 706ms
+     → expected 2 to be 1 // Object.is equality
+   × 'fa18c' completes the entire 'free flight' circuit on pilot input alone 164ms
+     → expected 2 to be 1 // Object.is equality
+   ✓ 'f15c' completes the entire 'mission' circuit on pilot input alone  606ms
+   ✓ 'f15c' completes the entire 'free flight' circuit on pilot input alone 162ms
+   ✓ 'su27s' completes the entire 'mission' circuit on pilot input alone  586ms
+   ✓ 'su27s' completes the entire 'free flight' circuit on pilot input alone 150ms
+   ✓ 'm2000c' completes the entire 'mission' circuit on pilot input alone  557ms
+   ✓ 'm2000c' completes the entire 'free flight' circuit on pilot input alone 156ms
+   ✓ 'f5e' completes the entire 'mission' circuit on pilot input alone  519ms
+   ✓ 'f5e' completes the entire 'free flight' circuit on pilot input alone 144ms
+   ✓ 'jas39c' completes the entire 'mission' circuit on pilot input alone  513ms
+   ✓ 'jas39c' completes the entire 'free flight' circuit on pilot input alone 149ms
+(node:57783) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ test/sortie.test.ts (44 tests | 2 failed) 10145ms
+   ✓ keeps solo mode out of ordinary training and ranked flights 1ms
+   ✓ consumes gear once and releases brakes without changing throttle 0ms
+   ✓ f16c uses the exact duel dynamics in clean flight, including rolls through inverted  1785ms
+   ✓ mig29a uses the exact duel dynamics in clean flight, including rolls through inverted  979ms
+   ✓ fa18c uses the exact duel dynamics in clean flight, including rolls through inverted  894ms
+   ✓ f15c uses the exact duel dynamics in clean flight, including rolls through inverted  833ms
+   ✓ su27s uses the exact duel dynamics in clean flight, including rolls through inverted  825ms
+   ✓ m2000c uses the exact duel dynamics in clean flight, including rolls through inverted  783ms
+   ✓ f5e uses the exact duel dynamics in clean flight, including rolls through inverted  750ms
+   ✓ jas39c uses the exact duel dynamics in clean flight, including rolls through inverted  726ms
+   ✓ f16c lifts off through wheel unloading and aerodynamics 73ms
+   ✓ mig29a lifts off through wheel unloading and aerodynamics 62ms
+   × fa18c lifts off through wheel unloading and aerodynamics 102ms
+     → expected 'flight' to be 'departure' // Object.is equality
+   ✓ f15c lifts off through wheel unloading and aerodynamics 105ms
+   ✓ su27s lifts off through wheel unloading and aerodynamics 112ms
+   ✓ m2000c lifts off through wheel unloading and aerodynamics 135ms
+   ✓ f5e lifts off through wheel unloading and aerodynamics 112ms
+   ✓ jas39c lifts off through wheel unloading and aerodynamics 73ms
+   ✓ f16c lands in either direction with no steering or attitude reset 107ms
+   ✓ mig29a lands in either direction with no steering or attitude reset 92ms
+   × fa18c lands in either direction with no steering or attitude reset 103ms
+     → expected undefined to be 'blue-1' // Object.is equality
+   ✓ f15c lands in either direction with no steering or attitude reset 80ms
+   ✓ su27s lands in either direction with no steering or attitude reset 80ms
+   ✓ m2000c lands in either direction with no steering or attitude reset 56ms
+   ✓ f5e lands in either direction with no steering or attitude reset 56ms
+   ✓ jas39c lands in either direction with no steering or attitude reset 54ms
+   ✓ f16c rejects an impact exceeding strut travel and freezes the result 1ms
+   ✓ mig29a rejects an impact exceeding strut travel and freezes the result 1ms
+   ✓ fa18c rejects an impact exceeding strut travel and freezes the result 0ms
+   ✓ f15c rejects an impact exceeding strut travel and freezes the result 0ms
+   ✓ su27s rejects an impact exceeding strut travel and freezes the result 0ms
+   ✓ m2000c rejects an impact exceeding strut travel and freezes the result 0ms
+   ✓ f5e rejects an impact exceeding strut travel and freezes the result 0ms
+   ✓ jas39c rejects an impact exceeding strut travel and freezes the result 1ms
+   ✓ rejects a wheels-up contact 1ms
+   ✓ fine travel is opt-in, applies only to keys and resets with focus 0ms
+   ✓ f16c can reject a takeoff on keyboard and taxi in either direction 154ms
+   ✓ mig29a can reject a takeoff on keyboard and taxi in either direction 170ms
+   ✓ fa18c can reject a takeoff on keyboard and taxi in either direction 174ms
+   ✓ f15c can reject a takeoff on keyboard and taxi in either direction 157ms
+   ✓ su27s can reject a takeoff on keyboard and taxi in either direction 134ms
+   ✓ m2000c can reject a takeoff on keyboard and taxi in either direction 120ms
+   ✓ f5e can reject a takeoff on keyboard and taxi in either direction 129ms
+   ✓ jas39c can reject a takeoff on keyboard and taxi in either direction 121ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/flight-start.test.ts > 'f16c' can land and brake from the final preset at 20% fuel { id: 'f16c', fuel: 20 }
+AssertionError: expected 2.5405361664647037 to be less than 2.2
+ ❯ test/flight-start.test.ts:224:25
+    222|   expect(last!.fromThresholdM).toBeLessThan(420);
+    223|   expect(last!.sinkMps).toBeGreaterThan(0);
+    224|   expect(last!.sinkMps).toBeLessThan(2.2);
+       |                         ^
+    225|   expect(Math.abs(last!.rightOfCentreM)).toBeLessThan(.001);
+    226|   expect(jet.position.z).toBeLessThan(BASE.z+BASE.halfLength);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/flight-start.test.ts > 'f16c' can land and brake from the final preset at 60% fuel { id: 'f16c', fuel: 60 }
+AssertionError: expected 2.7748697554078126 to be less than 2.2
+ ❯ test/flight-start.test.ts:224:25
+    222|   expect(last!.fromThresholdM).toBeLessThan(420);
+    223|   expect(last!.sinkMps).toBeGreaterThan(0);
+    224|   expect(last!.sinkMps).toBeLessThan(2.2);
+       |                         ^
+    225|   expect(Math.abs(last!.rightOfCentreM)).toBeLessThan(.001);
+    226|   expect(jet.position.z).toBeLessThan(BASE.z+BASE.halfLength);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/flight-start.test.ts > 'f16c' can land and brake from the final preset at 100% fuel { id: 'f16c', fuel: 100 }
+AssertionError: expected 2.9867366918898433 to be less than 2.2
+ ❯ test/flight-start.test.ts:224:25
+    222|   expect(last!.fromThresholdM).toBeLessThan(420);
+    223|   expect(last!.sinkMps).toBeGreaterThan(0);
+    224|   expect(last!.sinkMps).toBeLessThan(2.2);
+       |                         ^
+    225|   expect(Math.abs(last!.rightOfCentreM)).toBeLessThan(.001);
+    226|   expect(jet.position.z).toBeLessThan(BASE.z+BASE.halfLength);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/mission-flight.test.ts > 'fa18c' completes the entire 'mission' circuit on pilot input alone
+ FAIL  test/mission-flight.test.ts > 'fa18c' completes the entire 'free flight' circuit on pilot input alone
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/mission-flight.test.ts:107:26
+    105|   expect(s.vehicles.every(v => v.cleared === undefined)).toBe(true);
+    106|   expect(jet.damage.integrity).toBe(1);
+    107|   expect(s.log.landings).toBe(1);
+       |                          ^
+    108|   expect(s.log.last).toMatchObject({time:landed,runway:"18"});
+    109|   expect(s.phase).toBe("rollout");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/sortie.test.ts > fa18c lifts off through wheel unloading and aerodynamics
+AssertionError: expected 'flight' to be 'departure' // Object.is equality
+
+Expected: "departure"
+Received: "flight"
+
+ ❯ test/sortie.test.ts:72:34
+     70|     }
+     71|   }
+     72|   expect(unrotated.sortie.phase).toBe("departure");
+       |                                  ^
+     73|   expect(unrotated.aircraft[0]!.velocity.length()).toBeGreaterThan(100…
+     74|   expect(state.finished).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/sortie.test.ts > fa18c lands in either direction with no steering or attitude reset
+AssertionError: expected undefined to be 'blue-1' // Object.is equality
+
+- Expected: 
+"blue-1"
+
++ Received: 
+undefined
+
+ ❯ test/sortie.test.ts:112:28
+    110|     }
+    111|     expect(contact).toBeGreaterThan(0);
+    112|     expect(state.winnerId).toBe(jet.id);
+       |                            ^
+    113|     expect(state.sortie.phase).toBe("rollout");
+    114|     expect(jet.position.x).toBeCloseTo(BASE.x + 5, 0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+
+ Test Files  3 failed | 10 passed (13)
+      Tests  7 failed | 363 passed (370)
+   Start at  17:37:48
+   Duration  10.76s (transform 990ms, setup 0ms, collect 4.29s, tests 25.36s, environment 1ms, prepare 587ms)
+

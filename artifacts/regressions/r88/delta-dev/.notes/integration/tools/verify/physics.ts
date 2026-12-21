@@ -327,12 +327,13 @@ prove("The unsteady normal force has a unique incidence rate in forward flight",
   "(and (> (- scale (* u gain)) 0) (= rate (/ free (- scale (* u gain)))))");
 
 // Direction cosines a,b and s,c for angle of attack and sideslip.
-prove("Only drag does work along the relative airflow", "a b s c lift drag side", `
+prove("Wind-axis projections recover drag and the lift-axis load", "a b s c lift drag side thrust", `
   (assert (and (= (+ (* a a) (* b b)) 1) (= (+ (* s s) (* c c)) 1) (>= drag 0)))
   (define-fun x () Real (+ (* (- drag) b c) (* (- side) b s) (* lift a)))
   (define-fun y () Real (+ (* (- drag) s) (* side c)))
   (define-fun z () Real (+ (* (- drag) a c) (* (- side) a s) (* (- lift) b)))`,
-  "(= (+ (* x b c) (* y s) (* z a c)) (- drag))");
+  `(and (= (+ (* x b c) (* y s) (* z a c)) (- drag))
+        (= (- (* (+ x thrust) a) (* z b)) (+ lift (* thrust a))))`);
 
 // For x=k*|stick| and x>knee, the response increment is
 // (x-knee)*a/(a+b*(x-knee)). Denominators are positive throughout.

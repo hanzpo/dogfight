@@ -24,6 +24,8 @@ export interface ReplayAircraftFrame {
   u?: [number, number, number];
   /** Speedbrake travel. Omitted when closed and on older tracks. */
   brake?: number;
+  /** Flap extension fraction. Omitted when up and on older tracks. */
+  flap?: number;
   ammo: number;
   health: number;
   d?: Condition;
@@ -117,6 +119,7 @@ export class ReplayRecorder {
         v: round(aircraft.velocity.toArray() as [number, number, number], 1),
         u: round<[number, number, number]>([aircraft.flcs.pitch, aircraft.flcs.roll, aircraft.flcs.yaw], 3),
         ...(aircraft.airbrakeTicks ? {brake:aircraft.airbrakeTicks} : {}),
+        ...(aircraft.flcs.flapFraction ? { flap: Math.round(aircraft.flcs.flapFraction * 1000) / 1000 } : {}),
         ammo: aircraft.ammo,
         health: Number(aircraft.damage.integrity.toFixed(3)),
         alive: aircraft.alive,

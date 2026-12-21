@@ -1,0 +1,8 @@
+f5e { frames: 50, worstMeanRedDelta: 22.6, repeatPixelMismatch: 0 }
+mig29a { frames: 50, worstMeanRedDelta: 24.78, repeatPixelMismatch: 0 }
+jas39c { frames: 50, worstMeanRedDelta: 21.01, repeatPixelMismatch: 0 }
+su27s { frames: 50, worstMeanRedDelta: 22.04, repeatPixelMismatch: 0 }
+f16c { frames: 50, worstMeanRedDelta: 22.91, repeatPixelMismatch: 0 }
+f15c { frames: 50, worstMeanRedDelta: 23.63, repeatPixelMismatch: 0 }
+fa18c { frames: 50, worstMeanRedDelta: 24.02, repeatPixelMismatch: 0 }
+m2000c { frames: 50, worstMeanRedDelta: 19.94, repeatPixelMismatch: 0 }

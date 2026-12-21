@@ -1,0 +1,65 @@
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/terrain-collider.test.ts (2 tests) 555ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  554ms
+ ✓ test/combat.test.ts (5 tests) 299ms
+ ✓ test/flight-envelope.test.ts (16 tests) 165ms
+ ✓ test/snapshot.test.ts (3 tests) 1504ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  872ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  548ms
+ ✓ test/simulation.test.ts (15 tests) 1504ms
+   ✓ dogfight simulation > advances deterministically from a seed  598ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  637ms
+ ✓ test/airframes.test.ts (12 tests) 58ms
+ ✓ test/isolation.test.ts (6 tests) 70ms
+ ✓ test/asset.test.ts (60 tests) 46ms
+ ✓ test/ballistics.test.ts (13 tests) 37ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 34ms
+ ✓ test/accounts.test.ts (2 tests) 27ms
+ ✓ test/display.test.ts (3 tests) 4ms
+(node:55319) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/touch.test.ts (2 tests) 3ms
+ ✓ test/matchmaker.test.ts (5 tests) 1ms
+ ✓ test/server-api.test.ts (17 tests) 2758ms
+   ✓ the benchmark API > lets a caller use a paid provider with their own key  899ms
+   ✓ the benchmark API > records a match against a scripted opponent and ranks the player  504ms
+   ✓ the benchmark API > keeps a ticket for its owner and commits a multi-part replay exactly once  529ms
+   ✓ the benchmark API > records a scripted opponent under one identity whatever the UI calls it  502ms
+ ✓ test/agents.test.ts (11 tests) 3561ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  500ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  2224ms
+ ✓ test/missiles.test.ts (20 tests) 4145ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1305ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  1295ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  596ms
+ ✓ test/replay.test.ts (5 tests) 4452ms
+   ✓ replays > records frames, events, decisions and the result  1170ms
+   ✓ replays > reproduces a match exactly from the decision log alone  1962ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  1136ms
+ ✓ test/online.test.ts (10 tests) 4909ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3128ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  802ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  648ms
+ ✓ test/server.test.ts (16 tests) 5252ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  511ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  382ms
+   ✓ openai-compatible provider > parses a structured response and prices it  476ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  439ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  381ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  335ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  966ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  983ms
+   ✓ jev provider > reports a distribution for all three kinds of question  435ms
+   ✓ jev provider > refuses a malformed answer instead of flying it  301ms
+
+ Test Files  20 passed (20)
+      Tests  230 passed (230)
+   Start at  17:35:22
+   Duration  5.68s (transform 512ms, setup 0ms, collect 1.91s, tests 29.38s, environment 2ms, prepare 625ms)
+

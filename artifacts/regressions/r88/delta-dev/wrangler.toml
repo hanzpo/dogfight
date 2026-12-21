@@ -1,0 +1,68 @@
+# Dogfight on Cloudflare.
+#
+# The Worker serves the API; the built viewer is served from Workers Assets
+# alongside it, so the whole thing is one deployment rather than two.
+
+name = "dogfight"
+main = "worker/index.ts"
+compatibility_date = "2026-09-01"
+# `process.env`, `node:zlib` and `node:crypto` all come from this. Verified:
+# process.env is populated from vars and secrets before module evaluation, so
+# the server's configuration module works unchanged.
+compatibility_flags = ["nodejs_compat"]
+
+# Cloudflare creates the DNS record and the certificate for a custom domain on
+# deploy, provided the zone is in this account.
+[[routes]]
+pattern = "dogfight.hanzpo.com"
+custom_domain = true
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.05
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+# The viewer is client-routed: reloading on /leaderboard must serve the shell.
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/.auth/*"]
+
+[vars]
+# A benchmark series runs many full matches with a model in the loop, which is
+# far past what a request-scoped Worker may spend. It stays on a machine that
+# can sit still for ten minutes.
+DOGFIGHT_ALLOW_SERIES = "false"
+DOGFIGHT_PUBLIC_PROVIDERS = "jev"
+DOGFIGHT_PUBLIC_DAILY_USD = "5"
+DOGFIGHT_PUBLIC_DAILY_DECISIONS = "40000"
+
+# Secrets, set with `wrangler secret put NAME` and never written here:
+#   TYPESAFE_API_KEY
+
+# Online play. Each match is a Durable Object, which every player in the room
+# reaches and which runs the fight's clock; the matchmaker pairs quick-match
+# players. SQLite-backed, which is what the free plan offers.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "MatchRoomObject"
+
+[[durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "MatchmakerObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchRoomObject", "MatchmakerObject"]
+
+
+[[durable_objects.bindings]]
+name = "RESULTS"
+class_name = "ResultsObject"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ResultsObject"]

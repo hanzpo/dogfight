@@ -1,0 +1,124 @@
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Airframe.008
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: Blender create Mesh node Exhausts
+16:34:29 | INFO: Blender create Mesh node Stabilator_L
+16:34:29 | INFO: Blender create Mesh node Stabilator_R
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ f15c Airframe 3845 ['Airframe paint', 'Canopy', 'Recess shadow', 'Exhaust titanium'] (13.06, 19.25, 4.35)
+OBJ f15c Blade aerial 24 ['Window trim'] (0.03, 0.27, 0.28)
+OBJ f15c Canopy frame 404 ['Window trim'] (0.85, 4.1, 0.66)
+OBJ f15c Cockpit 1358 ['DefaultMaterial'] (0.8, 4.05, 0.65)
+OBJ f15c Exhausts 480 ['Recess shadow', 'Exhaust titanium'] (2.67, 1.18, 1.27)
+OBJ f15c Stabilator_L 160 ['Airframe paint'] (2.75, 3.13, 0.16)
+OBJ f15c Stabilator_R 160 ['Airframe paint'] (2.75, 3.13, 0.16)
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Airframe_Structured.011
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: Blender create Mesh node Exhaust_Mesh.001
+16:34:29 | INFO: Blender create Mesh node Fixed_flying_surfaces_Mesh
+16:34:29 | INFO: Blender create Mesh node Stabilator_L
+16:34:29 | INFO: Blender create Mesh node Stabilator_R
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ f16c Airframe.001 2622 ['Airframe paint.001', 'Canopy.001'] (9.4, 14.78, 4.67)
+OBJ f16c Blade aerial.001 24 ['Window trim.001'] (0.03, 0.27, 0.28)
+OBJ f16c Canopy frame.001 476 ['Window trim.001'] (0.93, 3.55, 0.72)
+OBJ f16c Cockpit.001 1051 ['DefaultMaterial.001'] (0.88, 3.51, 0.7)
+OBJ f16c Exhaust 398 ['Exhaust • titanium'] (1.18, 0.92, 1.08)
+OBJ f16c Fittings 148 ['Airframe paint.001'] (9.73, 11.19, 0.36)
+OBJ f16c Stabilator_L.001 108 ['Airframe paint.001'] (2.17, 2.58, 0.43)
+OBJ f16c Stabilator_R.001 108 ['Airframe paint.001'] (2.17, 2.58, 0.43)
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Airframe
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ f5e Airframe.002 2696 ['Airframe paint.002', 'Canopy.002', 'Recess', 'Exhaust'] (8.08, 14.42, 3.1)
+OBJ f5e Blade aerial.002 24 ['Window trim.002'] (0.03, 0.27, 0.28)
+OBJ f5e Canopy frame.002 564 ['Window trim.002'] (0.86, 3.12, 0.77)
+OBJ f5e Cockpit.002 1009 ['DefaultMaterial.002'] (0.86, 3.07, 0.72)
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Aileron_L.002
+16:34:29 | INFO: Blender create Mesh node Aileron_R.002
+16:34:29 | INFO: Blender create Mesh node Wingtip_rail_L.001
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: Blender create Mesh node Flap_L.002
+16:34:29 | INFO: Blender create Mesh node Flap_R.002
+16:34:29 | INFO: Blender create Mesh node Rudder_L.001
+16:34:29 | INFO: Blender create Mesh node Rudder_R.001
+16:34:29 | INFO: Blender create Mesh node Stabilator_L.002
+16:34:29 | INFO: Blender create Mesh node Stabilator_R.002
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ fa18c Aileron_L 32 ['Airframe paint.003'] (2.0, 0.53, 0.17)
+OBJ fa18c Aileron_R 32 ['Airframe paint.003'] (2.0, 0.53, 0.17)
+OBJ fa18c Airframe_Static 3540 ['Airframe paint.003', '02 • radome | warm gray.006', '04 • intake / exhaust interior.006', 'Canopy.003', '05 • nozzle titanium.006'] (11.71, 16.53, 3.62)
+OBJ fa18c Blade aerial.003 24 ['Window trim.003'] (0.03, 0.27, 0.28)
+OBJ fa18c Canopy frame.003 336 ['Window trim.003'] (0.9, 3.44, 0.71)
+OBJ fa18c Cockpit.003 829 ['DefaultMaterial.003'] (0.85, 3.4, 0.7)
+OBJ fa18c Flap_L 32 ['Airframe paint.003'] (2.14, 0.84, 0.16)
+OBJ fa18c Flap_R 32 ['Airframe paint.003'] (2.14, 0.84, 0.16)
+OBJ fa18c Rudder_L 22 ['Airframe paint.003'] (0.92, 0.76, 2.35)
+OBJ fa18c Rudder_R 22 ['Airframe paint.003'] (0.92, 0.76, 2.35)
+OBJ fa18c Stabilator_L.002 92 ['Airframe paint.003'] (2.19, 3.71, 0.22)
+OBJ fa18c Stabilator_R.002 92 ['Airframe paint.003'] (2.19, 3.71, 0.22)
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Airframe
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ jas39c Airframe.003 2421 ['Airframe paint.004', 'Canopy.004', 'Recess.001', 'Exhaust.001'] (8.11, 14.48, 3.33)
+OBJ jas39c Blade aerial.004 24 ['Window trim.004'] (0.03, 0.27, 0.28)
+OBJ jas39c Canopy frame.004 520 ['Window trim.004'] (0.83, 2.73, 0.56)
+OBJ jas39c Cockpit.004 842 ['DefaultMaterial.004'] (0.82, 2.68, 0.65)
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Airframe
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ m2000c Airframe.004 2176 ['Airframe paint.005', 'Canopy.005', 'Recess.002', 'Exhaust.002'] (9.13, 14.36, 3.92)
+OBJ m2000c Blade aerial.005 24 ['Window trim.005'] (0.03, 0.27, 0.28)
+OBJ m2000c Canopy frame.005 528 ['Window trim.005'] (0.77, 2.91, 0.6)
+OBJ m2000c Cockpit.005 816 ['DefaultMaterial.005'] (0.74, 2.86, 0.66)
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Airframe Mesh.020
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: Blender create Mesh node Exhaust_L Mesh.016
+16:34:29 | INFO: Blender create Mesh node Stabilator_L Mesh.016
+16:34:29 | INFO: Blender create Mesh node Stabilator_R Mesh.016
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ mig29a Airframe.005 4035 ['Airframe paint.006', 'Canopy.006', 'Intake and exhaust interior.018'] (11.36, 16.3, 3.64)
+OBJ mig29a Blade aerial.006 24 ['Window trim.006'] (0.03, 0.27, 0.28)
+OBJ mig29a Canopy frame.006 404 ['Window trim.006'] (0.94, 3.09, 0.58)
+OBJ mig29a Cockpit.006 1221 ['DefaultMaterial.006'] (0.89, 3.05, 0.65)
+OBJ mig29a Exhausts.001 480 ['Nozzle - titanium.018', 'Intake and exhaust interior.018'] (2.78, 0.85, 1.02)
+OBJ mig29a Stabilator_L.003 168 ['Airframe paint.006'] (2.16, 3.42, 0.34)
+OBJ mig29a Stabilator_R.003 168 ['Airframe paint.006'] (2.16, 3.42, 0.34)
+16:34:29 | INFO: Data are loaded, start creating Blender stuff
+16:34:29 | INFO: Blender create Mesh node Airframe
+16:34:29 | INFO: Blender create Mesh node Blade aerial
+16:34:29 | INFO: Blender create Mesh node Glazing seals
+16:34:29 | INFO: Blender create Mesh node Cockpit
+16:34:29 | INFO: glTF import finished in 0.01s
+OBJ su27s Airframe.006 3799 ['Airframe paint.007', 'Canopy.007', 'Recess.003', 'Exhaust.003'] (14.8, 21.83, 5.22)
+OBJ su27s Blade aerial.007 24 ['Window trim.007'] (0.03, 0.27, 0.28)
+OBJ su27s Canopy frame.007 520 ['Window trim.007'] (1.14, 4.26, 0.8)
+OBJ su27s Cockpit.007 1151 ['DefaultMaterial.007'] (1.12, 4.22, 0.88)
+Info: Saved as "base.blend"
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

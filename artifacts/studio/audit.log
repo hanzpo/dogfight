@@ -1,0 +1,60 @@
+00:00.557  blend            | Read blend: "/Users/hanzp/projects/dogfight/tools/models/studio/aircraft.blend"
+00:00.971  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-top.png'
+00:01.049  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-top-shaded.png'
+00:01.148  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-side.png'
+00:01.230  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-side-shaded.png'
+00:01.263  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-front.png'
+00:01.317  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-front-shaded.png'
+00:01.428  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-quarter.png'
+00:01.498  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-rear.png'
+00:01.572  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/f5e-under.png'
+00:01.618  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-top.png'
+00:01.682  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-top-shaded.png'
+00:01.712  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-side.png'
+00:01.745  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-side-shaded.png'
+00:01.771  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-front.png'
+00:01.794  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-front-shaded.png'
+00:01.849  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-quarter.png'
+00:01.926  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-rear.png'
+00:01.981  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/jas39c-under.png'
+00:02.074  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-top.png'
+00:02.186  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-top-shaded.png'
+00:02.227  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-side.png'
+00:02.275  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-side-shaded.png'
+00:02.306  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-front.png'
+00:02.339  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-front-shaded.png'
+00:02.389  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-quarter.png'
+00:02.444  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-rear.png'
+00:02.512  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/su27s-under.png'
+00:02.554  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-top.png'
+00:02.607  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-top-shaded.png'
+00:02.636  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-side.png'
+00:02.670  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-side-shaded.png'
+00:02.689  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-front.png'
+00:02.710  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-front-shaded.png'
+00:02.759  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-quarter.png'
+00:02.814  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-rear.png'
+00:02.869  render           | Saved: '/Users/hanzp/projects/dogfight/artifacts/studio/m2000c-under.png'
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+Checked f15c (11948 triangles)
+Checked f16c (8881 triangles)
+Checked f5e (7330 triangles)
+Checked fa18c (7836 triangles)
+Checked jas39c (6697 triangles)
+Checked m2000c (6150 triangles)
+Checked mig29a (12406 triangles)
+Checked su27s (9330 triangles)
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit
+f5e
+{"pixels_per_metre": 202.4, "top": {"overlap": 0.968, "moved_along_m": 0.04}, "side": {"overlap": 0.958, "moved_along_m": 0.04}, "front": {"overlap": 0.752, "moved_along_m": 0.0}}
+jas39c
+{"pixels_per_metre": 195.6, "top": {"overlap": 0.976, "moved_along_m": 0.01}, "side": {"overlap": 0.962, "moved_along_m": 0.03}, "front": {"overlap": 0.837, "moved_along_m": 0.0}}
+su27s
+{"pixels_per_metre": 97.3, "top": {"overlap": 0.967, "moved_along_m": 0.09}, "side": {"overlap": 0.948, "moved_along_m": 0.08}, "front": {"overlap": 0.526, "moved_along_m": 0.0}}
+m2000c
+{"pixels_per_metre": 42.1, "top": {"overlap": 0.979, "moved_along_m": 0.0}, "side": {"overlap": 0.934, "moved_along_m": -0.07}, "front": {"overlap": 0.733, "moved_along_m": 0.0}}

@@ -1,0 +1,16 @@
+00:00.313  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tmp/working.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+Checked f15c (16278 triangles, 118 connected shells)
+Checked f16c (14385 triangles, 54 connected shells)
+Checked f5e (13278 triangles, 48 connected shells)
+Checked fa18c (15430 triangles, 94 connected shells)
+Checked jas39c (14007 triangles, 78 connected shells)
+Checked m2000c (13450 triangles, 92 connected shells)
+Checked mig29a (19612 triangles, 132 connected shells)
+Checked su27s (18026 triangles, 95 connected shells)
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

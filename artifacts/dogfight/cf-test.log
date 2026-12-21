@@ -1,0 +1,171 @@
+
+> dogfight@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/hanzp/projects/dogfight
+
+ ✓ test/terrain-collider.test.ts (2 tests) 985ms
+   ✓ the terrain collider > collides with exactly the surface the viewer draws  984ms
+ ✓ test/combat.test.ts (5 tests) 342ms
+   ✓ standing orders > keeps flying a tactical command between decisions  337ms
+ ✓ test/flight-envelope.test.ts (16 tests) 205ms
+ ✓ test/simulation.test.ts (15 tests) 2002ms
+   ✓ dogfight simulation > advances deterministically from a seed  934ms
+   ✓ gun solution reporting > keeps the predicted miss finite however badly the nose is pointed  668ms
+ ✓ test/snapshot.test.ts (3 tests) 2040ms
+   ✓ a simulation snapshot > carries on as the original from a quiet moment, to within a millimetre  1238ms
+   ✓ a simulation snapshot > carries on as the original with rounds, missiles and flares in the air  716ms
+ ❯ test/server-api.test.ts (16 tests | 5 failed) 2064ms
+   ✓ the benchmark API > serves read-only data without a token 7ms
+   ✓ the benchmark API > refuses to spend this deployment's credit on a provider that is not free 101ms
+   ✓ the benchmark API > lets a caller use a paid provider with their own key  304ms
+   ✓ the benchmark API > never echoes a caller's key back in an error  462ms
+   ✓ the benchmark API > says which providers are free and what is left of the day's allowance 1ms
+   ✓ the benchmark API > refuses to run a benchmark series without the token 0ms
+   ✓ the benchmark API > rejects a malformed observation as a bad request, not a provider failure 0ms
+   ✓ the benchmark API > answers a body that is not JSON with a bad request, in JSON 0ms
+   ✓ the benchmark API > caps how much paid work one request can queue 0ms
+   × the benchmark API > will not record a result for somebody who is not signed in 5ms
+     → expected 409 to be 401 // Object.is equality
+   × the benchmark API > refuses a claimed win over a model it never flew 2ms
+     → expected undefined to be false // Object.is equality
+   × the benchmark API > records a match against a scripted opponent and ranks the player 502ms
+     → expected 409 to be 200 // Object.is equality
+   × the benchmark API > refuses a scripted match reported sooner than it could have been flown 2ms
+     → expected 'no open match with that id' to match /started/
+   × the benchmark API > records a scripted opponent under one identity whatever the UI calls it 504ms
+     → expected [] to include 'scripted:energy-fighter:1'
+   ✓ the benchmark API > keeps people off the default leaderboard 0ms
+   ✓ the benchmark API > does not leak a provider credential through any endpoint 0ms
+ ✓ test/airframes.test.ts (12 tests) 82ms
+ ✓ test/isolation.test.ts (6 tests) 66ms
+ ✓ test/ballistics.test.ts (13 tests) 29ms
+ ✓ test/asset.test.ts (60 tests) 52ms
+ ✓ test/terrain-awareness.test.ts (7 tests) 34ms
+ ✓ test/matchmaker.test.ts (5 tests) 2ms
+ ✓ test/agents.test.ts (11 tests) 3854ms
+   ✓ tactical autopilot > aims a lead-pursuit goal ahead of the opponent, not at it  496ms
+   ✓ tactical autopilot > actually turns the aircraft the commanded way  681ms
+   ✓ tactical autopilot > drives a pursuit manoeuvre to a gun solution  2134ms
+ ✓ test/missiles.test.ts (20 tests) 4305ms
+   ✓ the missile > kills a jet flying straight from three kilometres astern, by proximity fuze  446ms
+   ✓ the missile > credits a kill to the missile that made it, whichever that is  434ms
+   ✓ the missile > cannot catch a jet running away from twelve kilometres  1633ms
+   ✓ the missile > cannot turn with a beam crossing at a kilometre  942ms
+   ✓ the missile > slows down, so it is out-flown rather than out-lasted  410ms
+ ✓ test/replay.test.ts (5 tests) 4490ms
+   ✓ replays > records frames, events, decisions and the result  1522ms
+   ✓ replays > reproduces a match exactly from the decision log alone  1817ms
+   ✓ replayed tracers > records both ends of every tracer, so playback never has to guess  916ms
+ ✓ test/online.test.ts (10 tests) 4888ms
+   ✓ an online match > fills two seats, counts down when both are ready, and starts the same fight for both  373ms
+   ✓ an online match > keeps each player's own jet where the room has it, and the other close behind  3328ms
+   ✓ an online match > settles a fight flown over the network the same way for both players  631ms
+   ✓ an online match > holds a seat through a dropped connection mid-fight, and gives the fight up only if nobody comes back  511ms
+ ✓ test/server.test.ts (16 tests) 5314ms
+   ✓ the observation on the wire > holds no number JSON cannot carry  926ms
+   ✓ model briefing > presents the tactical picture, not a dump of every field  498ms
+   ✓ openai-compatible provider > parses a structured response and prices it  682ms
+   ✓ openai-compatible provider > turns a nonsense manoeuvre into a safe action rather than crashing  499ms
+   ✓ openai-compatible provider > raises a provider error on a non-2xx response  365ms
+   ✓ jev provider > flies a manoeuvre, a continuous load factor and a continuous throttle  312ms
+   ✓ jev provider > fires on a plausible solution and holds on a hopeless one  574ms
+   ✓ jev provider > keeps flying the last manoeuvre when the new one is a guess  836ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/server-api.test.ts > the benchmark API > will not record a result for somebody who is not signed in
+AssertionError: expected 409 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 409
+
+ ❯ test/server-api.test.ts:163:29
+    161|   it("will not record a result for somebody who is not signed in", asy…
+    162|     const response = await post("/api/live/some-id/result", SAMPLE_RES…
+    163|     expect(response.status).toBe(401);
+       |                             ^
+    164|   });
+    165| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/server-api.test.ts > the benchmark API > refuses a claimed win over a model it never flew
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected: 
+false
+
++ Received: 
+undefined
+
+ ❯ test/server-api.test.ts:172:26
+    170|     expect(response.status).toBe(409);
+    171|     const body = await response.json();
+    172|     expect(body.counted).toBe(false);
+       |                          ^
+    173|     expect(body.error).toMatch(/0 decisions/);
+    174|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/server-api.test.ts > the benchmark API > records a match against a scripted opponent and ranks the player
+AssertionError: expected 409 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 409
+
+ ❯ test/server-api.test.ts:182:26
+    180| 
+    181|     const first = await post(`/api/live/${matchId}/result`, SAMPLE_RES…
+    182|     expect(first.status).toBe(200);
+       |                          ^
+    183|     expect((await first.json()).counted).toBe(true);
+    184| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/server-api.test.ts > the benchmark API > refuses a scripted match reported sooner than it could have been flown
+AssertionError: expected 'no open match with that id' to match /started/
+
+- Expected: 
+/started/
+
++ Received: 
+"no open match with that id"
+
+ ❯ test/server-api.test.ts:214:43
+    212|     );
+    213|     expect(response.status).toBe(409);
+    214|     expect((await response.json()).error).toMatch(/started/);
+       |                                           ^
+    215|   });
+    216| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/server-api.test.ts > the benchmark API > records a scripted opponent under one identity whatever the UI calls it
+AssertionError: expected [] to include 'scripted:energy-fighter:1'
+ ❯ test/server-api.test.ts:225:17
+    223|     const board = await (await app.fetch(new Request("http://localhost…
+    224|     const ids = board.leaderboard.map((row: { competitorId: string }) …
+    225|     expect(ids).toContain("scripted:energy-fighter:1");
+       |                 ^
+    226|     expect(ids).not.toContain("scripted:basic:1");
+    227|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  5 failed | 217 passed (222)
+   Start at  16:06:10
+   Duration  5.92s (transform 606ms, setup 0ms, collect 2.37s, tests 30.75s, environment 2ms, prepare 667ms)
+

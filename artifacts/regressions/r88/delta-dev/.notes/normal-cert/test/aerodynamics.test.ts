@@ -38,8 +38,6 @@ it("samples low-speed derivatives without changing the steady polar or other air
   // Verify that each research curve is assigned to its own airframe.
   expect(aeroAtFlow(airframe("f15c").aero,radians(5),0,.3).cmQ).toBeCloseTo(-6.9,10);
   expect(aeroAtFlow(airframe("fa18c").aero,radians(8),0,.3).czQ).toBeCloseTo(-3.4,10);
-  expect(aeroAtFlow(airframe("m2000c").aero,radians(12),0,.3).clP).toBeCloseTo(-.1961,10);
-  expect(aeroAtFlow(airframe("jas39c").aero,radians(12),0,.3).cmQ).toBeCloseTo(-.8587,10);
   // NASA TP-1538, Table III. Check the pitch moment between 10 and 15
   // degrees, including the sign and nondimensional rate convention.
   const a = radians(12.5);
@@ -67,27 +65,6 @@ it("converts F-16 roll damping to a dimensional torque with the TP-1538 referenc
   const control = aero.clRollCommand*jet.flcs.roll + aero.clYawCommand*jet.flcs.yaw;
   expect(torque/(force*span) - control).toBeCloseTo(-.345*pHat,8);
   expect(jet.acceleration.dot(right)*jet.massKg/force).toBeCloseTo(.0055*pHat,10);
-});
-
-it.each([
-  {id:"m2000c", potential:2.45, vortex:3.24},
-  {id:"jas39c", potential:3, vortex:3.32},
-] as const)("$id tracks delta lift and preserves both tangents at the 15° join", ({id,potential,vortex}) => {
-  const {aero} = airframe(id);
-  const lift = (a:number) => liftCoefficient(a,aero);
-  const end = radians(15);
-  // NASA TN D-3767 eq. 15 up to 15°. The negative side mirrors the increment.
-  for (let i=-256; i<=256; i++) {
-    const a = end*i/256, s = Math.sin(a), c = Math.cos(a);
-    const reference = aero.clZero + potential*s*c*c + vortex*c*s*Math.abs(s);
-    assert(Math.abs(lift(a)-reference) < .0005);
-  }
-  for (const a of [-end,end]) {
-    const h = 1e-7;
-    const slope = (lift(a)-lift(a-h))/h;
-    expect(slope).toBeGreaterThan(potential);
-    expect((lift(a+h)-lift(a))/h).toBeCloseTo(slope,4);
-  }
 });
 
 it.each(AIRFRAME_IDS)("%s has one lift intercept and a continuous, invertible attached curve", id => {

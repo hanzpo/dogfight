@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { atmosphere } from "./atmosphere";
+import { atmosphere, GRAVITY_MPS2 } from "./atmosphere";
 import type { BodyAxes } from "./rigid-body";
 
 /** Shared atmosphere for the simulation, steady trim and performance calculations. */
@@ -25,6 +25,14 @@ export function relativeFlow(velocity: Vector3, axes: BodyAxes, wind?: Vector3) 
     alpha: longitudinal > 0 ? Math.atan2(w,u) : 0,
     beta: Math.atan2(v,longitudinal),
   };
+}
+
+/** Remove gravity from world acceleration and project specific force
+ * onto the lift axis. The cockpit still indicates the body-axis load. */
+export function liftAxisLoad(alpha: number, acceleration: Vector3, axes: BodyAxes) {
+  const axial = acceleration.dot(axes.nose) / GRAVITY_MPS2 + axes.nose.y;
+  const up = acceleration.dot(axes.up) / GRAVITY_MPS2 + axes.up.y;
+  return up*Math.cos(alpha) + axial*Math.sin(alpha);
 }
 
 // Differentiating atan2(w,u) gives alphaDot = q - numerator/(u²+w²).

@@ -1,0 +1,6 @@
+
+> dogfight@0.1.0 verify:audio
+> tsx tools/verify/audio.mjs
+
+44100 Hz, 485100 samples, peak 0.2659, attack/sustain 2.23, transitions passed
+48000 Hz, 528000 samples, peak 0.2963, attack/sustain 2.23, transitions passed

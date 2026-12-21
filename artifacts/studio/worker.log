@@ -1,0 +1,1274 @@
+
+ ⛅️ wrangler 4.171.0 (update available 4.173.1)
+───────────────────────────────────────────────
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  Mode
+env.ROOMS (MatchRoomObject)                                 Durable Object            local
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            local
+env.RESULTS (ResultsObject)                                 Durable Object            local
+env.ASSETS                                                  Assets                    local
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      local
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      local
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      local
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      local
+
+⎔ Starting local server...
+Wrangler detected this dev session is running in an AI agent.
+The Local Explorer API is available at http://127.0.0.1:8788/cdn-cgi/local/explorer/api
+Useful routes:
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/workers - local Workers and bindings
+  POST http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/scheduled?worker=<name> - invoke a Worker's scheduled handler; cron is required (see the OpenAPI schema for the full request)
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/storage/kv/namespaces - KV namespaces
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/d1/database - D1 databases
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/r2/buckets - R2 buckets
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/workers/durable_objects/namespaces - Durable Object namespaces
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api/workflows - Workflows
+  POST http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/observability/query - run a read-only SQL query (SELECT/WITH only) over captured request traces and console logs. Tables: spans, logs (read attributes via json(attributes)). Example:
+    curl -X POST http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/observability/query -H 'Content-Type: application/json' -d '{"sql":"SELECT service, name, outcome, duration_ms FROM spans WHERE parent_id IS NULL LIMIT 20"}'
+  POST http://127.0.0.1:8788/cdn-cgi/local/explorer/api/local/observability/clear - clear all captured traces and logs
+If the routes above don't cover what you need, fetch the full OpenAPI schema (large - use only as a last resort):
+  GET http://127.0.0.1:8788/cdn-cgi/local/explorer/api - OpenAPI schema
+[wrangler:info] Ready on http://127.0.0.1:8788
+[wrangler:info] GET / 200 OK (10ms)
+[wrangler:info] GET /assets/index-BHCxV-e7.js 200 OK (3ms)
+[wrangler:info] GET /assets/index-CrDAq5MQ.css 200 OK (8ms)
+[wrangler:info] GET /assets/three-DTu0CNgg.js 200 OK (8ms)
+[wrangler:info] GET /assets/react-QrJB6ZM8.js 200 OK (8ms)
+[wrangler:info] GET /previews/f16c.webp 200 OK (4ms)
+[wrangler:info] GET /previews/mig29a.webp 200 OK (5ms)
+[wrangler:info] GET /previews/fa18c.webp 200 OK (5ms)
+[wrangler:info] GET /previews/su27s.webp 200 OK (7ms)
+[wrangler:info] GET /previews/m2000c.webp 200 OK (7ms)
+[wrangler:info] GET /previews/f15c.webp 200 OK (7ms)
+[wrangler:info] GET /previews/f5e.webp 200 OK (5ms)
+[wrangler:info] GET /previews/jas39c.webp 200 OK (3ms)
+[wrangler:info] GET /assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2 200 OK (3ms)
+[wrangler:info] GET /assets/archivo-latin-standard-normal-DY7AcnAa.woff2 200 OK (20ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2 200 OK (20ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2 200 OK (21ms)
+[wrangler:info] GET /api/me 200 OK (20ms)
+[wrangler:info] GET /F16_Clean.glb 200 OK (2ms)
+[wrangler:info] GET /favicon.svg 200 OK (7ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (7ms)
+[wrangler:info] POST /api/auth/guest 200 OK (6ms)
+[wrangler:info] GET / 304 Not Modified (2ms)
+[wrangler:info] GET /assets/index-BHCxV-e7.js 304 Not Modified (2ms)
+[wrangler:info] GET /assets/three-DTu0CNgg.js 304 Not Modified (4ms)
+[wrangler:info] GET /assets/index-CrDAq5MQ.css 304 Not Modified (5ms)
+[wrangler:info] GET /assets/react-QrJB6ZM8.js 304 Not Modified (5ms)
+[wrangler:info] GET /previews/f16c.webp 304 Not Modified (3ms)
+[wrangler:info] GET /previews/mig29a.webp 304 Not Modified (6ms)
+[wrangler:info] GET /previews/fa18c.webp 304 Not Modified (6ms)
+[wrangler:info] GET /previews/m2000c.webp 304 Not Modified (9ms)
+[wrangler:info] GET /assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2 304 Not Modified (7ms)
+[wrangler:info] GET /previews/f15c.webp 304 Not Modified (10ms)
+[wrangler:info] GET /previews/su27s.webp 304 Not Modified (10ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2 304 Not Modified (7ms)
+[wrangler:info] GET /assets/archivo-latin-standard-normal-DY7AcnAa.woff2 304 Not Modified (7ms)
+[wrangler:info] GET /api/me 200 OK (6ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2 304 Not Modified (6ms)
+[wrangler:info] GET /previews/f5e.webp 304 Not Modified (7ms)
+[wrangler:info] GET /previews/jas39c.webp 304 Not Modified (7ms)
+[wrangler:info] GET /F16_Clean.glb 304 Not Modified (2ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (10ms)
+[wrangler:info] GET /favicon.svg 304 Not Modified (10ms)
+[wrangler:info] GET /favicon.svg 304 Not Modified (3ms)
+[wrangler:info] GET /assets/b612-mono-latin-700-normal-wbdMaN5I.woff2 200 OK (3ms)
+[wrangler:info] GET /F16_Clean.glb 304 Not Modified (1ms)
+[wrangler:info] GET /assets/chakra-petch-latin-500-normal-BR1ody1F.woff2 200 OK (5ms)
+[wrangler:info] GET /favicon.svg 304 Not Modified (4ms)
+[wrangler:info] GET / 200 OK (1ms)
+[wrangler:info] GET /assets/index-BHCxV-e7.js 200 OK (4ms)
+[wrangler:info] GET /assets/three-DTu0CNgg.js 200 OK (11ms)
+[wrangler:info] GET /assets/index-CrDAq5MQ.css 200 OK (10ms)
+[wrangler:info] GET /assets/react-QrJB6ZM8.js 200 OK (12ms)
+[wrangler:info] GET /assets/archivo-latin-standard-normal-DY7AcnAa.woff2 200 OK (3ms)
+[wrangler:info] GET /previews/f16c.webp 200 OK (3ms)
+[wrangler:info] GET /previews/mig29a.webp 200 OK (2ms)
+[wrangler:info] GET /previews/fa18c.webp 200 OK (3ms)
+[wrangler:info] GET /previews/f15c.webp 200 OK (3ms)
+[wrangler:info] GET /previews/m2000c.webp 200 OK (4ms)
+[wrangler:info] GET /previews/jas39c.webp 200 OK (4ms)
+[wrangler:info] GET /previews/su27s.webp 200 OK (6ms)
+[wrangler:info] GET /previews/f5e.webp 200 OK (4ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2 200 OK (2ms)
+[wrangler:info] GET /assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2 200 OK (2ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2 200 OK (2ms)
+[wrangler:info] GET /api/me 200 OK (3ms)
+[wrangler:info] GET /F16_Clean.glb 200 OK (2ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (4ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (5ms)
+[wrangler:info] POST /api/auth/guest 200 OK (4ms)
+[wrangler:info] GET / 200 OK (2ms)
+[wrangler:info] GET /assets/index-BHCxV-e7.js 304 Not Modified (4ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (6ms)
+[wrangler:info] GET /assets/index-CrDAq5MQ.css 304 Not Modified (9ms)
+[wrangler:info] GET /assets/archivo-latin-standard-normal-DY7AcnAa.woff2 304 Not Modified (10ms)
+[wrangler:info] GET /previews/f16c.webp 304 Not Modified (5ms)
+[wrangler:info] GET /previews/fa18c.webp 304 Not Modified (9ms)
+[wrangler:info] GET /previews/f15c.webp 304 Not Modified (10ms)
+[wrangler:info] GET /previews/mig29a.webp 304 Not Modified (11ms)
+[wrangler:info] GET /previews/m2000c.webp 304 Not Modified (19ms)
+[wrangler:info] GET /previews/f5e.webp 304 Not Modified (16ms)
+[wrangler:info] GET /previews/su27s.webp 304 Not Modified (19ms)
+[wrangler:info] GET /previews/jas39c.webp 304 Not Modified (8ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2 304 Not Modified (11ms)
+[wrangler:info] GET /assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2 304 Not Modified (11ms)
+[wrangler:info] GET /api/me 200 OK (6ms)
+[wrangler:info] GET /assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2 304 Not Modified (8ms)
+[wrangler:info] GET /F16_Clean.glb 200 OK (2ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (5ms)
+[wrangler:info] GET /assets/b612-mono-latin-700-normal-wbdMaN5I.woff2 200 OK (5ms)
+[wrangler:info] GET /F16_Clean.glb 200 OK (4ms)
+[wrangler:info] GET /assets/chakra-petch-latin-500-normal-BR1ody1F.woff2 200 OK (6ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (3ms)
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /aircraft/jas39c.glb 200 OK (5ms)
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /F16_Clean.glb 200 OK (23ms)
+[wrangler:info] GET /aircraft/mig29a.glb 200 OK (27ms)
+[wrangler:info] GET /aircraft/su27s.glb 200 OK (28ms)
+[wrangler:info] GET /aircraft/f15c.glb 200 OK (30ms)
+[wrangler:info] GET /aircraft/f5e.glb 200 OK (29ms)
+[wrangler:info] GET /aircraft/fa18c.glb 200 OK (29ms)
+[wrangler:info] GET /aircraft/jas39c.glb 200 OK (29ms)
+[wrangler:info] GET /aircraft/m2000c.glb 200 OK (30ms)
+[wrangler:info] GET / 200 OK (5ms)
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /api/online/quick/status 200 OK (12ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (2ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (3ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (3ms)
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /api/online/quick/status 200 OK (9ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (5ms)
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[wrangler:info] GET /api/online/quick/status 200 OK (8ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (4ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (5ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (4ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (3ms)
+[wrangler:info] GET /api/online/quick/status 200 OK (3ms)
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mUnexpected "else"[0m
+  
+      src/sim/simulation.ts:210:14:
+  [37m      210 │               [32melse[37m this.standingOrders.delete(aircraftId);
+            ╵               [32m~~~~[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  Mode
+env.ROOMS (MatchRoomObject)                                 Durable Object            local
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            local
+env.RESULTS (ResultsObject)                                 Durable Object            local
+env.SHARED (SharedRoomObject)                               Durable Object            local
+env.ASSETS                                                  Assets                    local
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      local
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      local
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      local
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      local
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 1 error:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "/Users/hanzp/projects/dogfight/.wrangler/tmp/bundle-ue0TEf/middleware-loader.entry.ts"[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 2 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo matching export in "src/sim/aero.ts" for import "flapTarget"[0m
+  
+      src/sim/flight-model.ts:4:51:
+  [37m      4 │ ...fficients, configuredAero, [32mflapTarget[37m, momentCoefficients, rollA...
+          ╵                               [32m~~~~~~~~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mNo matching export in "src/sim/aero.ts" for import "flapTarget"[0m
+  
+      src/sim/trim.ts:3:51:
+  [37m      3 │ ...fficients, configuredAero, [32mflapTarget[37m, momentCoefficients } from...
+          ╵                               [32m~~~~~~~~~~[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 3 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mUnexpected "<<"[0m
+  
+      src/sim/config.ts:403:0:
+  [37m      403 │ [32m<<[37m<<<<< HEAD
+            ╵ [32m~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mExpected identifier but found "<<"[0m
+  
+      src/sim/flight-model.ts:160:0:
+  [37m      160 │ [32m<<[37m<<<<< HEAD
+            ╵ [32m~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mExpected ">" but found "<<"[0m
+  
+      src/sim/high-lift.ts:18:0:
+  [37m      18 │ [32m<<[37m<<<<< HEAD
+           │ [32m~~[37m
+           ╵ [32m>[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mBuild failed with 4 errors:[0m
+
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mUnexpected "<<"[0m
+  
+      src/sim/config.ts:433:0:
+  [37m      433 │ [32m<<[37m<<<<< HEAD
+            ╵ [32m~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mThe symbol "law" has already been declared[0m
+  
+      src/sim/flight-model.ts:171:8:
+  [37m      171 │   const [32mlaw[37m = model === frame.aero ? frame : {...frame,aero:model};
+            ╵         [32m~~~[0m
+  
+    The symbol "law" was originally declared here:
+  
+      src/sim/flight-model.ts:169:8:
+  [37m      169 │   const [32mlaw[37m = mirageLaw(frame.flcs,!!frame.flcs.elasticStop && he...
+            ╵         [32m~~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mUnexpected "<<"[0m
+  
+      src/sim/flight-model.ts:204:0:
+  [37m      204 │ [32m<<[37m<<<<< HEAD
+            ╵ [32m~~[0m
+  
+  
+  [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mExpected ">" but found "<<"[0m
+  
+      src/sim/high-lift.ts:19:0:
+  [37m      19 │ [32m<<[37m<<<<< HEAD
+           │ [32m~~[37m
+           ╵ [32m>[0m
+  
+  
+
+
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+⎔ Reloading local server...
+⎔ Local server updated and ready
+🪵  Logs were written to "/Users/hanzp/Library/Preferences/.wrangler/logs/wrangler-2026-12-11_21-54-22_168.log"

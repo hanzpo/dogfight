@@ -1,0 +1,47 @@
+00:00.499  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tools/models/studio/aircraft.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+f15c 13 True
+  Airframe 4244 (0.0, 0.0, 0.0) (13.05, 19.02, 4.57) ['Airframe paint', 'Canopy', 'Recess shadow']
+  Cockpit 1023 (0.0, 0.0, 0.0) (0.87, 4.05, 0.75) ['DefaultMaterial']
+  Exhausts 1440 (0.0, 0.0, 0.0) (2.67, 1.18, 1.27) ['Recess shadow', 'Exhaust titanium', 'Burnished grooves']
+f16c 9 True
+  Airframe.001 3468 (0.0, 0.0, 0.0) (9.57, 14.49, 4.7) ['Airframe paint.001', 'Canopy.001', 'Inlet depth']
+  Cockpit.001 2323 (0.0, 0.0, 0.0) (0.91, 3.3, 0.67) ['DefaultMaterial.001']
+  Exhaust 860 (0.0, 0.0, 0.0) (1.18, 0.92, 1.1) ['Exhaust • titanium • Viper', 'Burnished grooves • Viper', 'Heat stained titanium • Viper']
+f5e 9 True
+  Airframe.002 3859 (0.0, 0.0, 0.0) (8.05, 14.43, 3.1) ['Airframe paint.002', 'Canopy.002', 'Recess']
+  Canopy frame.002 556 (0.0, 0.0, 0.0) (0.89, 2.01, 0.59) ['Satin canopy seal f5e']
+  Cockpit.002 1944 (0.0, 0.0, 0.0) (0.79, 2.14, 0.78) ['DefaultMaterial.002']
+  Aileron_L.001 49 (-2.62, 2.72, 0.06) (0.85, 0.61, 0.05) ['Airframe paint.002']
+  Aileron_R.001 49 (2.62, 2.72, 0.06) (0.85, 0.61, 0.05) ['Airframe paint.002']
+fa18c 22 False
+  Aileron_L 16 (-4.72, -3.7, 0.02) (1.96, 0.47, 0.15) ['Airframe paint.003']
+  Aileron_R 16 (4.72, -3.7, 0.02) (1.96, 0.47, 0.15) ['Airframe paint.003']
+  Airframe_Static 5351 (0.0, 0.0, 0.0) (11.71, 16.53, 3.66) ['Airframe paint.003', '02 • radome | warm gray.006', '04 • intake / exhaust interior.006']
+  Cockpit.003 2106 (0.0, 0.0, 0.0) (0.47, 2.34, 0.58) ['DefaultMaterial.003']
+  Flap_L 32 (-2.6, -3.47, 0.14) (2.29, 0.88, 0.17) ['Airframe paint.003']
+  Flap_R 32 (2.6, -3.47, 0.14) (2.29, 0.88, 0.17) ['Airframe paint.003']
+jas39c 7 True
+m2000c 7 True
+mig29a 15 True
+  Airframe.005 5130 (0.0, 0.0, 0.0) (11.36, 16.05, 3.85) ['Airframe paint.006', 'Canopy.006', 'Intake and exhaust interior.018']
+  Cockpit.006 1580 (0.0, 0.0, 0.0) (0.82, 2.65, 0.78) ['DefaultMaterial.006']
+  Exhausts.001 1488 (0.0, 0.0, 0.0) (2.82, 0.85, 1.06) ['Nozzle - titanium MiG-29', 'Intake and exhaust interior MiG-29', 'Burnished grooves MiG-29']
+su27s 11 True
+  Airframe.006 6173 (0.0, 0.0, 0.0) (14.69, 22.5, 5.22) ['Airframe paint.007', 'Canopy.007', 'Recess.003']
+  Canopy frame.007 684 (0.0, 0.0, 0.0) (1.1, 4.04, 0.87) ['Satin canopy seal su27s']
+  Cockpit.007 1500 (0.0, 0.0, 0.0) (1.02, 4.03, 0.96) ['DefaultMaterial.007']
+REF f5e 3 True
+REF jas39c 3 True
+REF su27s 3 True
+REF m2000c 3 True
+REF f15c 3 True
+REF f16c 3 True
+REF fa18c 3 True
+REF mig29a 3 True
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit

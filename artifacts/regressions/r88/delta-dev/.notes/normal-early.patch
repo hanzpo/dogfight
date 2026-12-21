@@ -1,0 +1,60 @@
+diff --git a/src/sim/air-data.ts b/src/sim/air-data.ts
+index db938fe..e7c5467 100644
+--- a/src/sim/air-data.ts
++++ b/src/sim/air-data.ts
+@@ -1,5 +1,5 @@
+ import { Vector3 } from "three";
+-import { atmosphere } from "./atmosphere";
++import { atmosphere, GRAVITY_MPS2 } from "./atmosphere";
+ import type { BodyAxes } from "./rigid-body";
+ 
+ /** Shared atmosphere for the simulation, steady trim and performance calculations. */
+@@ -27,6 +27,14 @@ export function relativeFlow(velocity: Vector3, axes: BodyAxes, wind?: Vector3)
+   };
+ }
+ 
++/** Project the accelerometer's specific force onto the same axis as
++ * aerodynamic lift. Gravity is absent from the accelerometer reading. */
++export function normalLoad(alpha: number, acceleration: Vector3, axes: BodyAxes) {
++  const axial = acceleration.dot(axes.nose) / GRAVITY_MPS2 + axes.nose.y;
++  const up = acceleration.dot(axes.up) / GRAVITY_MPS2 + axes.up.y;
++  return up*Math.cos(alpha) + axial*Math.sin(alpha);
++}
++
+ // Differentiating atan2(w,u) gives alphaDot = q - numerator/(u²+w²).
+ function incidenceNumerator(
+   {u,v,w}: ReturnType<typeof relativeFlow>, acceleration: Vector3, axes: BodyAxes, rates: Vector3,
+diff --git a/src/sim/flcs.ts b/src/sim/flcs.ts
+index 7e33252..8bfbeb3 100644
+--- a/src/sim/flcs.ts
++++ b/src/sim/flcs.ts
+@@ -63,6 +63,7 @@ export interface FlcsInputs {
+   r: number;
+   trueAirspeedMps: number;
+   dynamicPressurePa: number;
++  /** Measured load normal to relative airflow, along the lift axis. */
+   loadFactor: number;
+   massKg: number;
+   incidenceHoldRateRadS: number;
+diff --git a/src/sim/flight-model.ts b/src/sim/flight-model.ts
+index b2fbf2d..309a88a 100644
+--- a/src/sim/flight-model.ts
++++ b/src/sim/flight-model.ts
+@@ -3,7 +3,7 @@ import { advanceBody, bodyAxes, inertia, pitchCouplingMoment, type ContactStep }
+ export { aeroRatesToRotationVector, bodyAxes, inertia, type BodyAxes } from "./rigid-body";
+ import { aeroAtFlow, coefficients, configuredAero, flapTarget, momentCoefficients, rollAtFlow } from "./aero";
+ import { GRAVITY_MPS2 } from "./atmosphere";
+-import { airData, incidenceHoldRate, incidenceRate, relativeFlow, windForce } from "./air-data";
++import { airData, incidenceHoldRate, incidenceRate, normalLoad, relativeFlow, windForce } from "./air-data";
+ import { airframe } from "./airframes";
+ import { damageEffects, progressDamage } from "./damage";
+ import { stepEngine } from "./engine";
+@@ -148,7 +148,7 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?:
+       r,
+       trueAirspeedMps: speed,
+       dynamicPressurePa: qbar,
+-      loadFactor: aircraft.loadFactor,
++      loadFactor: normalLoad(aircraft.aoaRad,aircraft.acceleration,axes),
+       massKg: aircraft.massKg,
+       pitchCouplingNm: pitchCouplingMoment(p,r,tensor),
+       incidenceHoldRateRadS: incidenceHoldRate(flow, aircraft.acceleration, axes, aircraft.angularVelocity),

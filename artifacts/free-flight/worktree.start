@@ -1,0 +1,171 @@
+ M .env.example
+ M .github/workflows/ci.yml
+ M .gitignore
+ M README.md
+ M index.html
+ M package-lock.json
+ M package.json
+ M public/F16_Clean.glb
+ M public/aircraft/f15c.glb
+ M public/aircraft/f5e.glb
+ M public/aircraft/fa18c.glb
+ M public/aircraft/jas39c.glb
+ M public/aircraft/m2000c.glb
+ M public/aircraft/mig29a.glb
+ M public/aircraft/su27s.glb
+ M server/auth.ts
+ M server/env.ts
+ M server/index.ts
+ M server/match-runner.ts
+ M server/node.ts
+ M server/store/index.ts
+ M server/store/sqlite.ts
+ D server/store/supabase.ts
+ M server/store/types.ts
+ M src/main.tsx
+ M src/net/client.ts
+ M src/net/matchmaker.ts
+ M src/net/protocol.ts
+ M src/net/room.ts
+ M src/sim/damage.ts
+ M src/sim/flcs.ts
+ M src/sim/flight-model.ts
+ M src/sim/noise.ts
+ M src/sim/replay.ts
+ M src/sim/scenario.ts
+ M src/sim/simulation.ts
+ M src/sim/terrain.ts
+ M src/sim/types.ts
+ M src/style.css
+ M src/ui/App.tsx
+ M src/ui/api.ts
+ M src/ui/auth.ts
+ M src/ui/callsign.ts
+ M src/ui/components/AccountMenu.tsx
+ M src/ui/components/AircraftPicker.tsx
+ M src/ui/components/AttractBackdrop.tsx
+ M src/ui/components/ChoiceGroup.tsx
+ M src/ui/components/FlightDisplay.tsx
+ M src/ui/components/IntroModal.tsx
+ M src/ui/components/TacticalOverlay.tsx
+ M src/ui/components/ViewerCanvas.tsx
+ M src/ui/components/online/Lobby.tsx
+ M src/ui/components/online/OnlineFlight.tsx
+ M src/ui/hooks/useAccount.ts
+ M src/ui/hooks/useCockpitAudio.ts
+ M src/ui/hooks/useFlightView.ts
+ M src/ui/hooks/useLiveMatch.ts
+ M src/ui/hooks/useOnlineMatch.ts
+ M src/ui/hooks/useReplayPlayback.ts
+ M src/ui/input/pilot-input.ts
+ M src/ui/outcome.ts
+ M src/ui/pages/GamePage.tsx
+ M src/ui/pages/HomePage.tsx
+ M src/ui/pages/LeaderboardPage.tsx
+ M src/ui/pages/LivePage.tsx
+ M src/ui/pages/MatchesPage.tsx
+ M src/ui/pages/OnlinePage.tsx
+ M src/ui/pages/ReplayPage.tsx
+ M src/ui/setup.ts
+ M src/viewer/cameras.ts
+ M src/viewer/index.ts
+ M src/viewer/types.ts
+ M src/vite-env.d.ts
+ D supabase/.gitignore
+ D supabase/config.toml
+ D supabase/migrations/20260918000000_benchmark_schema.sql
+ D supabase/migrations/20260918000100_record_match.sql
+ D supabase/migrations/20260918000200_live_match_functions.sql
+ D supabase/migrations/20260918000300_housekeeping.sql
+ D supabase/migrations/20260918000400_competitor_schema.sql
+ D supabase/migrations/20260918000500_grants.sql
+ M test/asset.test.ts
+ M test/isolation.test.ts
+ M test/online.test.ts
+ M test/server-api.test.ts
+ M tools/models/README.md
+ M tools/models/compare.py
+ M tools/models/references/su27s.json
+ M tools/ui-check/check.ts
+ M tsconfig.json
+ M vite.config.ts
+ M worker/cloudflare.d.ts
+ M worker/index.ts
+ M wrangler.toml
+?? public/previews/f15c.webp
+?? public/previews/f16c.webp
+?? public/previews/f5e.webp
+?? public/previews/fa18c.webp
+?? public/previews/jas39c.webp
+?? public/previews/m2000c.webp
+?? public/previews/mig29a.webp
+?? public/previews/su27s.webp
+?? server/api.ts
+?? server/hanzpo-auth.ts
+?? server/store/sql.ts
+?? src/flight.css
+?? src/hangar.css
+?? src/net/lobby.ts
+?? src/sim/airfield.ts
+?? src/sim/gear-geometry.ts
+?? src/sim/landing-gear.ts
+?? src/sim/loadout.ts
+?? src/sim/runway.ts
+?? src/sim/sortie.ts
+?? src/sim/structure.ts
+?? src/sim/wheel-contact.ts
+?? src/ui/components/ControlOptions.tsx
+?? src/ui/components/FlightEnd.tsx
+?? src/ui/components/GroundCue.tsx
+?? src/ui/components/HangarScene.tsx
+?? src/ui/components/LoadoutEditor.tsx
+?? src/ui/components/SortiePanel.tsx
+?? src/ui/components/StickIndicator.tsx
+?? src/ui/components/Su27Instruments.tsx
+?? src/ui/components/TouchControls.tsx
+?? src/ui/components/Volume.tsx
+?? src/ui/cueLayout.ts
+?? src/ui/flightCues.ts
+?? src/ui/fonts/compact.woff2
+?? src/ui/fonts/flanker.woff2
+?? src/ui/fonts/narrow.woff2
+?? src/ui/fonts/vector.woff2
+?? src/ui/hooks/usePilotInput.ts
+?? src/ui/hudStyles.ts
+?? src/ui/input/bindings.ts
+?? src/viewer/airfield.ts
+?? src/viewer/airframe-damage.ts
+?? src/viewer/clouds.ts
+?? src/viewer/damage-trail.ts
+?? src/viewer/debris.ts
+?? src/viewer/exhaust.ts
+?? src/viewer/finish.ts
+?? src/viewer/fracture.ts
+?? src/viewer/landscape.ts
+?? src/viewer/torn-edge.ts
+?? test/accounts.test.ts
+?? test/damage-model.test.ts
+?? test/display.test.ts
+?? test/helpers/clean-flight.ts
+?? test/hud-cues.test.ts
+?? test/loadout.test.ts
+?? test/mission-flight.test.ts
+?? test/pilot-controls.test.ts
+?? test/runway-model.test.ts
+?? test/sortie.test.ts
+?? test/touch.test.ts
+?? test/wheel-contact.test.ts
+?? tools/hud/README.md
+?? tools/hud/lettering.py
+?? tools/models/previews.mjs
+?? tools/models/studio/aircraft.blend
+?? tools/models/studio/audit.py
+?? tools/models/studio/export.py
+?? tools/models/studio/livery.mjs
+?? tools/models/studio/reload_paint.py
+?? tools/verify/README.md
+?? tools/verify/audio.mjs
+?? tools/verify/flight.ts
+?? tools/verify/physics.ts
+?? tools/verify/shaders.mjs
+?? worker/results.ts

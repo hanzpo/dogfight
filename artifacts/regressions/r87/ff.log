@@ -1,0 +1,8 @@
+Updating 8546a82..48b5d16
+Fast-forward
+ src/sim/flight-items.ts      |  2 +-
+ src/sim/types.ts             |  2 ++
+ src/viewer/course-effects.ts |  1 -
+ src/viewer/index.ts          | 51 ++++++++++++++++++++++++++++++++++++++------
+ src/viewer/types.ts          |  3 ++-
+ 5 files changed, 50 insertions(+), 9 deletions(-)

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Dogfight · Aircraft review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:3vw;max-width:1590px;background:#11161a;color:#edf0f5;font:15px/1.5 system-ui}
+header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header{justify-content:space-between}
+h1{font-weight:500;letter-spacing:-.03em;font-size:clamp(25px,3vw,42px);margin:0}
+a{color:#a9d7ec;text-underline-offset:4px}
+nav{margin:20px 0}
+button,select{color:#dae2e8;border:1px solid #465059;background:#202831;border-radius:5px;padding:9px 12px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#bee7f0;color:#12222e}
+section{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+figure{margin:0}
+figcaption{color:#a5b2bf;font:12px/2.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em}
+img{display:block;width:100%;height:auto;border-radius:4px}
+section.single{grid-template-columns:1fr;max-width:1120px}
+section.single figure:first-child{display:none}
+footer{justify-content:space-between;margin:20px 0;color:#b8c7d4}
+@media(max-width:850px){section{grid-template-columns:1fr}button,select{padding:7px 9px}nav{gap:5px}}
+</style>
+<header><h1>Dogfight <span style="opacity:.5">/ Aircraft review</span></h1>
+<select aria-label="View"></select></header>
+<nav aria-label="Aircraft"></nav>
+<section><figure><figcaption>Before</figcaption><a target=_blank><img alt="Earlier version"></a></figure>
+<figure><figcaption>Current</figcaption><a target=_blank><img alt="Updated aircraft"></a></figure></section>
+<p id="score" hidden></p><footer><a id=source target=_blank rel=noopener>Reference photo ↗</a><span>Open either image for full resolution.</span><a id=fly>Fly locally ↗</a></footer>
+<script>
+const data=[{"id":"f5e","name":"F-5E","url":"https://www.tapatalk.com/groups/hyperscale/f-5e-tiger-ii-bien-hoa-ab-south-vietnam-1974-t541063.html","hud":"https://aviationsmilitaires.net/v3/galleries/photos/5990/"},{"id":"mig29a","name":"MiG-29A","url":"https://commons.wikimedia.org/wiki/File%3AMikoyan-Gurevich_MiG-29A_%289-12A%29%2C_Czechoslovakia_-_Air_Force_AN0704750.jpg","hud":"https://forum.dcs.world/topic/124007-mig-29-6dof-cockpit-in-dcs-15/page/5/"},{"id":"jas39c","name":"JAS 39C","url":"https://www.fhs.se/en/swedish-defence-university/stories/2019-06-20-why-are-swedish-fighter-jets-gray.html","hud":"https://www.saab.com/products/gripen-c-series"},{"id":"su27s","name":"Su-27S","url":"https://www.europeanairshows.co.uk/aviation-anniversaries/may/sukhoi-su-27-first-flight","hud":"https://forum.dcs.world/topic/102296-search-layout-pics-of-su-27amp33-cockpit/"},{"id":"f16c","name":"F-16C","url":"https://www.f-16.net/g3/f-16-photos/album38/album64/88-0419_005","hud":"https://ameblo.jp/taka424-24/entry-12625538037.html"},{"id":"f15c","name":"F-15C","url":"https://www.planespotters.net/photo/1800892/79-0053-united-states-air-force-mcdonnell-douglas-f-15c-eagle","hud":"https://forum.dcs.world/topic/165401-f-15-flap-extensionretraction-problem/"},{"id":"fa18c","name":"F/A-18C","url":"https://www.airtattoo.com/the-airshow/aircraft-and-pilots/aircraft-updates/aircraft-2026/mcdonnell-douglas-fa-18c-hornet/","hud":"https://www.aerofly.com/features/aircraft/f18/"},{"id":"m2000c","name":"Mirage 2000C","url":"https://www.planespotters.net/photo/1769517/2-ey-armee-de-lair-french-air-force-dassault-mirage-2000c","hud":"https://forums.mudspike.com/t/dcs-world-mirage-2000-c-the-hunter-is-here/1338"}]
+const q=s=>document.querySelector(s)
+let jet=data.find(j=>j.id===location.hash.slice(1))||data[0]
+const view=q('select')
+for (const [key,title] of Object.entries({angle:'Front quarter',port:'Profile',aft:'Exhausts',three:'Blender · Front quarter',six:'Blender · Rear quarter',plan:'Blender · Top',cabin:'Canopy',tail:'Fin markings',starboard:'Reverse profile',top:'Top',underside:'Underside',front:'Front',back:'Rear quarter',wing:'Gripen · Wing markings',hud:'HUD · Cockpit',chase:'HUD · Chase',touch:'HUD · Touch',drawingFront:"Drawing · Front",drawingSide:"Drawing · Side",drawingTop:"Drawing · Top"})){
+ view.add(new Option(title,key))
+}
+function show(){
+ const {id,name,url}=jet
+ const wing=view.querySelector('option[value=wing]')
+ wing.disabled=id!=='jas39c'
+ if(wing.disabled&&view.value==='wing')view.value='angle'
+ const scores={f5e:[75.2,95.8,96.8],jas39c:[83.7,96.2,97.6],su27s:[54.4,94.8,96.7],m2000c:[73.3,93.4,97.9]}[id]
+ for(const o of view.options)if(o.value.startsWith('drawing'))o.disabled=!scores
+ if(!scores && view.value.startsWith('drawing'))view.value='angle'
+ const drawing=view.value.startsWith('drawing')?view.value.slice(7).toLowerCase():null
+ const note=q('#score')
+ note.hidden=!drawing
+ if(drawing)note.textContent=scores[['front','side','top'].indexOf(drawing)]+'% silhouette overlap. Grey shows agreement, red shows extra mesh area and blue shows extra drawing area. The comparison includes differences in equipment and drawing proportions.'
+ q('figure:last-child figcaption').textContent=drawing?'Drawing overlay':'Current'
+ const v=view.value,display=['hud','chase','touch'].includes(v),clay=['three','six','plan'].includes(v),pair=v==='hud'||clay||['port','angle','aft'].includes(v)
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===name))
+ q('section').classList.toggle('single',!pair)
+ document.querySelectorAll('img').forEach((img,i)=>{
+  if(!i&&!pair)return
+  const prefix=clay?(i?'after':'before'):(i?'last':'old')
+  img.parentElement.href=img.src=v==='hud'?(i?'newhud-'+id+'.png':'clear-'+id+'.png'):v==='chase'?'day'+id+'.png':v==='touch'?'touch'+id+'.png':drawing?id+'-'+drawing+'-overlay.png':prefix+id+'-'+v+'.jpg'
+  img.alt=name+' '+view.selectedOptions[0].text+' '+(i?'current':'before')
+ })
+ q('#source').href=display?jet.hud:url;q('#source').textContent=display?'Display reference ↗':'Reference photo ↗';q('#fly').href='http://127.0.0.1:5199/fly?jet='+id
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)
+}
+for(const item of data){const b=document.createElement('button');b.textContent=item.name;b.onclick=()=>{jet=item;show()};q('nav').append(b)}
+const initial=new URLSearchParams(location.search).get("view")
+if(['hud','chase','touch'].includes(initial))view.value=initial
+view.onchange=show
+show()
+</script></html>

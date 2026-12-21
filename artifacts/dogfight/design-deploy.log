@@ -1,0 +1,45 @@
+
+ ⛅️ wrangler 4.171.0 (update available 4.173.1)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 34 files from the assets directory /Users/hanzp/projects/dogfight/dist
+🌀 Starting asset upload...
+🌀 Found 16 new or modified static assets to upload. Proceeding with upload...
++ /index.html
++ /previews/jas39c.webp
++ /previews/f5e.webp
++ /assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff
++ /assets/barlow-condensed-latin-800-italic-Cnej2eWp.woff2
++ /assets/index--xsMaldp.js
++ /previews/mig29a.webp
++ /previews/fa18c.webp
++ /previews/m2000c.webp
++ /assets/barlow-condensed-latin-800-italic-B5BpsPSY.woff
++ /assets/index-gVCzBXuD.css
++ /previews/f15c.webp
++ /previews/f16c.webp
++ /previews/su27s.webp
++ /assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2
++ /assets/three-CV3o86CF.js
+Uploaded 5 of 16 assets
+Uploaded 10 of 16 assets
+Uploaded 16 of 16 assets
+✨ Success! Uploaded 16 files (15 already uploaded) (0.88 sec)
+
+Total Upload: 2002.38 KiB / gzip: 372.16 KiB
+Worker Startup Time: 24 ms
+Your Worker has access to the following bindings:
+Binding                                                     Resource                  
+env.ROOMS (MatchRoomObject)                                 Durable Object            
+env.MATCHMAKER (MatchmakerObject)                           Durable Object            
+env.RESULTS (ResultsObject)                                 Durable Object            
+env.ASSETS                                                  Assets                    
+env.DOGFIGHT_ALLOW_SERIES ("false")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_PROVIDERS ("jev")                       Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_USD ("5")                         Environment Variable      
+env.DOGFIGHT_PUBLIC_DAILY_DECISIONS ("40000")               Environment Variable      
+
+Uploaded dogfight (4.13 sec)
+Deployed dogfight triggers (1.27 sec)
+  dogfight.hanzpo.com (custom domain)
+Current Version ID: 78dfd5cd-55fb-4e97-bc8f-23556b7749c2

@@ -1,0 +1,262 @@
+diff --git a/src/net/protocol.ts b/src/net/protocol.ts
+index b13bf47..cc67b58 100644
+--- a/src/net/protocol.ts
++++ b/src/net/protocol.ts
+@@ -54,2 +54,3 @@ const controls = z.object({
+   airbrake: z.boolean().optional(),
++  flapStep: z.union([z.literal(-1), z.literal(1)]).optional(),
+   pitch: z.number().finite(),
+diff --git a/src/sim/config.ts b/src/sim/config.ts
+index 313ca2a..ccb05a6 100644
+--- a/src/sim/config.ts
++++ b/src/sim/config.ts
+@@ -270,2 +270,3 @@ export interface HighLiftSpec {
+   readonly travelRad: number;
++  readonly intermediate?: number;
+   readonly strokeS: number;
+diff --git a/src/sim/flcs.ts b/src/sim/flcs.ts
+index 19501eb..7e33252 100644
+--- a/src/sim/flcs.ts
++++ b/src/sim/flcs.ts
+@@ -16,2 +16,4 @@ export interface FlcsState extends SurfaceCommands {
+   flapFraction?: number;
++  /** Selected flap position. Until the first manual selection use the default schedule. */
++  flapSetting?: number;
+   /** Fixed elevator trim for a start inside ground effect. */
+diff --git a/src/sim/flight-model.ts b/src/sim/flight-model.ts
+index b4f6604..b2fbf2d 100644
+--- a/src/sim/flight-model.ts
++++ b/src/sim/flight-model.ts
+@@ -25,2 +25,3 @@ export function sanitizeControls(input: ControlInput): ControlInput {
+     airbrake: input.airbrake === true,
++    ...(input.flapStep === 1 || input.flapStep === -1 ? {flapStep:input.flapStep} : {}),
+     fire: input.fire === true,
+@@ -58,2 +59,3 @@ export function trackCommandedControls(aircraft: AircraftState, dt: number): voi
+     airbrake: wanted.airbrake,
++    ...(wanted.flapStep ? {flapStep:wanted.flapStep} : {}),
+     // The trigger is a switch, not a lever.
+@@ -83,2 +85,3 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?:
+ 
++  const previousStep = aircraft.controls.flapStep;
+   trackCommandedControls(aircraft, dt);
+@@ -118,3 +121,12 @@ export function stepAircraft(aircraft: AircraftState, dt: number, environment?:
+   if (flap) {
+-    const target = flapTarget(frame.aero,environment?.flapCommand ?? 0,qbar);
++    const selected = aircraft.flcs.flapSetting ?? environment?.flapCommand ?? 0;
++    // An online input can span several physics ticks. Change the selector
++    // once on the leading edge, even when the actuator is still moving.
++    if (controls.flapStep && controls.flapStep !== previousStep) {
++      const half = flap.intermediate;
++      aircraft.flcs.flapSetting = controls.flapStep > 0
++        ? half && selected < half ? half : 1
++        : half && selected > half ? half : 0;
++    }
++    const target = flapTarget(frame.aero,aircraft.flcs.flapSetting ?? selected,qbar);
+     aircraft.flcs.flapFraction = moveToward(aircraft.flcs.flapFraction ?? 0,target,dt/flap.strokeS);
+diff --git a/src/sim/types.ts b/src/sim/types.ts
+index a44bc6d..03fc38c 100644
+--- a/src/sim/types.ts
++++ b/src/sim/types.ts
+@@ -17,2 +17,4 @@ export interface ControlInput {
+   airbrake?: boolean;
++  /** One detent on the flap selector, down (+1) or up (-1). */
++  flapStep?: 1 | -1;
+   fire: boolean;
+diff --git a/src/ui/components/IntroModal.tsx b/src/ui/components/IntroModal.tsx
+index 087f687..c87165a 100644
+--- a/src/ui/components/IntroModal.tsx
++++ b/src/ui/components/IntroModal.tsx
+@@ -1 +1,2 @@
++import { airframe, type AirframeId } from "../../sim/airframes";
+ import type { Loadout } from "../../sim/types";
+@@ -7,2 +8,3 @@ import { Dialog, KeyList } from "./Dialog";
+ export interface Briefing {
++  aircraft?: AirframeId;
+   sortie?: boolean;
+@@ -14,3 +16,3 @@ export interface Briefing {
+ 
+-export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }: Briefing) {
++export function flightBindings({ aircraft, sortie, freeFlight, scheme, weapons, settings }: Briefing) {
+   const touch = scheme === "touch";
+@@ -31,6 +33,7 @@ export function flightBindings({ sortie, freeFlight, scheme, weapons, settings }
+     essential("Centre stick", "MMB", key("centre"));
+-    add("Nose down / up", key("noseDown"), key("noseUp"));
++    add("Pitch forward / back", key("noseDown"), key("noseUp"));
+     add("Roll left / right", key("left"), key("right"));
+-    add("Rudder", key("yawLeft"), key("yawRight"));
++    essential("Yaw left / right", key("yawLeft"), key("yawRight"));
+     essential("Throttle up / down", key("powerUp"), key("powerDown"));
++    if (!aircraft || airframe(aircraft).aero.highLift) add("Extend / retract flaps", key("flapDown"), key("flapUp"));
+     add("Fine stick and rudder", "Shift");
+diff --git a/src/ui/input/bindings.ts b/src/ui/input/bindings.ts
+index 6d2f8b1..ce450e7 100644
+--- a/src/ui/input/bindings.ts
++++ b/src/ui/input/bindings.ts
+@@ -3,4 +3,5 @@
+ export const DEFAULT_KEYS = {
+-  noseDown: "KeyW", noseUp: "KeyS", left: "KeyA", right: "KeyD",
+-  yawLeft: "KeyQ", yawRight: "KeyE", powerUp: "KeyR", powerDown: "KeyF",
++  powerUp: "KeyW", powerDown: "KeyS", yawLeft: "KeyA", yawRight: "KeyD",
++  flapDown: "KeyF", flapUp: "KeyR",
++  noseDown: "ArrowUp", noseUp: "ArrowDown", left: "ArrowLeft", right: "ArrowRight",
+   centre: "KeyZ", look: "KeyL", gear: "KeyG", brake: "KeyB",
+@@ -18,2 +19,3 @@ export const ACTION_LABEL: Record<FlightAction, string> = {
+   yawLeft: "Rudder left", yawRight: "Rudder right", powerUp: "Throttle up", powerDown: "Throttle down",
++  flapDown: "Extend flaps", flapUp: "Retract flaps",
+   centre: "Centre stick", look: "Hold to look", gear: "Landing gear", brake: "Wheel / air brake",
+@@ -25,3 +27,3 @@ export const ACTION_LABEL: Record<FlightAction, string> = {
+ export function keyLabel(code: string) {
+-  return code.replace(/^(Key|Digit|Arrow)/, "");
++  return code.replace(/^(Key|Digit)/, "").replace(/^Arrow/, "Arrow ");
+ }
+@@ -46,4 +48,7 @@ export function readBindings(saved: unknown): KeyMap {
+   if (saved && typeof saved === "object") {
++    const map = saved as Partial<KeyMap>;
++    // All maps saved before the mouse-first layout used different axes.
++    if (!("flapDown" in map && "flapUp" in map)) return keys;
+     for (const action of ACTIONS) {
+-      const code = (saved as Partial<KeyMap>)[action];
++      const code = map[action];
+       if (typeof code === "string") keys = rebind(keys, action, code);
+diff --git a/src/ui/input/pilot-input.ts b/src/ui/input/pilot-input.ts
+index db41e4d..1b19ed4 100644
+--- a/src/ui/input/pilot-input.ts
++++ b/src/ui/input/pilot-input.ts
+@@ -108,2 +108,3 @@ export class PilotInput {
+   private active = false;
++  private inspecting = false;
+   private host?: HTMLElement;
+@@ -121,2 +122,3 @@ export class PilotInput {
+   private readonly lastClient = { x: Number.NaN, y: Number.NaN };
++  private flapStep?: 1 | -1;
+   private pendingFire = false;
+@@ -152,3 +154,7 @@ export class PilotInput {
+   setFlightActive(active: boolean) {
++    // Inspection uses the same arrows as the backup stick. Clear just
++    // those inputs on resume, keeping any saved analogue stick position.
++    if (active && !this.active) this.keys.clear();
+     this.active = active;
++    this.inspecting = !active;
+     if (!active) {
+@@ -222,3 +228,9 @@ export class PilotInput {
+     if (this.keys.has(code)) return;
++    if (this.inspecting) {
++      if (code.startsWith("Arrow") || code === "Minus" || code === "Equal") this.keys.add(code);
++      return;
++    }
+     const key = this.settings.bindings;
++    if (code === key.flapDown) this.flapStep = 1;
++    if (code === key.flapUp) this.flapStep = -1;
+     if (code === key.gear) this.queueGear();
+@@ -464,2 +476,3 @@ export class PilotInput {
+     this.keys.clear();
++    this.flapStep = undefined;
+     this.gearQueued = false;
+@@ -515,3 +528,3 @@ export class PilotInput {
+     // from menu navigation to the aircraft.
+-    if (this.host && !this.active) {
++    if (this.inspecting || (this.host && !this.active)) {
+       return { pitch:0, roll:0, yaw:0, throttle:this.throttle, fire:false, missile:false, flare:false };
+@@ -598,2 +611,3 @@ export class PilotInput {
+       airbrake: this.brakePressed(pad),
++      ...(this.flapStep ? {flapStep:this.flapStep} : {}),
+       fire,
+@@ -603,2 +617,3 @@ export class PilotInput {
+     };
++    this.flapStep = undefined;
+     this.command.x = controls.roll;
+diff --git a/src/ui/pages/GamePage.tsx b/src/ui/pages/GamePage.tsx
+index 0dc4a4a..3d7ef1c 100644
+--- a/src/ui/pages/GamePage.tsx
++++ b/src/ui/pages/GamePage.tsx
+@@ -188,3 +188,3 @@ function FlightSession({ search }: {search: string}) {
+ 
+-  const briefing = {sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
++  const briefing = {aircraft:setup.aircraft,sortie,freeFlight:free,scheme,settings:match.inputSettings,weapons:setup.weapons};
+   const mission = state?.sortie;
+diff --git a/src/ui/setup.ts b/src/ui/setup.ts
+index 72ec84e..eff1ca1 100644
+--- a/src/ui/setup.ts
++++ b/src/ui/setup.ts
+@@ -185,3 +185,3 @@ export function toMatchSetup(setup: Setup): MatchSetup {
+ 
+-const INTRO_KEY = "dogfight.intro-seen.v2";
++const INTRO_KEY = "dogfight.intro-seen.v3";
+ 
+diff --git a/test/damage-model.test.ts b/test/damage-model.test.ts
+index 5455324..3283f91 100644
+--- a/test/damage-model.test.ts
++++ b/test/damage-model.test.ts
+@@ -438,2 +438,3 @@ it("inspection keys do not change aircraft input or leak into the next flight",
+   const pilot = new PilotInput(DEFAULT_SETTINGS);
++  pilot.setFlightActive(false);
+   const before = pilot.sample(0);
+diff --git a/test/pilot-controls.test.ts b/test/pilot-controls.test.ts
+index 2ecda7e..62c5245 100644
+--- a/test/pilot-controls.test.ts
++++ b/test/pilot-controls.test.ts
+@@ -70,5 +70,5 @@ describe("combined desktop controls", () => {
+     input.setMousePosition(100, 370, 800, 600);
+-    input.setKey("KeyD", true);
+-    input.setKey("KeyR", true);
+-    input.setKey("KeyQ", true);
++    input.setKey(DEFAULT_KEYS.right, true);
++    input.setKey(DEFAULT_KEYS.powerUp, true);
++    input.setKey(DEFAULT_KEYS.yawLeft, true);
+     input.setKey("ShiftLeft", true);
+@@ -77,6 +77,6 @@ describe("combined desktop controls", () => {
+     expect(sample.pitch).toBeCloseTo(.35);
+-    input.setKey("KeyA", true);
++    input.setKey(DEFAULT_KEYS.left, true);
+     expect(input.sample(0).roll).toBe(0);
+-    input.setKey("KeyD", false);
+-    input.setKey("KeyA", false);
++    input.setKey(DEFAULT_KEYS.right, false);
++    input.setKey(DEFAULT_KEYS.left, false);
+     expect(input.sample(0).roll).toBe(-1);
+@@ -90,3 +90,3 @@ describe("combined desktop controls", () => {
+     const before = input.sample(0);
+-    input.setKey("KeyD",true);
++    input.setKey(DEFAULT_KEYS.right,true);
+     input.setKey("Space",true);
+@@ -119,5 +119,5 @@ describe("combined desktop controls", () => {
+     expect(input.consumeViewDelta()).toEqual({orbitX:0, orbitY:0, zoom:0});
+-    input.setKey("KeyW", true);
++    input.setKey(DEFAULT_KEYS.noseDown, true);
+     expect(input.sample(1)).toMatchObject({pitch:-1, roll:original.roll});
+-    input.setKey("KeyW", false);
++    input.setKey(DEFAULT_KEYS.noseDown, false);
+     input.setKey("KeyL", false);
+diff --git a/test/sortie.test.ts b/test/sortie.test.ts
+index 0dce0bd..226c267 100644
+--- a/test/sortie.test.ts
++++ b/test/sortie.test.ts
+@@ -14,2 +14,3 @@ import { BASE } from "../src/sim/airfield";
+ import { GEAR_TICKS, SORTIE_HZ } from "../src/sim/runway";
++import { DEFAULT_KEYS } from "../src/ui/input/bindings";
+ import { PilotInput } from "../src/ui/input/pilot-input";
+@@ -138,3 +139,3 @@ it("fine travel is opt-in, applies only to keys and resets with focus", () => {
+   pilot.reset(0);
+-  for (const code of ["KeyR","KeyS","KeyD","KeyQ","ShiftLeft","KeyG","KeyG"]) pilot.setKey(code,true);
++  for (const code of [DEFAULT_KEYS.powerUp,DEFAULT_KEYS.noseUp,DEFAULT_KEYS.right,DEFAULT_KEYS.yawLeft,"ShiftLeft","KeyG","KeyG"]) pilot.setKey(code,true);
+   expect(pilot.sample(.5)).toMatchObject({pitch:.25,roll:.25,yaw:-.25,throttle:.2});
+@@ -158,10 +159,10 @@ it.each(AIRFRAME_IDS)("%s can reject a takeoff on keyboard and taxi in either di
+     pilot.reset(0);
+-    pilot.setKey("KeyR",true);
++    pilot.setKey(DEFAULT_KEYS.powerUp,true);
+     let cut = 0, brakeSeconds = 0;
+     for (let tick = 0; tick < 34*SORTIE_HZ; tick++) {
+-      if (turn && pilot.touchThrottle > .25) pilot.setKey("KeyR",false);
++      if (turn && pilot.touchThrottle > .25) pilot.setKey(DEFAULT_KEYS.powerUp,false);
+       if (!cut && jet.velocity.length() > (turn ? 8 : 62)) {
+         cut = state.time;
+-        pilot.setKey("KeyR",false);
+-        pilot.setKey("KeyF",true);
++        pilot.setKey(DEFAULT_KEYS.powerUp,false);
++        pilot.setKey(DEFAULT_KEYS.powerDown,true);
+       }
+@@ -169,3 +170,3 @@ it.each(AIRFRAME_IDS)("%s can reject a takeoff on keyboard and taxi in either di
+         pilot.setKey("ShiftLeft",true);
+-        if (turn) pilot.setKey(turn < 0 ? "KeyQ" : "KeyE", state.time - cut < 1);
++        if (turn) pilot.setKey(turn < 0 ? DEFAULT_KEYS.yawLeft : DEFAULT_KEYS.yawRight, state.time - cut < 1);
+         pilot.setKey("KeyB", !turn || state.time - cut > 2);

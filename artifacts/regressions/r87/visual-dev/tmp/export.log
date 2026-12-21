@@ -1,0 +1,183 @@
+00:00.291  blend            | Read blend: "/Users/hanzp/projects/dogfight/artifacts/regressions/r87/visual-dev/tools/models/studio/aircraft.blend"
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] mpfb.init ..............................: Build info 20261010
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+INFO Draco mesh compression is available, use library at /Applications/Blender.app/Contents/Resources/5.0/scripts/addons_core/io_scene_gltf2/libextern_draco.dylib
+17:49:31 | INFO: Starting glTF 2.0 export
+17:49:31 | INFO: Extracting primitive: Aileron_L.002
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Aileron_R.002
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Airframe
+17:49:31 | INFO: Primitives created: 5
+17:49:31 | INFO: Extracting primitive: Blade aerial
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Canopy frame
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Cockpit
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Dorsal fittings • mesh
+17:49:31 | INFO: Primitives created: 2
+17:49:31 | INFO: Extracting primitive: Speedbrake • mesh
+17:49:31 | INFO: Primitives created: 4
+17:49:31 | INFO: Extracting primitive: SpeedbrakeRam • mesh
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: SpeedbrakeSleeve • mesh
+17:49:31 | INFO: Primitives created: 2
+17:49:31 | INFO: Extracting primitive: Exhausts
+17:49:31 | INFO: Primitives created: 6
+17:49:31 | INFO: Extracting primitive: Flap_L.001
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Flap_R.001
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Stabilator_L
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Extracting primitive: Stabilator_R
+17:49:31 | INFO: Primitives created: 1
+17:49:31 | INFO: Finished glTF 2.0 export in 0.03950619697570801 s
+
+Exported f15c 1342744
+17:49:32 | INFO: Starting glTF 2.0 export
+17:49:32 | INFO: Extracting primitive: Airframe.001
+17:49:32 | INFO: Primitives created: 4
+17:49:32 | INFO: Extracting primitive: Blade aerial.001
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Extracting primitive: Canopy frame.001
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Extracting primitive: Cockpit.001
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Extracting primitive: Exhaust_Mesh.001
+17:49:32 | INFO: Primitives created: 6
+17:49:32 | INFO: Extracting primitive: Fittings
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Extracting primitive: Flaperon_L
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Extracting primitive: Flaperon_R
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Extracting primitive: Stabilator_L.001
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Extracting primitive: Stabilator_R.001
+17:49:32 | INFO: Primitives created: 1
+17:49:32 | INFO: Finished glTF 2.0 export in 0.030740976333618164 s
+
+Exported f16c 1342200
+17:49:34 | INFO: Starting glTF 2.0 export
+17:49:34 | INFO: Extracting primitive: Aileron_L.001
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Aileron_R.001
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Airframe.002
+17:49:34 | INFO: Primitives created: 7
+17:49:34 | INFO: Extracting primitive: Blade aerial.002
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Canopy frame.002
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Cockpit.002
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Flap_L.002
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Flap_R.002
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Stabilator_L.004
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Extracting primitive: Stabilator_R.004
+17:49:34 | INFO: Primitives created: 1
+17:49:34 | INFO: Finished glTF 2.0 export in 0.02880096435546875 s
+
+Exported f5e 1328164
+17:49:35 | INFO: Starting glTF 2.0 export
+17:49:35 | INFO: Extracting primitive: Aileron_L
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Aileron_R
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Airframe_Static
+17:49:35 | INFO: Primitives created: 10
+17:49:35 | INFO: Extracting primitive: Blade aerial.003
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Canopy frame.003
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Cockpit.003
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Flap_L
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Flap_R
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Rudder_L
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Rudder_R
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Stabilator_L.002
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Extracting primitive: Stabilator_R.002
+17:49:35 | INFO: Primitives created: 1
+17:49:35 | INFO: Finished glTF 2.0 export in 0.031983137130737305 s
+
+Exported fa18c 1480060
+17:49:37 | INFO: Starting glTF 2.0 export
+17:49:37 | INFO: Extracting primitive: Aileron_L.003
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Aileron_R.003
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Airframe.005
+17:49:37 | INFO: Primitives created: 8
+17:49:37 | INFO: Extracting primitive: Blade aerial.006
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Canopy frame.006
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Cockpit.006
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Speedbrake Fulcrum
+17:49:37 | INFO: Primitives created: 4
+17:49:37 | INFO: Extracting primitive: SpeedbrakeLower Fulcrum
+17:49:37 | INFO: Primitives created: 4
+17:49:37 | INFO: Extracting primitive: SpeedbrakeLowerRam Fulcrum
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: SpeedbrakeLowerSleeve Fulcrum
+17:49:37 | INFO: Primitives created: 2
+17:49:37 | INFO: Extracting primitive: SpeedbrakeRam Fulcrum
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: SpeedbrakeSleeve Fulcrum
+17:49:37 | INFO: Primitives created: 2
+17:49:37 | INFO: Extracting primitive: Exhaust_L Mesh.016
+17:49:37 | INFO: Primitives created: 5
+17:49:37 | INFO: Extracting primitive: Flap_L.003
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Flap_R.003
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Stabilator_L.003
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Extracting primitive: Stabilator_R.003
+17:49:37 | INFO: Primitives created: 1
+17:49:37 | INFO: Finished glTF 2.0 export in 0.03771686553955078 s
+
+Exported mig29a 1524840
+17:49:40 | INFO: Starting glTF 2.0 export
+17:49:40 | INFO: Extracting primitive: Airframe.006
+17:49:40 | INFO: Primitives created: 10
+17:49:40 | INFO: Extracting primitive: Blade aerial.007
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Extracting primitive: Canopy frame.007
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Extracting primitive: Cockpit.007
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Extracting primitive: Speedbrake Flanker
+17:49:40 | INFO: Primitives created: 4
+17:49:40 | INFO: Extracting primitive: SpeedbrakeRam Flanker
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Extracting primitive: SpeedbrakeSleeve Flanker
+17:49:40 | INFO: Primitives created: 2
+17:49:40 | INFO: Extracting primitive: Flaperon_L.001
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Extracting primitive: Flaperon_R.001
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Extracting primitive: Stabilator_L.005
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Extracting primitive: Stabilator_R.005
+17:49:40 | INFO: Primitives created: 1
+17:49:40 | INFO: Finished glTF 2.0 export in 0.03492593765258789 s
+
+Exported su27s 1446088
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit
