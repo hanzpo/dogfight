@@ -6,7 +6,6 @@ type Entry = {
     id: number;
     wanted: number;
     size: number;
-    srgb: boolean;
     version: number;
     ready: boolean;
     waits: boolean;
@@ -18,6 +17,18 @@ type Upload = {
     row: number;
     at: number;
 };
+type Waiting = {
+    entry: Entry;
+    kind: "bitmap";
+    bitmap: ImageBitmap;
+    flip: boolean;
+} | {
+    entry: Entry;
+    kind: "texels";
+    width: number;
+    height: number;
+    rgba: Uint8Array;
+};
 /** The format, width, height and layer count of each shelf, for the engine. */
 export declare function shelves(counts: Record<number, [plain: number, srgb: number]>): Uint32Array;
 export declare class Textures {
@@ -25,6 +36,8 @@ export declare class Textures {
     byKey: Map<number, Entry>;
     live: Set<number>;
     uploads: Upload[];
+    /** Pictures that the GPU fits, mips and packs, one after another. */
+    pictures: Waiting[];
     next: number;
     engine: Engine;
     send: (job: TextureJob, transfer: Transferable[]) => void;
@@ -43,6 +56,7 @@ export declare class Textures {
     read(entry: Entry, maps: (T.Texture | null | undefined)[]): Promise<void>;
     source(map: T.Texture): Promise<Source | undefined>;
     arrive(key: number, bytes: Uint8Array): void;
+    picture(key: number, width: number, height: number, rgba: Uint8Array): void;
     /** Sends about this many bytes to the GPU. Returns whether a texture became ready. */
     step(budget: number): boolean;
 }

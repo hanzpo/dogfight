@@ -46,12 +46,11 @@ export type Source = {
     width: number;
     height: number;
 };
-/** `sources` has one picture, or the occlusion, roughness and metalness pictures that become one. */
+/** `sources` has one picture, or the occlusion, roughness and metalness pictures that become one of `size`. */
 export type TextureJob = {
     key: number;
     sources: (Source | undefined)[];
     size: number;
-    srgb: boolean;
 };
 export type ToMaker = {
     kind: "meshes";
@@ -67,10 +66,11 @@ export type FromMaker = {
     bytes: Uint8Array;
     meshes: Made[];
 } | {
-    kind: "texels";
+    kind: "picture";
     key: number;
-    size: number;
-    bytes: Uint8Array;
+    width: number;
+    height: number;
+    rgba: Uint8Array;
 } | {
     kind: "problem";
     text: string;

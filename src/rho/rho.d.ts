@@ -63,6 +63,14 @@ export class Engine {
      */
     measure(on: boolean): void;
     /**
+     * Sends a picture to the GPU, which fits it to the BC7 texture `id` and makes its mips. `flip` turns it upside down.
+     */
+    pack_bitmap(id: number, bitmap: ImageBitmap, flip: boolean): void;
+    /**
+     * Like `pack_bitmap`, from 4 bytes for each texel, red first.
+     */
+    pack_texels(id: number, width: number, height: number, rgba: Uint8Array | number[]): void;
+    /**
      * One line for each pass: its name, a tab, then milliseconds. The first line is the whole frame.
      */
     passes(): string;
@@ -135,11 +143,6 @@ export class Maker {
 export function film_inputs(): Float32Array;
 
 /**
- * Resizes a picture and returns every mip, one after the other, as BC7 when `pack` is set.
- */
-export function make_mips(width: number, height: number, rgba: Uint8Array | number[], new_width: number, new_height: number, srgb: boolean, pack: boolean): Uint8Array;
-
-/**
  * `shelves` has four numbers for each texture size: format, width, height and how many fit.
  * `room` is how many vertices, triangles, clusters, meshes, objects, materials and skin records fit,
  * then the most clusters and triangles in one view, then moving objects and bones.
@@ -147,6 +150,11 @@ export function make_mips(width: number, height: number, rgba: Uint8Array | numb
 export function open(canvas: HTMLCanvasElement, shelves: Uint32Array | number[], room: Uint32Array | number[], shading?: string | null): Promise<Engine>;
 
 export function open_bc7(width: number, height: number, blocks: Uint8Array | number[]): Uint8Array;
+
+/**
+ * Resizes a picture, mixing colours as light when `srgb` is set.
+ */
+export function resize(width: number, height: number, rgba: Uint8Array | number[], new_width: number, new_height: number, srgb: boolean): Uint8Array;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
@@ -168,6 +176,8 @@ export interface InitOutput {
     readonly engine_load: (a: number, b: number, c: number) => [number, number, number];
     readonly engine_look: (a: number, b: number, c: number) => [number, number];
     readonly engine_measure: (a: number, b: number) => void;
+    readonly engine_pack_bitmap: (a: number, b: number, c: any, d: number) => [number, number];
+    readonly engine_pack_texels: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
     readonly engine_passes: (a: number) => [number, number];
     readonly engine_remove_material: (a: number, b: number) => void;
     readonly engine_remove_objects: (a: number, b: number, c: number) => void;
@@ -187,18 +197,18 @@ export interface InitOutput {
     readonly engine_volume: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly engine_write_texture: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly film_inputs: () => [number, number];
-    readonly make_mips: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
     readonly maker_add: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number, p: number, q: number, r: number, s: number, t: number, u: number, v: number) => number;
     readonly maker_finish: (a: number) => [number, number, number, number];
     readonly maker_meshes: (a: number) => number;
     readonly maker_new: () => number;
     readonly open: (a: any, b: number, c: number, d: number, e: number, f: number, g: number) => any;
     readonly open_bc7: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly resize: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined___js_sys_f642190784f24b55___Function_fn_wasm_bindgen_771783d6aba40865___JsValue_____wasm_bindgen_771783d6aba40865___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___JsValue__core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__43: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__44: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__45: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__46: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
