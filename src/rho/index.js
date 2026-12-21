@@ -80,6 +80,10 @@ var Engine = class _Engine {
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
   }
+  /**
+   * Draws every time. The browser already keeps the line of frames for the GPU short, and a page that leaves
+   * pictures out of it stutters where a WebGL page would not.
+   */
   draw() {
     wasm.engine_draw(this.__wbg_ptr);
   }
@@ -285,14 +289,6 @@ var Engine = class _Engine {
     const ptr0 = passArray32ToWasm0(words, wasm.__wbindgen_malloc);
     const len0 = WASM_VECTOR_LEN;
     wasm.engine_set_objects(this.__wbg_ptr, val2, ptr0, len0);
-  }
-  /**
-   * How many pictures were left out because the GPU was behind.
-   * @returns {number}
-   */
-  skipped() {
-    const ret = wasm.engine_skipped(this.__wbg_ptr);
-    return ret >>> 0;
   }
   /**
    * Linear light, three numbers for each texel. Row 0 is straight up.
@@ -1745,11 +1741,11 @@ function __wbg_get_imports() {
       return ret;
     },
     __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__44);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__43);
       return ret;
     },
     __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__45);
+      const ret = makeMutClosure(arg0, arg1, wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__44);
       return ret;
     },
     __wbindgen_generic_0000000000000005: function(arg0) {
@@ -1790,14 +1786,14 @@ function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bin
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__44(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__44(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__43(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__43(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
 }
-function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__45(arg0, arg1, arg2) {
-  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__45(arg0, arg1, arg2);
+function wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__44(arg0, arg1, arg2) {
+  const ret = wasm.wasm_bindgen_771783d6aba40865___convert__closures_____invoke___wasm_bindgen_771783d6aba40865___sys__JsNullable_wgpu_5581b10adac68a3c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_f0fd674eaa06beef___result__Result_____wasm_bindgen_771783d6aba40865___JsError___true__44(arg0, arg1, arg2);
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
@@ -3148,7 +3144,7 @@ var RhoRenderer = class _RhoRenderer {
       this.engine.passes().trim().split("\n").map((line) => line.split("	")).map(([name, ms]) => [name, Number(ms)])
     );
     const [clusters, triangles, lost] = this.engine.counts();
-    return { passes, clusters, triangles, lost, skipped: this.engine.skipped(), objects: this.live.size, waiting: this.shapes.arriving.length + this.textures.uploads.length };
+    return { passes, clusters, triangles, lost, objects: this.live.size, waiting: this.shapes.arriving.length + this.textures.uploads.length };
   }
 };
 function lampNumbers(light, camera) {
